@@ -5,7 +5,8 @@
 // collapsible sections and are left alone.
 
 $ce-radius: 1rem;
-$ce-sticky-top: calc(var(--navbar-height, 60px) + var(--ce-nav-h, 0px) + 1rem);
+// --topbar-offset: what the top bar covers right now (0 while it is slid away), set by templates/navbar.mustache.
+$ce-sticky-top: calc(var(--topbar-offset, var(--navbar-height, 60px)) + var(--ce-nav-h, 0px) + 1rem);
 $ce-form: "#region-main form.mform:has(> fieldset.collapsible)";
 
 // Fields that share a row (they fill their cell so the edges line up). Anything else takes the whole row.
@@ -15,7 +16,9 @@ $ce-dates: "date_time_selector", "date_selector";
 // Navigator: a horizontal row of section chips above the form, kept in view while scrolling.
 .ce-nav {
     position: sticky;
-    top: var(--navbar-height, 60px);
+    // Right under the top bar, sliding up and down with it (same timing as .navbar.fixed-top).
+    top: var(--topbar-offset, var(--navbar-height, 60px));
+    transition: top .25s ease;
     z-index: 4;
     margin: 0 0 1.25rem;
     padding: .5rem 0;

@@ -79,10 +79,14 @@ class access_engine {
             }
             foreach (plan_manager::courses_for_plan((int) $sub->planid) as $courseid) {
                 if (!isset($access[$courseid])) {
-                    $access[$courseid] = (object) ['timeend' => 0, 'level' => 'video', 'subids' => []];
+                    $access[$courseid] = (object) ['timeend' => 0, 'level' => 'video', 'subids' => [], 'roleids' => []];
                 }
                 $entry = $access[$courseid];
                 $entry->timeend = max($entry->timeend, $end);
+                // The roles of the plans giving access to the course (see roles_for_plan()).
+                foreach (self::roles_for_plan($plan) as $roleid) {
+                    $entry->roleids[$roleid] = $roleid;
+                }
                 // A full plan wins over video only.
                 if ($sub->level === 'full') {
                     $entry->level = 'full';
@@ -124,7 +128,6 @@ class access_engine {
             $courseids = array_intersect($courseids, array_map('intval', $onlycourses));
         }
 
-        $roleid = $plugin->get_student_roleid();
         foreach ($courseids as $courseid) {
             $courseid = (int) $courseid;
             if ($courseid == SITEID || !$DB->record_exists('course', ['id' => $courseid])) {
@@ -147,8 +150,84 @@ class access_engine {
             $instance = $ue ? $DB->get_record('enrol', ['id' => $ue->enrolid], '*', MUST_EXIST)
                 : $plugin->get_or_create_instance($courseid);
             $timestart = $ue ? (int) $ue->timestart : time();
-            // Only gives the Student role; enrol_user() changes nothing when the values are unchanged.
-            $plugin->enrol_user($instance, $userid, $roleid, $timestart, $timeend, ENROL_USER_ACTIVE);
+            // No role here: enrol_user() changes nothing when the values are unchanged; the roles are set below.
+            $plugin->enrol_user($instance, $userid, null, $timestart, $timeend, ENROL_USER_ACTIVE);
+            // The roles of the plans covering the course (an "allow" override without a plan: the default role).
+            $roleids = isset($access[$courseid]) ? array_values($access[$courseid]->roleids) : self::roles_for_types([]);
+            self::sync_roles($instance, $userid, $roleids);
+        }
+    }
+
+    /** @var string[] Plan types, each with a "Role for subscribers" setting (local_lmssub/role_<type>). */
+    const ROLE_TYPES = ['course', 'bundle', 'video', 'allaccess'];
+
+    /**
+     * A "Role for subscribers" setting changed: re-sync every subscriber in the background.
+     *
+     * @return void
+     */
+    public static function roles_changed(): void {
+        \core\task\manager::queue_adhoc_task(new task\sync_all(), true);
+    }
+
+    /**
+     * The roles a plan gives its subscribers: the plan's own roles (add/edit plan form) that still exist, otherwise
+     * the role of its plan type (Subscriptions > Settings), otherwise Student.
+     *
+     * @param \stdClass $plan
+     * @return int[] Role ids.
+     */
+    public static function roles_for_plan(\stdClass $plan): array {
+        global $DB;
+        $own = plan_manager::roleids_from_text($plan->roleids ?? null);
+        if ($own) {
+            [$insql, $params] = $DB->get_in_or_equal($own);
+            $own = array_map('intval', $DB->get_fieldset_select('role', 'id', "id $insql", $params));
+        }
+        return $own ?: self::roles_for_types([$plan->type]);
+    }
+
+    /**
+     * The roles subscribers get in a course for these plan types: the role set for each type
+     * (Subscriptions > Settings), Student when a type has none or its role was deleted.
+     *
+     * @param string[] $types Plan types covering the course; none means the default role only.
+     * @return int[] Role ids.
+     */
+    public static function roles_for_types(array $types): array {
+        global $DB;
+        $default = enrol_get_plugin('lmssub')->get_student_roleid();
+        $roleids = [];
+        foreach ($types ?: [null] as $type) {
+            $roleid = $type ? (int) get_config('local_lmssub', 'role_' . $type) : 0;
+            if (!$roleid || !$DB->record_exists('role', ['id' => $roleid])) {
+                $roleid = $default;
+            }
+            $roleids[$roleid] = $roleid;
+        }
+        return array_values($roleids);
+    }
+
+    /**
+     * Makes the user's roles from the subscription enrolment exactly these. Only assignments made by this
+     * enrolment (component enrol_lmssub, its instance) change: roles given by hand or by other plugins stay.
+     *
+     * @param \stdClass $instance enrol_lmssub instance
+     * @param int $userid
+     * @param int[] $roleids
+     */
+    private static function sync_roles(\stdClass $instance, int $userid, array $roleids): void {
+        global $DB;
+        $context = \context_course::instance($instance->courseid);
+        $current = $DB->get_fieldset_select('role_assignments', 'roleid',
+            'userid = :userid AND contextid = :contextid AND component = :component AND itemid = :itemid',
+            ['userid' => $userid, 'contextid' => $context->id, 'component' => 'enrol_lmssub', 'itemid' => $instance->id]);
+        $current = array_map('intval', $current);
+        foreach (array_diff($roleids, $current) as $roleid) {
+            role_assign($roleid, $userid, $context->id, 'enrol_lmssub', $instance->id);
+        }
+        foreach (array_diff($current, $roleids) as $roleid) {
+            role_unassign($roleid, $userid, $context->id, 'enrol_lmssub', $instance->id);
         }
     }
 

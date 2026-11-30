@@ -621,7 +621,11 @@ class core_renderer extends \core_renderer {
             $mustachecontext->logourl = $url->out(false);
         }
 
-        return $this->render_from_template("theme_eadtraining/core/theme_login_form", $mustachecontext);
+        $template = "theme_eadtraining/core/theme_login_form";
+        if (get_config("theme_eadtraining", "logintheme") === "teal-glass") {
+            $template = "theme_eadtraining/core/theme_login_form_tealglass";
+        }
+        return $this->render_from_template($template, $mustachecontext);
     }
 
     /**
@@ -829,5 +833,25 @@ class core_renderer extends \core_renderer {
         }
 
         return $output;
+    }
+
+    /**
+     * A block. On a teacher's Dashboard the learner course blocks are hidden (see local\teaching).
+     *
+     * Hidden, not left out: the block has already queued its JavaScript (get_content() runs before this), and that
+     * script looks for the block's elements (block_recentlyaccesseditems fails with "Cannot read properties of null"
+     * when they are missing). So the block stays on the page, hidden from everyone, assistive technology included.
+     *
+     * @param \block_contents $bc
+     * @param string $region
+     * @return string
+     */
+    public function block(\block_contents $bc, $region) {
+        $html = parent::block($bc, $region);
+        $blockname = (string) ($bc->attributes['data-block'] ?? '');
+        if ($blockname !== '' && \theme_eadtraining\local\teaching::hides_block($this->page, $blockname)) {
+            return \html_writer::div($html, 'd-none', ['hidden' => 'hidden', 'data-eadtraining-hiddenblock' => $blockname]);
+        }
+        return $html;
     }
 }

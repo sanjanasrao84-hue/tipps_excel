@@ -59,6 +59,13 @@ class plan_form extends \moodleform {
             $mform->freeze('type');
         }
 
+        // The roles subscribers get in the plan's courses. None: the role set for the plan type in the settings.
+        $mform->addElement('autocomplete', 'roleids', get_string('planrole', 'local_lmssub'),
+            plan_manager::course_role_choices(),
+            ['multiple' => true, 'noselectionstring' => get_string('planrole_default', 'local_lmssub')]);
+        $mform->setType('roleids', PARAM_INT);
+        $mform->addHelpButton('roleids', 'planrole', 'local_lmssub');
+
         $mform->addElement('advcheckbox', 'active', get_string('planactive', 'local_lmssub'));
         $mform->addHelpButton('active', 'planactive', 'local_lmssub');
         $mform->setDefault('active', 1);
@@ -136,6 +143,7 @@ class plan_form extends \moodleform {
      */
     public function set_plan(\stdClass $plan): void {
         $data = clone $plan;
+        $data->roleids = plan_manager::roleids_from_text($plan->roleids ?? null);
         $data->courses = $data->categories = $data->excludecourses = $data->excludecategories = [];
         $data->includesub = 1;
         foreach (plan_manager::get_scopes((int) $plan->id) as $scope) {
@@ -176,6 +184,13 @@ class plan_form extends \moodleform {
      */
     public function validation($data, $files) {
         $errors = parent::validation($data, $files);
+
+        $choices = plan_manager::course_role_choices();
+        foreach ((array) ($data['roleids'] ?? []) as $roleid) {
+            if ($roleid && !isset($choices[(int) $roleid])) {
+                $errors['roleids'] = get_string('error_planrole', 'local_lmssub');
+            }
+        }
 
         $type = $data['type'] ?? '';
         $courses = array_filter((array) ($data['courses'] ?? []));

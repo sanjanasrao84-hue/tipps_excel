@@ -1,0 +1,52 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template block_course_announcements/widget
+
+    Dashboard widget. It starts in the loading state; block_course_announcements/announcements loads the
+    announcements through the web service and fills it (list, empty or error state).
+
+    Example context (json):
+    {
+        "uniqid": "bca1",
+        "limit": 5,
+        "viewallurl": "#"
+    }
+}}
+<div class="block-course-announcements" id="bca-{{uniqid}}" data-region="bca-widget" data-limit="{{limit}}">
+    <div class="bca-loading" data-region="bca-loading" aria-busy="true">
+        <span class="visually-hidden">{{#str}} loading, block_course_announcements {{/str}}</span>
+        {{#placeholders}}
+            <div class="bca-skeleton" aria-hidden="true">
+                <span class="bca-skeleton__line bca-skeleton__line--short"></span>
+                <span class="bca-skeleton__line"></span>
+                <span class="bca-skeleton__line bca-skeleton__line--long"></span>
+            </div>
+        {{/placeholders}}
+    </div>
+
+    <div data-region="bca-content" aria-live="polite"></div>
+
+    <div class="bca-error" data-region="bca-error" role="alert" hidden>
+        <p class="mb-2">{{#str}} loaderror, block_course_announcements {{/str}}</p>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="bca-retry">{{#str}} retry, block_course_announcements {{/str}}</button>
+    </div>
+
+    <div class="bca-footer" data-region="bca-footer" hidden>
+        <a href="{{viewallurl}}">{{#str}} viewall, block_course_announcements {{/str}}</a>
+    </div>
+</div>

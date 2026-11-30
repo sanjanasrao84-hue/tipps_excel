@@ -67,7 +67,12 @@ class hook_callbacks {
 
         $hook->add_attribute("data-themename", "eadtraining");
         $hook->add_attribute("data-background-color", get_config("theme_boost", "brandcolor"));
+        // The colour theme the user picked for themselves (scss/moodle/_glass.scss, html[data-colortheme]).
+        if ($colortheme = local\palettes::user_key()) {
+            $hook->add_attribute("data-colortheme", $colortheme);
+        }
     }
+
 
     /**
      * Function before_footer_html_generation

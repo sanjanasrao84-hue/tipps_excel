@@ -39,7 +39,7 @@
         <FIELD NAME="eventid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Moodle event id"/>
         <FIELD NAME="googleeventid" TYPE="char" LENGTH="1024" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="htmllink" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Link to the event in Google Calendar"/>
-        <FIELD NAME="contenthash" TYPE="char" LENGTH="40" NOTNULL="true" DEFAULT="" SEQUENCE="false" COMMENT="Hash of the content last sent to Google; empty to force an update"/>
+        <FIELD NAME="contenthash" TYPE="char" LENGTH="40" NOTNULL="true" SEQUENCE="false" COMMENT="Hash of the content last sent to Google; empty to force an update"/>
         <FIELD NAME="googleupdated" TYPE="char" LENGTH="40" NOTNULL="false" SEQUENCE="false" COMMENT="Google 'updated' value after the last sync"/>
         <FIELD NAME="timestart" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="timesynced" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>

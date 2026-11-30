@@ -1,0 +1,143 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_eadtraining/profile_tree
+
+    The profile page (theme_eadtraining\output\core_user\myprofile_renderer): a section menu on the left and the
+    chosen section on the right, instead of one card per category. #pf-<section id> in the address opens that
+    section (for example #pf-colours).
+
+    Example context (json):
+    {
+        "uniqid": "pf1",
+        "sections": [
+            {"id": "contact", "title": "User details", "icon": "fa-id-card", "active": true,
+             "hasrows": true, "rows": [{"label": "Email address", "value": "jane@example.com"}],
+             "haslinks": true, "links": [{"title": "Edit profile", "url": "#"}], "blocks": []},
+            {"id": "colours", "title": "Colour theme", "icon": "fa-palette", "colours": {"action": "#", "sesskey": "x",
+             "canreset": true, "choices": [{"key": "forest", "name": "Forest Green", "primary": "#1f6f43",
+             "current": true, "sitedefault": false, "swatches": [{"color": "#1f6f43"}]}] } }
+        ]
+    }
+}}
+<div class="pf" id="{{uniqid}}" data-region="profile-sections">
+    <nav class="pf-nav" aria-label="{{#str}}userprofile, core_user{{/str}}">
+        <ul class="pf-nav-list" role="tablist" aria-orientation="vertical">
+            {{#sections}}
+            <li role="presentation">
+                <button type="button" class="pf-nav-item" role="tab" id="{{uniqid}}-tab-{{id}}" data-section="{{id}}"
+                        aria-controls="{{uniqid}}-panel-{{id}}" aria-selected="{{#active}}true{{/active}}{{^active}}false{{/active}}"
+                        {{^active}}tabindex="-1"{{/active}}>
+                    <i class="fa {{icon}} fa-fw" aria-hidden="true"></i>
+                    <span>{{title}}</span>
+                </button>
+            </li>
+            {{/sections}}
+        </ul>
+    </nav>
+
+    <div class="pf-panels">
+        {{#sections}}
+        <section class="pf-panel" role="tabpanel" id="{{uniqid}}-panel-{{id}}" aria-labelledby="{{uniqid}}-tab-{{id}}"
+                 tabindex="0" {{^active}}hidden{{/active}}>
+            <h2 class="pf-panel-title"><i class="fa {{icon}} fa-fw" aria-hidden="true"></i>{{title}}</h2>
+
+            {{#hasrows}}
+            <dl class="pf-rows">
+                {{#rows}}
+                <div class="pf-row">
+                    <dt>{{#url}}<a href="{{url}}">{{label}}</a>{{/url}}{{^url}}{{label}}{{/url}}</dt>
+                    <dd>{{{value}}}</dd>
+                </div>
+                {{/rows}}
+            </dl>
+            {{/hasrows}}
+
+            {{#blocks}}<div class="pf-block">{{{html}}}</div>{{/blocks}}
+
+            {{#haslinks}}
+            <ul class="pf-links">
+                {{#links}}
+                <li><a href="{{url}}"><span>{{title}}</span><i class="fa fa-chevron-right" aria-hidden="true"></i></a></li>
+                {{/links}}
+            </ul>
+            {{/haslinks}}
+
+            {{#colours}}
+            <p class="pf-colours-intro">{{#str}}mycolortheme_intro, theme_eadtraining{{/str}}</p>
+            <form method="post" action="{{action}}" class="pf-colours">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                <div class="pf-colour-grid">
+                    {{#choices}}
+                    <button type="submit" name="colortheme" value="{{key}}" class="pf-colour{{#current}} pf-colour--current{{/current}}"
+                            aria-pressed="{{#current}}true{{/current}}{{^current}}false{{/current}}" style="--pf-colour: {{primary}}">
+                        <span class="pf-colour-swatches" aria-hidden="true">{{#swatches}}<span style="background: {{color}}"></span>{{/swatches}}</span>
+                        <span class="pf-colour-name">{{name}}</span>
+                        {{#sitedefault}}<span class="pf-colour-note">{{#str}}mycolortheme_sitedefault, theme_eadtraining{{/str}}</span>{{/sitedefault}}
+                        {{#current}}<span class="pf-colour-current"><i class="fa fa-check" aria-hidden="true"></i> {{#str}}colortheme_inuse, theme_eadtraining{{/str}}</span>{{/current}}
+                    </button>
+                    {{/choices}}
+                </div>
+                {{#canreset}}
+                <button type="submit" name="colortheme" value="site" class="btn btn-link pf-colours-reset">{{#str}}mycolortheme_reset, theme_eadtraining{{/str}}</button>
+                {{/canreset}}
+            </form>
+            {{/colours}}
+        </section>
+        {{/sections}}
+    </div>
+</div>
+{{#js}}
+(function() {
+    var root = document.getElementById('{{uniqid}}');
+    if (!root) {
+        return;
+    }
+    var tabs = Array.prototype.slice.call(root.querySelectorAll('[role="tab"]'));
+    var select = function(tab, focus) {
+        tabs.forEach(function(t) {
+            var on = t === tab;
+            t.setAttribute('aria-selected', on ? 'true' : 'false');
+            t.tabIndex = on ? 0 : -1;
+            document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+        });
+        if (focus) {
+            tab.focus();
+        }
+    };
+    tabs.forEach(function(tab, i) {
+        tab.addEventListener('click', function() {
+            select(tab, false);
+            history.replaceState(null, '', '#pf-' + tab.dataset.section);
+        });
+        tab.addEventListener('keydown', function(e) {
+            var next = {ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1}[e.key];
+            if (next !== undefined) {
+                e.preventDefault();
+                select(tabs[(next + tabs.length) % tabs.length], true);
+            }
+        });
+    });
+    // #pf-colours (or any #pf-<section>) opens that section.
+    var wanted = location.hash.indexOf('#pf-') === 0 ? location.hash.substring(4) : '';
+    tabs.forEach(function(tab) {
+        if (tab.dataset.section === wanted) {
+            select(tab, false);
+        }
+    });
+})();
+{{/js}}

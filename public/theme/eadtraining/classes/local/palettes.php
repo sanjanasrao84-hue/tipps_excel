@@ -122,7 +122,82 @@ class palettes {
                 'glow1' => '#36b9be', 'glow2' => '#fdb520', 'glow3' => '#f29a8c',
                 'bgtop' => '#eef1f9', 'bgbottom' => '#fcf3e6',
             ],
+            'forest' => [
+                'swatches' => ['#1f6f43', '#6ee7b7', '#0e7490', '#fcd34d'],
+                'primary' => '#1f6f43', 'deep' => '#14532d', 'bright' => '#22a35a', 'aqua' => '#6ee7b7',
+                'accent2' => '#0e7490', 'highlight' => '#6b4fa8',
+                'chart1' => '#16a34a', 'chart2' => '#0e7490', 'warm' => '#e8892b',
+                'glow1' => '#6ee7b7', 'glow2' => '#93c5fd', 'glow3' => '#fcd34d',
+                'bgtop' => '#ecf5ef', 'bgbottom' => '#eef2f6',
+            ],
+            'sunset' => [
+                'swatches' => ['#b4461b', '#fdba74', '#be185d', '#fde68a'],
+                'primary' => '#b4461b', 'deep' => '#7c2d12', 'bright' => '#f97316', 'aqua' => '#fdba74',
+                'accent2' => '#be185d', 'highlight' => '#7c3aed',
+                'chart1' => '#ea580c', 'chart2' => '#be185d', 'warm' => '#f59e0b',
+                'glow1' => '#fdba74', 'glow2' => '#f9a8d4', 'glow3' => '#fde68a',
+                'bgtop' => '#fbf1ea', 'bgbottom' => '#f6eef3',
+            ],
+            'rose' => [
+                'swatches' => ['#a3264f', '#f9a8d4', '#7c3aed', '#fde68a'],
+                'primary' => '#a3264f', 'deep' => '#6f1a37', 'bright' => '#e11d74', 'aqua' => '#f9a8d4',
+                'accent2' => '#7c3aed', 'highlight' => '#5b21b6',
+                'chart1' => '#db2777', 'chart2' => '#7c3aed', 'warm' => '#f59e0b',
+                'glow1' => '#f9a8d4', 'glow2' => '#c4b5fd', 'glow3' => '#fde68a',
+                'bgtop' => '#fbeef3', 'bgbottom' => '#f1eef9',
+            ],
+            'midnight' => [
+                'swatches' => ['#3730a3', '#a5b4fc', '#0ea5e9', '#c4b5fd'],
+                'primary' => '#3730a3', 'deep' => '#1e1b4b', 'bright' => '#6366f1', 'aqua' => '#a5b4fc',
+                'accent2' => '#0ea5e9', 'highlight' => '#7c3aed',
+                'chart1' => '#4f46e5', 'chart2' => '#0ea5e9', 'warm' => '#f59e0b',
+                'glow1' => '#a5b4fc', 'glow2' => '#7dd3fc', 'glow3' => '#c4b5fd',
+                'bgtop' => '#eef0fb', 'bgbottom' => '#edf1f8',
+            ],
+            'graphite' => [
+                'swatches' => ['#374151', '#cbd5e1', '#0f766e', '#c7d2fe'],
+                'primary' => '#374151', 'deep' => '#1f2937', 'bright' => '#6b7280', 'aqua' => '#cbd5e1',
+                'accent2' => '#0f766e', 'highlight' => '#4f46e5',
+                'chart1' => '#475569', 'chart2' => '#0f766e', 'warm' => '#d97706',
+                'glow1' => '#cbd5e1', 'glow2' => '#99f6e4', 'glow3' => '#c7d2fe',
+                'bgtop' => '#f1f3f5', 'bgbottom' => '#eceff3',
+            ],
         ];
+    }
+
+    /** @var string User preference: the colour theme a user picked for themselves (empty: the site's). */
+    const USERPREF = 'theme_eadtraining_colortheme';
+
+    /** @var string Config: whether users may pick their own colour theme (on unless switched off). */
+    const USERCHOICE = 'usercolortheme';
+
+    /** @var string[] The colour themes users can pick from (on their profile page), in the order shown. */
+    const USER_CHOICES = ['clinical', 'midnight', 'forest', 'sunset', 'rose'];
+
+    /**
+     * Whether users may pick their own colour theme (Appearance > Themes > EAD Training > Colour theme).
+     *
+     * @return bool
+     */
+    public static function users_can_choose(): bool {
+        $setting = get_config('theme_eadtraining', self::USERCHOICE);
+        return $setting === false || $setting === '' || !empty($setting);
+    }
+
+    /**
+     * The colour theme a user picked for themselves, or null for the site's (not allowed, none picked, or unknown).
+     *
+     * @param int|null $userid null for the current user
+     * @return string|null
+     */
+    public static function user_key(?int $userid = null): ?string {
+        global $USER;
+        $userid = $userid ?? (int) ($USER->id ?? 0);
+        if (!$userid || isguestuser($userid) || !self::users_can_choose()) {
+            return null;
+        }
+        $key = (string) get_user_preferences(self::USERPREF, '', $userid);
+        return in_array($key, self::USER_CHOICES, true) && isset(self::all()[$key]) ? $key : null;
     }
 
     /**
@@ -136,6 +211,21 @@ class palettes {
     }
 
     /**
+     * The selected theme's colours. The "Primary interface color" setting (theme_boost | brandcolor), when set,
+     * is its primary colour.
+     *
+     * @return array
+     */
+    public static function active(): array {
+        $palette = self::all()[self::active_key()];
+        $brand = (string) get_config('theme_boost', 'brandcolor');
+        if (preg_match('/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/', $brand)) {
+            $palette['primary'] = $brand;
+        }
+        return $palette;
+    }
+
+    /**
      * SCSS prepended before the theme's SCSS: every palette as a map, the active key, and $primary.
      *
      * The "Primary interface color" setting (theme_boost | brandcolor) keeps working: it is the
@@ -146,10 +236,7 @@ class palettes {
     public static function scss(): string {
         $palettes = self::all();
         $active = self::active_key();
-        $brand = (string) get_config('theme_boost', 'brandcolor');
-        if (preg_match('/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/', $brand)) {
-            $palettes[$active]['primary'] = $brand;
-        }
+        $palettes[$active] = self::active();
 
         $maps = [];
         foreach ($palettes as $key => $palette) {

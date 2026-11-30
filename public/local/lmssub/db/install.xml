@@ -19,6 +19,7 @@
         <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="bundlekey" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Sorted course ids of a bundle the learner built themselves; empty for plans made by admins"/>
+        <FIELD NAME="roleids" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Roles subscribers get in the courses, comma separated ids; empty for the default role of the plan type"/>
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>

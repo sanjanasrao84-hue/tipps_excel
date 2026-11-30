@@ -191,6 +191,17 @@
 
     const inUse = () => navbar.contains(document.activeElement) || !!navbar.querySelector(".dropdown-menu.show");
 
+    // How much of the top of the screen the bar covers (0 while it is slid away), for the sticky bars below it
+    // (for example the section chips of settings forms, theme_eadtraining/form_layout).
+    const root = document.documentElement;
+    const publish = () => {
+        root.style.setProperty("--topbar-offset",
+            (navbar.classList.contains("navbar-hidden") ? 0 : navbar.offsetHeight) + "px");
+    };
+    new MutationObserver(publish).observe(navbar, {attributes: true, attributeFilter: ["class"]});
+    window.addEventListener("resize", publish, {passive: true});
+    publish();
+
     const update = () => {
         ticking = false;
         const y = Math.max(window.scrollY, 0);

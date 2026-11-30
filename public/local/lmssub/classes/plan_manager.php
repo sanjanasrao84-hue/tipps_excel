@@ -166,6 +166,45 @@ class plan_manager {
     }
 
     /**
+     * Roles stored on a plan (local_lmssub_plan.roleids) as a list of ids.
+     *
+     * @param string|null $text comma separated role ids
+     * @return int[]
+     */
+    public static function roleids_from_text(?string $text): array {
+        return array_values(array_unique(array_filter(array_map('intval', explode(',', (string) $text)))));
+    }
+
+    /**
+     * Role ids as stored on a plan: sorted, without duplicates; null for none.
+     *
+     * @param array|string|int $roleids
+     * @return string|null
+     */
+    public static function roleids_to_text($roleids): ?string {
+        $ids = array_unique(array_filter(array_map('intval', (array) $roleids)));
+        sort($ids);
+        return $ids ? implode(',', $ids) : null;
+    }
+
+    /**
+     * Roles a plan can give its subscribers: the roles that can be assigned in a course (not guest or
+     * authenticated user).
+     *
+     * @return array role id => name
+     */
+    public static function course_role_choices(): array {
+        $courseroles = get_roles_for_contextlevels(CONTEXT_COURSE);
+        $choices = [];
+        foreach (role_fix_names(get_all_roles(), null, ROLENAME_ORIGINAL) as $role) {
+            if (in_array($role->id, $courseroles) && !in_array($role->archetype, ['guest', 'user', 'frontpage'])) {
+                $choices[$role->id] = $role->localname;
+            }
+        }
+        return $choices;
+    }
+
+    /**
      * Creates or updates a plan from the plan form data.
      *
      * @param \stdClass $data
@@ -183,6 +222,8 @@ class plan_manager {
             'devicelimit' => max(1, (int) $data->devicelimit),
             'gracedays' => max(0, (int) $data->gracedays),
             'autorenew' => empty($data->autorenew) ? 0 : 1,
+            // Roles subscribers get; none: the default role of the plan type (Subscriptions > Settings).
+            'roleids' => self::roleids_to_text($data->roleids ?? []),
             'usermodified' => $USER->id,
             'timemodified' => $now,
         ];

@@ -46,4 +46,60 @@ $templatecontext = [
     "loginbackgroundimageurl" => $loginbackgroundimageurl,
 ];
 
+// The "teal-glass" skin is a full landing-page layout with its own template.
+if ($loginthemename === "teal-glass") {
+    require_once("{$CFG->libdir}/authlib.php");
+    $authplugin = signup_is_enabled();
+    $templatecontext["cansignup"] = $authplugin !== false;
+    $templatecontext["loginurl"] = (new moodle_url("/login/index.php", ["tlopen" => "login"]))->out(false);
+    $templatecontext["signupurl"] = (new moodle_url("/login/signup.php"))->out(false);
+
+    // The login page and the signup page are landing pages: their form opens in a dialog
+    // from the "Log in" / "Create account" buttons. Other pages that use this layout
+    // (forgot password, confirm, change password...) show their content in the hero card.
+    $pagetype = $PAGE->pagetype;
+    $templatecontext["islanding"] = in_array($pagetype, ["login-index", "login-signup"]);
+    $templatecontext["haslogindialog"] = $pagetype === "login-index";
+    $templatecontext["signupdialogismain"] = $pagetype === "login-signup";
+    $templatecontext["signupformhtml"] = "";
+
+    // Same colours as the pages after login: the selected colour theme (palettes) as CSS variables.
+    $palettevars = [];
+    foreach (\theme_eadtraining\local\palettes::active() as $name => $value) {
+        if (is_string($value) && preg_match('/^#[A-Fa-f0-9]{3,8}$/', $value)) {
+            $palettevars[] = "--tl-p-{$name}: {$value}";
+        }
+    }
+    $templatecontext["palettestyle"] = implode("; ", $palettevars);
+
+    // On the login page, put the real signup form in the "Create account" dialog. It posts to
+    // signup.php, which validates and creates the account. Only when signup.php would show the
+    // form straight away: if it first asks for age/location or policy consent, the button goes
+    // to signup.php instead (where the dialog opens on its own).
+    if ($pagetype === "login-index" && $authplugin && !isloggedin()) {
+        // An auth plugin with its own signup form keeps it on signup.php.
+        $ownform = (new ReflectionMethod($authplugin, "signup_form"))->getDeclaringClass()->getName() !== "auth_plugin_base";
+        $gated = $ownform || \core_auth\digital_consent::is_age_digital_consent_verification_enabled();
+        foreach (get_plugins_with_function("pre_signup_requests") as $type => $plugins) {
+            foreach (array_keys($plugins) as $name) {
+                if ("{$type}_{$name}" !== "tool_policy") {
+                    $gated = true;
+                } else if (($CFG->sitepolicyhandler ?? "") === "tool_policy") {
+                    $gated = true;
+                }
+            }
+        }
+        if (!$gated) {
+            require_once("{$CFG->dirroot}/login/signup_form.php");
+            $signupform = new login_signup_form(
+                new moodle_url("/login/signup.php"), null, "post", "", ["autocomplete" => "on"]
+            );
+            $templatecontext["signupformhtml"] = $signupform->render();
+        }
+    }
+
+    echo $OUTPUT->render_from_template("theme_eadtraining/login_tealglass", $templatecontext);
+    return;
+}
+
 echo $OUTPUT->render_from_template("theme_eadtraining/login", $templatecontext);

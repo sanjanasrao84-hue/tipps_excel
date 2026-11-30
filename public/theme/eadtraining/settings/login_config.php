@@ -39,6 +39,7 @@ $options = [
     "glassmorphism" => get_string("logintheme_glassmorphism", "theme_eadtraining"),
     "serenity-med-blue" => get_string("logintheme_serenity-med-blue", "theme_eadtraining"),
     "serenity-med-red" => get_string("logintheme_serenity-med-red", "theme_eadtraining"),
+    "teal-glass" => get_string("logintheme_teal-glass", "theme_eadtraining"),
 ];
 $mustachecontext = (object)[];
 $url = $OUTPUT->get_logo_url();

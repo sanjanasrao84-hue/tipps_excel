@@ -64,11 +64,13 @@ $subscribers = $DB->get_records_sql_menu("SELECT planid, COUNT(1)
                                            WHERE status $statusin
                                         GROUP BY planid", $params);
 $types = plan_manager::get_types();
+$rolenames = role_fix_names(get_all_roles(), null, ROLENAME_ORIGINAL, true);
 
 $table = new html_table();
 $table->head = [
     get_string('planname', 'local_lmssub'),
     get_string('plantype', 'local_lmssub'),
+    get_string('planrole', 'local_lmssub'),
     get_string('prices', 'local_lmssub'),
     get_string('coursescovered', 'local_lmssub'),
     get_string('activesubscribers', 'local_lmssub'),
@@ -101,6 +103,9 @@ foreach ($plans as $plan) {
     $table->data[] = [
         format_string($plan->name),
         $types[$plan->type] ?? s($plan->type),
+        // The roles the plan gives: its own, or (marked) the default of its plan type.
+        implode(', ', array_map(fn($id) => $rolenames[$id] ?? '-', \local_lmssub\access_engine::roles_for_plan($plan))) .
+            (empty($plan->roleids) ? ' ' . html_writer::span(get_string('planrole_typedefault', 'local_lmssub'), 'text-muted small') : ''),
         implode(html_writer::empty_tag('br'), $prices),
         count(plan_manager::courses_for_plan((int) $plan->id)),
         (int) ($subscribers[$plan->id] ?? 0),

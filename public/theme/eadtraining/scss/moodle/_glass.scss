@@ -101,6 +101,14 @@ $g-active-palette: map-get($g-palettes, $g-palette-key);
     $g-active-palette: $g-fallback-palette;
 }
 
+// A colour theme a user picked for themselves (My colour theme, theme_eadtraining\local\palettes::user_key()):
+// <html data-colortheme="key"> swaps the colour tokens. html[...] is more specific than :root, so it wins.
+@each $g-key, $g-palette in $g-palettes {
+    html[data-colortheme="#{$g-key}"] {
+        @include g-palette($g-palette);
+    }
+}
+
 :root {
     @include g-palette($g-active-palette);
     --g-navy: #10284a;
@@ -2410,41 +2418,6 @@ label {
     background: var(--gd-teal);
 }
 
-// Admin site overview.
-.gd-section-title h2 {
-    margin: 8px 0 0;
-    font-size: 1.25rem;
-    font-weight: 800;
-}
-
-.gd-kpis {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 16px;
-}
-
-.gd-kpi {
-    padding: 18px 20px;
-
-    small {
-        display: block;
-        color: var(--g-muted);
-        font-size: .8rem;
-        font-weight: 600;
-    }
-
-    strong {
-        display: block;
-        margin-top: 6px;
-        color: var(--g-ink);
-        font-family: var(--g-head);
-        font-size: 2rem;
-        font-weight: 800;
-        line-height: 1;
-        letter-spacing: -.02em;
-    }
-}
-
 @include media-breakpoint-down(lg) {
     .gd-grid--2 {
         grid-template-columns: minmax(0, 1fr);
@@ -2491,5 +2464,457 @@ label {
     a.card:hover,
     .btn-primary:hover {
         transform: none;
+    }
+}
+
+// Dashboard: the announcements widget of block_course_announcements inside the glass overview (glass_dashboard).
+// The widget brings its own layout (blocks/course_announcements/styles.css); this gives it the glass colours.
+.gd-ann {
+    margin-bottom: 20px;
+}
+
+.gd-ann__icon {
+    margin-right: 8px;
+    color: var(--g-teal);
+}
+
+.gd-ann .block-course-announcements {
+    .bca-item {
+        border-color: var(--g-line);
+    }
+
+    .bca-item--new {
+        box-shadow: inset 3px 0 0 var(--g-teal);
+    }
+
+    .bca-meta,
+    .bca-author {
+        color: var(--g-muted);
+    }
+
+    .bca-course {
+        border-radius: 999px;
+        background: rgba(var(--g-teal-rgb), .12);
+        color: var(--g-teal-deep);
+    }
+
+    .bca-badge {
+        background: var(--g-line);
+        color: var(--g-ink-2);
+    }
+
+    .bca-badge--new {
+        background: var(--g-teal);
+        color: #fff;
+    }
+
+    .bca-title {
+        color: var(--g-ink);
+        font-size: .95rem;
+
+        &:hover {
+            color: var(--g-teal-deep);
+        }
+    }
+
+    .bca-excerpt {
+        color: var(--g-ink-2);
+        font-size: .88rem;
+    }
+
+    .bca-empty {
+        padding: 18px;
+        border: 1px dashed var(--g-line-strong);
+        border-radius: var(--g-r);
+        color: var(--g-muted);
+    }
+
+    .bca-footer {
+        border-color: var(--g-line);
+
+        a {
+            color: var(--g-teal-deep);
+        }
+    }
+}
+
+// Dashboard of a teacher: the courses they teach (glass_dashboard, theme_eadtraining\local\teaching).
+
+.gd-teach__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.gd-teach__item {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+    gap: 16px;
+    align-items: center;
+    padding: 14px 0;
+    border-top: 1px solid var(--g-line);
+
+    &:first-child {
+        padding-top: 0;
+        border-top: 0;
+    }
+
+    &:last-child {
+        padding-bottom: 0;
+    }
+}
+
+.gd-teach__thumb {
+    display: block;
+    width: 72px;
+    height: 54px;
+    border-radius: var(--g-r);
+    background: var(--g-pearl) center / cover no-repeat;
+    box-shadow: var(--g-shadow-sm);
+}
+
+.gd-teach__name {
+    display: block;
+    color: var(--g-ink);
+    font-weight: 700;
+
+    &:hover {
+        color: var(--g-teal-deep);
+    }
+}
+
+.gd-teach__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin-top: 4px;
+    color: var(--g-muted);
+    font-size: .8rem;
+}
+
+.gd-teach__role {
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: rgba(var(--g-teal-rgb), .12);
+    color: var(--g-teal-deep);
+    font-weight: 700;
+}
+
+.gd-teach__hidden {
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--g-line);
+    color: var(--g-ink-2);
+}
+
+.gd-teach__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: flex-end;
+}
+
+@media (max-width: 720px) {
+    .gd-teach__item {
+        grid-template-columns: 56px minmax(0, 1fr);
+    }
+
+    .gd-teach__thumb {
+        width: 56px;
+        height: 42px;
+    }
+
+    .gd-teach__actions {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
+    }
+}
+
+// Profile page (user/profile.php, theme_eadtraining\output\core_user\myprofile_renderer): a section menu and one
+// panel, instead of one card per category.
+.pf {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+    margin-top: 8px;
+}
+
+.pf-nav {
+    position: sticky;
+    top: calc(var(--topbar-offset, var(--navbar-height, 60px)) + 16px);
+    padding: 10px;
+    border: 1px solid var(--g-glass-border);
+    border-radius: var(--g-r-lg);
+    background: var(--g-glass-strong);
+    box-shadow: var(--g-shadow-sm);
+    transition: top .25s ease;
+}
+
+.pf-nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pf-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: var(--g-r);
+    background: transparent;
+    color: var(--g-ink-2);
+    font-weight: 600;
+    font-size: .92rem;
+    text-align: left;
+    transition: background-color .15s, color .15s;
+
+    .fa {
+        color: var(--g-muted);
+    }
+
+    &:hover {
+        background: rgba(var(--g-teal-rgb), .08);
+        color: var(--g-ink);
+    }
+
+    &[aria-selected="true"] {
+        background: rgba(var(--g-teal-rgb), .14);
+        color: var(--g-teal-deep);
+
+        .fa {
+            color: var(--g-teal);
+        }
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--g-teal);
+        outline-offset: 1px;
+    }
+}
+
+.pf-panel {
+    padding: 28px 32px;
+    border: 1px solid var(--g-glass-border);
+    border-radius: var(--g-r-xl);
+    background: var(--g-glass-strong);
+    box-shadow: var(--g-shadow);
+
+    &:focus-visible {
+        outline: 2px solid var(--g-teal);
+        outline-offset: 2px;
+    }
+}
+
+.pf-panel-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 20px;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--g-ink);
+
+    .fa {
+        color: var(--g-teal);
+    }
+}
+
+.pf-rows {
+    margin: 0;
+}
+
+.pf-row {
+    display: grid;
+    grid-template-columns: minmax(140px, 30%) minmax(0, 1fr);
+    gap: 16px;
+    padding: 12px 0;
+    border-top: 1px solid var(--g-line);
+
+    &:first-child {
+        border-top: 0;
+        padding-top: 0;
+    }
+
+    dt {
+        margin: 0;
+        color: var(--g-muted);
+        font-weight: 600;
+        font-size: .88rem;
+    }
+
+    dd {
+        margin: 0;
+        color: var(--g-ink);
+        overflow-wrap: anywhere;
+
+        ul {
+            margin: 0;
+            padding-left: 1.1rem;
+        }
+    }
+}
+
+.pf-block {
+    margin-bottom: 12px;
+}
+
+.pf-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+
+    a {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 12px 14px;
+        border: 1px solid var(--g-line);
+        border-radius: var(--g-r);
+        background: rgba(255, 255, 255, .6);
+        color: var(--g-ink);
+        font-weight: 600;
+        font-size: .9rem;
+        text-decoration: none;
+
+        .fa {
+            color: var(--g-muted);
+            font-size: .75rem;
+        }
+
+        &:hover {
+            border-color: rgba(var(--g-teal-rgb), .4);
+            color: var(--g-teal-deep);
+
+            .fa {
+                color: var(--g-teal);
+            }
+        }
+    }
+}
+
+.pf-rows + .pf-links {
+    padding-top: 16px;
+    border-top: 1px solid var(--g-line);
+}
+
+// Colour theme: five tiles; clicking one saves it.
+.pf-colours-intro {
+    margin: -8px 0 18px;
+    color: var(--g-muted);
+}
+
+.pf-colour-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+}
+
+.pf-colour {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 16px;
+    border: 2px solid var(--g-line);
+    border-radius: var(--g-r-lg);
+    background: rgba(255, 255, 255, .7);
+    color: var(--g-ink);
+    text-align: left;
+    transition: border-color .15s, transform .15s, box-shadow .15s;
+
+    &:hover {
+        border-color: var(--pf-colour);
+        transform: translateY(-2px);
+        box-shadow: var(--g-shadow-sm);
+    }
+
+    &:focus-visible {
+        outline: 3px solid var(--pf-colour);
+        outline-offset: 2px;
+    }
+
+    &--current {
+        border-color: var(--pf-colour);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--pf-colour) 22%, transparent);
+    }
+}
+
+.pf-colour-swatches {
+    display: inline-flex;
+
+    span {
+        width: 28px;
+        height: 28px;
+        border: 2px solid #fff;
+        border-radius: 50%;
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, .08);
+
+        & + span {
+            margin-left: -8px;
+        }
+    }
+}
+
+.pf-colour-name {
+    font-weight: 700;
+}
+
+.pf-colour-note {
+    color: var(--g-muted);
+    font-size: .78rem;
+}
+
+.pf-colour-current {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--pf-colour);
+    color: #fff;
+    font-size: .75rem;
+    font-weight: 700;
+}
+
+.pf-colours-reset {
+    margin-top: 12px;
+    padding-left: 0;
+}
+
+@media (max-width: 767.98px) {
+    .pf {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pf-nav {
+        position: static;
+        padding: 6px;
+        overflow-x: auto;
+    }
+
+    .pf-nav-list {
+        flex-direction: row;
+    }
+
+    .pf-nav-item {
+        white-space: nowrap;
+    }
+
+    .pf-panel {
+        padding: 20px;
+    }
+
+    .pf-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2px;
     }
 }

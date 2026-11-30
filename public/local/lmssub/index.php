@@ -127,117 +127,98 @@ $planstatus = function(\stdClass $plan) use ($USER, $dateformat): array {
     ];
 };
 
-// Card 1, all in one: the first full access plan (covering the course, when the learner came from one).
-$allaccess = null;
-foreach ($plans as $plan) {
-    if ($plan->type !== plan_manager::TYPE_ALLACCESS) {
-        continue;
+// The picker cards (local_lmssub/plan_picker): every plan of a kind in one card. The learner picks a plan, then
+// one of its durations. The first plan is chosen to start with; only the chosen plan's durations are sent.
+// With $popup, the plans are listed in a pop-up and nothing is chosen at first (unless there is only one): the
+// price and durations show once the learner picks a plan.
+// $chosen: a plan to start with (a bundle the learner is renewing).
+$picker = function(string $key, string $type, array $plans, bool $popup = false, ?int $chosen = null)
+        use ($DB, $OUTPUT, $priceitems, $planstatus, $types): ?array {
+    $plans = array_values(array_filter($plans, fn($plan) => $plan->type === $type));
+    if (!$plans) {
+        return null;
     }
-    $courseids = array_values($plan->courseids);
-    [$insql, $params] = $DB->get_in_or_equal(array_slice($courseids, 0, 33));
-    $records = array_values($DB->get_records_select('course', "id $insql", $params, 'sortorder', 'id, fullname'));
-    $courses = [];
-    foreach (array_slice($records, 0, 3) as $c) {
-        $image = \core_course\external\course_summary_exporter::get_course_image($c);
-        $courses[] = ['name' => format_string($c->fullname), 'image' => $image ?: $OUTPUT->get_generated_image_for_id($c->id)];
-    }
-    $extra = count($courseids) - 3;
-    $items = $priceitems($plan->prices);
-    $features = [get_string('opens_all_count', 'local_lmssub', count($courseids))];
-    if ((int) $plan->gracedays > 0) {
-        $features[] = get_string('feature_grace', 'local_lmssub', (int) $plan->gracedays);
-    }
-    if (count($items) > 1) {
-        $features[] = get_string('feature_durations', 'local_lmssub', count($items));
-    }
-    $status = $planstatus($plan);
-    $allaccess = $status + [
-        'id' => $plan->id,
-        'name' => format_string($plan->name),
-        'typelabel' => $types[$plan->type],
-        'features' => $features,
-        'hasdescription' => trim((string) $plan->description) !== '',
-        'description' => format_text($plan->description, FORMAT_PLAIN),
-        'courses' => $courses,
-        'hasmore' => $extra > 0,
-        'more' => array_map(fn($c) => format_string($c->fullname), array_slice($records, 3)),
-        'morelabel' => get_string('showmorecourses', 'local_lmssub', $extra),
-        'prices' => $items,
-        'buttonlabel' => get_string($status['owned'] ? 'renewplan' : 'subscribenow', 'local_lmssub'),
-        'buttonlabelaria' => get_string($status['owned'] ? 'renewplan_aria' : 'subscribenow_aria', 'local_lmssub',
-            format_string($plan->name)),
-    ];
-    break;
-}
-
-// Cards 2 and 3: the courses sold on their own, picked for a bundle (check boxes) or alone (radio buttons).
-$options = plan_manager::get_course_options();
-// Courses ticked in the bundle card: the course the learner came from, or the bundle they are renewing.
-$prechecked = $course && isset($options[$course->id]) ? [(int) $course->id] : [];
-if ($renewbundle) {
-    $renew = $DB->get_record('local_lmssub_plan', ['id' => $renewbundle], 'id, bundlekey');
-    if ($renew && $renew->bundlekey) {
-        $prechecked = array_map('intval', explode(',', $renew->bundlekey));
-    }
-}
-$singleselected = $course && isset($options[$course->id]) ? (int) $course->id : (int) array_key_first($options);
-$records = [];
-if ($options) {
-    [$insql, $params] = $DB->get_in_or_equal(array_keys($options));
-    $records = $DB->get_records_select('course', "id $insql", $params, '', 'id, fullname');
-}
-$bundlecourses = [];
-$singlecourses = [];
-$singleheadline = null;
-$bundledays = [];
-$bundlecurrency = 'INR';
-foreach ($options as $optioncourseid => $plan) {
-    $c = $records[$optioncourseid];
-    $image = \core_course\external\course_summary_exporter::get_course_image($c);
-    $image = $image ?: $OUTPUT->get_generated_image_for_id($c->id);
-    $bydays = plan_manager::prices_by_duration($plan->prices);
-    $cheapest = reset($bydays);
-    foreach ($bydays as $price) {
-        $cheapest = $price->amount < $cheapest->amount ? $price : $cheapest;
-    }
-    $from = get_string('fromprice', 'local_lmssub', plan_manager::format_amount((int) $cheapest->amount, $cheapest->currency));
-    $bundledays += array_fill_keys(array_keys($bydays), true);
-    $bundlecurrency = $cheapest->currency;
-
-    $bundlecourses[] = [
-        'courseid' => $optioncourseid,
-        'name' => format_string($c->fullname),
-        'image' => $image,
-        'from' => $from,
-        'checked' => in_array($optioncourseid, $prechecked, true),
-        'pricesjson' => json_encode(array_map(fn($p) => (int) $p->amount, $bydays)),
-    ];
-
-    $selected = $optioncourseid === $singleselected;
-    $items = $priceitems($plan->prices);
-    if ($selected) {
-        $singleheadline = $items[0];
-    } else {
-        // Only the chosen course's durations are sent with the form.
-        foreach ($items as &$item) {
-            $item['checked'] = false;
-            $item['disabled'] = true;
+    $chosenindex = null;
+    foreach ($plans as $i => $plan) {
+        if ($chosen && (int) $plan->id === $chosen) {
+            $chosenindex = $i;
         }
-        unset($item);
     }
-    $singlecourses[] = $planstatus($plan) + [
-        'courseid' => $optioncourseid,
-        'planid' => $plan->id,
-        'name' => format_string($c->fullname),
-        'image' => $image,
-        'from' => $from,
-        'selected' => $selected,
-        'prices' => $items,
+    if ($chosenindex === null && (!$popup || count($plans) === 1)) {
+        $chosenindex = 0;
+    }
+    $preselect = $chosenindex !== null;
+    $items = [];
+    $headline = null;
+    foreach ($plans as $i => $plan) {
+        $courseids = array_values($plan->courseids);
+        [$insql, $params] = $DB->get_in_or_equal(array_slice($courseids, 0, 50));
+        $records = array_values($DB->get_records_select('course', "id $insql", $params, 'sortorder', 'id, fullname'));
+        $image = \core_course\external\course_summary_exporter::get_course_image($records[0]);
+        $names = array_map(fn($c) => trim(format_string($c->fullname)), $records);
+        if ($type === plan_manager::TYPE_ALLACCESS) {
+            $sub = get_string('opens_all_count', 'local_lmssub', count($courseids));
+        } else if ($type === plan_manager::TYPE_COURSE && count($names) === 1 && $names[0] === trim(format_string($plan->name))) {
+            $sub = '';   // A single course plan named after its course: no need to repeat it.
+        } else {
+            $sub = implode(', ', $names);
+        }
+        $cheapest = null;
+        foreach ($plan->prices as $price) {
+            $cheapest = !$cheapest || $price->amount < $cheapest->amount ? $price : $cheapest;
+        }
+        $prices = $priceitems($plan->prices);
+        $selected = $i === $chosenindex;
+        if ($selected) {
+            $headline = $prices[0];
+        } else {
+            foreach ($prices as &$item) {
+                $item['checked'] = false;
+                $item['disabled'] = true;
+            }
+            unset($item);
+        }
+        $items[] = $planstatus($plan) + [
+            'value' => $plan->id,
+            'name' => format_string($plan->name),
+            'sub' => $sub,
+            'image' => $image ?: $OUTPUT->get_generated_image_for_id($records[0]->id),
+            'from' => get_string('fromprice', 'local_lmssub',
+                plan_manager::format_amount((int) $cheapest->amount, $cheapest->currency)),
+            'selected' => $selected,
+            'prices' => $prices,
+        ];
+    }
+    return [
+        'key' => $key,
+        'typelabel' => $types[$type],
+        'countbadge' => count($items) > 1 ? get_string('picker_count', 'local_lmssub', count($items)) : '',
+        'title' => get_string("picker_{$key}_title", 'local_lmssub'),
+        'intro' => get_string("picker_{$key}_intro", 'local_lmssub'),
+        'choose' => get_string("picker_{$key}_choose", 'local_lmssub'),
+        'headline' => $headline,
+        'popup' => $popup,
+        'haschosen' => $preselect,
+        'hasitems' => true,
+        'items' => $items,
     ];
+};
+// Every card works the same way: the plans in a pop-up, the price once one is chosen (Change / Remove).
+$allaccesspicker = $picker('allaccess', plan_manager::TYPE_ALLACCESS, $plans, true);
+
+// Bundles made by an admin. A bundle a learner built themselves (before "Build your own bundle" was removed) is not
+// listed, except when they renew it (?bundle=<plan id>, from my.php): then it is in the list, already chosen.
+$bundleplans = $plans;
+$renewing = null;
+if ($renewbundle) {
+    $own = plan_manager::get_purchasable_plans($course ? (int) $course->id : 0, true)[$renewbundle] ?? null;
+    if ($own && $own->type === plan_manager::TYPE_BUNDLE) {
+        $bundleplans[$own->id] = $own;
+        $renewing = (int) $own->id;
+    }
 }
-ksort($bundledays);
-$bundleenabled = isset(plan_manager::get_enabled_types()[plan_manager::TYPE_BUNDLE]) && count($options) >= 2;
-$discount = plan_manager::bundle_discount();
+$bundlepicker = $picker('bundles', plan_manager::TYPE_BUNDLE, $bundleplans, true, $renewing);
+$singlepicker = $picker('single', plan_manager::TYPE_COURSE, $plans, true);
 
 $context = [
     'intro' => get_string('plans_intro', 'local_lmssub'),
@@ -250,20 +231,10 @@ $context = [
     'courseid' => $course ? $course->id : 0,
     'hasactive' => (bool) $active,
     'active' => $active,
-    'hasplans' => $allaccess || $bundleenabled || $singlecourses,
-    'allaccess' => $allaccess,
-    'bundle' => $bundleenabled ? [
-        'url' => (new moodle_url('/local/lmssub/bundle.php'))->out(false),
-        'sesskey' => sesskey(),
-        'courses' => $bundlecourses,
-        'durations' => array_map(fn($days) => ['days' => $days, 'duration' => local_lmssub_duration_name($days)],
-            array_keys($bundledays)),
-        'hasdiscount' => $discount > 0,
-        'discount' => $discount,
-        // A formatted sample amount: the page shows bundle totals in exactly the format the server uses.
-        'moneysample' => plan_manager::format_amount(123456789, $bundlecurrency),
-    ] : null,
-    'single' => $singlecourses ? ['courses' => $singlecourses, 'headline' => $singleheadline] : null,
+    'hasplans' => $allaccesspicker || $bundlepicker || $singlepicker,
+    'allaccesspicker' => $allaccesspicker,
+    'bundlepicker' => $bundlepicker,
+    'singlepicker' => $singlepicker,
 ];
 
 echo $OUTPUT->header();

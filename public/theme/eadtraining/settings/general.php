@@ -39,6 +39,15 @@ $setting = new admin_setting_heading(
 );
 $page->add($setting);
 
+// Users may pick their own colour theme (user menu > Colour theme, mycolortheme.php).
+$setting = new admin_setting_configcheckbox(
+    "theme_eadtraining/usercolortheme",
+    get_string("usercolortheme", "theme_eadtraining"),
+    get_string("usercolortheme_desc", "theme_eadtraining"),
+    1
+);
+$page->add($setting);
+
 $url = "{$CFG->wwwroot}/theme/eadtraining/quickstart/#brandcolor";
 $setting = new admin_setting_heading(
     "theme_eadtraining_quickstart_brandcolor", "",

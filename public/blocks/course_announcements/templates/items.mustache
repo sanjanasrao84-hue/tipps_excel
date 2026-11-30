@@ -1,0 +1,59 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template block_course_announcements/items
+
+    A list of announcements (web service data of block_course_announcements_get_announcements). The
+    <time data-bca-relative> text becomes "2 hours ago" in JS; the full date stays in its title.
+
+    Example context (json):
+    {
+        "hasitems": true,
+        "announcements": [{
+            "title": "Welcome to the course",
+            "excerpt": "Hello everyone, the first live session is on Monday at 10:00.",
+            "url": "#",
+            "date": "30/11/26, 10:00",
+            "isodate": "2026-11-30T10:00:00+00:00",
+            "coursename": "Stress management",
+            "courseurl": "#",
+            "author": "Jane Teacher",
+            "pinned": true,
+            "isnew": true
+        }]
+    }
+}}
+{{#hasitems}}
+    <ul class="bca-list list-unstyled mb-0">
+        {{#announcements}}
+            <li class="bca-item{{#isnew}} bca-item--new{{/isnew}}">
+                <div class="bca-meta">
+                    <a class="bca-course badge" href="{{courseurl}}">{{coursename}}</a>
+                    <time datetime="{{isodate}}" title="{{date}}" data-bca-relative>{{date}}</time>
+                    {{#isnew}}<span class="bca-badge bca-badge--new">{{#str}} new, block_course_announcements {{/str}}</span>{{/isnew}}
+                    {{#pinned}}<span class="bca-badge">{{#str}} pinned, block_course_announcements {{/str}}</span>{{/pinned}}
+                </div>
+                <a class="bca-title" href="{{url}}">{{title}}</a>
+                {{#excerpt}}<p class="bca-excerpt">{{excerpt}}</p>{{/excerpt}}
+                <small class="bca-author">{{#str}} by, block_course_announcements, {{author}} {{/str}}</small>
+            </li>
+        {{/announcements}}
+    </ul>
+{{/hasitems}}
+{{^hasitems}}
+    <p class="bca-empty">{{#str}} noannouncements, block_course_announcements {{/str}}</p>
+{{/hasitems}}

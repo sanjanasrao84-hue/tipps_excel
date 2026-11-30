@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tipps Excel – Learn smarter, grow faster</title>
+<meta name="description" content="Online courses, live sessions and certificates on the Tipps Excel learning platform.">
+<meta name="color-scheme" content="light dark">
+<script>
+  /* Apply the saved or system theme before first paint (avoids a flash). */
+  (function () {
+    try {
+      var t = localStorage.getItem('te-theme');
+      if (!t) { t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+<style>
+/* =========================================================================
+   Design tokens
+   ========================================================================= */
+:root {
+  /* Brand */
+  --brand-700: #0f766e;
+  --brand-600: #0d9488;
+  --brand-500: #14b8a6;
+  --brand-100: #ccfbf1;
+  --brand-grad: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%);
+
+  /* Surfaces & text (light) */
+  --bg: #f4faf9;
+  --bg-accent-1: rgba(20, 184, 166, .18);
+  --bg-accent-2: rgba(15, 118, 110, .14);
+  --surface: #ffffff;
+  --glass-bg: rgba(255, 255, 255, .62);
+  --glass-bg-strong: rgba(255, 255, 255, .78);
+  --glass-border: rgba(15, 118, 110, .14);
+  --glass-blur: 18px;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-on-brand: #ffffff;
+  --link: #0f766e;
+  --divider: rgba(15, 23, 42, .1);
+
+  /* Form controls (new, for the login card) */
+  --input-bg: rgba(255, 255, 255, .85);
+  --input-border: #cbd5e1;
+  --input-border-hover: #94a3b8;
+  --input-icon: #64748b;
+  --danger: #b91c1c;
+  --danger-bg: rgba(220, 38, 38, .08);
+  --danger-border: rgba(220, 38, 38, .35);
+
+  /* Focus */
+  --focus-ring: 0 0 0 3px rgba(20, 184, 166, .45);
+
+  /* Radius */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, .06), 0 1px 3px rgba(15, 23, 42, .06);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, .08);
+  --shadow-lg: 0 20px 48px rgba(15, 118, 110, .16);
+  --shadow-brand: 0 10px 24px rgba(15, 118, 110, .28);
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+
+  /* Hero (full-bleed gradient). The dark stop is held for the top 35%,
+     where the white headline sits, so the text keeps AA contrast. */
+  --hero-grad: linear-gradient(160deg, #0f766e 0%, #0f766e 35%, #14b8a6 100%);
+  --hero-text: #ffffff;
+  --hero-text-muted: rgba(255, 255, 255, .9);
+  --hero-chip-bg: rgba(255, 255, 255, .14);
+  --hero-chip-border: rgba(255, 255, 255, .32);
+  --hero-strip-bg: rgba(4, 47, 46, .42);
+  --hero-card-bg: rgba(255, 255, 255, .9);
+  --hero-card-shadow: 0 30px 70px rgba(4, 47, 46, .35), 0 2px 6px rgba(4, 47, 46, .12);
+  --hero-focus-ring: 0 0 0 3px rgba(255, 255, 255, .9);
+
+  --container: 1200px;
+  --nav-h: 68px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+[data-theme="dark"] {
+  --bg: #061513;
+  --bg-accent-1: rgba(20, 184, 166, .16);
+  --bg-accent-2: rgba(13, 148, 136, .12);
+  --surface: #0b1f1d;
+  --glass-bg: rgba(13, 34, 32, .58);
+  --glass-bg-strong: rgba(13, 34, 32, .78);
+  --glass-border: rgba(94, 234, 212, .14);
+  --text: #e6f4f1;
+  --text-muted: #9fb7b3;
+  --link: #5eead4;
+  --divider: rgba(230, 244, 241, .12);
+
+  --input-bg: rgba(6, 21, 19, .6);
+  --input-border: #2b4744;
+  --input-border-hover: #3f6460;
+  --input-icon: #8fb0ab;
+  --danger: #fca5a5;
+  --danger-bg: rgba(248, 113, 113, .1);
+  --danger-border: rgba(248, 113, 113, .4);
+
+  --focus-ring: 0 0 0 3px rgba(94, 234, 212, .45);
+  --hero-grad: linear-gradient(160deg, #073b37 0%, #0a4f49 35%, #0f766e 100%);
+  --hero-card-bg: rgba(8, 26, 24, .8);
+  --hero-card-shadow: 0 30px 70px rgba(0, 0, 0, .5);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, .35);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, .45);
+}
+
+/* =========================================================================
+   Base
+   ========================================================================= */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + var(--space-4)); }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+body {
+  margin: 0;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text);
+  background:
+    radial-gradient(900px 600px at 85% -10%, var(--bg-accent-1), transparent 60%),
+    radial-gradient(700px 500px at -10% 30%, var(--bg-accent-2), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+img, svg { display: block; max-width: 100%; }
+a { color: var(--link); text-underline-offset: 3px; }
+h1, h2, h3 { line-height: 1.2; margin: 0 0 var(--space-3); letter-spacing: -.02em; }
+p { margin: 0 0 var(--space-4); }
+:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius-sm); }
+
+.container { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--space-5); }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.skip-link {
+  position: absolute; left: var(--space-4); top: -60px; z-index: 100;
+  background: var(--surface); color: var(--text); padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm); box-shadow: var(--shadow-md);
+}
+.skip-link:focus { top: var(--space-3); }
+
+.glass {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-md);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: 44px; padding: 0 var(--space-5);
+  font: inherit; font-weight: 600; font-size: 15px; text-decoration: none; white-space: nowrap;
+  border-radius: var(--radius-pill); border: 1px solid transparent; cursor: pointer;
+  transition: transform .2s var(--ease), box-shadow .2s var(--ease), background-color .2s, border-color .2s;
+}
+.btn:focus-visible { border-radius: var(--radius-pill); }
+.btn-primary { background: var(--brand-grad); color: var(--text-on-brand); box-shadow: var(--shadow-brand); }
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 14px 30px rgba(15, 118, 110, .34); }
+.btn-ghost { background: var(--glass-bg); color: var(--text); border-color: var(--glass-border); }
+.btn-ghost:hover { border-color: var(--brand-500); }
+.btn-light { background: #fff; color: var(--brand-700); }
+.btn-light:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.btn-outline-light { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .6); }
+.btn-outline-light:hover { background: rgba(255, 255, 255, .12); }
+.icon-btn {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border-radius: var(--radius-pill); border: 1px solid var(--glass-border);
+  background: var(--glass-bg); color: var(--text); cursor: pointer;
+}
+.icon-btn:focus-visible { border-radius: var(--radius-pill); }
+
+/* =========================================================================
+   Navbar
+   ========================================================================= */
+.nav {
+  position: sticky; top: 0; z-index: 50; height: var(--nav-h);
+  background: var(--glass-bg-strong); /* more opaque: the nav now sits over the teal hero */
+  border-width: 0 0 1px; border-radius: 0; box-shadow: none;
+}
+
+/* Course search in the navbar */
+.nav-search { display: flex; align-items: center; flex: 0 1 300px; min-width: 180px; margin-left: auto; }
+.nav-search-field { position: relative; flex: 1; min-width: 0; }
+.nav-search-field .input-icon {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  color: var(--input-icon); pointer-events: none;
+}
+.nav-search input {
+  width: 100%; min-height: 42px; padding: 0 var(--space-4) 0 40px;
+  font: inherit; font-size: 15px; color: var(--text);
+  background: var(--input-bg); border: 1px solid var(--input-border); border-radius: var(--radius-pill);
+  transition: border-color .2s, box-shadow .2s;
+}
+.nav-search input::placeholder { color: var(--text-muted); }
+.nav-search input:hover { border-color: var(--input-border-hover); }
+.nav-search input:focus { outline: none; border-color: var(--brand-500); box-shadow: var(--focus-ring); }
+.search-toggle { display: none; }
+.search-toggle[aria-expanded="true"] { border-color: var(--brand-500); color: var(--link); }
+
+@media (max-width: 1100px) {
+  /* Collapse the search into an icon; it expands into a full-width row under the nav. */
+  .search-toggle { display: inline-grid; }
+  .nav-actions { margin-left: auto; }
+  .nav-search {
+    display: none; position: absolute; top: var(--nav-h); left: 0; right: 0;
+    margin: 0; min-width: 0; padding: var(--space-3) var(--space-5);
+    background: var(--glass-bg-strong);
+    -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
+    border-bottom: 1px solid var(--glass-border); box-shadow: var(--shadow-md);
+  }
+  .nav-search.open { display: flex; }
+  .nav-search input { min-height: 46px; font-size: 16px; } /* 16px avoids iOS zoom */
+}
+.nav .container { height: 100%; display: flex; align-items: center; gap: var(--space-5); }
+.brand { display: flex; align-items: center; gap: var(--space-2); font-weight: 800; font-size: 18px; color: var(--text); text-decoration: none; }
+.brand-mark { width: 34px; height: 34px; border-radius: 10px; background: var(--brand-grad); display: grid; place-items: center; color: #fff; box-shadow: var(--shadow-brand); }
+.nav-links { display: flex; gap: var(--space-5); margin: 0 0 0 var(--space-3); padding: 0; list-style: none; }
+.nav-links a { color: var(--text-muted); text-decoration: none; font-weight: 500; font-size: 15px; }
+.nav-links a:hover { color: var(--text); }
+.nav-actions { display: flex; align-items: center; gap: var(--space-2); }
+.menu-toggle { display: none; }
+.theme-toggle .i-sun { display: none; }
+[data-theme="dark"] .theme-toggle .i-sun { display: block; }
+[data-theme="dark"] .theme-toggle .i-moon { display: none; }
+
+@media (max-width: 900px) {
+  .nav-links {
+    position: absolute; top: var(--nav-h); left: 0; right: 0; margin: 0;
+    flex-direction: column; gap: 0; padding: var(--space-2) var(--space-5) var(--space-4);
+    background: var(--glass-bg-strong);
+    -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
+    border-bottom: 1px solid var(--glass-border);
+    display: none;
+  }
+  .nav-links.open { display: flex; }
+  .nav-links a { display: block; padding: var(--space-3) 0; }
+  .nav-actions { margin-left: auto; }
+  .menu-toggle { display: inline-grid; }
+  .nav-signup { display: none; }
+}
+@media (max-width: 400px) {
+  .nav .container { gap: var(--space-2); padding-inline: var(--space-4); }
+  .brand-name { display: none; }
+  .nav-actions .btn { padding: 0 var(--space-4); }
+}
+
+/* =========================================================================
+   Hero (full-bleed gradient: centered headline, login card centered below)
+   ========================================================================= */
+.hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  background: var(--hero-grad); color: var(--hero-text);
+  padding: var(--space-8) 0;
+}
+.hero-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.hero-bg span { position: absolute; border-radius: 50%; filter: blur(70px); }
+/* Dark circle at the top adds depth behind the headline; the light ones sit at the sides and bottom. */
+.blob-1 { width: min(560px, 80vw); aspect-ratio: 1; left: -12%; top: -22%; background: rgba(4, 47, 46, .45); }
+.blob-2 { width: min(480px, 70vw); aspect-ratio: 1; right: -10%; top: 38%; background: rgba(153, 246, 228, .28); }
+.blob-3 { width: min(420px, 70vw); aspect-ratio: 1; left: 8%; bottom: -14%; background: rgba(94, 234, 212, .3); }
+.blob-4 { width: min(300px, 50vw); aspect-ratio: 1; right: 18%; top: -10%; background: rgba(255, 255, 255, .1); }
+
+.hero-inner { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.hero-copy { max-width: 780px; margin-bottom: var(--space-6); }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  padding: 6px var(--space-3); border-radius: var(--radius-pill);
+  background: var(--hero-chip-bg); border: 1px solid var(--hero-chip-border);
+  font-size: 13px; font-weight: 600; color: var(--hero-text); margin-bottom: var(--space-4);
+}
+.eyebrow-dot { width: 8px; height: 8px; border-radius: 50%; background: #99f6e4; box-shadow: 0 0 0 4px rgba(153, 246, 228, .25); }
+.hero h1 { font-size: clamp(34px, 5vw, 62px); font-weight: 800; color: var(--hero-text); }
+.grad-text { background: var(--brand-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+[data-theme="dark"] .grad-text { background: linear-gradient(135deg, #2dd4bf, #99f6e4); -webkit-background-clip: text; background-clip: text; }
+.hero .grad-text, [data-theme="dark"] .hero .grad-text { background: none; color: #ccfbf1; }
+.hero-sub { font-size: clamp(16px, 1.5vw, 20px); color: var(--hero-text-muted); max-width: 620px; margin: 0 auto; }
+
+/* Links and buttons directly on the gradient get a white focus ring. */
+.hero-copy :focus-visible, .hero-strip :focus-visible { box-shadow: var(--hero-focus-ring); }
+
+/* Tags + stats under the card, on a dark glass strip so white text stays readable on the light end of the gradient. */
+.hero-strip {
+  margin-top: var(--space-6); padding: var(--space-4) var(--space-5);
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-4);
+  border-radius: var(--radius-lg); background: var(--hero-strip-bg);
+  border: 1px solid rgba(255, 255, 255, .14);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  max-width: 100%;
+}
+.hero-tags { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-2); font-size: 14px; color: var(--hero-text-muted); }
+.hero-tags a { padding: 4px var(--space-3); border-radius: var(--radius-pill); border: 1px solid var(--hero-chip-border); background: var(--hero-chip-bg); text-decoration: none; color: var(--hero-text); }
+.hero-tags a:hover { background: rgba(255, 255, 255, .24); }
+.hero-tags a:focus-visible { border-radius: var(--radius-pill); }
+.hero-trust { display: flex; justify-content: center; gap: var(--space-6); flex-wrap: wrap; }
+.hero-trust strong { display: block; font-size: 22px; font-weight: 800; color: var(--hero-text); }
+.hero-trust span { font-size: 14px; color: var(--hero-text-muted); }
+
+/* ---------- Login card ---------- */
+.login-card {
+  position: relative;
+  width: 100%; max-width: 460px;
+  padding: var(--space-6);
+  border-radius: var(--radius-xl);
+  background: var(--hero-card-bg);
+  border-color: rgba(255, 255, 255, .5);
+  box-shadow: var(--hero-card-shadow);
+  text-align: left;
+  transition: transform .3s var(--ease), box-shadow .3s var(--ease), border-color .3s;
+}
+[data-theme="dark"] .login-card { border-color: var(--glass-border); }
+.login-card:hover { border-color: rgba(20, 184, 166, .45); }
+.login-card:focus-within { border-color: var(--brand-500); }
+.login-card.is-highlighted { animation: card-pulse 1.2s var(--ease); }
+@keyframes card-pulse {
+  0% { box-shadow: var(--shadow-lg), 0 0 0 0 rgba(20, 184, 166, .5); }
+  100% { box-shadow: var(--shadow-lg), 0 0 0 18px rgba(20, 184, 166, 0); }
+}
+.login-head { margin-bottom: var(--space-5); }
+.login-head h2 { font-size: 26px; font-weight: 800; margin-bottom: var(--space-1); }
+.login-head p { color: var(--text-muted); margin: 0; font-size: 15px; }
+
+.alert {
+  display: flex; gap: var(--space-2); align-items: flex-start;
+  padding: var(--space-3) var(--space-4); margin-bottom: var(--space-4);
+  border-radius: var(--radius-md); font-size: 14px; font-weight: 500;
+  color: var(--danger); background: var(--danger-bg); border: 1px solid var(--danger-border);
+}
+.alert svg { flex: none; margin-top: 2px; }
+.alert[hidden] { display: none; }
+
+.field { margin-bottom: var(--space-4); }
+.field label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.input-wrap { position: relative; }
+.input-wrap > .input-icon {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  color: var(--input-icon); pointer-events: none;
+}
+.input {
+  width: 100%; min-height: 48px; padding: 0 var(--space-4) 0 44px;
+  font: inherit; font-size: 16px; /* 16px prevents iOS zoom on focus */
+  color: var(--text); background: var(--input-bg);
+  border: 1px solid var(--input-border); border-radius: var(--radius-md);
+  transition: border-color .2s, box-shadow .2s, background-color .2s;
+}
+.input::placeholder { color: var(--text-muted); opacity: .8; }
+.input:hover { border-color: var(--input-border-hover); }
+.input:focus { outline: none; border-color: var(--brand-500); box-shadow: var(--focus-ring); }
+.input[aria-invalid="true"] { border-color: var(--danger); }
+.input[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px var(--danger-bg); }
+.input.has-toggle { padding-right: 52px; }
+.pw-toggle {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  width: 44px; height: 40px; display: grid; place-items: center;
+  border: 0; background: transparent; color: var(--input-icon); cursor: pointer; border-radius: var(--radius-sm);
+}
+.pw-toggle:hover { color: var(--text); }
+.pw-toggle .i-eye-off { display: none; }
+.pw-toggle[aria-pressed="true"] .i-eye { display: none; }
+.pw-toggle[aria-pressed="true"] .i-eye-off { display: block; }
+/* Kept rendered (not display:none) so screen readers announce the aria-live text. */
+.field-error { display: block; font-size: 13px; color: var(--danger); font-weight: 500; }
+.field-error:not(:empty) { margin-top: 6px; }
+
+.login-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; margin: var(--space-1) 0 var(--space-5); font-size: 14px; }
+.check { display: inline-flex; align-items: center; gap: var(--space-2); cursor: pointer; color: var(--text-muted); }
+.check input { width: 18px; height: 18px; margin: 0; accent-color: var(--brand-600); cursor: pointer; }
+.check input:focus-visible { box-shadow: var(--focus-ring); border-radius: 4px; }
+.login-row a { font-weight: 600; }
+
+.btn-block { width: 100%; border-radius: var(--radius-md); min-height: 50px; font-size: 16px; }
+.btn-block:focus-visible { border-radius: var(--radius-md); }
+.btn[aria-busy="true"] { cursor: progress; opacity: .9; transform: none; }
+.spinner {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, .45); border-top-color: #fff;
+  animation: spin .8s linear infinite; display: none;
+}
+.btn[aria-busy="true"] .spinner { display: inline-block; }
+.btn[aria-busy="true"] .btn-arrow { display: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.divider { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-5) 0; color: var(--text-muted); font-size: 13px; }
+.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--divider); }
+.btn-secondary-block {
+  width: 100%; border-radius: var(--radius-md); min-height: 48px;
+  background: transparent; color: var(--text); border: 1px solid var(--input-border);
+}
+.btn-secondary-block:hover { border-color: var(--brand-500); color: var(--link); }
+.btn-secondary-block:focus-visible { border-radius: var(--radius-md); }
+.cookie-note { display: flex; align-items: center; justify-content: center; gap: 6px; margin: var(--space-4) 0 0; font-size: 12.5px; color: var(--text-muted); text-align: center; }
+
+@media (max-width: 900px) {
+  .hero { padding: var(--space-7) 0; }
+}
+@media (max-width: 480px) {
+  .container { padding-inline: var(--space-4); }
+  .hero { padding: var(--space-6) 0 var(--space-7); }
+  .hero-copy { margin-bottom: var(--space-5); }
+  .login-card { padding: var(--space-5); border-radius: var(--radius-lg); }
+  .hero-strip { padding: var(--space-4); width: 100%; }
+  .hero-trust { gap: var(--space-5); }
+  .hero-trust strong { font-size: 20px; }
+}
+
+/* =========================================================================
+   Sections
+   ========================================================================= */
+.section { padding: var(--space-8) 0; }
+.section-head { text-align: center; max-width: 640px; margin: 0 auto var(--space-7); }
+.section-head h2 { font-size: clamp(28px, 3vw, 40px); font-weight: 800; }
+.section-head p { color: var(--text-muted); font-size: 17px; margin: 0; }
+.kicker { display: block; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--link); margin-bottom: var(--space-2); }
+
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-5); }
+@media (max-width: 1024px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .grid-3, .grid-4 { grid-template-columns: minmax(0, 1fr); } .section { padding: var(--space-7) 0; } }
+
+.card { border-radius: var(--radius-lg); padding: var(--space-6); transition: transform .25s var(--ease), box-shadow .25s var(--ease); }
+.card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.card h3 { font-size: 19px; }
+.card p { color: var(--text-muted); margin: 0; font-size: 15px; }
+.feature-icon { width: 48px; height: 48px; border-radius: var(--radius-md); display: grid; place-items: center; margin-bottom: var(--space-4); background: var(--brand-grad); color: #fff; box-shadow: var(--shadow-brand); }
+
+/* Courses */
+.course { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.course-cover { height: 140px; position: relative; display: grid; place-items: center; color: rgba(255, 255, 255, .9); }
+.cover-1 { background: linear-gradient(135deg, #0f766e, #14b8a6); }
+.cover-2 { background: linear-gradient(135deg, #115e59, #2dd4bf); }
+.cover-3 { background: linear-gradient(135deg, #134e4a, #0d9488); }
+.cover-4 { background: linear-gradient(135deg, #0f766e, #5eead4); }
+.course-badge { position: absolute; top: var(--space-3); left: var(--space-3); padding: 3px 10px; border-radius: var(--radius-pill); background: rgba(255, 255, 255, .9); color: var(--brand-700); font-size: 12px; font-weight: 700; }
+.course-body { padding: var(--space-5); display: flex; flex-direction: column; flex: 1; }
+.course-body h3 { font-size: 17px; }
+.course-meta { display: flex; gap: var(--space-4); margin-top: auto; padding-top: var(--space-4); font-size: 13px; color: var(--text-muted); }
+.course-meta span { display: inline-flex; align-items: center; gap: 4px; }
+
+/* Steps */
+.step-num { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: var(--link); background: var(--glass-bg-strong); border: 1px solid var(--glass-border); margin-bottom: var(--space-4); }
+
+/* Testimonials */
+.quote p { color: var(--text); font-size: 16px; margin-bottom: var(--space-5); }
+.person { display: flex; align-items: center; gap: var(--space-3); }
+.avatar { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--brand-grad); color: #fff; font-weight: 700; font-size: 15px; }
+.person strong { display: block; font-size: 15px; }
+.person span { font-size: 13px; color: var(--text-muted); }
+
+/* Final CTA banner */
+.cta {
+  position: relative; overflow: hidden;
+  border-radius: var(--radius-xl); padding: var(--space-7);
+  background: var(--brand-grad); color: #fff; box-shadow: var(--shadow-lg);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-6); align-items: center;
+}
+.cta::after { content: ""; position: absolute; right: -80px; top: -80px; width: 280px; height: 280px; border-radius: 50%; background: rgba(255, 255, 255, .12); pointer-events: none; }
+.cta h2 { font-size: clamp(26px, 3vw, 36px); font-weight: 800; }
+.cta p { margin: 0; opacity: .92; font-size: 17px; }
+.cta-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); position: relative; z-index: 1; }
+.cta .btn:focus-visible { box-shadow: 0 0 0 3px rgba(255, 255, 255, .8); }
+@media (max-width: 900px) { .cta { grid-template-columns: minmax(0, 1fr); padding: var(--space-6); } }
+@media (max-width: 480px) { .cta { padding: var(--space-5); } .cta-actions .btn { flex: 1 1 100%; } }
+
+/* Footer */
+.footer { padding: var(--space-7) 0 var(--space-6); border-top: 1px solid var(--divider); margin-top: var(--space-8); color: var(--text-muted); font-size: 14px; }
+.footer-grid { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: var(--space-6); }
+.footer h4 { color: var(--text); font-size: 14px; margin: 0 0 var(--space-3); }
+.footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.footer a { color: var(--text-muted); text-decoration: none; }
+.footer a:hover { color: var(--text); }
+.footer-bottom { margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--divider); display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); }
+@media (max-width: 768px) { .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .footer-about { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+
+<!-- Inline SVG sprite (no external assets) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-user" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1Zm2 0V7a4 4 0 1 1 8 0v4"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.6 5.1A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6A17.4 17.4 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 8v5m0 3h.01M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m21 21-4.3-4.3M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z"/></symbol>
+    <symbol id="i-cookie" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5Z"/><path stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M8.5 9.5h.01M15.5 15.5h.01M10 16h.01"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14ZM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- ================================================================ NAVBAR -->
+<header class="nav glass">
+  <div class="container">
+    <a class="brand" href="./" aria-label="Tipps Excel home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m2 9 10-5 10 5-10 5L2 9Zm4 2v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+      </span>
+      <span class="brand-name">Tipps Excel</span>
+    </a>
+
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#courses">Courses</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#stories">Stories</a></li>
+    </ul>
+
+    <!-- Course search (moved here from the hero). Inline on wide screens,
+         collapses into the search icon below 1100px. Enter submits. -->
+    <form class="nav-search" id="nav-search" action="course/search.php" method="get" role="search">
+      <div class="nav-search-field">
+        <svg class="input-icon" width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
+        <label for="course-search" class="sr-only">Search courses</label>
+        <input id="course-search" type="search" name="search" placeholder="Search courses" autocomplete="off">
+      </div>
+      <button type="submit" class="sr-only">Search</button>
+    </form>
+
+    <div class="nav-actions">
+      <button class="icon-btn search-toggle" type="button" aria-controls="nav-search" aria-expanded="false" aria-label="Search courses">
+        <svg width="20" height="20" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button class="icon-btn theme-toggle" type="button" id="theme-toggle" aria-label="Switch to dark mode">
+        <svg class="i-moon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="i-sun" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <!-- Scrolls to the hero login card and focuses the username field.
+           href keeps it working without JS (falls back to Moodle's login page). -->
+      <a class="btn btn-ghost js-open-login" href="login/index.php">Log in</a>
+      <a class="btn btn-primary nav-signup" href="login/signup.php">Get started</a>
+      <button class="icon-btn menu-toggle" type="button" aria-controls="nav-links" aria-expanded="false" aria-label="Open menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ================================================================ HERO -->
+<section class="hero" aria-labelledby="hero-title">
+  <!-- Decorative blurred circles -->
+  <div class="hero-bg" aria-hidden="true">
+    <span class="blob-1"></span><span class="blob-2"></span><span class="blob-3"></span><span class="blob-4"></span>
+  </div>
+
+  <div class="container hero-inner">
+
+    <!-- Top: centered headline and subtitle -->
+    <div class="hero-copy">
+      <span class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>New courses every month</span>
+      <h1 id="hero-title">Learn smarter. <span class="grad-text">Grow faster.</span></h1>
+      <p class="hero-sub">Expert-led courses, live sessions and certificates in one learning space. Learn at your own pace, from any device.</p>
+    </div>
+
+    <!-- Below: centered login card -->
+    <div class="login-card glass" id="login" aria-labelledby="login-title">
+      <div class="login-head">
+        <h2 id="login-title">Welcome back</h2>
+        <p>Log in to continue your learning.</p>
+      </div>
+
+      <!--
+        MOODLE: server-side error. When rendering through Moodle, output the error here
+        and remove the `hidden` attribute, e.g. in a mustache template:
+          <div class="alert" id="login-error" role="alert" {{^error}}hidden{{/error}}> ... {{error}} ... </div>
+      -->
+      <div class="alert" id="login-error" role="alert" aria-live="assertive" hidden>
+        <svg width="18" height="18" aria-hidden="true"><use href="#i-alert"/></svg>
+        <span id="login-error-text">Invalid login, please try again.</span>
+      </div>
+
+      <form id="login-form" class="login-form" action="login/index.php" method="post" novalidate>
+        <!-- MOODLE: required hidden fields. -->
+        <input type="hidden" name="anchor" value="">
+        <!-- MOODLE: insert the login token here. Mustache: {{logintoken}}
+             PHP: <?php echo s(\core\session\manager::get_login_token()); ?> -->
+        <input type="hidden" name="logintoken" value="{{logintoken}}">
+
+        <div class="field">
+          <label for="username">Username or email</label>
+          <div class="input-wrap">
+            <svg class="input-icon" width="18" height="18" aria-hidden="true"><use href="#i-user"/></svg>
+            <!-- MOODLE: prefill a remembered username with value="{{username}}" -->
+            <input class="input" id="username" name="username" type="text"
+                   autocomplete="username" autocapitalize="none" spellcheck="false"
+                   placeholder="you@example.com" required
+                   aria-describedby="username-error">
+          </div>
+          <span class="field-error" id="username-error" aria-live="polite"></span>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <svg class="input-icon" width="18" height="18" aria-hidden="true"><use href="#i-lock"/></svg>
+            <input class="input has-toggle" id="password" name="password" type="password"
+                   autocomplete="current-password" placeholder="Your password" required
+                   aria-describedby="password-error">
+            <button class="pw-toggle" type="button" id="pw-toggle" aria-controls="password" aria-pressed="false" aria-label="Show password">
+              <svg class="i-eye" width="20" height="20" aria-hidden="true"><use href="#i-eye"/></svg>
+              <svg class="i-eye-off" width="20" height="20" aria-hidden="true"><use href="#i-eye-off"/></svg>
+            </button>
+          </div>
+          <span class="field-error" id="password-error" aria-live="polite"></span>
+        </div>
+
+        <div class="login-row">
+          <label class="check" for="rememberusername">
+            <input type="checkbox" id="rememberusername" name="rememberusername" value="1">
+            Remember me
+          </label>
+          <a href="login/forgot_password.php">Forgot password?</a>
+        </div>
+
+        <button class="btn btn-primary btn-block" type="submit" id="login-submit">
+          <span class="spinner" aria-hidden="true"></span>
+          <span class="btn-label">Log in</span>
+          <svg class="btn-arrow" width="18" height="18" aria-hidden="true"><use href="#i-arrow"/></svg>
+        </button>
+      </form>
+
+      <div class="divider">New here?</div>
+      <a class="btn btn-secondary-block" href="login/signup.php">Create new account</a>
+
+      <p class="cookie-note">
+        <svg width="14" height="14" aria-hidden="true"><use href="#i-cookie"/></svg>
+        Cookies must be enabled in your browser.
+      </p>
+    </div>
+
+    <!-- Popular searches + stats (kept from the old hero) -->
+    <div class="hero-strip">
+      <div class="hero-tags">
+        <span>Popular:</span>
+        <a href="course/search.php?search=excel">Excel</a>
+        <a href="course/search.php?search=wellbeing">Wellbeing</a>
+        <a href="course/search.php?search=leadership">Leadership</a>
+      </div>
+      <div class="hero-trust">
+        <div><strong>12k+</strong><span>Active learners</span></div>
+        <div><strong>180+</strong><span>Courses</span></div>
+        <div><strong>4.8/5</strong><span>Average rating</span></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================================================================ FEATURES -->
+<section class="section" id="features" aria-labelledby="features-title">
+  <div class="container">
+    <div class="section-head">
+      <span class="kicker">Why learners choose us</span>
+      <h2 id="features-title">Everything you need to keep learning</h2>
+      <p>A calm, focused space built for real progress, not just watching videos.</p>
+    </div>
+    <div class="grid-3">
+      <article class="card glass">
+        <div class="feature-icon" aria-hidden="true"><svg width="24" height="24"><use href="#i-book"/></svg></div>
+        <h3>Structured courses</h3>
+        <p>Clear modules, quizzes and progress tracking so you always know what comes next.</p>
+      </article>
+      <article class="card glass">
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m15 10 5-3v10l-5-3M3 7h12v10H3z"/></svg>
+        </div>
+        <h3>Live sessions</h3>
+        <p>Join scheduled live classes with instructors and add them straight to your calendar.</p>
+      </article>
+      <article class="card glass">
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12Zm-3.5-1.1L7 22l5-3 5 3-1.5-8.1"/></svg>
+        </div>
+        <h3>Certificates</h3>
+        <p>Earn a verifiable certificate when you complete a course and share it anywhere.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ COURSES -->
+<section class="section" id="courses" aria-labelledby="courses-title">
+  <div class="container">
+    <div class="section-head">
+      <span class="kicker">Popular right now</span>
+      <h2 id="courses-title">Start with a learner favourite</h2>
+      <p>Hand-picked courses with the highest ratings this month.</p>
+    </div>
+    <div class="grid-4">
+      <article class="card glass course">
+        <div class="course-cover cover-1"><span class="course-badge">Bestseller</span><svg width="44" height="44" aria-hidden="true"><use href="#i-book"/></svg></div>
+        <div class="course-body"><h3>Excel for Everyday Work</h3><p>Formulas, tables and charts you will use daily.</p>
+          <div class="course-meta"><span><svg width="14" height="14" aria-hidden="true"><use href="#i-clock"/></svg>6 h</span><span>Beginner</span></div></div>
+      </article>
+      <article class="card glass course">
+        <div class="course-cover cover-2"><span class="course-badge">New</span><svg width="44" height="44" aria-hidden="true"><use href="#i-book"/></svg></div>
+        <div class="course-body"><h3>Stress &amp; Resilience</h3><p>Practical tools for a healthier working life.</p>
+          <div class="course-meta"><span><svg width="14" height="14" aria-hidden="true"><use href="#i-clock"/></svg>4 h</span><span>All levels</span></div></div>
+      </article>
+      <article class="card glass course">
+        <div class="course-cover cover-3"><svg width="44" height="44" aria-hidden="true"><use href="#i-book"/></svg></div>
+        <div class="course-body"><h3>Leading Small Teams</h3><p>Feedback, delegation and running great meetings.</p>
+          <div class="course-meta"><span><svg width="14" height="14" aria-hidden="true"><use href="#i-clock"/></svg>8 h</span><span>Intermediate</span></div></div>
+      </article>
+      <article class="card glass course">
+        <div class="course-cover cover-4"><svg width="44" height="44" aria-hidden="true"><use href="#i-book"/></svg></div>
+        <div class="course-body"><h3>Data Basics</h3><p>Read, clean and present data with confidence.</p>
+          <div class="course-meta"><span><svg width="14" height="14" aria-hidden="true"><use href="#i-clock"/></svg>5 h</span><span>Beginner</span></div></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ HOW IT WORKS -->
+<section class="section" id="how" aria-labelledby="how-title">
+  <div class="container">
+    <div class="section-head">
+      <span class="kicker">How it works</span>
+      <h2 id="how-title">From sign-up to certificate in three steps</h2>
+    </div>
+    <div class="grid-3">
+      <article class="card glass"><div class="step-num">1</div><h3>Create your account</h3><p>Sign up in a minute and set your learning goals.</p></article>
+      <article class="card glass"><div class="step-num">2</div><h3>Pick a course</h3><p>Enrol in self-paced courses or book a live session.</p></article>
+      <article class="card glass"><div class="step-num">3</div><h3>Learn and earn</h3><p>Track your progress on the Dashboard and collect certificates.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ TESTIMONIALS -->
+<section class="section" id="stories" aria-labelledby="stories-title">
+  <div class="container">
+    <div class="section-head">
+      <span class="kicker">Learner stories</span>
+      <h2 id="stories-title">Loved by learners and teams</h2>
+    </div>
+    <div class="grid-3">
+      <figure class="card glass quote" style="margin:0">
+        <blockquote style="margin:0"><p>“The short modules fit around my shifts. I finished two courses in a month.”</p></blockquote>
+        <figcaption class="person"><span class="avatar" aria-hidden="true">AR</span><div><strong>Anita R.</strong><span>Nurse</span></div></figcaption>
+      </figure>
+      <figure class="card glass quote" style="margin:0">
+        <blockquote style="margin:0"><p>“Live sessions plus calendar reminders kept my whole team on track.”</p></blockquote>
+        <figcaption class="person"><span class="avatar" aria-hidden="true">MK</span><div><strong>Manoj K.</strong><span>Team lead</span></div></figcaption>
+      </figure>
+      <figure class="card glass quote" style="margin:0">
+        <blockquote style="margin:0"><p>“Clean, calm and easy to use, even on my phone.”</p></blockquote>
+        <figcaption class="person"><span class="avatar" aria-hidden="true">SL</span><div><strong>Sara L.</strong><span>Student</span></div></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ FINAL CTA -->
+<section class="section" aria-labelledby="cta-title">
+  <div class="container">
+    <div class="cta">
+      <div>
+        <h2 id="cta-title">Ready to pick up where you left off?</h2>
+        <p>Log in to your Dashboard, or create a free account in under a minute.</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn btn-light js-open-login" href="login/index.php">
+          Log in
+          <svg width="18" height="18" aria-hidden="true"><use href="#i-arrow"/></svg>
+        </a>
+        <a class="btn btn-outline-light" href="login/signup.php">Create new account</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ================================================================ FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-about">
+        <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m2 9 10-5 10 5-10 5L2 9Zm4 2v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg></span>Tipps Excel</a>
+        <p style="margin-top:var(--space-3);max-width:320px">Online learning for people and teams who want to keep growing.</p>
+      </div>
+      <div><h4>Learn</h4><ul><li><a href="course/index.php">All courses</a></li><li><a href="#features">Features</a></li><li><a href="#how">How it works</a></li></ul></div>
+      <div><h4>Account</h4><ul><li><a class="js-open-login" href="login/index.php">Log in</a></li><li><a href="login/signup.php">Sign up</a></li><li><a href="login/forgot_password.php">Forgot password</a></li></ul></div>
+      <div><h4>Help</h4><ul><li><a href="user/contactsitesupport.php">Contact support</a></li><li><a href="admin/tool/dataprivacy/summary.php">Privacy</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© <span id="year">2026</span> Tipps Excel</span><span>Made for learners everywhere</span></div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* DEMO ONLY: true = no request is sent, a fake loading state and error are shown.
+     Set to false (or delete this block's demo branch) once the page is served by Moodle. */
+  var DEMO_MODE = true;
+
+  var root = document.documentElement;
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  /* ---------- Theme toggle ---------- */
+  var themeBtn = document.getElementById('theme-toggle');
+  function syncThemeLabel() {
+    var dark = root.getAttribute('data-theme') === 'dark';
+    themeBtn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+  }
+  themeBtn.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('te-theme', next); } catch (e) {}
+    syncThemeLabel();
+  });
+  syncThemeLabel();
+
+  /* ---------- Mobile menu ---------- */
+  var menuBtn = document.querySelector('.menu-toggle');
+  var navLinks = document.getElementById('nav-links');
+  function closeMenu() {
+    navLinks.classList.remove('open');
+    menuBtn.setAttribute('aria-expanded', 'false');
+    menuBtn.setAttribute('aria-label', 'Open menu');
+  }
+  menuBtn.addEventListener('click', function () {
+    closeSearch();
+    var open = navLinks.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  });
+  navLinks.addEventListener('click', function (e) { if (e.target.closest('a')) { closeMenu(); } });
+
+  /* ---------- Navbar search (icon that expands below 1100px) ---------- */
+  var searchBtn = document.querySelector('.search-toggle');
+  var searchForm = document.getElementById('nav-search');
+  var searchInput = document.getElementById('course-search');
+  function closeSearch() {
+    searchForm.classList.remove('open');
+    searchBtn.setAttribute('aria-expanded', 'false');
+    searchBtn.setAttribute('aria-label', 'Search courses');
+  }
+  searchBtn.addEventListener('click', function () {
+    if (searchForm.classList.contains('open')) { closeSearch(); return; }
+    closeMenu();
+    searchForm.classList.add('open');
+    searchBtn.setAttribute('aria-expanded', 'true');
+    searchBtn.setAttribute('aria-label', 'Close search');
+    searchInput.focus();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') { return; }
+    if (searchForm.classList.contains('open')) { closeSearch(); searchBtn.focus(); }
+    closeMenu();
+  });
+
+  /* ---------- "Log in" buttons: scroll to the card and focus username ---------- */
+  var card = document.getElementById('login');
+  var form = document.getElementById('login-form');
+  var user = document.getElementById('username');
+  var pass = document.getElementById('password');
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll('.js-open-login').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      closeMenu();
+      closeSearch();
+      // Center the card when it fits on screen; otherwise align its top under the sticky nav.
+      var navH = document.querySelector('.nav').offsetHeight;
+      var fits = card.offsetHeight < window.innerHeight - navH - 32;
+      card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: fits ? 'center' : 'start' });
+      // Focus after the scroll so the browser does not jump; preventScroll keeps it smooth.
+      setTimeout(function () {
+        (user.value ? pass : user).focus({ preventScroll: true });
+      }, reduceMotion ? 0 : 450);
+      card.classList.remove('is-highlighted');
+      void card.offsetWidth; // restart the animation
+      card.classList.add('is-highlighted');
+    });
+  });
+  if (location.hash === '#login') { user.focus({ preventScroll: true }); }
+
+  /* ---------- Show / hide password ---------- */
+  var pwToggle = document.getElementById('pw-toggle');
+  pwToggle.addEventListener('click', function () {
+    var show = pass.type === 'password';
+    pass.type = show ? 'text' : 'password';
+    pwToggle.setAttribute('aria-pressed', String(show));
+    pwToggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    pass.focus();
+  });
+
+  /* ---------- Validation ---------- */
+  var alertBox = document.getElementById('login-error');
+  var alertText = document.getElementById('login-error-text');
+  var submitBtn = document.getElementById('login-submit');
+  var submitLabel = submitBtn.querySelector('.btn-label');
+
+  function setFieldError(input, msg) {
+    var err = document.getElementById(input.id + '-error');
+    err.textContent = msg || '';
+    if (msg) { input.setAttribute('aria-invalid', 'true'); }
+    else { input.removeAttribute('aria-invalid'); }
+  }
+  function validate() {
+    var firstBad = null;
+    if (!user.value.trim()) { setFieldError(user, 'Please enter your username or email.'); firstBad = user; }
+    else { setFieldError(user, ''); }
+    if (!pass.value) { setFieldError(pass, 'Please enter your password.'); firstBad = firstBad || pass; }
+    else { setFieldError(pass, ''); }
+    return firstBad;
+  }
+  [user, pass].forEach(function (input) {
+    input.addEventListener('input', function () {
+      if (input.getAttribute('aria-invalid') === 'true' && input.value.trim()) { setFieldError(input, ''); }
+    });
+  });
+
+  function showError(msg) {
+    alertText.textContent = msg;
+    alertBox.hidden = false;
+  }
+  function setLoading(on) {
+    submitBtn.setAttribute('aria-busy', on ? 'true' : 'false');
+    submitBtn.disabled = on;
+    submitLabel.textContent = on ? 'Logging in…' : 'Log in';
+  }
+
+  /* Enter in either field submits the form natively (it has a submit button). */
+  form.addEventListener('submit', function (e) {
+    alertBox.hidden = true;
+    var bad = validate();
+    if (bad) {
+      e.preventDefault();
+      bad.focus();
+      return;
+    }
+    setLoading(true);
+
+    if (DEMO_MODE) {
+      /* DEMO ONLY: simulate a failed request. */
+      e.preventDefault();
+      setTimeout(function () {
+        setLoading(false);
+        showError('Invalid login, please try again.');
+        pass.value = '';
+        pass.focus();
+      }, 1200);
+    }
+    /* Real mode: the browser posts to /login/index.php. Moodle redirects to /my on success,
+       or back to the login page with an error on failure. */
+  });
+
+  /* Reset the button if the user returns via the back/forward cache. */
+  window.addEventListener('pageshow', function () { setLoading(false); });
+})();
+</script>
+</body>
+</html>

@@ -91,6 +91,7 @@ $string['error_duration'] = 'Choose a duration, or enter a number of days greate
 $string['error_gracedays'] = 'The grace period cannot be negative.';
 $string['error_noprices'] = 'Add at least one duration with a price.';
 $string['error_onecourse'] = 'Choose exactly one course for this plan type.';
+$string['error_planrole'] = 'Choose a role from the list.';
 $string['event_cancel'] = 'Cancelled';
 $string['event_expire'] = 'Expired';
 $string['event_extend'] = 'Extended / renewed';
@@ -161,11 +162,33 @@ $string['paymentdescription'] = '{$a->plan} - {$a->duration}';
 $string['paymentnote'] = 'You will be asked to pay securely with Razorpay (UPI, card or netbanking). Access starts as soon as the payment is confirmed.';
 $string['paymentsuccess'] = 'Payment received. Your subscription is active and your courses are open.';
 $string['paynow'] = 'Proceed to payment ({$a})';
+$string['picker_allaccess_choose'] = 'Choose a plan';
+$string['picker_allaccess_intro'] = 'Every course on the site, including new ones, in one subscription.';
+$string['picker_allaccess_title'] = 'Full access';
+$string['picker_bundles_choose'] = 'Choose a bundle';
+$string['picker_bundles_intro'] = 'Ready-made sets of courses at a bundle price.';
+$string['picker_bundles_title'] = 'Course bundles';
+$string['picker_change'] = 'Change';
+$string['picker_count'] = '{$a} plans';
+$string['picker_remove'] = 'Remove';
+$string['picker_remove_aria'] = 'Remove {$a}';
+$string['picker_single_choose'] = 'Choose one course';
+$string['picker_single_intro'] = 'Subscribe to the one course you need.';
+$string['picker_single_title'] = 'Single course';
 $string['plan'] = 'Plan';
 $string['planactive'] = 'Available for purchase';
 $string['planactive_help'] = 'Inactive plans cannot be bought. Existing subscribers keep their access until their end date.';
 $string['planname'] = 'Plan name';
 $string['plannotavailable'] = 'This plan is not available for purchase.';
+$string['planrole'] = 'Roles for subscribers';
+$string['planrole_default'] = 'Default for this plan type';
+$string['planrole_help'] = 'The roles people get in the courses of this plan when they subscribe. You can choose more than one: subscribers get all of them.
+
+* **Leave it empty**: the role set for the plan type under Subscriptions > Settings (Student unless changed).
+* **One or more roles**: this plan gives those roles, whatever the plan type setting says.
+
+When you change them, existing subscribers get the new roles on the next cron run. A teaching role lets subscribers see other learners or edit the course, so choose it only for plans meant for teaching staff.';
+$string['planrole_typedefault'] = '(type default)';
 $string['plans'] = 'Plans';
 $string['plans_intro'] = 'Choose a plan and a duration. You will pay on the next step.';
 $string['plansaved'] = 'Plan saved. These are the courses it opens.';
@@ -208,6 +231,8 @@ $string['progresswaiting'] = 'Your grades and progress are kept. Renew to contin
 $string['reason'] = 'Reason';
 $string['renew'] = 'Renew';
 $string['renewnote'] = 'You already have this plan until {$a}. The new period is added on top, so no days are lost.';
+$string['roleforplantype'] = 'Role for subscribers: {$a}';
+$string['roleforplantype_desc'] = 'The role people get in the courses this plan type gives access to.';
 $string['scope'] = 'What the plan covers';
 $string['scope_allcategories'] = 'All categories';
 $string['scope_categories'] = 'Categories included';
@@ -234,6 +259,8 @@ $string['status_expired'] = 'Expired';
 $string['status_grace'] = 'Grace period';
 $string['status_pending'] = 'Pending payment';
 $string['status_revoked'] = 'Revoked';
+$string['subscriberroles'] = 'Roles for subscribers';
+$string['subscriberroles_desc'] = 'The role each plan type gives in its courses. Student by default. When two plans of different types cover the same course, the subscriber gets both roles. After a change, existing subscribers get the new role on the next cron run. Choose carefully: a teaching role lets subscribers see other learners or edit the course.';
 $string['subscribers'] = 'Subscribers';
 $string['subscriptionof'] = '{$a->user}: {$a->plan}';
 $string['subscriptionplans'] = 'Subscription plans';
@@ -360,13 +387,6 @@ $string['notify_revoked_body'] = 'Your subscription "{$a->plan}" on {$a->site} h
 If you think this is a mistake, please contact the site administrator.';
 
 // Plans page: all in one, a bundle the learner builds, or a single course.
-$string['bundle_choosecourses'] = 'Choose your courses (at least 2)';
-$string['bundle_discountbadge'] = 'Save {$a}%';
-$string['bundle_hintcount'] = '{$a} courses selected';
-$string['bundle_hintmin'] = 'Select at least {$a} courses';
-$string['bundle_intro'] = 'Pick the courses you want and get them together in one subscription.';
-$string['bundle_saving'] = 'You save {$a}';
-$string['bundle_title'] = 'Build your bundle';
 $string['bundlediscount'] = 'Bundle discount (%)';
 $string['bundlediscount_desc'] = 'When learners pick two or more courses for a bundle, they pay the sum of the courses\' single course prices less this percentage (0 to 90).';
 $string['error_bundlemin'] = 'Select at least two courses for a bundle.';

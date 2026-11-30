@@ -184,7 +184,8 @@
 /* Plan grid: as many equal columns as fit. */
 .lmssub-plans .lmssub-plan-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    /* auto-fit: the cards share the whole row (no empty columns); narrower screens wrap them. */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
     gap: 1.5rem;
 }
 
@@ -599,7 +600,7 @@
 .lmssub-plans .lmssub-pick-label {
     display: grid;
     grid-template-columns: auto 1fr;
-    grid-template-areas: "thumb name" "thumb from" "thumb owned";
+    grid-template-areas: "thumb name" "thumb sub" "thumb from" "thumb owned";
     column-gap: .6rem;
     align-items: center;
     padding: .5rem .75rem .5rem 2.25rem;
@@ -634,6 +635,14 @@
     white-space: normal;
 }
 
+/* What a plan in a picker covers (its courses), under its name. */
+.lmssub-plans .lmssub-pick-sub {
+    grid-area: sub;
+    color: var(--lmssub-muted);
+    font-size: .8rem;
+    line-height: 1.35;
+}
+
 .lmssub-plans .lmssub-pick-from {
     grid-area: from;
     color: var(--lmssub-muted);
@@ -646,12 +655,102 @@
     font-size: .8rem;
 }
 
-.lmssub-plans .lmssub-pick-hint {
-    margin-top: .5rem;
-    color: var(--lmssub-muted);
-    font-size: .8rem;
+/* Pop-up pickers (Course bundles, Single course): the plans are listed in a dialog; the card shows the chosen one. */
+.lmssub-plans .lmssub-chosen {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: .6rem;
+    align-items: center;
+    padding: .5rem .75rem;
+    border: 1px solid var(--bs-primary);
+    border-radius: 10px;
+    background: var(--lmssub-tint);
 }
 
-.lmssub-plans .lmssub-pick-hint-ok {
-    color: var(--bs-success);
+.lmssub-plans .lmssub-chosen-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.lmssub-plans .lmssub-chosen .lmssub-course-name {
+    font-weight: 600;
+}
+
+.lmssub-plans .lmssub-chosen-change {
+    padding: 0;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.lmssub-plans .lmssub-pickdialog {
+    width: min(560px, calc(100% - 2rem));
+    max-height: calc(100dvh - 2rem);
+    padding: 1.25rem;
+    border: 0;
+    border-radius: 18px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, .25);
+}
+
+.lmssub-plans .lmssub-pickdialog::backdrop {
+    background: rgba(15, 23, 42, .5);
+    backdrop-filter: blur(4px);
+}
+
+.lmssub-plans .lmssub-pickdialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.lmssub-plans .lmssub-pickdialog-head .lmssub-plan-name {
+    margin: 0;
+}
+
+.lmssub-plans .lmssub-pick-dialog {
+    max-height: calc(100dvh - 9rem);
+}
+
+.lmssub-plans [data-lmssub-popup] > .lmssub-section:first-of-type {
+    margin-top: 1rem;
+}
+
+.lmssub-plans [data-lmssub-popup] > .lmssub-section:first-of-type > .lmssub-label {
+    display: block;
+    margin-bottom: .5rem;
+}
+
+/* Chosen plan in a pop-up picker: Change and Remove (deselect). */
+.lmssub-plans .lmssub-chosen-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: .15rem;
+}
+
+.lmssub-plans .lmssub-chosen-remove {
+    padding: 0;
+    color: var(--lmssub-muted);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.lmssub-plans .lmssub-chosen-remove:hover,
+.lmssub-plans .lmssub-chosen-remove:focus-visible {
+    color: var(--bs-danger, #b02a37);
+}
+
+/* Plan cards: all the same height, the tallest card in the row (when a plan is picked and one card grows, the
+   others grow with it). */
+.lmssub-plans .lmssub-plan-cell {
+    align-self: stretch;
+}
+
+/* The chosen plan's name wraps instead of being cut off ("All in one subscr…"). */
+.lmssub-plans .lmssub-chosen .lmssub-course-name {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
 }

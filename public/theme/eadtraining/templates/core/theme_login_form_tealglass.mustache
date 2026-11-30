@@ -1,0 +1,167 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_eadtraining/core/theme_login_form_tealglass
+
+    Login form for the "Teal Glass" login skin. It is rendered inside the
+    glass card of theme_eadtraining/login_tealglass, which also holds the
+    behaviour (validation, show/hide password, loading state).
+
+    Same context as theme_eadtraining/core/theme_login_form.
+
+    Example context (json):
+    {
+        "autofocusform": false,
+        "canloginasguest": "1",
+        "canloginbyemail": true,
+        "cansignup": true,
+        "showloginform": true,
+        "error": "",
+        "info": "",
+        "forgotpasswordurl": "http://localhost/stable_master/login/forgot_password.php",
+        "hasidentityproviders": false,
+        "hasinstructions": true,
+        "identityproviders": [],
+        "instructions": "For full access to this site, you first need to create an account.",
+        "loginurl": "http://localhost/stable_master/login/index.php",
+        "signupurl": "http://localhost/stable_master/login/signup.php",
+        "logourl": false,
+        "sitename": "Beer & Chips",
+        "logintoken": "randomstring",
+        "username": "",
+        "maintenance": ""
+    }
+}}
+<div class="tl-login">
+    <div class="tl-login-head">
+        {{#logourl}}
+            <img class="tl-login-logo" src="{{{logourl}}}" alt="{{sitename}}">
+        {{/logourl}}
+        <h2 id="tl-login-title">{{#str}} tealglass_welcome, theme_eadtraining {{/str}}</h2>
+        <p>{{#str}} tealglass_welcome_sub, theme_eadtraining {{/str}}</p>
+    </div>
+
+    {{#maintenance}}
+        <div class="tl-alert" role="alert">{{{maintenance}}}</div>
+    {{/maintenance}}
+
+    {{! Server error from Moodle (for example "Invalid login, please try again"). Also used for client-side messages. }}
+    <div class="tl-alert" id="loginerrormessage" role="alert" aria-live="assertive" tabindex="-1" {{^error}}hidden{{/error}}>
+        <svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#tl-i-alert"/></svg>
+        <span id="tl-login-error-text">{{error}}</span>
+    </div>
+
+    {{#info}}
+        <div class="tl-alert tl-alert-info" role="status">{{info}}</div>
+    {{/info}}
+
+    {{#showloginform}}
+        <form class="tl-form" action="{{loginurl}}" method="post" id="login" novalidate
+              {{#autofocusform}}data-autofocus="1"{{/autofocusform}}>
+            <input id="anchor" type="hidden" name="anchor" value="">
+            <script>document.getElementById('anchor').value = location.hash;</script>
+            <input type="hidden" name="logintoken" value="{{logintoken}}">
+
+            <div class="tl-field">
+                <label for="username">
+                    {{^canloginbyemail}}{{#str}} username {{/str}}{{/canloginbyemail}}
+                    {{#canloginbyemail}}{{#str}} usernameemail {{/str}}{{/canloginbyemail}}
+                </label>
+                <div class="tl-input-wrap">
+                    <svg class="tl-input-icon" width="18" height="18" aria-hidden="true" focusable="false"><use href="#tl-i-user"/></svg>
+                    <input class="tl-input" id="username" name="username" type="text" value="{{username}}"
+                           autocomplete="username" autocapitalize="none" spellcheck="false" required
+                           aria-describedby="username-error"
+                           {{^canloginbyemail}}data-required="{{#cleanstr}} tealglass_requiredusername, theme_eadtraining {{/cleanstr}}"{{/canloginbyemail}}
+                           {{#canloginbyemail}}data-required="{{#cleanstr}} tealglass_requiredusernameemail, theme_eadtraining {{/cleanstr}}"{{/canloginbyemail}}>
+                </div>
+                <span class="tl-field-error" id="username-error" aria-live="polite"></span>
+            </div>
+
+            <div class="tl-field">
+                <label for="password">{{#str}} password {{/str}}</label>
+                <div class="tl-input-wrap">
+                    <svg class="tl-input-icon" width="18" height="18" aria-hidden="true" focusable="false"><use href="#tl-i-lock"/></svg>
+                    <input class="tl-input tl-has-toggle" id="password" name="password" type="password" value=""
+                           autocomplete="current-password" required aria-describedby="password-error"
+                           data-required="{{#cleanstr}} tealglass_requiredpassword, theme_eadtraining {{/cleanstr}}">
+                    <button class="tl-pw-toggle" type="button" id="tl-pw-toggle" aria-controls="password" aria-pressed="false"
+                            aria-label="{{#cleanstr}} tealglass_showpassword, theme_eadtraining {{/cleanstr}}"
+                            data-show="{{#cleanstr}} tealglass_showpassword, theme_eadtraining {{/cleanstr}}"
+                            data-hide="{{#cleanstr}} tealglass_hidepassword, theme_eadtraining {{/cleanstr}}">
+                        <svg class="tl-i-eye" width="20" height="20" aria-hidden="true" focusable="false"><use href="#tl-i-eye"/></svg>
+                        <svg class="tl-i-eye-off" width="20" height="20" aria-hidden="true" focusable="false"><use href="#tl-i-eye-off"/></svg>
+                    </button>
+                </div>
+                <span class="tl-field-error" id="password-error" aria-live="polite"></span>
+            </div>
+
+            {{#recaptcha}}
+                <div class="tl-recaptcha">{{{recaptcha}}}</div>
+            {{/recaptcha}}
+
+            <div class="tl-login-row">
+                <a href="{{{forgotpasswordurl}}}">{{#str}} tealglass_forgotpassword, theme_eadtraining {{/str}}</a>
+            </div>
+
+            <button class="tl-btn tl-btn-primary tl-btn-block" type="submit" id="loginbtn"
+                    data-busy="{{#cleanstr}} tealglass_loggingin, theme_eadtraining {{/cleanstr}}">
+                <span class="tl-spinner" aria-hidden="true"></span>
+                <span class="tl-btn-label">{{#str}} login {{/str}}</span>
+                <svg class="tl-btn-arrow" width="18" height="18" aria-hidden="true" focusable="false"><use href="#tl-i-arrow"/></svg>
+            </button>
+        </form>
+    {{/showloginform}}
+
+    {{#hasidentityproviders}}
+        <div class="tl-divider">{{#str}} potentialidps, auth {{/str}}</div>
+        <div class="tl-idps">
+            {{#identityproviders}}
+                <a class="tl-btn tl-btn-secondary tl-btn-block" href="{{{url}}}">
+                    {{#iconurl}}<img src="{{{iconurl}}}" alt="" width="20" height="20">{{/iconurl}}
+                    {{name}}
+                </a>
+            {{/identityproviders}}
+        </div>
+    {{/hasidentityproviders}}
+
+    {{#cansignup}}
+        <div class="tl-divider">{{#str}} tealglass_newhere, theme_eadtraining {{/str}}</div>
+        <a class="tl-btn tl-btn-secondary tl-btn-block" href="{{{signupurl}}}" data-tl-open="signup">{{#str}} startsignup {{/str}}</a>
+    {{/cansignup}}
+
+    {{#hasinstructions}}
+        <details class="tl-instructions">
+            <summary>{{#str}} firsttime {{/str}}</summary>
+            <div>{{{instructions}}}</div>
+        </details>
+    {{/hasinstructions}}
+
+    {{#canloginasguest}}
+        <form class="tl-guest" action="{{loginurl}}" method="post" id="guestlogin">
+            <input type="hidden" name="logintoken" value="{{logintoken}}">
+            <input type="hidden" name="username" value="guest">
+            <input type="hidden" name="password" value="guest">
+            <button class="tl-link-btn" type="submit" id="loginguestbtn">{{#str}} loginguest {{/str}}</button>
+        </form>
+    {{/canloginasguest}}
+
+    <p class="tl-cookie-note">
+        <svg width="14" height="14" aria-hidden="true" focusable="false"><use href="#tl-i-cookie"/></svg>
+        {{#str}} cookiesenabled {{/str}}
+    </p>
+</div>

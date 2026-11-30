@@ -186,7 +186,8 @@ class enrol_lmssub_plugin extends enrol_plugin {
     }
 
     /**
-     * The role given to subscribers: the default student role only, never more.
+     * The default Student role: the role of the enrolment instances, and the role subscribers get unless a
+     * "Role for subscribers" setting of their plan type says otherwise (local_lmssub\access_engine::roles_for_types()).
      *
      * @return int
      */

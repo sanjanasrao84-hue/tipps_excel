@@ -686,3 +686,27 @@
         overflow-x: auto;
     }
 }
+
+// Define roles (admin/roles/manage.php): "Add a new role" at the top right, above the role list.
+// The page prints the button after the table; the main area becomes a column so it can be moved up
+// without changing core: the tabs first, then the button, then the rest (the table, in its wrapper).
+#page-admin-roles-manage [role="main"] {
+    display: flex;
+    flex-direction: column;
+
+    > .nav-tabs,
+    > .tabtree {
+        order: -2;
+    }
+
+    > .buttons {
+        order: -1;
+        align-self: flex-end;
+        margin: 0 0 .75rem;
+
+        .singlebutton,
+        form {
+            margin: 0;
+        }
+    }
+}

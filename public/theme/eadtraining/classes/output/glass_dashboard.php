@@ -16,7 +16,6 @@
 
 namespace theme_eadtraining\output;
 
-use context_system;
 use core_completion\progress;
 use renderable;
 use renderer_base;
@@ -35,9 +34,6 @@ class glass_dashboard implements renderable, templatable {
 
     /** @var int Days shown in the activity chart. */
     const ACTIVITY_DAYS = 14;
-
-    /** @var int Weeks shown in the admin enrolment chart. */
-    const ENROL_WEEKS = 8;
 
     /** @var \stdClass The user the overview is for. */
     protected $user;
@@ -58,14 +54,81 @@ class glass_dashboard implements renderable, templatable {
      * @return array
      */
     public function export_for_template(renderer_base $output): array {
-        $data = [
-            'firstname' => format_string($this->user->firstname),
-            'learner' => $this->learner_overview(),
-        ];
-        if (has_capability('moodle/site:config', context_system::instance(), $this->user)) {
-            $data['admin'] = $this->admin_overview();
+        $data = ['firstname' => format_string($this->user->firstname)];
+        // Someone who teaches sees the courses they teach, not a learner overview (see local\teaching).
+        if (\theme_eadtraining\local\teaching::is_teacher((int) $this->user->id)) {
+            $data['teacher'] = $this->teacher_overview($output);
+        } else {
+            $data['learner'] = $this->learner_overview();
         }
+        $data += $this->announcements($output);
         return $data;
+    }
+
+    /**
+     * A teacher's overview: the courses they teach, with their learners and the way in to each course.
+     *
+     * @param renderer_base $output
+     * @return array
+     */
+    protected function teacher_overview(renderer_base $output): array {
+        global $DB;
+
+        $courseids = \theme_eadtraining\local\teaching::course_ids((int) $this->user->id);
+        [$insql, $params] = $DB->get_in_or_equal($courseids);
+        $records = $DB->get_records_select('course', "id $insql", $params, 'fullname ASC',
+            'id, fullname, shortname, visible, summary, summaryformat, category');
+        $studentroles = array_keys(get_archetype_roles('student'));
+        $rolenames = role_fix_names(get_all_roles(), null, ROLENAME_ALIAS, true);
+
+        $courses = [];
+        $totalstudents = 0;
+        foreach ($records as $course) {
+            $context = \context_course::instance($course->id);
+            $students = $studentroles ? count_role_users($studentroles, $context) : 0;
+            $totalstudents += $students;
+            $myroles = [];
+            foreach (get_user_roles($context, $this->user->id, false) as $ra) {
+                $myroles[$ra->roleid] = $rolenames[$ra->roleid] ?? '';
+            }
+            $image = \core_course\external\course_summary_exporter::get_course_image($course);
+            $courses[] = [
+                'name' => format_string($course->fullname, true, ['context' => $context]),
+                'url' => (new \moodle_url('/course/view.php', ['id' => $course->id]))->out(false),
+                'participantsurl' => (new \moodle_url('/user/index.php', ['id' => $course->id]))->out(false),
+                'gradesurl' => (new \moodle_url('/grade/report/grader/index.php', ['id' => $course->id]))->out(false),
+                'image' => $image ?: $output->get_generated_image_for_id($course->id),
+                'roles' => implode(', ', array_filter($myroles)),
+                'students' => $students,
+                'hidden' => !$course->visible,
+            ];
+        }
+        return [
+            'coursecount' => count($courses),
+            'studentcount' => $totalstudents,
+            'courses' => $courses,
+        ];
+    }
+
+    /** @var int Announcements shown on the Dashboard; the rest are on the "View all" page. */
+    const ANNOUNCEMENTS = 5;
+
+    /**
+     * The announcements widget of block_course_announcements (it loads them through its web service, which checks
+     * course membership on the server). Nothing when that plugin is not installed.
+     *
+     * @param renderer_base $output
+     * @return array
+     */
+    protected function announcements(renderer_base $output): array {
+        $widget = '\block_course_announcements\output\widget';
+        if (!class_exists($widget)) {
+            return [];
+        }
+        return [
+            'showannouncements' => true,
+            'announcementshtml' => $widget::render($output, self::ANNOUNCEMENTS),
+        ];
     }
 
     /**
@@ -243,74 +306,5 @@ class glass_dashboard implements renderable, templatable {
         global $DB;
         return $DB->count_records_select('course_modules_completion',
             'userid = :userid AND completionstate > 0', ['userid' => $this->user->id]);
-    }
-
-    /**
-     * Site-wide figures for administrators.
-     *
-     * @return array
-     */
-    protected function admin_overview(): array {
-        global $DB, $CFG;
-
-        $since = time() - 30 * DAYSECS;
-        $data = [
-            'activelearners' => $DB->count_records_select('user',
-                'deleted = 0 AND suspended = 0 AND lastaccess >= :since AND id <> :guest',
-                ['since' => $since, 'guest' => $CFG->siteguest]),
-            'enrolments' => $DB->count_records('user_enrolments', ['status' => ENROL_USER_ACTIVE]),
-            'completions' => $DB->count_records_select('course_modules_completion',
-                'completionstate > 0 AND timemodified >= :since', ['since' => $since]),
-            'hassubscriptions' => false,
-        ];
-
-        if ($DB->get_manager()->table_exists('local_lmssub_sub')) {
-            $data['hassubscriptions'] = true;
-            $data['subscriptions'] = $DB->count_records('local_lmssub_sub', ['status' => 'active']);
-        }
-
-        // New enrolments per week.
-        $weekstart = usergetmidnight(time()) - (self::ENROL_WEEKS * 7 - 1) * DAYSECS;
-        $weeks = [];
-        for ($i = 0; $i < self::ENROL_WEEKS; $i++) {
-            $start = $weekstart + $i * 7 * DAYSECS;
-            $weeks[] = ['label' => userdate($start, '%d %b'), 'short' => userdate($start, '%d %b'), 'count' => 0];
-        }
-        $times = $DB->get_fieldset_select('user_enrolments', 'timecreated', 'timecreated >= :since',
-            ['since' => $weekstart]);
-        foreach ($times as $time) {
-            $index = (int) floor(($time - $weekstart) / (7 * DAYSECS));
-            if (isset($weeks[$index])) {
-                $weeks[$index]['count']++;
-            }
-        }
-        $data['enrolchart'] = $this->columns($weeks);
-
-        // Learners with the most completed activities in the last 30 days.
-        $top = $DB->get_records_sql(
-            "SELECT cmc.userid, COUNT(cmc.id) AS done
-               FROM {course_modules_completion} cmc
-               JOIN {user} u ON u.id = cmc.userid AND u.deleted = 0
-              WHERE cmc.completionstate > 0 AND cmc.timemodified >= :since
-           GROUP BY cmc.userid
-           ORDER BY done DESC",
-            ['since' => $since], 0, 5
-        );
-        $users = $top ? $DB->get_records_list('user', 'id', array_keys($top)) : [];
-        $best = $top ? max(array_column($top, 'done')) : 0;
-        $data['toplearners'] = [];
-        foreach ($top as $userid => $row) {
-            if (empty($users[$userid])) {
-                continue;
-            }
-            $data['toplearners'][] = [
-                'name' => fullname($users[$userid]),
-                'url' => (new \moodle_url('/user/profile.php', ['id' => $userid]))->out(false),
-                'done' => (int) $row->done,
-                'percent' => $best ? (int) round($row->done / $best * 100) : 0,
-            ];
-        }
-        $data['hastoplearners'] = !empty($data['toplearners']);
-        return $data;
     }
 }

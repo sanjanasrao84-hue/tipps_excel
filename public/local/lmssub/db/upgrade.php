@@ -46,5 +46,31 @@ function xmldb_local_lmssub_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026110200, 'local', 'lmssub');
     }
 
+    if ($oldversion < 2026113001) {
+        // A plan can give its subscribers its own role (empty: the default role of its plan type).
+        $table = new xmldb_table('local_lmssub_plan');
+        $field = new xmldb_field('roleid', XMLDB_TYPE_INTEGER, '10', null, null, null, null, 'bundlekey');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        upgrade_plugin_savepoint(true, 2026113001, 'local', 'lmssub');
+    }
+
+    if ($oldversion < 2026113002) {
+        // A plan can give several roles: roleid (one role) becomes roleids (comma separated), keeping the set role.
+        $table = new xmldb_table('local_lmssub_plan');
+        $field = new xmldb_field('roleids', XMLDB_TYPE_CHAR, '255', null, null, null, null, 'bundlekey');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        $old = new xmldb_field('roleid');
+        if ($dbman->field_exists($table, $old)) {
+            $DB->execute('UPDATE {local_lmssub_plan} SET roleids = ' . $DB->sql_cast_to_char('roleid') .
+                ' WHERE roleid IS NOT NULL AND roleid > 0');
+            $dbman->drop_field($table, $old);
+        }
+        upgrade_plugin_savepoint(true, 2026113002, 'local', 'lmssub');
+    }
+
     return true;
 }

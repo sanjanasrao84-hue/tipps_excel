@@ -1,0 +1,803 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_eadtraining/login_tealglass
+
+    "Teal Glass" login page: landing-page style with a full-bleed teal hero. Chosen with
+    the login canvas theme setting (theme_eadtraining/logintheme = teal-glass).
+
+    On the login and signup pages (islanding) the hero shows "Log in" / "Create account"
+    buttons that open the forms in dialogs. Other pages using the login layout (forgot
+    password, confirm...) show their content in a card under the headline.
+
+    All styles are scoped to .tl-page so they do not leak into the rest of the theme.
+
+    Example context (json):
+    {
+        "sitename": "Tipps Excel",
+        "cansignup": true,
+        "loginurl": "http://localhost/login/index.php?tlopen=login",
+        "signupurl": "http://localhost/login/signup.php",
+        "islanding": true,
+        "haslogindialog": true,
+        "signupdialogismain": false,
+        "signupformhtml": "<form></form>",
+        "palettestyle": "--tl-p-primary: #0f7c80; --tl-p-deep: #0b5f66",
+        "output": {
+            "doctype": "<!DOCTYPE html>",
+            "page_title": "Login page",
+            "favicon": "favicon.ico",
+            "main_content": "<h1>Headers keep HTML validators happy</h1>"
+        }
+    }
+}}
+{{> theme_eadtraining/head }}
+
+<body {{{bodyattributes}}}>
+{{> core/local/toast/wrapper}}
+
+<div class="tl-page" id="tl-page" style="{{palettestyle}}">
+{{{ output.standard_top_of_body_html }}}
+
+<style>
+.tl-page {
+    /* Colour theme of the site (theme_eadtraining\local\palettes), set on .tl-page by layout/login.php.
+       These defaults are the "clinical" theme. */
+    --tl-p-primary: #0f7c80;
+    --tl-p-deep: #0b5f66;
+    --tl-p-bright: #14b8a6;
+    --tl-p-aqua: #2dd4bf;
+    --tl-p-accent2: #4f8cf7;
+    --tl-p-glow1: #2dd4bf;
+    --tl-p-glow2: #4f8cf7;
+    --tl-p-glow3: #a78bfa;
+    --tl-p-bgtop: #eaf4f4;
+    --tl-p-bgbottom: #ebeef6;
+
+    --tl-brand-700: var(--tl-p-primary);
+    --tl-brand-600: color-mix(in srgb, var(--tl-p-primary) 70%, var(--tl-p-bright));
+    --tl-brand-500: var(--tl-p-bright);
+    /* Buttons carry white text: from deep to primary, like the buttons after login. */
+    --tl-brand-grad: linear-gradient(135deg, var(--tl-p-deep) 0%, var(--tl-p-primary) 100%);
+    --tl-bg: #ffffff;
+    --tl-bg-2: #ffffff;
+    --tl-bg-accent-1: transparent;
+    --tl-bg-accent-2: transparent;
+    --tl-surface: #ffffff;
+    --tl-glass-bg: #ffffff;
+    --tl-glass-bg-strong: #ffffff;
+    --tl-glass-border: color-mix(in srgb, var(--tl-p-primary) 14%, transparent);
+    --tl-glass-blur: 18px;
+    --tl-text: #0f172a;
+    --tl-text-muted: #475569;
+    --tl-link: var(--tl-p-primary);
+    --tl-divider: rgba(15, 23, 42, .1);
+    --tl-input-bg: rgba(255, 255, 255, .9);
+    --tl-input-border: #cbd5e1;
+    --tl-input-border-hover: #94a3b8;
+    --tl-input-icon: #64748b;
+    --tl-danger: #b91c1c;
+    --tl-danger-bg: rgba(220, 38, 38, .08);
+    --tl-danger-border: rgba(220, 38, 38, .35);
+    --tl-info: var(--tl-p-primary);
+    --tl-info-bg: color-mix(in srgb, var(--tl-p-bright) 10%, transparent);
+    --tl-focus-ring: 0 0 0 3px color-mix(in srgb, var(--tl-p-bright) 45%, transparent);
+    --tl-radius-sm: 10px;
+    --tl-radius-md: 14px;
+    --tl-radius-lg: 20px;
+    --tl-radius-xl: 24px;
+    --tl-radius-pill: 999px;
+    --tl-shadow-md: 0 8px 24px rgba(15, 23, 42, .08);
+    --tl-shadow-lg: 0 20px 48px color-mix(in srgb, var(--tl-p-deep) 16%, transparent);
+    --tl-shadow-brand: 0 10px 24px color-mix(in srgb, var(--tl-p-deep) 28%, transparent);
+    --tl-space-1: 4px;
+    --tl-space-2: 8px;
+    --tl-space-3: 12px;
+    --tl-space-4: 16px;
+    --tl-space-5: 24px;
+    --tl-space-6: 32px;
+    --tl-space-7: 48px;
+    --tl-space-8: 72px;
+    --tl-container: 1200px;
+    --tl-nav-h: 68px;
+    --tl-ease: cubic-bezier(.2, .7, .2, 1);
+    /* White hero: dark text, the colour theme only for accents. */
+    --tl-hero-grad: #ffffff;
+    --tl-hero-text: var(--tl-text);
+    --tl-hero-text-muted: var(--tl-text-muted);
+    --tl-hero-chip-bg: color-mix(in srgb, var(--tl-p-primary) 8%, #fff);
+    --tl-hero-chip-border: color-mix(in srgb, var(--tl-p-primary) 22%, transparent);
+    --tl-hero-chip-text: var(--tl-p-primary);
+    --tl-hero-accent: var(--tl-p-primary);
+    --tl-hero-icon: var(--tl-p-primary);
+    --tl-hero-card-bg: #ffffff;
+    --tl-hero-card-shadow: 0 20px 50px color-mix(in srgb, var(--tl-p-deep) 14%, transparent), 0 2px 6px rgba(15, 23, 42, .06);
+}
+
+/* ---------- Base ---------- */
+body.pagelayout-login { margin: 0; background: #fff; }
+.tl-page, .tl-page *, .tl-page *::before, .tl-page *::after { box-sizing: border-box; }
+.tl-page {
+    min-height: 100vh;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 16px; line-height: 1.6; color: var(--tl-text);
+    background:
+        radial-gradient(900px 600px at 85% 40%, var(--tl-bg-accent-1), transparent 60%),
+        radial-gradient(700px 500px at -10% 70%, var(--tl-bg-accent-2), transparent 60%),
+        linear-gradient(180deg, var(--tl-bg) 0%, var(--tl-bg-2) 100%);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+}
+.tl-page svg { display: block; max-width: 100%; }
+.tl-page a { color: var(--tl-link); text-underline-offset: 3px; }
+.tl-page a:hover { color: var(--tl-link); }
+.tl-page h1, .tl-page h2, .tl-page h3, .tl-page h4 { color: var(--tl-text); line-height: 1.2; margin: 0 0 var(--tl-space-3); letter-spacing: -.02em; font-family: inherit; }
+.tl-page p { margin: 0 0 var(--tl-space-4); }
+.tl-page :focus-visible { outline: none; box-shadow: var(--tl-focus-ring); border-radius: var(--tl-radius-sm); }
+@media (prefers-reduced-motion: reduce) {
+    .tl-page *, .tl-page *::before, .tl-page *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+.tl-container { width: 100%; max-width: var(--tl-container); margin-inline: auto; padding-inline: var(--tl-space-5); }
+.tl-sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.tl-skip { position: absolute; left: var(--tl-space-4); top: -60px; z-index: 100; background: var(--tl-surface); color: var(--tl-text) !important; padding: var(--tl-space-2) var(--tl-space-4); border-radius: var(--tl-radius-sm); box-shadow: var(--tl-shadow-md); }
+.tl-skip:focus { top: var(--tl-space-3); }
+.tl-glass {
+    background: var(--tl-glass-bg);
+    -webkit-backdrop-filter: blur(var(--tl-glass-blur)) saturate(140%);
+    backdrop-filter: blur(var(--tl-glass-blur)) saturate(140%);
+    border: 1px solid var(--tl-glass-border);
+    box-shadow: var(--tl-shadow-md);
+}
+
+/* ---------- Buttons ---------- */
+.tl-page .tl-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--tl-space-2);
+    min-height: 44px; padding: 0 var(--tl-space-5); margin: 0;
+    font: inherit; font-weight: 600; font-size: 15px; line-height: 1.2; text-decoration: none; white-space: nowrap;
+    border-radius: var(--tl-radius-pill); border: 1px solid transparent; cursor: pointer;
+    transition: transform .2s var(--tl-ease), box-shadow .2s var(--tl-ease), background-color .2s, border-color .2s, color .2s;
+}
+.tl-page .tl-btn:focus-visible { border-radius: var(--tl-radius-pill); }
+.tl-page .tl-btn-primary, .tl-page .tl-btn-primary:hover { background: var(--tl-brand-grad); color: #fff; box-shadow: var(--tl-shadow-brand); }
+.tl-page .tl-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 14px 30px color-mix(in srgb, var(--tl-p-deep) 34%, transparent); }
+.tl-page .tl-btn-ghost { background: var(--tl-glass-bg); color: var(--tl-text); border-color: var(--tl-glass-border); }
+.tl-page .tl-btn-ghost:hover { color: var(--tl-text); border-color: var(--tl-brand-500); }
+.tl-page .tl-btn-light, .tl-page .tl-btn-light:hover { background: #fff; color: var(--tl-brand-700); }
+.tl-page .tl-btn-light:hover { transform: translateY(-1px); box-shadow: var(--tl-shadow-md); }
+.tl-page .tl-btn-outline-light, .tl-page .tl-btn-outline-light:hover { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .6); }
+.tl-page .tl-btn-outline-light:hover { background: rgba(255, 255, 255, .12); }
+.tl-page .tl-icon-btn {
+    display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; margin: 0;
+    border-radius: var(--tl-radius-pill); border: 1px solid var(--tl-glass-border);
+    background: var(--tl-glass-bg); color: var(--tl-text); cursor: pointer;
+}
+.tl-page .tl-icon-btn:focus-visible { border-radius: var(--tl-radius-pill); }
+
+/* ---------- Navbar ---------- */
+.tl-nav { position: sticky; top: 0; z-index: 50; height: var(--tl-nav-h); background: var(--tl-glass-bg-strong); border-width: 0 0 1px; border-radius: 0; box-shadow: none; }
+.tl-nav .tl-container { height: 100%; display: flex; align-items: center; gap: var(--tl-space-5); }
+.tl-page .tl-brand { display: flex; align-items: center; gap: var(--tl-space-2); font-weight: 800; font-size: 18px; color: var(--tl-text); text-decoration: none; min-width: 0; }
+.tl-brand-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+.tl-brand-mark { flex: none; width: 34px; height: 34px; border-radius: 10px; background: var(--tl-brand-grad); display: grid; place-items: center; color: #fff; box-shadow: var(--tl-shadow-brand); }
+.tl-nav-links { display: flex; gap: var(--tl-space-5); margin: 0 0 0 var(--tl-space-3); padding: 0; list-style: none; }
+.tl-page .tl-nav-links a { color: var(--tl-text-muted); text-decoration: none; font-weight: 500; font-size: 15px; }
+.tl-page .tl-nav-links a:hover { color: var(--tl-text); }
+.tl-nav-actions { display: flex; align-items: center; gap: var(--tl-space-2); }
+.tl-menu-toggle { display: none !important; }
+
+.tl-nav-search { display: flex; align-items: center; flex: 0 1 300px; min-width: 180px; margin: 0 0 0 auto; }
+.tl-nav-search-field { position: relative; flex: 1; min-width: 0; }
+.tl-nav-search-field .tl-input-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--tl-input-icon); pointer-events: none; }
+.tl-page .tl-nav-search input {
+    width: 100%; min-height: 42px; padding: 0 var(--tl-space-4) 0 40px; margin: 0;
+    font: inherit; font-size: 15px; color: var(--tl-text);
+    background: var(--tl-input-bg); border: 1px solid var(--tl-input-border); border-radius: var(--tl-radius-pill);
+    transition: border-color .2s, box-shadow .2s;
+}
+.tl-page .tl-nav-search input::placeholder { color: var(--tl-text-muted); }
+.tl-page .tl-nav-search input:hover { border-color: var(--tl-input-border-hover); }
+.tl-page .tl-nav-search input:focus { outline: none; border-color: var(--tl-brand-500); box-shadow: var(--tl-focus-ring); }
+.tl-search-toggle { display: none !important; }
+.tl-page .tl-search-toggle[aria-expanded="true"] { border-color: var(--tl-brand-500); color: var(--tl-link); }
+
+@media (max-width: 1100px) {
+    .tl-search-toggle { display: inline-grid !important; }
+    .tl-nav-actions { margin-left: auto; }
+    .tl-nav-search {
+        display: none; position: absolute; top: var(--tl-nav-h); left: 0; right: 0;
+        margin: 0; min-width: 0; padding: var(--tl-space-3) var(--tl-space-5);
+        background: var(--tl-glass-bg-strong);
+        -webkit-backdrop-filter: blur(var(--tl-glass-blur)); backdrop-filter: blur(var(--tl-glass-blur));
+        border-bottom: 1px solid var(--tl-glass-border); box-shadow: var(--tl-shadow-md);
+    }
+    .tl-nav-search.tl-open { display: flex; }
+    .tl-page .tl-nav-search input { min-height: 46px; font-size: 16px; }
+}
+@media (max-width: 900px) {
+    .tl-nav-links {
+        position: absolute; top: var(--tl-nav-h); left: 0; right: 0; margin: 0;
+        flex-direction: column; gap: 0; padding: var(--tl-space-2) var(--tl-space-5) var(--tl-space-4);
+        background: var(--tl-glass-bg-strong);
+        -webkit-backdrop-filter: blur(var(--tl-glass-blur)); backdrop-filter: blur(var(--tl-glass-blur));
+        border-bottom: 1px solid var(--tl-glass-border);
+        display: none;
+    }
+    .tl-nav-links.tl-open { display: flex; }
+    .tl-page .tl-nav-links a { display: block; padding: var(--tl-space-3) 0; }
+    .tl-menu-toggle { display: inline-grid !important; }
+    .tl-nav-signup { display: none !important; }
+}
+@media (max-width: 480px) {
+    .tl-nav .tl-container { gap: var(--tl-space-2); padding-inline: var(--tl-space-4); }
+    .tl-brand-name { display: none; }
+    .tl-page .tl-nav-actions .tl-btn { padding: 0 var(--tl-space-4); }
+}
+
+/* ---------- Hero ---------- */
+.tl-hero { position: relative; isolation: isolate; overflow: hidden; background: var(--tl-hero-grad); color: var(--tl-hero-text); padding: var(--tl-space-8) 0; }
+.tl-hero-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.tl-hero-bg span { position: absolute; border-radius: 50%; filter: blur(70px); }
+.tl-blob-1 { width: min(560px, 80vw); aspect-ratio: 1; left: -12%; top: -22%; background: transparent; }
+.tl-blob-2 { width: min(480px, 70vw); aspect-ratio: 1; right: -10%; top: 38%; background: transparent; }
+.tl-blob-3 { width: min(420px, 70vw); aspect-ratio: 1; left: 8%; bottom: -14%; background: transparent; }
+.tl-blob-4 { width: min(300px, 50vw); aspect-ratio: 1; right: 18%; top: -10%; background: transparent; }
+.tl-hero-inner { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.tl-hero-copy { max-width: 780px; margin-bottom: var(--tl-space-6); }
+.tl-eyebrow { display: inline-flex; align-items: center; gap: var(--tl-space-2); padding: 6px var(--tl-space-3); border-radius: var(--tl-radius-pill); background: var(--tl-hero-chip-bg); border: 1px solid var(--tl-hero-chip-border); font-size: 13px; font-weight: 600; color: var(--tl-hero-chip-text); margin-bottom: var(--tl-space-4); }
+.tl-eyebrow-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--tl-hero-icon); box-shadow: 0 0 0 4px color-mix(in srgb, var(--tl-hero-icon) 25%, transparent); }
+.tl-page .tl-hero h1 { font-size: clamp(34px, 5vw, 62px); font-weight: 800; color: var(--tl-hero-text); }
+.tl-hero-accent { color: var(--tl-hero-accent); }
+.tl-hero-sub { font-size: clamp(16px, 1.5vw, 20px); color: var(--tl-hero-text-muted); max-width: 620px; margin: 0 auto !important; }
+.tl-hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--tl-space-3); margin-top: var(--tl-space-6); }
+.tl-page .tl-btn-lg { min-height: 54px; padding: 0 var(--tl-space-6); font-size: 17px; }
+.tl-hero-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--tl-space-2) var(--tl-space-5); margin: var(--tl-space-5) 0 0; padding: 0; list-style: none; font-size: 15px; font-weight: 500; color: var(--tl-hero-text-muted); }
+.tl-hero-chips li { display: inline-flex; align-items: center; gap: 6px; }
+.tl-hero-chips svg { color: var(--tl-hero-icon); }
+.tl-hero-copy:last-child { margin-bottom: 0; }
+@media (max-width: 480px) { .tl-hero-actions .tl-btn { flex: 1 1 100%; } }
+/* Pages other than login/signup show their content in the hero card: keep its headings dark. */
+.tl-page .tl-hero .tl-card h1, .tl-page .tl-hero .tl-card h2 { font-size: 26px; font-weight: 800; color: var(--tl-text); }
+
+/* ---------- Dialogs (log in / create account) ---------- */
+.tl-dialog {
+    padding: 0; margin: auto; border: 0; background: transparent; color: var(--tl-text); overflow: visible;
+    width: min(460px, calc(100% - 32px)); max-width: none; max-height: none;
+}
+.tl-dialog-wide { width: min(600px, calc(100% - 32px)); }
+.tl-dialog::backdrop { background: color-mix(in srgb, color-mix(in srgb, var(--tl-p-deep) 60%, #000) 55%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.tl-dialog[open] .tl-card { animation: tl-pop .28s var(--tl-ease); }
+@keyframes tl-pop { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+.tl-dialog .tl-card {
+    max-width: none; max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain;
+    background: var(--tl-surface); border: 1px solid var(--tl-glass-border);
+}
+html:has(.tl-dialog[open]) { overflow: hidden; }
+.tl-page .tl-dialog-close {
+    position: absolute; top: var(--tl-space-3); right: var(--tl-space-3); z-index: 1;
+    width: 40px; height: 40px; display: grid; place-items: center; padding: 0; margin: 0;
+    border: 0; border-radius: var(--tl-radius-pill); background: transparent; color: var(--tl-text-muted); cursor: pointer;
+}
+.tl-page .tl-dialog-close:hover { background: var(--tl-divider); color: var(--tl-text); }
+.tl-page .tl-dialog-close:focus-visible { border-radius: var(--tl-radius-pill); }
+.tl-dialog .tl-login-head { padding-right: 40px; }
+.tl-page .tl-signup h1 { font-size: 26px; font-weight: 800; padding-right: 40px; margin-bottom: var(--tl-space-5); }
+.tl-signup .mform .form-control, .tl-signup .mform .form-select { min-height: 44px; border-radius: var(--tl-radius-sm); }
+.tl-signup .mform .form-select { width: 100%; }
+.tl-switch { margin: var(--tl-space-5) 0 0 !important; padding-top: var(--tl-space-4); border-top: 1px solid var(--tl-divider); text-align: center; font-size: 15px; color: var(--tl-text-muted); }
+.tl-page .tl-switch a { font-weight: 600; }
+@media (max-width: 480px) { .tl-dialog .tl-card { padding: var(--tl-space-5); } }
+
+/* ---------- Login card ---------- */
+.tl-card {
+    position: relative; width: 100%; max-width: 460px;
+    padding: var(--tl-space-6); border-radius: var(--tl-radius-xl);
+    background: var(--tl-hero-card-bg); border-color: var(--tl-glass-border);
+    box-shadow: var(--tl-hero-card-shadow); text-align: left; color: var(--tl-text);
+    transition: box-shadow .3s var(--tl-ease), border-color .3s;
+}
+.tl-card:hover { border-color: color-mix(in srgb, var(--tl-p-bright) 45%, transparent); }
+.tl-card:focus-within { border-color: var(--tl-brand-500); }
+.tl-login-head { margin-bottom: var(--tl-space-5); }
+.tl-login-logo { max-height: 44px; width: auto; margin-bottom: var(--tl-space-4); }
+.tl-page .tl-login-head h2 { font-size: 26px; font-weight: 800; margin-bottom: var(--tl-space-1); }
+.tl-login-head p { color: var(--tl-text-muted); margin: 0 !important; font-size: 15px; }
+.tl-alert { display: flex; gap: var(--tl-space-2); align-items: flex-start; padding: var(--tl-space-3) var(--tl-space-4); margin-bottom: var(--tl-space-4); border-radius: var(--tl-radius-md); font-size: 14px; font-weight: 500; color: var(--tl-danger); background: var(--tl-danger-bg); border: 1px solid var(--tl-danger-border); }
+.tl-alert[hidden] { display: none; }
+.tl-alert svg { flex: none; margin-top: 2px; }
+.tl-alert-info { color: var(--tl-info); background: var(--tl-info-bg); border-color: var(--tl-glass-border); }
+.tl-field { margin-bottom: var(--tl-space-4); }
+.tl-page .tl-field label { display: block; font-size: 14px; font-weight: 600; margin: 0 0 6px; color: var(--tl-text); }
+.tl-input-wrap { position: relative; }
+.tl-input-wrap > .tl-input-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--tl-input-icon); pointer-events: none; }
+.tl-page .tl-input {
+    width: 100%; min-height: 48px; padding: 0 var(--tl-space-4) 0 44px; margin: 0;
+    font: inherit; font-size: 16px; color: var(--tl-text); background: var(--tl-input-bg);
+    border: 1px solid var(--tl-input-border); border-radius: var(--tl-radius-md);
+    transition: border-color .2s, box-shadow .2s;
+}
+.tl-page .tl-input:hover { border-color: var(--tl-input-border-hover); }
+.tl-page .tl-input:focus { outline: none; border-color: var(--tl-brand-500); box-shadow: var(--tl-focus-ring); }
+.tl-page .tl-input[aria-invalid="true"] { border-color: var(--tl-danger); }
+.tl-page .tl-input.tl-has-toggle { padding-right: 52px; }
+.tl-page .tl-pw-toggle { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 44px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; background: transparent; color: var(--tl-input-icon); cursor: pointer; border-radius: var(--tl-radius-sm); }
+.tl-page .tl-pw-toggle:hover { color: var(--tl-text); }
+.tl-pw-toggle .tl-i-eye-off { display: none; }
+.tl-pw-toggle[aria-pressed="true"] .tl-i-eye { display: none; }
+.tl-pw-toggle[aria-pressed="true"] .tl-i-eye-off { display: block; }
+.tl-field-error { display: block; font-size: 13px; color: var(--tl-danger); font-weight: 500; }
+.tl-field-error:not(:empty) { margin-top: 6px; }
+.tl-recaptcha { margin-bottom: var(--tl-space-4); overflow-x: auto; }
+.tl-login-row { display: flex; justify-content: flex-end; margin: var(--tl-space-1) 0 var(--tl-space-5); font-size: 14px; }
+.tl-page .tl-login-row a { font-weight: 600; }
+.tl-page .tl-btn-block { width: 100%; border-radius: var(--tl-radius-md); min-height: 50px; font-size: 16px; }
+.tl-page .tl-btn-block:focus-visible { border-radius: var(--tl-radius-md); }
+.tl-page .tl-btn[aria-busy="true"] { cursor: progress; opacity: .9; transform: none; }
+.tl-spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .45); border-top-color: #fff; animation: tl-spin .8s linear infinite; display: none; }
+.tl-btn[aria-busy="true"] .tl-spinner { display: inline-block; }
+.tl-btn[aria-busy="true"] .tl-btn-arrow { display: none; }
+@keyframes tl-spin { to { transform: rotate(360deg); } }
+.tl-divider { display: flex; align-items: center; gap: var(--tl-space-3); margin: var(--tl-space-5) 0; color: var(--tl-text-muted); font-size: 13px; }
+.tl-divider::before, .tl-divider::after { content: ""; flex: 1; height: 1px; background: var(--tl-divider); }
+.tl-idps { display: grid; gap: var(--tl-space-2); }
+.tl-page .tl-btn-secondary { background: transparent; color: var(--tl-text); border: 1px solid var(--tl-input-border); }
+.tl-page .tl-btn-secondary:hover { border-color: var(--tl-brand-500); color: var(--tl-link); }
+.tl-instructions { margin-top: var(--tl-space-4); font-size: 14px; color: var(--tl-text-muted); }
+.tl-instructions summary { cursor: pointer; font-weight: 600; color: var(--tl-text); }
+.tl-instructions > div { margin-top: var(--tl-space-2); }
+.tl-guest { margin-top: var(--tl-space-4); text-align: center; }
+.tl-page .tl-link-btn { background: none; border: 0; padding: var(--tl-space-1) var(--tl-space-2); font: inherit; font-size: 14px; font-weight: 600; color: var(--tl-link); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.tl-cookie-note { display: flex; align-items: center; justify-content: center; gap: 6px; margin: var(--tl-space-4) 0 0 !important; font-size: 12.5px; color: var(--tl-text-muted); text-align: center; }
+
+@media (max-width: 900px) { .tl-hero { padding: var(--tl-space-7) 0; } }
+@media (max-width: 480px) {
+    .tl-container { padding-inline: var(--tl-space-4); }
+    .tl-hero { padding: var(--tl-space-6) 0 var(--tl-space-7); }
+    .tl-hero-copy { margin-bottom: var(--tl-space-5); }
+    .tl-card { padding: var(--tl-space-5); border-radius: var(--tl-radius-lg); }
+}
+
+/* ---------- Sections ---------- */
+.tl-section { padding: var(--tl-space-8) 0; }
+.tl-section-head { text-align: center; max-width: 640px; margin: 0 auto var(--tl-space-7); }
+.tl-page .tl-section-head h2 { font-size: clamp(28px, 3vw, 40px); font-weight: 800; }
+.tl-section-head p { color: var(--tl-text-muted); font-size: 17px; margin: 0 !important; }
+.tl-kicker { display: block; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--tl-link); margin-bottom: var(--tl-space-2); }
+.tl-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--tl-space-5); }
+@media (max-width: 900px) { .tl-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .tl-grid-3 { grid-template-columns: minmax(0, 1fr); } .tl-section { padding: var(--tl-space-7) 0; } }
+.tl-box { border-radius: var(--tl-radius-lg); padding: var(--tl-space-6); transition: transform .25s var(--tl-ease), box-shadow .25s var(--tl-ease); }
+.tl-box:hover { transform: translateY(-3px); box-shadow: var(--tl-shadow-lg); }
+.tl-page .tl-box h3 { font-size: 19px; }
+.tl-box p { color: var(--tl-text-muted); margin: 0 !important; font-size: 15px; }
+.tl-feature-icon { width: 48px; height: 48px; border-radius: var(--tl-radius-md); display: grid; place-items: center; margin-bottom: var(--tl-space-4); background: var(--tl-brand-grad); color: #fff; box-shadow: var(--tl-shadow-brand); }
+.tl-step-num { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: var(--tl-link); background: var(--tl-glass-bg-strong); border: 1px solid var(--tl-glass-border); margin-bottom: var(--tl-space-4); }
+
+.tl-cta { position: relative; overflow: hidden; border-radius: var(--tl-radius-xl); padding: var(--tl-space-7); background: var(--tl-brand-grad); color: #fff; box-shadow: var(--tl-shadow-lg); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--tl-space-6); align-items: center; }
+.tl-cta::after { content: ""; position: absolute; right: -80px; top: -80px; width: 280px; height: 280px; border-radius: 50%; background: rgba(255, 255, 255, .12); pointer-events: none; }
+.tl-page .tl-cta h2 { font-size: clamp(26px, 3vw, 36px); font-weight: 800; color: #fff; }
+.tl-cta p { margin: 0 !important; color: rgba(255, 255, 255, .92); font-size: 17px; }
+.tl-cta-actions { display: flex; flex-wrap: wrap; gap: var(--tl-space-3); position: relative; z-index: 1; }
+.tl-page .tl-cta .tl-btn:focus-visible { box-shadow: 0 0 0 3px rgba(255, 255, 255, .9); }
+@media (max-width: 900px) { .tl-cta { grid-template-columns: minmax(0, 1fr); padding: var(--tl-space-6); } }
+@media (max-width: 480px) { .tl-cta { padding: var(--tl-space-5); } .tl-cta-actions .tl-btn { flex: 1 1 100%; } }
+
+.tl-footer { padding: var(--tl-space-6) 0; border-top: 1px solid var(--tl-divider); margin-top: var(--tl-space-7); color: var(--tl-text-muted); font-size: 14px; }
+.tl-footer .tl-container { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--tl-space-4); }
+.tl-footer-links { display: flex; flex-wrap: wrap; gap: var(--tl-space-4); }
+.tl-page .tl-footer a { color: var(--tl-text-muted); text-decoration: none; }
+.tl-page .tl-footer a:hover { color: var(--tl-text); }
+.tl-lang { position: relative; }
+.tl-lang summary { cursor: pointer; list-style: none; padding: var(--tl-space-1) var(--tl-space-3); border: 1px solid var(--tl-glass-border); border-radius: var(--tl-radius-pill); color: var(--tl-text); }
+.tl-lang ul { position: absolute; bottom: calc(100% + 6px); right: 0; z-index: 10; margin: 0; padding: var(--tl-space-2); list-style: none; min-width: 180px; max-height: 260px; overflow-y: auto; border-radius: var(--tl-radius-md); background: var(--tl-surface); border: 1px solid var(--tl-glass-border); box-shadow: var(--tl-shadow-md); }
+.tl-lang li a { display: block; padding: var(--tl-space-1) var(--tl-space-2); border-radius: 6px; }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+        <symbol id="tl-i-user" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z"/></symbol>
+        <symbol id="tl-i-lock" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1Zm2 0V7a4 4 0 1 1 8 0v4"/></symbol>
+        <symbol id="tl-i-eye" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+        <symbol id="tl-i-eye-off" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.6 5.1A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6A17.4 17.4 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+        <symbol id="tl-i-alert" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 8v5m0 3h.01M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+        <symbol id="tl-i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+        <symbol id="tl-i-close" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
+        <symbol id="tl-i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+        <symbol id="tl-i-search" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m21 21-4.3-4.3M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z"/></symbol>
+        <symbol id="tl-i-cookie" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5Z"/><path stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M8.5 9.5h.01M15.5 15.5h.01M10 16h.01"/></symbol>
+        <symbol id="tl-i-book" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14ZM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol>
+        <symbol id="tl-i-cap" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m2 9 10-5 10 5-10 5L2 9Zm4 2v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></symbol>
+    </defs>
+</svg>
+
+<a class="tl-skip" href="#tl-main">{{#str}} tealglass_skip, theme_eadtraining {{/str}}</a>
+
+<header class="tl-nav tl-glass">
+    <div class="tl-container">
+        <a class="tl-brand" href="{{config.wwwroot}}/">
+            <span class="tl-brand-mark" aria-hidden="true"><svg width="20" height="20"><use href="#tl-i-cap"/></svg></span>
+            <span class="tl-brand-name">{{sitename}}</span>
+        </a>
+
+        <ul class="tl-nav-links" id="tl-nav-links">
+            <li><a href="{{config.wwwroot}}/course/index.php">{{#str}} tealglass_nav_courses, theme_eadtraining {{/str}}</a></li>
+            <li><a href="#tl-features">{{#str}} tealglass_nav_features, theme_eadtraining {{/str}}</a></li>
+            <li><a href="#tl-how">{{#str}} tealglass_nav_how, theme_eadtraining {{/str}}</a></li>
+        </ul>
+
+        <form class="tl-nav-search" id="tl-nav-search" action="{{config.wwwroot}}/course/search.php" method="get" role="search">
+            <div class="tl-nav-search-field">
+                <svg class="tl-input-icon" width="18" height="18" aria-hidden="true" focusable="false"><use href="#tl-i-search"/></svg>
+                <label for="tl-course-search" class="tl-sr-only">{{#str}} tealglass_searchcourses, theme_eadtraining {{/str}}</label>
+                <input id="tl-course-search" type="search" name="search" autocomplete="off"
+                       placeholder="{{#cleanstr}} tealglass_searchcourses, theme_eadtraining {{/cleanstr}}">
+            </div>
+            <button type="submit" class="tl-sr-only">{{#str}} search {{/str}}</button>
+        </form>
+
+        <div class="tl-nav-actions">
+            <button class="tl-icon-btn tl-search-toggle" type="button" aria-controls="tl-nav-search" aria-expanded="false"
+                    aria-label="{{#cleanstr}} tealglass_searchcourses, theme_eadtraining {{/cleanstr}}"
+                    data-open="{{#cleanstr}} tealglass_searchcourses, theme_eadtraining {{/cleanstr}}"
+                    data-close="{{#cleanstr}} tealglass_closesearch, theme_eadtraining {{/cleanstr}}">
+                <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#tl-i-search"/></svg>
+            </button>
+            <a class="tl-btn tl-btn-ghost" href="{{loginurl}}" data-tl-open="login">{{#str}} login {{/str}}</a>
+            {{#cansignup}}
+                <a class="tl-btn tl-btn-primary tl-nav-signup" href="{{signupurl}}" data-tl-open="signup">{{#str}} tealglass_getstarted, theme_eadtraining {{/str}}</a>
+            {{/cansignup}}
+            <button class="tl-icon-btn tl-menu-toggle" type="button" aria-controls="tl-nav-links" aria-expanded="false"
+                    aria-label="{{#cleanstr}} tealglass_openmenu, theme_eadtraining {{/cleanstr}}"
+                    data-open="{{#cleanstr}} tealglass_openmenu, theme_eadtraining {{/cleanstr}}"
+                    data-close="{{#cleanstr}} tealglass_closemenu, theme_eadtraining {{/cleanstr}}">
+                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+        </div>
+    </div>
+</header>
+
+<main id="tl-main">
+    <section class="tl-hero" aria-labelledby="tl-hero-title">
+        <div class="tl-hero-bg" aria-hidden="true">
+            <span class="tl-blob-1"></span><span class="tl-blob-2"></span><span class="tl-blob-3"></span><span class="tl-blob-4"></span>
+        </div>
+        <div class="tl-container tl-hero-inner">
+            <div class="tl-hero-copy">
+                <span class="tl-eyebrow"><span class="tl-eyebrow-dot" aria-hidden="true"></span>{{#str}} tealglass_eyebrow, theme_eadtraining {{/str}}</span>
+                <h1 id="tl-hero-title">{{#str}} tealglass_headline1, theme_eadtraining {{/str}} <span class="tl-hero-accent">{{#str}} tealglass_headline2, theme_eadtraining {{/str}}</span></h1>
+                <p class="tl-hero-sub">{{#str}} tealglass_subtitle, theme_eadtraining {{/str}}</p>
+                {{#islanding}}
+                    <div class="tl-hero-actions">
+                        <a class="tl-btn tl-btn-primary tl-btn-lg" href="{{loginurl}}" data-tl-open="login">
+                            {{#str}} login {{/str}}
+                            <svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#tl-i-arrow"/></svg>
+                        </a>
+                        {{#cansignup}}
+                            <a class="tl-btn tl-btn-secondary tl-btn-lg" href="{{signupurl}}" data-tl-open="signup">{{#str}} startsignup {{/str}}</a>
+                        {{/cansignup}}
+                    </div>
+                    <ul class="tl-hero-chips">
+                        <li><svg width="16" height="16" aria-hidden="true" focusable="false"><use href="#tl-i-check"/></svg>{{#str}} tealglass_feature1_title, theme_eadtraining {{/str}}</li>
+                        <li><svg width="16" height="16" aria-hidden="true" focusable="false"><use href="#tl-i-check"/></svg>{{#str}} tealglass_feature2_title, theme_eadtraining {{/str}}</li>
+                        <li><svg width="16" height="16" aria-hidden="true" focusable="false"><use href="#tl-i-check"/></svg>{{#str}} tealglass_feature3_title, theme_eadtraining {{/str}}</li>
+                    </ul>
+                {{/islanding}}
+            </div>
+
+            {{^islanding}}
+                <div class="tl-card tl-glass" id="tl-page-card">
+                    {{{ output.main_content }}}
+                </div>
+            {{/islanding}}
+        </div>
+    </section>
+
+    <section class="tl-section" id="tl-features" aria-labelledby="tl-features-title">
+        <div class="tl-container">
+            <div class="tl-section-head">
+                <span class="tl-kicker">{{#str}} tealglass_features_kicker, theme_eadtraining {{/str}}</span>
+                <h2 id="tl-features-title">{{#str}} tealglass_features_title, theme_eadtraining {{/str}}</h2>
+                <p>{{#str}} tealglass_features_sub, theme_eadtraining {{/str}}</p>
+            </div>
+            <div class="tl-grid-3">
+                <article class="tl-box tl-glass">
+                    <div class="tl-feature-icon" aria-hidden="true"><svg width="24" height="24"><use href="#tl-i-book"/></svg></div>
+                    <h3>{{#str}} tealglass_feature1_title, theme_eadtraining {{/str}}</h3>
+                    <p>{{#str}} tealglass_feature1_text, theme_eadtraining {{/str}}</p>
+                </article>
+                <article class="tl-box tl-glass">
+                    <div class="tl-feature-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m15 10 5-3v10l-5-3M3 7h12v10H3z"/></svg></div>
+                    <h3>{{#str}} tealglass_feature2_title, theme_eadtraining {{/str}}</h3>
+                    <p>{{#str}} tealglass_feature2_text, theme_eadtraining {{/str}}</p>
+                </article>
+                <article class="tl-box tl-glass">
+                    <div class="tl-feature-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12Zm-3.5-1.1L7 22l5-3 5 3-1.5-8.1"/></svg></div>
+                    <h3>{{#str}} tealglass_feature3_title, theme_eadtraining {{/str}}</h3>
+                    <p>{{#str}} tealglass_feature3_text, theme_eadtraining {{/str}}</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="tl-section" id="tl-how" aria-labelledby="tl-how-title">
+        <div class="tl-container">
+            <div class="tl-section-head">
+                <span class="tl-kicker">{{#str}} tealglass_how_kicker, theme_eadtraining {{/str}}</span>
+                <h2 id="tl-how-title">{{#str}} tealglass_how_title, theme_eadtraining {{/str}}</h2>
+            </div>
+            <div class="tl-grid-3">
+                <article class="tl-box tl-glass"><div class="tl-step-num">1</div><h3>{{#str}} tealglass_step1_title, theme_eadtraining {{/str}}</h3><p>{{#str}} tealglass_step1_text, theme_eadtraining {{/str}}</p></article>
+                <article class="tl-box tl-glass"><div class="tl-step-num">2</div><h3>{{#str}} tealglass_step2_title, theme_eadtraining {{/str}}</h3><p>{{#str}} tealglass_step2_text, theme_eadtraining {{/str}}</p></article>
+                <article class="tl-box tl-glass"><div class="tl-step-num">3</div><h3>{{#str}} tealglass_step3_title, theme_eadtraining {{/str}}</h3><p>{{#str}} tealglass_step3_text, theme_eadtraining {{/str}}</p></article>
+            </div>
+        </div>
+    </section>
+
+    <section class="tl-section" aria-labelledby="tl-cta-title">
+        <div class="tl-container">
+            <div class="tl-cta">
+                <div>
+                    <h2 id="tl-cta-title">{{#str}} tealglass_cta_title, theme_eadtraining {{/str}}</h2>
+                    <p>{{#str}} tealglass_cta_text, theme_eadtraining {{/str}}</p>
+                </div>
+                <div class="tl-cta-actions">
+                    <a class="tl-btn tl-btn-light" href="{{loginurl}}" data-tl-open="login">
+                        {{#str}} login {{/str}}
+                        <svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#tl-i-arrow"/></svg>
+                    </a>
+                    {{#cansignup}}
+                        <a class="tl-btn tl-btn-outline-light" href="{{signupurl}}" data-tl-open="signup">{{#str}} startsignup {{/str}}</a>
+                    {{/cansignup}}
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+{{#haslogindialog}}
+    <dialog class="tl-dialog" id="tl-dialog-login" aria-labelledby="tl-login-title">
+        <div class="tl-card" id="tl-login-card">
+            <button class="tl-dialog-close" type="button" data-tl-close aria-label="{{#cleanstr}} closebuttontitle {{/cleanstr}}">
+                <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#tl-i-close"/></svg>
+            </button>
+            {{{ output.main_content }}}
+        </div>
+    </dialog>
+{{/haslogindialog}}
+
+{{#signupdialogismain}}
+    <dialog class="tl-dialog tl-dialog-wide" id="tl-dialog-signup" aria-label="{{#cleanstr}} newaccount {{/cleanstr}}" data-tl-autoopen>
+        <div class="tl-card tl-signup">
+            <button class="tl-dialog-close" type="button" data-tl-close aria-label="{{#cleanstr}} closebuttontitle {{/cleanstr}}">
+                <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#tl-i-close"/></svg>
+            </button>
+            {{{ output.main_content }}}
+        </div>
+    </dialog>
+{{/signupdialogismain}}
+
+{{#signupformhtml}}
+    <dialog class="tl-dialog tl-dialog-wide" id="tl-dialog-signup" aria-labelledby="tl-signup-title">
+        <div class="tl-card tl-signup">
+            <button class="tl-dialog-close" type="button" data-tl-close aria-label="{{#cleanstr}} closebuttontitle {{/cleanstr}}">
+                <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#tl-i-close"/></svg>
+            </button>
+            <div class="tl-login-head">
+                <h2 id="tl-signup-title">{{#str}} tealglass_signup_title, theme_eadtraining {{/str}}</h2>
+                <p>{{#str}} tealglass_signup_sub, theme_eadtraining {{/str}}</p>
+            </div>
+            {{{signupformhtml}}}
+            <p class="tl-switch">
+                {{#str}} tealglass_haveaccount, theme_eadtraining {{/str}}
+                <a href="{{loginurl}}" data-tl-open="login">{{#str}} login {{/str}}</a>
+            </p>
+        </div>
+    </dialog>
+{{/signupformhtml}}
+
+<footer class="tl-footer">
+    <div class="tl-container">
+        <div>
+            {{#footer_show_copywriter}}{{{footer_copywriter_text}}}{{/footer_show_copywriter}}
+            {{^footer_show_copywriter}}&copy; {{sitename}}{{/footer_show_copywriter}}
+        </div>
+        <div class="tl-footer-links">
+            <a href="{{config.wwwroot}}/course/index.php">{{#str}} tealglass_nav_courses, theme_eadtraining {{/str}}</a>
+            <a href="{{config.wwwroot}}/login/forgot_password.php">{{#str}} tealglass_forgotpassword, theme_eadtraining {{/str}}</a>
+            {{#languagemenu}}
+                <details class="tl-lang">
+                    <summary>{{languagemenu.primary.title}}</summary>
+                    <ul>
+                        {{#languagemenu.secondary.items}}
+                            <li><a href="{{{actionmenulink.url}}}">{{actionmenulink.text}}</a></li>
+                        {{/languagemenu.secondary.items}}
+                    </ul>
+                </details>
+            {{/languagemenu}}
+        </div>
+    </div>
+</footer>
+</div>
+
+<script>
+(function () {
+    'use strict';
+    /* ---------- Mobile menu and navbar search ---------- */
+    var menuBtn = document.querySelector('.tl-menu-toggle');
+    var navLinks = document.getElementById('tl-nav-links');
+    var searchBtn = document.querySelector('.tl-search-toggle');
+    var searchForm = document.getElementById('tl-nav-search');
+    var searchInput = document.getElementById('tl-course-search');
+
+    function closeMenu() {
+        navLinks.classList.remove('tl-open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+        menuBtn.setAttribute('aria-label', menuBtn.dataset.open);
+    }
+    function closeSearch() {
+        searchForm.classList.remove('tl-open');
+        searchBtn.setAttribute('aria-expanded', 'false');
+        searchBtn.setAttribute('aria-label', searchBtn.dataset.open);
+    }
+    menuBtn.addEventListener('click', function () {
+        closeSearch();
+        var open = navLinks.classList.toggle('tl-open');
+        menuBtn.setAttribute('aria-expanded', String(open));
+        menuBtn.setAttribute('aria-label', open ? menuBtn.dataset.close : menuBtn.dataset.open);
+    });
+    navLinks.addEventListener('click', function (e) { if (e.target.closest('a')) { closeMenu(); } });
+    searchBtn.addEventListener('click', function () {
+        if (searchForm.classList.contains('tl-open')) { closeSearch(); return; }
+        closeMenu();
+        searchForm.classList.add('tl-open');
+        searchBtn.setAttribute('aria-expanded', 'true');
+        searchBtn.setAttribute('aria-label', searchBtn.dataset.close);
+        searchInput.focus();
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') { return; }
+        if (searchForm.classList.contains('tl-open')) { closeSearch(); searchBtn.focus(); }
+        closeMenu();
+    });
+
+    /* ---------- Log in / Create account dialogs ---------- */
+    /* Buttons with data-tl-open="login|signup" open #tl-dialog-<name>. When this page has no
+       such dialog, the button is a normal link (to the login or signup page). */
+    function getDialog(name) {
+        var d = document.getElementById('tl-dialog-' + name);
+        return d && typeof d.showModal === 'function' ? d : null;
+    }
+    function focusFirstField(dialog) {
+        var fields = dialog.querySelectorAll('input:not([type=hidden]):not([disabled]), select, textarea');
+        for (var i = 0; i < fields.length; i++) {
+            if (!fields[i].value && fields[i].offsetParent !== null) { fields[i].focus(); return; }
+        }
+        if (fields.length) { fields[0].focus(); }
+    }
+    function openDialog(name, focusEl) {
+        var dialog = getDialog(name);
+        if (!dialog) { return false; }
+        closeMenu();
+        closeSearch();
+        document.querySelectorAll('.tl-dialog[open]').forEach(function (d) { if (d !== dialog) { d.close(); } });
+        if (!dialog.open) { dialog.showModal(); }
+        var card = dialog.querySelector('.tl-card');
+        if (card) { card.scrollTop = 0; }
+        if (focusEl) { focusEl.focus(); } else { focusFirstField(dialog); }
+        return true;
+    }
+    document.addEventListener('click', function (e) {
+        var opener = e.target.closest('[data-tl-open]');
+        if (opener && openDialog(opener.getAttribute('data-tl-open'))) {
+            e.preventDefault();
+            return;
+        }
+        var closer = e.target.closest('[data-tl-close]');
+        if (closer) { closer.closest('dialog').close(); }
+    });
+    document.querySelectorAll('.tl-dialog').forEach(function (dialog) {
+        /* Click on the backdrop (outside the card) closes the dialog. */
+        var downOnBackdrop = false;
+        dialog.addEventListener('mousedown', function (e) { downOnBackdrop = e.target === dialog; });
+        dialog.addEventListener('click', function (e) {
+            if (downOnBackdrop && e.target === dialog) { dialog.close(); }
+        });
+        /* The signup form's Cancel button closes the dialog instead of leaving the page. */
+        dialog.querySelectorAll('[name="cancel"]').forEach(function (btn) {
+            btn.addEventListener('click', function (e) { e.preventDefault(); dialog.close(); });
+        });
+    });
+
+    /* ---------- Login form ---------- */
+    var form = document.getElementById('login');
+    var user = document.getElementById('username');
+    var pass = document.getElementById('password');
+    var alertBox = document.getElementById('loginerrormessage');
+    var loginDialog = getDialog('login');
+
+    /* Open a dialog on load: after a failed login or a message from Moodle (for example
+       "session timed out"), on the signup page, or when asked with ?tlopen=login|signup. */
+    var hasMessage = loginDialog && Array.prototype.some.call(loginDialog.querySelectorAll('.tl-alert'), function (a) {
+        return !a.hidden && a.textContent.trim();
+    });
+    var wanted = null;
+    try { wanted = new URLSearchParams(location.search).get('tlopen'); } catch (e) {}
+    if (hasMessage) {
+        openDialog('login', alertBox && !alertBox.hidden ? alertBox : null);
+    } else if (document.querySelector('[data-tl-autoopen]')) {
+        var autoDialog = document.querySelector('[data-tl-autoopen]');
+        openDialog(autoDialog.id.replace('tl-dialog-', ''), autoDialog.querySelector('.is-invalid'));
+    } else if (wanted === 'login' || wanted === 'signup') {
+        openDialog(wanted);
+    }
+
+    if (!form || !user || !pass) {
+        return; /* The form is hidden, for example when only OAuth2 login is enabled. */
+    }
+
+    /* Show / hide password */
+    var pwToggle = document.getElementById('tl-pw-toggle');
+    pwToggle.addEventListener('click', function () {
+        var show = pass.type === 'password';
+        pass.type = show ? 'text' : 'password';
+        pwToggle.setAttribute('aria-pressed', String(show));
+        pwToggle.setAttribute('aria-label', show ? pwToggle.dataset.hide : pwToggle.dataset.show);
+        pass.focus();
+    });
+
+    /* Field validation */
+    function setFieldError(input, msg) {
+        var err = document.getElementById(input.id + '-error');
+        err.textContent = msg || '';
+        if (msg) { input.setAttribute('aria-invalid', 'true'); } else { input.removeAttribute('aria-invalid'); }
+    }
+    [user, pass].forEach(function (input) {
+        input.addEventListener('input', function () {
+            if (input.getAttribute('aria-invalid') === 'true' && input.value.trim()) { setFieldError(input, ''); }
+        });
+    });
+
+    /* Loading state */
+    var submitBtn = document.getElementById('loginbtn');
+    var submitLabel = submitBtn.querySelector('.tl-btn-label');
+    var labelText = submitLabel.textContent;
+    function setLoading(on) {
+        submitBtn.setAttribute('aria-busy', on ? 'true' : 'false');
+        submitBtn.disabled = on;
+        submitLabel.textContent = on ? submitBtn.dataset.busy : labelText;
+    }
+
+    /* Enter in either field submits natively. */
+    form.addEventListener('submit', function (e) {
+        var bad = null;
+        if (!user.value.trim()) { setFieldError(user, user.dataset.required); bad = user; } else { setFieldError(user, ''); }
+        if (!pass.value) { setFieldError(pass, pass.dataset.required); bad = bad || pass; } else { setFieldError(pass, ''); }
+        if (bad) {
+            e.preventDefault();
+            bad.focus();
+            return;
+        }
+        if (alertBox) { alertBox.hidden = true; }
+        /* Disable after the browser has taken the submission, so it is not blocked. */
+        setTimeout(function () { setLoading(true); }, 0);
+    });
+    window.addEventListener('pageshow', function () { setLoading(false); });
+})();
+</script>
+
+{{{ output.standard_end_of_body_html }}}
+</body>
+</html>

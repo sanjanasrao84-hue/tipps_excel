@@ -47,6 +47,21 @@ if ($ADMIN->fulltree) {
     $settings->add(new admin_setting_configselect('local_lmssub/paymentaccount',
         new lang_string('paymentaccount', 'local_lmssub'),
         new lang_string('paymentaccount_desc', 'local_lmssub'), 0, $accounts));
+
+    // The role subscribers get in the courses of each plan type. Course-level roles only; Student by default.
+    $settings->add(new admin_setting_heading('local_lmssub/rolesheading',
+        new lang_string('subscriberroles', 'local_lmssub'), new lang_string('subscriberroles_desc', 'local_lmssub')));
+    $rolechoices = \local_lmssub\plan_manager::course_role_choices();
+    $studentrole = get_archetype_roles('student');
+    $studentroleid = $studentrole ? (int) reset($studentrole)->id : 0;
+    foreach (\local_lmssub\access_engine::ROLE_TYPES as $type) {
+        $setting = new admin_setting_configselect("local_lmssub/role_{$type}",
+            new lang_string('roleforplantype', 'local_lmssub', new lang_string("type_{$type}", 'local_lmssub')),
+            new lang_string('roleforplantype_desc', 'local_lmssub'), $studentroleid, $rolechoices);
+        // Existing subscribers move to the new role in the background (next cron run).
+        $setting->set_updatedcallback('\local_lmssub\access_engine::roles_changed');
+        $settings->add($setting);
+    }
 }
 $ADMIN->add('local_lmssub', $settings);
 
