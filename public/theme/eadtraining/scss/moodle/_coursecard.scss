@@ -101,6 +101,50 @@ $coursecard-shadow: var(--g-shadow) !default;
             color: $coursecard-accent;
         }
     }
+
+    .coursestar {
+        display: flex;
+        gap: 6px;
+    }
+}
+
+// Star / unstar button of a course (theme_eadtraining/block_myoverview/course-action-menu), in every My courses view.
+.coursestar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+
+    // block_myoverview's JavaScript shows one star and hides the other with .hidden; .btn-icon (display: inline-flex)
+    // comes later in the CSS and would otherwise keep both visible.
+    .coursestar__btn.hidden {
+        display: none;
+    }
+
+    .coursestar__btn {
+        transition: transform .15s ease, color .15s ease;
+
+        &:hover,
+        &:focus-visible {
+            color: #e0a100;
+            transform: scale(1.08);
+        }
+
+        &:active {
+            transform: scale(.92);
+        }
+    }
+
+    .coursestar__btn--on,
+    .coursestar__btn--on:hover,
+    .coursestar__btn--on:focus-visible {
+        color: #f5b301;
+    }
+}
+
+// On a card with the star button, the small star before the course name would repeat it.
+.psy-course:has(.coursestar) .psy-course__title [data-region="favourite-icon"] {
+    display: none;
 }
 
 .psy-course__body {

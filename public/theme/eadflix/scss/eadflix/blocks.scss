@@ -3,3 +3,27 @@
         background: var(--bs-gray-1100);
     }
 }
+
+// Star / unstar button of a course on My courses (template from theme_eadtraining/block_myoverview/course-action-menu).
+.coursestar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+
+    // Shown / hidden by block_myoverview's JavaScript; .btn-icon would otherwise keep both stars visible.
+    .coursestar__btn.hidden {
+        display: none;
+    }
+
+    .coursestar__btn:hover,
+    .coursestar__btn:focus-visible {
+        color: #e0a100;
+    }
+
+    .coursestar__btn--on,
+    .coursestar__btn--on:hover,
+    .coursestar__btn--on:focus-visible {
+        color: #f5b301;
+    }
+}

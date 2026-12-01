@@ -17,50 +17,49 @@
 {{!
     @template theme_eadtraining/block_myoverview/course-action-menu
 
-    This template renders action menu for each course.
+    A star that stars / unstars the course, in place of the three-dot action menu. Courses removed from view also
+    get a button to show them again.
+
+    The buttons keep the data-action attributes of the core menu items, so block_myoverview's JavaScript
+    (amd/src/view.js) handles them unchanged: it saves the change and swaps the two stars by toggling "hidden".
 
     Example context (json):
     {
-        "isfavourite": true
+        "id": 3,
+        "fullname": "Course 3",
+        "uniqid": "abc",
+        "isfavourite": true,
+        "hidden": false
     }
 }}
-
-<div class="ms-auto dropdown">
-    <button class="btn btn-icon icon-size-3 coursemenubtn"
-            type="button"
-            data-bs-toggle="dropdown"
-            aria-haspopup="true"
-            aria-expanded="false">
-        <i class="icon fa fa-ellipsis-v fa-fw m-0" title="{{#str}} aria:courseactions, block_myoverview {{/str}} {{{fullname}}}" aria-hidden="true"></i>
-        <span class="sr-only">{{#str}} aria:courseactions, block_myoverview {{/str}} {{{fullname}}}</span>
+<div class="ms-auto coursestar">
+    <button type="button"
+            class="btn btn-icon coursemenubtn coursestar__btn {{#isfavourite}}hidden{{/isfavourite}}"
+            data-action="add-favourite"
+            data-course-id="{{id}}"
+            aria-controls="favorite-icon-{{id}}-{{uniqid}}"
+            title="{{#str}} addtofavourites, block_myoverview {{/str}}">
+        <i class="icon fa-regular fa-star fa-fw m-0" aria-hidden="true"></i>
+        <span class="visually-hidden">{{#str}} aria:addtofavourites, block_myoverview {{/str}} {{{fullname}}}</span>
     </button>
-    <div class="dropdown-menu dropdown-menu-right">
-        <a class="dropdown-item {{#isfavourite}}hidden{{/isfavourite}}" href="#"
-           data-action="add-favourite"
-           data-course-id="{{{id}}}"
-           aria-controls="favorite-icon-{{{id}}}-{{{uniqid}}}">
-            {{#str}} addtofavourites, block_myoverview {{/str}}
-            <div class="sr-only">
-                {{#str}} aria:addtofavourites, block_myoverview {{/str}} {{{fullname}}}
-            </div>
-        </a>
-        <a class="dropdown-item {{^isfavourite}}hidden{{/isfavourite}}" href="#"
-           data-action="remove-favourite"
-           data-course-id="{{{id}}}"
-           aria-controls="favorite-icon-{{{id}}}-{{{uniqid}}}">
-            {{#str}} removefromfavourites, block_myoverview {{/str}}
-            <div class="sr-only">
-                {{#str}} aria:removefromfavourites, block_myoverview {{/str}} {{{fullname}}}
-            </div>
-        </a>
-        <a class="dropdown-item {{^hidden}}hidden{{/hidden}}" href="#"
-           data-action="show-course"
-           data-course-id="{{{id}}}"
-           aria-controls="favorite-icon-{{{id}}}-{{{uniqid}}}">
-            {{#str}} show, block_myoverview {{/str}}
-            <div class="sr-only">
-                {{#str}} aria:showcourse, block_myoverview, {{{fullname}}} {{/str}}
-            </div>
-        </a>
-    </div>
+    <button type="button"
+            class="btn btn-icon coursemenubtn coursestar__btn coursestar__btn--on {{^isfavourite}}hidden{{/isfavourite}}"
+            data-action="remove-favourite"
+            data-course-id="{{id}}"
+            aria-controls="favorite-icon-{{id}}-{{uniqid}}"
+            title="{{#str}} removefromfavourites, block_myoverview {{/str}}">
+        <i class="icon fa-solid fa-star fa-fw m-0" aria-hidden="true"></i>
+        <span class="visually-hidden">{{#str}} aria:removefromfavourites, block_myoverview {{/str}} {{{fullname}}}</span>
+    </button>
+    {{#hidden}}
+    <button type="button"
+            class="btn btn-icon coursemenubtn coursestar__btn"
+            data-action="show-course"
+            data-course-id="{{id}}"
+            aria-controls="favorite-icon-{{id}}-{{uniqid}}"
+            title="{{#str}} show, block_myoverview {{/str}}">
+        <i class="icon fa fa-eye fa-fw m-0" aria-hidden="true"></i>
+        <span class="visually-hidden">{{#str}} aria:showcourse, block_myoverview, {{fullname}} {{/str}}</span>
+    </button>
+    {{/hidden}}
 </div>

@@ -186,6 +186,8 @@ class sync_manager {
             $payload = event_source::google_event($event, $timezone);
             $hash = sha1(json_encode($payload));
             $map = $mapsbyevent[$event->id] ?? null;
+            // Still visible: not one of the links left over for deletion below, changed or not.
+            unset($mapsbyevent[$event->id]);
             if ($map && $map->contenthash === $hash) {
                 continue;
             }
@@ -223,7 +225,6 @@ class sync_manager {
                 $this->result['errors']++;
                 logger::log($this->user->id, 'error', 'push', $e->getMessage(), $event->id);
             }
-            unset($mapsbyevent[$event->id]);
         }
 
         // Links left: events deleted in Moodle, no longer visible to the user, or out of the window.

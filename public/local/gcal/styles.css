@@ -5,9 +5,13 @@
     --lgc-line: #e6eaee;
     --lgc-page: #f4f6f8;
     --lgc-surface: #f8fafb;
-    --lgc-teal: #0f766e;
-    --lgc-teal-dark: #0b5f59;
-    --lgc-teal-tint: #eaf6f4;
+    /* Accent colours follow the active colour theme (theme_eadtraining's --g-* tokens, including a user's own
+       choice); the teal values are the fallback for themes that do not set them. */
+    --lgc-teal: var(--g-teal, #0f766e);
+    --lgc-teal-dark: var(--g-teal-deep, #0b5f59);
+    --lgc-teal-light: color-mix(in srgb, var(--lgc-teal), #fff 10%);
+    --lgc-teal-tint: color-mix(in srgb, var(--lgc-teal) 9%, #fff);
+    --lgc-teal-shade: color-mix(in srgb, var(--lgc-teal-dark), #000 45%);
     --lgc-radius: 16px;
     --lgc-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 4px 16px rgba(16, 24, 40, .06);
     --lgc-ease: 160ms cubic-bezier(.2, .7, .2, 1);
@@ -32,7 +36,7 @@ section.block_gcal_calendar.card {
 .lgc button:focus-visible,
 .lgc select:focus-visible,
 .lgc .fc a:focus-visible {
-    outline: 3px solid rgba(15, 118, 110, .45);
+    outline: 3px solid color-mix(in srgb, var(--lgc-teal) 45%, transparent);
     outline-offset: 2px;
 }
 
@@ -53,8 +57,8 @@ section.block_gcal_calendar.card {
     margin-bottom: 20px;
     padding: 28px 32px;
     border-radius: 20px;
-    background: linear-gradient(135deg, #0b5f59 0%, #0f766e 55%, #1b8a7e 100%);
-    box-shadow: 0 10px 30px rgba(11, 95, 89, .25);
+    background: linear-gradient(135deg, var(--lgc-teal-dark) 0%, var(--lgc-teal) 55%, var(--lgc-teal-light) 100%);
+    box-shadow: 0 10px 30px color-mix(in srgb, var(--lgc-teal-dark) 25%, transparent);
     color: #fff;
 }
 
@@ -137,7 +141,7 @@ section.block_gcal_calendar.card {
     border: 1px solid rgba(255, 255, 255, .22);
     border-radius: 14px;
     /* Darkens the banner behind the small text, for contrast on the light end of the gradient. */
-    background: rgba(4, 47, 43, .32);
+    background: color-mix(in srgb, var(--lgc-teal-shade) 32%, transparent);
     backdrop-filter: blur(4px);
 }
 
@@ -211,10 +215,10 @@ section.block_gcal_calendar.card {
     justify-content: center;
     gap: 6px;
     min-height: 44px;
-    border: 1px solid var(--lgc-line);
+    border: 1px solid var(--lgc-teal-dark);
     border-radius: 12px;
-    background: #fff;
-    color: var(--lgc-ink);
+    background: var(--lgc-teal-dark);
+    color: #fff;
     font: inherit;
     font-size: .92rem;
     font-weight: 600;
@@ -233,13 +237,14 @@ section.block_gcal_calendar.card {
 }
 
 .lgc-iconbtn:hover,
-.lgc-btn--ghost:hover:not(:disabled) {
-    border-color: #c9d3db;
-    background: var(--lgc-surface);
+.lgc-btn:hover:not(:disabled) {
+    border-color: var(--lgc-teal);
+    background: var(--lgc-teal);
+    color: #fff;
 }
 
 .lgc-btn:disabled {
-    color: var(--lgc-muted);
+    opacity: .55;
     cursor: default;
 }
 
@@ -249,10 +254,10 @@ section.block_gcal_calendar.card {
     color: #fff;
 }
 
-.lgc-btn--primary:hover {
+.lgc-btn--primary:hover:not(:disabled) {
     border-color: var(--lgc-teal-dark);
-    background: var(--lgc-teal-dark);
-    box-shadow: 0 4px 12px rgba(15, 118, 110, .3);
+    background: linear-gradient(135deg, var(--lgc-teal-dark) 0%, var(--lgc-teal) 100%);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--lgc-teal) 30%, transparent);
 }
 
 .lgc-btn--block {
@@ -287,9 +292,9 @@ section.block_gcal_calendar.card {
 }
 
 .lgc-segmented button.is-active {
-    background: #fff;
+    background: var(--lgc-teal-dark);
     box-shadow: 0 1px 3px rgba(16, 24, 40, .12), 0 1px 2px rgba(16, 24, 40, .06);
-    color: var(--lgc-ink);
+    color: #fff;
 }
 
 /* ---- FullCalendar ---- */
@@ -541,8 +546,8 @@ section.block_gcal_calendar.card {
     padding: 16px 18px;
     border: 0;
     border-radius: 14px;
-    background: linear-gradient(135deg, #0b5f59 0%, #0f766e 100%);
-    box-shadow: 0 8px 20px rgba(11, 95, 89, .22);
+    background: linear-gradient(135deg, var(--lgc-teal-dark) 0%, var(--lgc-teal) 100%);
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--lgc-teal-dark) 22%, transparent);
     color: #fff;
     font: inherit;
     text-align: left;
@@ -551,7 +556,7 @@ section.block_gcal_calendar.card {
 }
 
 .lgc-nextup__event:hover {
-    box-shadow: 0 12px 26px rgba(11, 95, 89, .3);
+    box-shadow: 0 12px 26px color-mix(in srgb, var(--lgc-teal-dark) 30%, transparent);
     transform: translateY(-1px);
 }
 

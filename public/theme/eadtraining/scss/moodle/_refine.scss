@@ -417,3 +417,96 @@ summary,
         transform: none !important; /* stylelint-disable-line declaration-no-important */
     }
 }
+
+// ---------------------------------------------------------------------------
+// Buttons: every text button is filled with the colour theme's dark colour, with white text.
+// Primary actions keep the glossy gradient (deep to primary colour); the other kinds are the solid deep colour.
+// Only --g-teal-deep and --g-teal are used: in every palette both pass WCAG 4.5:1 with white text
+// (--g-teal-bright does not, so it is not used behind text). Icon-only buttons (.btn-icon, course star, close)
+// and .btn-link are not changed. !important: many pages style their buttons with ID or deeper selectors.
+// Danger buttons stay red, so destructive actions remain recognisable.
+// ---------------------------------------------------------------------------
+/* stylelint-disable declaration-no-important */
+$ui-text-buttons: ".btn-primary, .btn-secondary, .btn-light, .btn-dark, .btn-info, .btn-default, .btn-outline-primary, .btn-outline-secondary, .btn-outline-light, .btn-outline-dark, .btn-outline-info, .btn-subtle-body, .btn-subtle-primary, .btn-subtle-secondary, .btn-subtle-info, .btn-subtle-success";
+
+.btn:is(#{$ui-text-buttons}):not(.btn-icon):not(.coursemenubtn),
+#page-header .header-button-group .btn:not(.btn-icon):not(.btn-link),
+#page-header .singlebutton .btn:not(.btn-icon):not(.btn-link),
+#page-header .ms-auto > .btn:not(.btn-icon):not(.btn-link),
+.psy-course__btn {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--g-teal-deep);
+    --bs-btn-border-color: var(--g-teal-deep);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--g-teal);
+    --bs-btn-hover-border-color: var(--g-teal);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--g-teal-deep);
+    --bs-btn-active-border-color: var(--g-teal-deep);
+    --bs-btn-disabled-color: #fff;
+    --bs-btn-disabled-bg: var(--g-teal-deep);
+    --bs-btn-disabled-border-color: var(--g-teal-deep);
+    border-color: var(--g-teal-deep) !important;
+    background: var(--g-teal-deep) !important;
+    color: #fff !important;
+    box-shadow: 0 8px 18px -10px rgba(var(--g-teal-rgb), .7);
+
+    .icon,
+    i,
+    span {
+        color: inherit !important;
+    }
+
+    &:hover,
+    &:focus-visible,
+    &.dropdown-toggle.show {
+        border-color: var(--g-teal) !important;
+        background: var(--g-teal) !important;
+        color: #fff !important;
+        box-shadow: 0 12px 24px -10px rgba(var(--g-teal-rgb), .75);
+    }
+
+    &:active,
+    &.active {
+        border-color: var(--g-teal-deep) !important;
+        background: var(--g-teal-deep) !important;
+        color: #fff !important;
+    }
+
+    &:disabled,
+    &.disabled {
+        opacity: .55;
+        color: #fff !important;
+    }
+}
+
+// Primary actions: the glossy gradient on the same two colours.
+.btn.btn-primary:not(.btn-icon),
+.psy-course__btn--primary {
+    border-color: transparent !important;
+    background: var(--g-grad-primary) !important;
+    box-shadow: var(--g-glow);
+
+    &:hover,
+    &:focus-visible {
+        border-color: transparent !important;
+        background: linear-gradient(180deg, rgba(255, 255, 255, .22) 0%, rgba(255, 255, 255, .06) 48%, rgba(255, 255, 255, 0) 52%),
+            linear-gradient(135deg, var(--g-teal-deep) 0%, var(--g-teal) 70%) !important;
+    }
+}
+
+// Danger: solid red with white text (outline variants included).
+.btn.btn-outline-danger,
+.btn.btn-subtle-danger {
+    border-color: #b02a37 !important;
+    background: #b02a37 !important;
+    color: #fff !important;
+
+    &:hover,
+    &:focus-visible {
+        border-color: #8f1f2b !important;
+        background: #8f1f2b !important;
+        color: #fff !important;
+    }
+}
+/* stylelint-enable declaration-no-important */
