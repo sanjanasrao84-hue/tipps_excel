@@ -1,0 +1,53 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_eadtraining/glass_nav_links
+
+    The site's (organisation's) primary navigation links, in the side bar (theme_eadtraining/navbar) and, inside
+    a course, in the course index (theme_eadtraining/drawers).
+
+    Example context (json):
+    {
+        "mobileprimarynav": [
+            {"text": "Dashboard", "url": "/my", "key": "myhome", "isactive": true}
+        ]
+    }
+}}
+{{#mobileprimarynav}}
+    {{#haschildren}}
+        <details class="glass-sidebar__group" {{#isopen}}open{{/isopen}}>
+            <summary class="glass-sidebar__link" data-key="{{key}}">
+                <span class="glass-sidebar__text">{{{text}}}</span>
+                <i class="fa fa-chevron-down glass-sidebar__chevron" aria-hidden="true"></i>
+            </summary>
+            <div class="glass-sidebar__sub">
+                {{#children}}
+                    {{^divider}}
+                        <a href="{{{url}}}" class="glass-sidebar__sublink {{#isactive}}active{{/isactive}}"
+                           {{#isactive}}aria-current="page"{{/isactive}}>{{{text}}}</a>
+                    {{/divider}}
+                {{/children}}
+            </div>
+        </details>
+    {{/haschildren}}
+    {{^haschildren}}
+        <a href="{{{url}}}" class="glass-sidebar__link {{#isactive}}active{{/isactive}}" data-key="{{key}}"
+           {{#isactive}}aria-current="page"{{/isactive}}>
+            <span class="glass-sidebar__text">{{{text}}}</span>
+        </a>
+    {{/haschildren}}
+{{/mobileprimarynav}}

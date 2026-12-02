@@ -9,6 +9,12 @@
     margin-top: var(--ui-page-top);
 }
 
+// A course banner (theme_eadtraining/core/course_full_header) starts at the top of the screen: with the gap
+// above it, the empty strip looked like a second top bar.
+#page-wrapper #page.drawers:has(.hasbannercourse-size) {
+    margin-top: 0;
+}
+
 #page.drawers #topofscroll {
     max-width: var(--ui-content-max);
     margin-top: 0;

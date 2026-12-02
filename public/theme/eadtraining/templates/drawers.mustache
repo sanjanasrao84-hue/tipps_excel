@@ -69,6 +69,18 @@
         {{$drawerstate}}show-drawer-left{{/drawerstate}}
         {{$tooltipplacement}}right{{/tooltipplacement}}
         {{$closebuttontext}}{{#str}}closecourseindex, core{{/str}}{{/closebuttontext}}
+        {{! The same collapse symbol as the side bar's close button (templates/navbar.mustache). }}
+        {{$closebuttonicon}}<i class="fa fa-angles-left" aria-hidden="true"></i>{{/closebuttonicon}}
+        {{$drawerheading}}
+            <span class="courseindex-heading" title="{{courseindexheading}}">{{courseindexheading}}</span>
+            {{! Opens the site's side bar (all pages' navigation, templates/navbar.mustache) while it is closed. }}
+            <button type="button" class="btn courseindex-sidebar-open icon-no-margin" data-action="theme_eadtraining-sidebar-open"
+                    aria-controls="theme_eadtraining-sidebar" aria-expanded="false"
+                    title="{{#str}}sidebaropen, theme_eadtraining{{/str}}">
+                <i class="fa fa-bars" aria-hidden="true"></i>
+                <span class="sr-only">{{#str}}sidebaropen, theme_eadtraining{{/str}}</span>
+            </button>
+        {{/drawerheading}}
         {{$drawershowprogress}}
              {{#isprogress}}
                 <div class="progress-info">
@@ -267,7 +279,8 @@
         })();
     {{/mod_scorm_player}}
     (function () {
-        const drawers = document.querySelectorAll(".drawer:not(.drawer-primary-mobile)");
+        // The course index is not moved: on wide screens it is a card that fits the screen (scss/moodle/_glass.scss).
+        const drawers = document.querySelectorAll(".drawer:not(.drawer-primary-mobile):not(#theme_eadtraining-drawers-courseindex)");
         const START_TOP = 90; // px
         let drawer__lastTop = -1;
         document.addEventListener("scroll", document_scroll_drawers);

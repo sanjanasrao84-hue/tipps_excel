@@ -28,6 +28,7 @@
     }
 
     .navbar-icons-only__toggler,
+    .glass-sidebar-open,
     .usernavigation {
         pointer-events: auto;
         border: 1px solid var(--g-glass-border, rgba(255, 255, 255, .78));
@@ -37,7 +38,8 @@
         box-shadow: 0 6px 20px -8px rgba(16, 40, 74, .25);
     }
 
-    .navbar-icons-only__toggler {
+    .navbar-icons-only__toggler,
+    .glass-sidebar-open {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -46,6 +48,12 @@
         margin-right: auto;
         padding: 0;
         border-radius: 14px;
+    }
+
+    // Opens the side bar again once the user closed it (only on screens that have the side bar).
+    .glass-sidebar-open {
+        display: none;
+        color: var(--g-ink-2, #333);
     }
 
     .usernavigation {

@@ -36,6 +36,8 @@
 $g-teal: $primary;
 $g-teal-deep: mix($primary, #062a2e, 72%);
 $g-sidebar-w: 256px;
+$g-courseindex-w: 300px;
+$g-gap: 14px;
 
 // Colour themes. lib.php prepends $g-palettes (every theme) and $g-palette-key (the one selected);
 // these defaults only apply if the theme is compiled without them.
@@ -285,6 +287,16 @@ table,
     display: none;
 }
 
+// Inside a course (html[data-sidebar-auto], hook_callbacks::before_html_attributes) the course index is the
+// navigation: the side bar starts closed and only the course index's own button opens it, so the top bar's
+// buttons (and the mobile menu) are not shown.
+html[data-sidebar-auto="course"] {
+    .navbar .glass-sidebar-open,
+    .navbar .navbar-icons-only__toggler {
+        display: none !important; /* stylelint-disable-line declaration-no-important */
+    }
+}
+
 @include media-breakpoint-up(lg) {
     .glass-sidebar {
         position: fixed;
@@ -292,7 +304,7 @@ table,
         top: 14px;
         bottom: 14px;
         left: 14px;
-        width: calc(var(--g-sidebar-w) - 28px);
+        width: calc(#{$g-sidebar-w} - 28px);
         display: flex;
         flex-direction: column;
         gap: 6px;
@@ -301,6 +313,35 @@ table,
         @include glass;
         box-shadow: var(--g-shadow-lg);
         overflow: hidden;
+        transition: transform .25s var(--g-ease), visibility .25s;
+    }
+
+    // Closed by the user (data-sidebar on <html>, set by hook_callbacks::before_html_attributes and the toggle
+    // script in templates/navbar.mustache): it slides out and the page takes the whole width.
+    html[data-sidebar="closed"] {
+        --g-sidebar-w: 0px;
+
+        .glass-sidebar {
+            transform: translateX(calc(-100% - 20px));
+            visibility: hidden;
+        }
+
+        .glass-sidebar-open {
+            display: inline-flex !important; /* stylelint-disable-line declaration-no-important */
+        }
+
+        body .drawer-toggles .drawer-left-toggle {
+            top: 76px;
+        }
+    }
+
+    body:has(.glass-sidebar) {
+        #page-wrapper,
+        .navbar.fixed-top,
+        .drawer.drawer-left:not(.drawer-primary-mobile),
+        .stickyfooter {
+            transition: padding-left .25s var(--g-ease), left .25s var(--g-ease);
+        }
     }
 
     body:has(.glass-sidebar) {
@@ -331,6 +372,128 @@ table,
             left: var(--g-sidebar-w);
         }
     }
+
+    // Course index: a card that fits the screen, like the side bar, next to it (or at the left edge while the
+    // side bar is closed). It does not follow the drawers' scroll script (templates/drawers.mustache); only its
+    // list scrolls.
+    body:has(.glass-sidebar) {
+        #theme_eadtraining-drawers-courseindex {
+            top: $g-gap;
+            bottom: $g-gap;
+            height: auto;
+            width: $g-courseindex-w;
+            max-width: $g-courseindex-w;
+            left: calc(-#{$g-courseindex-w} - #{$g-gap * 2});
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--g-glass-border);
+            border-radius: var(--g-r-xl);
+            overflow: hidden;
+            transition: left .25s var(--g-ease), visibility .25s;
+
+            &.show {
+                left: calc(var(--g-sidebar-w) + #{$g-gap});
+            }
+
+            // Laid out like the side bar's head, so both collapse buttons («) sit on the same line, top right.
+            .drawerheader {
+                flex: 0 0 auto;
+                flex-wrap: wrap;
+                gap: 8px;
+                height: auto;
+                padding: 23px 12px 14px 14px;
+            }
+
+            .drawertoggle {
+                order: 3;
+                display: inline-grid;
+                place-items: center;
+                width: 32px;
+                height: 32px;
+                margin: 0;
+                padding: 0;
+                border: 0;
+                border-radius: 10px;
+                color: var(--g-ink-2);
+                background: transparent;
+                box-shadow: none;
+
+                &:hover,
+                &:focus {
+                    color: var(--g-ink);
+                    background: var(--g-teal-tint);
+                }
+            }
+
+            .course-progressbar-wrapper {
+                order: 4;
+                padding: 0 2px;
+
+                &:empty {
+                    display: none;
+                }
+            }
+
+            .drawercontent {
+                flex: 1 1 auto;
+                height: auto;
+                min-height: 0;
+                padding: 12px 14px 18px;
+            }
+        }
+
+        #page.drawers.show-drawer-left,
+        #page.drawers.show-drawer-left.show-drawer-right {
+            margin-left: $g-courseindex-w + $g-gap;
+        }
+
+        // The button that opens the course index again: a round glass button like the top bar's side bar
+        // button (.glass-sidebar-open), in the same place at the top left, or just under it while the side bar is
+        // closed (the side bar button is then shown). It slides away with the top bar.
+        .drawer-toggles .drawer-left-toggle {
+            top: 24px;
+            left: calc(var(--g-sidebar-w) + 12px);
+            z-index: 1032;
+            transition: left .25s var(--g-ease), top .25s var(--g-ease), transform .25s ease;
+
+            .btn {
+                display: inline-grid;
+                place-items: center;
+                width: 44px;
+                height: 44px;
+                padding: 0;
+                border-radius: 14px !important; /* stylelint-disable-line declaration-no-important */
+
+                &:hover {
+                    padding: 0;
+                }
+            }
+        }
+
+        &:has(.navbar.fixed-top.navbar-hidden) .drawer-toggles .drawer-left-toggle {
+            transform: translateY(-140px);
+        }
+
+        // Room at the left of the page for that button, so it does not cover the content.
+        #page.drawers:has(.drawer-left-toggle):not(.show-drawer-left) {
+            padding-left: 68px;
+        }
+
+        // The sticky footer (activity Previous / Next) starts after the card.
+        &:has(#theme_eadtraining-drawers-courseindex.show) .stickyfooter {
+            left: calc(var(--g-sidebar-w) + #{$g-courseindex-w + $g-gap * 2});
+        }
+
+    }
+
+    // Inside a course only the course index is offered: its button takes the top left place.
+    html[data-sidebar-auto="course"] body .drawer-toggles .drawer-left-toggle {
+        top: 24px;
+    }
+
+    html[data-sidebar="closed"] .courseindex-sidebar-open {
+        display: inline-grid;
+    }
 }
 
 .glass-sidebar__brand {
@@ -352,6 +515,65 @@ table,
     .logo {
         max-height: 40px;
         max-width: 100%;
+    }
+}
+
+.courseindex-sidebar-open {
+    display: none;
+    order: 1;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 10px;
+    color: var(--g-ink-2);
+
+    &:hover {
+        color: var(--g-ink);
+        background: var(--g-teal-tint);
+    }
+}
+
+.courseindex-heading {
+    flex: 1 1 0;
+    min-width: 0;
+    order: 2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--g-ink);
+    font-family: var(--g-head);
+    font-weight: 800;
+    font-size: 1rem;
+}
+
+.glass-sidebar__head {
+    display: flex;
+    align-items: flex-start;
+
+    .glass-sidebar__brand {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+.glass-sidebar__close {
+    flex: 0 0 auto;
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin-top: 6px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    color: var(--g-ink-2);
+    background: transparent;
+    transition: background .18s var(--g-ease), color .18s var(--g-ease);
+
+    &:hover {
+        color: var(--g-ink);
+        background: var(--g-teal-tint);
     }
 }
 

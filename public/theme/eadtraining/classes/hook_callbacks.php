@@ -71,6 +71,15 @@ class hook_callbacks {
         if ($colortheme = local\palettes::user_key()) {
             $hook->add_attribute("data-colortheme", $colortheme);
         }
+        // The side bar is closed (templates/navbar.mustache). Set here, before the page is drawn,
+        // so the page does not jump when it loads. Inside a course it always starts closed and only the course
+        // index's button opens it; that is not saved (data-sidebar-auto, scss/moodle/_glass.scss).
+        if (local\course_page::in_course($PAGE)) {
+            $hook->add_attribute("data-sidebar", "closed");
+            $hook->add_attribute("data-sidebar-auto", "course");
+        } else if (get_user_preferences("theme_eadtraining_sidebarclosed", false)) {
+            $hook->add_attribute("data-sidebar", "closed");
+        }
     }
 
 

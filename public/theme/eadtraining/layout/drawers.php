@@ -43,6 +43,12 @@ if (isloggedin()) {
     $blockdraweropen = false;
 }
 
+// Opening a course opens its course index; the user can still close it there (its close button) and on the
+// course's other pages it stays as they left it.
+if (\theme_eadtraining\local\course_page::is_course_view($PAGE)) {
+    $courseindexopen = true;
+}
+
 if (defined('BEHAT_SITE_RUNNING') && get_user_preferences('behat_keep_drawer_closed') != 1) {
     $blockdraweropen = true;
 }
@@ -98,6 +104,7 @@ $templatecontext = [
     "courseindexopen" => $courseindexopen,
     "blockdraweropen" => $blockdraweropen,
     "courseindex" => $courseindex,
+    "courseindexheading" => format_string($PAGE->course->fullname, true, ['context' => $PAGE->context]),
     "primarymoremenu" => $primarymenu["moremenu"],
     "secondarymoremenu" => $secondarynavigation ?: false,
     "mobileprimarynav" => $primarymenu["moremenu"]["nodearray"],
