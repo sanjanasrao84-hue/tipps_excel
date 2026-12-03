@@ -37,8 +37,10 @@ real-looking Indian names, 3 courses from a catalogue of real subjects (2, 3 and
 activity type, named for its topic), announcements, forum discussions, book chapters, glossary terms, quiz
 questions, assignment submissions and grades, calendar events, subscription plans with different roles, paid
 subscribers (core payments, lmspay and lmssub orders), pending and failed payment attempts, role requests, a
-cohort, messages and starred courses. New usernames and course short names are checked for clashes, so runs add
-data next to the old. One site: `php seed.php [--password=...]`; every site:
+cohort, messages and starred courses. It draws everything from a fixed random seed (`--seed`,
+default 20261203), so `php seed.php --reset` (cleanup.php first, then seed) gives every developer the same data
+set with the same usernames. Keep it that way: use `mt_rand`/`array_rand`, never `random_int` or `random_string`.
+Without `--reset` a run adds a further batch next to the old one. One site: `php seed.php [--password=...]`; every site:
 `php tenants.php each seed.php`. To change what it adds, edit the script and tell the user to run it.
 
 ## Cleaning up data

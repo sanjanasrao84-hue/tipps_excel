@@ -9,9 +9,13 @@
 //     lmssub orders), plus a pending and a failed payment attempt,
 //   - faculty role requests (approved for the faculty, pending for two new applicants), a cohort, private messages
 //     and starred courses.
-// Every run adds new people and courses next to the old ones. Remove everything with cleanup.php.
+// The data is the same on every machine: names, courses, prices and payment details come from a fixed random seed,
+// so every developer who runs `php seed.php --reset` gets the same users (same usernames), courses and plans.
+// Dates are relative to the day it runs (due dates in the coming weeks, payments in the past weeks).
+// Without --reset each run adds a further batch next to the old one. Remove everything with cleanup.php.
 // The existing admin account is never changed: the script checks it before and after, and reports any difference.
 //
+//   php seed.php --reset                  wipe the site with cleanup.php, then seed: the shared team data set
 //   php seed.php                          main site (TENANT=<slug> for a tenant)
 //   php seed.php --password=Secret#123    password of the new accounts (default Admin@123)
 //   php tenants.php each seed.php         every site
@@ -27,17 +31,42 @@ require_once($CFG->dirroot . '/calendar/lib.php');
 require_once($CFG->dirroot . '/message/lib.php');
 require_once($CFG->dirroot . '/mod/forum/lib.php');
 
-[$options, $unrecognised] = cli_get_params(['password' => 'Admin@123', 'help' => false], ['h' => 'help']);
+[$options, $unrecognised] = cli_get_params(['password' => 'Admin@123', 'reset' => false, 'seed' => 20261203, 'help' => false],
+    ['h' => 'help']);
 if ($unrecognised) {
     cli_error('Unknown option: ' . implode(', ', $unrecognised));
 }
 if ($options['help']) {
     echo "Adds 10 students, 10 faculty, 3 courses with content, subscription plans, subscribers and payments.\n" .
-        "Usage: php seed.php [--password=<password>]   (TENANT=<slug> for a tenant)\n";
+        "Usage: php seed.php [--reset] [--password=<password>] [--seed=<number>]   (TENANT=<slug> for a tenant)\n" .
+        "--reset wipes the site first (cleanup.php), so every developer ends up with the same data.\n";
     exit(0);
 }
 
 $site = getenv('TENANT') ?: '(main site)';
+
+// Start from an empty site, so the result is the same on every machine.
+if ($options['reset']) {
+    cli_writeln("Resetting $site with cleanup.php first");
+    passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/cleanup.php') . ' --yes', $rc);
+    if ($rc !== 0) {
+        cli_error('Seeding stopped: cleanup.php failed, nothing was seeded.');
+    }
+}
+
+// Fixed seed: array_rand, mt_rand, str_shuffle and the data generator all draw from it, so the data repeats exactly.
+mt_srand((int) $options['seed']);
+
+/** A payment reference such as K7Q2M9XWD, from the fixed seed. */
+function seed_reference(): string {
+    $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    $ref = '';
+    for ($i = 0; $i < 9; $i++) {
+        $ref .= $chars[mt_rand(0, strlen($chars) - 1)];
+    }
+    return $ref;
+}
+
 set_exception_handler(function (\Throwable $e) use ($site) {
     fwrite(STDERR, "Seeding of $site FAILED: " . $e->getMessage() . "\n");
     exit(1);
@@ -226,7 +255,7 @@ $makeperson = function (string $department = '') use ($gen, $password, $firstnam
         'country' => 'IN',
         'institution' => 'TIPPS Excel Academy',
         'department' => $department ?: $departments[array_rand($departments)],
-        'phone2' => '9' . random_int(100000000, 999999999),
+        'phone2' => '9' . mt_rand(100000000, 999999999),
         'auth' => 'manual',
     ]);
 };
@@ -382,7 +411,7 @@ $activity = function (string $modname, string $topic, stdClass $c) use ($para, $
         'scheduler' => ['name' => "Book a mentoring slot"] + $intro("Book a 15-minute one-to-one with your tutor."),
         'zoom' => ['name' => "Live class: $topic", 'start_time' => $now + 3 * DAYSECS, 'duration' => 3600]
             + $intro("Weekly live class on $lc."),
-        'zoomlink' => ['name' => "Live class: $topic", 'joinurl' => 'https://zoom.us/j/' . random_int(1000000000, 9999999999),
+        'zoomlink' => ['name' => "Live class: $topic", 'joinurl' => 'https://zoom.us/j/' . mt_rand(1000000000, 9999999999),
             'starttime' => $now + 3 * DAYSECS + 10 * HOURSECS, 'duration' => 3600] + $intro("Weekly live class on $lc."),
         'subsection' => ['name' => "Extra practice: $topic"],
         'bigbluebuttonbn' => ['name' => "Virtual classroom: $topic"] + $intro("Online classroom for $lc."),
@@ -495,7 +524,7 @@ if ($lmssub) {
             $prices = array_values($pm::get_prices((int) $plans[$plankey]));
             $price = $prices[$priceindex] ?? $prices[0];
             $user = $students[$s];
-            $when = $now - $daysago * DAYSECS - random_int(0, 10 * HOURSECS);
+            $when = $now - $daysago * DAYSECS - mt_rand(0, 10 * HOURSECS);
             [$method, $detail] = $methods[array_rand($methods)];
             $paymentid = \core_payment\helper::save_payment((int) $accountid, 'local_lmssub', 'plan', (int) $price->id,
                 (int) $user->id, $price->amount / 100, $price->currency, 'lmspay');
@@ -503,9 +532,9 @@ if ($lmssub) {
                 $DB->insert_record('paygw_lmspay_order', (object) [
                     'userid' => $user->id, 'component' => 'local_lmssub', 'paymentarea' => 'plan',
                     'itemid' => $price->id, 'amount' => $price->amount, 'currency' => $price->currency,
-                    'reference' => 'TPX' . strtoupper(random_string(9)), 'status' => 'paid', 'method' => $method,
+                    'reference' => 'TPX' . seed_reference(), 'status' => 'paid', 'method' => $method,
                     'methoddetail' => $detail, 'paymentid' => $paymentid, 'provider' => 'model',
-                    'utr' => $method === 'upi' ? (string) random_int(100000000000, 999999999999) : null,
+                    'utr' => $method === 'upi' ? (string) mt_rand(100000000000, 999999999999) : null,
                     'timecreated' => $when - 120, 'timemodified' => $when,
                 ]);
             }
@@ -540,9 +569,9 @@ if ($lmssub) {
                 $DB->insert_record('paygw_lmspay_order', (object) [
                     'userid' => $user->id, 'component' => 'local_lmssub', 'paymentarea' => 'plan',
                     'itemid' => $price->id, 'amount' => $price->amount, 'currency' => $price->currency,
-                    'reference' => 'TPX' . strtoupper(random_string(9)), 'status' => $status, 'method' => $method,
+                    'reference' => 'TPX' . seed_reference(), 'status' => $status, 'method' => $method,
                     'methoddetail' => $detail, 'provider' => 'model',
-                    'utr' => $method === 'upi' ? (string) random_int(100000000000, 999999999999) : null,
+                    'utr' => $method === 'upi' ? (string) mt_rand(100000000000, 999999999999) : null,
                     'timecreated' => $now - DAYSECS, 'timemodified' => $now - DAYSECS,
                 ]);
             }
