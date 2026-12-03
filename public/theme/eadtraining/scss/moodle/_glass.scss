@@ -2834,6 +2834,12 @@ label {
     flex-wrap: wrap;
     gap: 6px;
     justify-content: flex-end;
+
+    .btn,
+    .btn:hover,
+    .btn:focus {
+        text-decoration: none;
+    }
 }
 
 @media (max-width: 720px) {

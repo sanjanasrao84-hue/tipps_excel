@@ -47,7 +47,10 @@ php -r '$s=json_decode(file_get_contents("lib/plugins.json"),true)["standard"];$
 
 - **Subscriptions and payments.**
   - `local_lmssub` holds the subscription plans, access checks, attempts and checkout. It depends on
-    `enrol_lmssub` and implements the `core_payment` service provider in `classes/payment/`.
+    `enrol_lmssub` and implements the `core_payment` service provider in `classes/payment/`. The role subscribers
+    get come from the plan (`local_lmssub_plan.roleids`, comma separated, one or more set on the plan form) or, when
+    empty, from its plan type (`local_lmssub/role_<type>`, Student by default); see
+    `access_engine::roles_for_plan()`. `sync_user()` keeps the `enrol_lmssub` role assignments in line with them.
   - The payment gateways `paygw_lmspay` and `paygw_razorpay` support UPI.
   - `report_orgreports` reports on organisation sales and payments and reads the lmssub payment data.
 - **Google Calendar.** `local_gcal` handles the OAuth connection. `block_gcal_upcoming` depends on it
@@ -55,11 +58,31 @@ php -r '$s=json_decode(file_get_contents("lib/plugins.json"),true)["standard"];$
 - **Themes.**
   - `theme_eadtraining` is a standalone theme (`parents = []`, its own renderers). It is not a Boost
     child. Some of its hook callbacks (`db/hooks.php`) run whatever theme is active.
+    Colour themes (`classes/local/palettes.php`): the admin picks the site's (`colortheme.php`, compiled into the CSS);
+    users may pick their own from `palettes::USER_CHOICES` (5) in the Colour theme section of their profile page
+    (`output/core_user/myprofile_renderer.php`, which also lays out the profile as a section menu and one panel;
+    saved by `mycolortheme.php`, preference `theme_eadtraining_colortheme`, setting `usercolortheme`). Every palette is compiled as `html[data-colortheme="key"]` CSS variables in `_glass.scss`, and
+    `hook_callbacks::before_html_attributes` sets the attribute. Colours used at compile time (`$primary` in SCSS)
+    stay the site's.
+    Teachers' Dashboard: anyone with a Teacher / Non-editing teacher role in a course they are actively enrolled in
+    (`classes/local/teaching.php`) sees only the courses they teach. They get the teaching overview in
+    `output/glass_dashboard`, announcements from those courses only, and the learner course blocks are hidden
+    (`core_renderer::block()`, except while editing). Hidden, not removed: their JavaScript still runs and needs
+    their elements.
   - `theme_eadflix` is a child of `theme_eadtraining`.
   - `theme_modernui` (in progress, branch `new-ui-theme`) is a real Boost child that uses only settings and
     `--mu-*` CSS variables. See `public/theme/modernui/README.md`.
 - **Other plugins.** `mod_customcert` (third-party, kept up to date from upstream), `mod_scheduler`, `mod_zoom`,
   `mod_zoomlink`, `block_allcourses`, `filter_vdocipher`.
+- **Signup roles.** `local_rolerequest` adds the "I am signing up as" profile field (Student / Faculty / Admin) to the
+  signup form. Faculty and Admin only create a pending request (observer on `user_created`, self-signups only); site
+  admins approve it on Users > Accounts > Role requests, which assigns the role mapped in its settings (defaults:
+  Course creator, Manager) in the system context. Nothing is granted at signup.
+- **Dashboard.** `block_course_announcements` collects the announcements (news forum posts) of the courses the session
+  user is enrolled in (all courses for site admins), in `classes/local/announcements.php`. The AJAX web service
+  `block_course_announcements_get_announcements` serves them, and `output/widget` + `amd/src/announcements.js` show them.
+  `all.php` is the "View all" page. `theme_eadtraining` embeds the widget in its glass Dashboard overview
+  (`output/glass_dashboard.php`) when the plugin is installed; other themes can add it as a block.
 
 Follow standard Moodle plugin conventions:
 - `version.php`: bump it on every DB or capability change.

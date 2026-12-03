@@ -23,7 +23,8 @@ use block_myoverview\output\main;
  *
  * The default sorting ("title" preference) lists courses in the course order set in course management, so
  * My courses shows them in the same order as the home page and the course catalogue. The sort menu
- * (block_myoverview/nav-sort-selector in this theme) labels it "Sort by course order".
+ * (block_myoverview/nav-sort-selector in this theme) labels it "Sort by course order". Courses always show as
+ * cards, whatever display the user picked before.
  *
  * @package   theme_eadtraining
  * @copyright 2026 Eduardo Kraus {@link https://eduardokraus.com}
@@ -48,6 +49,9 @@ class block_myoverview_renderer extends \block_myoverview\output\renderer {
         if ($data['sort'] === 'fullname') {
             $data['sort'] = 'sortorder';
         }
+        // Courses always show as cards: the List and Summary views and the display selector are not offered.
+        $data['view'] = BLOCK_MYOVERVIEW_VIEW_CARD;
+        $data['displaydropdown'] = false;
         return $this->render_from_template('block_myoverview/main', $data);
     }
 }

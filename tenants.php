@@ -118,6 +118,7 @@ if ($cmd === 'list') {
     if ($failed) {
         fail('Failed: ' . implode(', ', $failed));
     }
+    echo "Done: ran on every site without errors.\n";
 
 } else {
     fail('Usage: php tenants.php create <slug> <adminpass> [full name] | delete <slug> | seed <slug> [XS|S|M] [userpass] | list | each <cli script> [args...]');
