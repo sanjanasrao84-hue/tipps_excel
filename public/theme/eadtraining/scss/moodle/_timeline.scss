@@ -281,11 +281,50 @@ $tl-ease: 160ms cubic-bezier(.2, .7, .2, 1);
         text-align: center;
     }
 
-    .tl-item__icon {
+    // Small, fixed-size icon. The design-system icon CSS (.mds-activity-icon--size-*) is compiled into Boost only,
+    // not into this standalone theme, so without these sizes the SVG grows to fill the card.
+    // Applies to the theme's event cards (.tl-item__icon) and to the core markup (.activityiconcontainer), in case the
+    // theme override is not loaded.
+    .tl-item__icon,
+    .timeline-event-list-item .activityiconcontainer,
+    [data-region="event-list-item"] .activityiconcontainer {
         display: flex;
         flex: none;
         align-items: center;
         justify-content: center;
+        width: 28px;
+        min-width: 28px;
+        max-width: 28px;
+        height: 28px;
+        max-height: 28px;
+        margin: 0 8px 0 0;
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .mds-activity-icon,
+    .timeline-calendar-icon {
+        display: inline-flex;
+        width: 18px;
+        min-width: 0;
+        max-width: 18px;
+        height: 18px;
+        max-height: 18px;
+        padding: 0;
+    }
+
+    .mds-activity-icon img,
+    .mds-activity-icon svg,
+    .mds-activity-icon__asset,
+    .tl-item__icon img,
+    .tl-item__icon svg,
+    .activityiconcontainer img,
+    .activityiconcontainer svg {
+        display: block;
+        width: 18px;
+        max-width: 18px;
+        height: 18px;
+        max-height: 18px;
         margin: 0;
     }
 

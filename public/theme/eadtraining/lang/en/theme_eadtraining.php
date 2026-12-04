@@ -545,3 +545,7 @@ $string['colortheme_rose'] = 'Rose Garden';
 $string['colortheme_seaside'] = 'Seaside Sunset';
 $string['colortheme_recommended'] = 'Recommended for learning';
 $string['colortheme_settings_link'] = '<div class="alert alert-info d-flex flex-wrap align-items-center gap-3 mb-0"><span><strong>Colour themes</strong> &middot; Choose a 4-colour theme for the whole site.</span><a class="btn btn-primary btn-sm ms-auto" href="{$a}">Open colour themes</a></div>';
+$string['help_guide_admin'] = 'Admin guide';
+$string['help_guide_faculty'] = 'Faculty guide';
+$string['help_guide_student'] = 'Student guide';
+$string['help_missing'] = 'This help guide is not available yet.';

@@ -516,3 +516,36 @@ $ui-text-buttons: ".btn-primary, .btn-secondary, .btn-light, .btn-dark, .btn-inf
     }
 }
 /* stylelint-enable declaration-no-important */
+
+// Help guides (help.php, the help icon in the navbar).
+.theme-eadtraining-help {
+    max-width: 920px;
+
+    h2 {
+        margin-top: 2rem;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(0, 0, 0, .08);
+        font-size: 1.35rem;
+        scroll-margin-top: 80px;
+    }
+
+    h3 {
+        margin-top: 1.5rem;
+        font-size: 1.1rem;
+        scroll-margin-top: 80px;
+    }
+
+    table {
+        width: auto;
+        max-width: 100%;
+    }
+
+    code {
+        white-space: pre-wrap;
+    }
+}
+
+.theme-eadtraining-helplink .nav-link {
+    display: flex;
+    align-items: center;
+}
