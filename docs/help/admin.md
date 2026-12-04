@@ -26,15 +26,15 @@ integrations (Google Calendar, Zoom, VdoCipher).
 Work through these once, in this order:
 
 1. **Site administration → General → Site home settings**: site full and short name.
-2. **Site administration → Appearance → Themes → Ead Training - Colour theme**: pick the site colours (section 10).
+2. **Site administration → Appearance → Themes → Ead Training - Colour theme**: pick the site colours (see *Look and feel: theme*).
 3. **Site administration → Appearance → Themes → Ead Training - Advanced settings**: logo, favicon, footer text,
-   login page (section 10).
+   login page (see *Look and feel: theme*).
 4. **Site administration → Plugins → Local plugins → Role request settings**: which role approved Faculty and
-   Admin signups get (section 2).
-5. Create the **organisations** as top-level course categories, and the courses in them (section 3).
-6. **Payments**: create a payment account and turn on a gateway (section 4).
-7. **Site administration → Subscriptions**: settings, then the plans (section 5).
-8. Optional integrations: Google Calendar (section 12), Zoom and VdoCipher (section 13).
+   Admin signups get (see *Users and role requests*).
+5. Create the **organisations** as top-level course categories, and the courses in them (see *Organisations and courses*).
+6. **Payments**: create a payment account and turn on a gateway (see *Payments: accounts and gateways*).
+7. **Site administration → Subscriptions**: settings, then the plans (see *Subscription plans*).
+8. Optional integrations: Google Calendar, Zoom and VdoCipher (see *Google Calendar* and *Zoom, VdoCipher and certificates*).
 9. **Site administration → Notifications** and **Server → Environment**: fix any warnings.
 
 ## 2. Users and role requests
@@ -102,7 +102,7 @@ Payments use Moodle's payment system.
 | **Client ID**, **Secret** | From the Razorpay dashboard. |
 | **Environment** | **Live**, **Sandbox**, or **Demo (simulated payments, no Razorpay)** for testing. |
 | **Payment methods** | UPI, UPI QR code, Cards, Netbanking, Wallets, EMI, Cardless EMI, Pay Later. |
-| **Your UPI ID**, **Name on the UPI ID** | For UPI / QR payments straight to your own UPI ID (needs manual approval, section 7). |
+| **Your UPI ID**, **Name on the UPI ID** | For UPI / QR payments straight to your own UPI ID (needs manual approval, see *Payment attempts and UPI approvals*). |
 
 **Online payment** (lmspay, shown as **Online payment (UPI / Card / Netbanking)**)
 
@@ -313,6 +313,6 @@ the calendar as category events. Managers can view the sync log.
 | Checkout shows no payment method | No enabled payment account/gateway, or **Payment account** in Subscriptions settings points to the wrong one. |
 | Faculty can't create courses | Their request is not approved, or **Role for approved Faculty requests** is empty. |
 | Organisation name is wrong in reports | Rename the top-level course category. |
-| Google Calendar says **not configured** | Finish the OAuth setup (section 12). |
+| Google Calendar says **not configured** | Finish the OAuth setup (see *Google Calendar*). |
 | Subscriptions don't expire / no emails | Cron is not running. |
 | Theme change not visible | Purge caches. |

@@ -1,0 +1,309 @@
+/**
+ * Help guides page (theme/eadtraining/help.php, template theme_eadtraining/helpdocs).
+ *
+ * A plain stylesheet loaded by help.php only, so changes show without a theme cache purge. Colours follow the site's
+ * colour theme through the glass CSS variables, with fallbacks for other themes.
+ */
+.helpdocs {
+    --hd-primary: var(--bs-primary, #0f766e);
+    --hd-primary-rgb: var(--bs-primary-rgb, 15, 118, 110);
+    --hd-ink: var(--g-ink, #0f2a33);
+    --hd-text: var(--g-ink-2, #2f4650);
+    --hd-muted: var(--g-muted, #5c6d75);
+    --hd-line: var(--g-line, rgba(15, 42, 51, .09));
+    --hd-card: #fff;
+    --hd-soft: rgba(var(--hd-primary-rgb), .07);
+    --hd-shadow: 0 1px 2px rgba(16, 40, 74, .05), 0 8px 24px -10px rgba(16, 40, 74, .18);
+    --hd-radius: 18px;
+    color: var(--hd-text);
+    font-size: .97rem;
+    line-height: 1.65;
+}
+
+/* ---- Header card ---- */
+.helpdocs-hero {
+    position: relative;
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    margin-bottom: 24px;
+    padding: 28px 30px;
+    overflow: hidden;
+    border: 1px solid var(--hd-line);
+    border-radius: var(--hd-radius);
+    background:
+        radial-gradient(circle at 100% 0, rgba(var(--hd-primary-rgb), .16), transparent 45%),
+        linear-gradient(135deg, rgba(var(--hd-primary-rgb), .08), #fff 60%);
+    box-shadow: var(--hd-shadow);
+}
+
+.helpdocs-hero__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    background: var(--hd-primary);
+    color: #fff;
+    font-size: 1.7rem;
+    box-shadow: 0 10px 24px -10px rgba(var(--hd-primary-rgb), .8);
+}
+
+.helpdocs-hero__text {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.helpdocs-hero__role {
+    display: inline-block;
+    margin-bottom: 6px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: rgba(var(--hd-primary-rgb), .12);
+    color: var(--hd-primary);
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.helpdocs-hero__title {
+    margin: 0 0 6px;
+    color: var(--hd-ink);
+    font-size: 1.85rem;
+    font-weight: 800;
+    letter-spacing: -.02em;
+}
+
+.helpdocs-hero__intro p {
+    max-width: 62ch;
+    margin: 0 0 10px;
+    color: var(--hd-muted);
+    font-size: 1.05rem;
+}
+
+.helpdocs-hero__meta {
+    color: var(--hd-muted);
+    font-size: .85rem;
+    font-weight: 600;
+}
+
+.helpdocs-hero__meta .fa {
+    margin-right: 4px;
+    color: var(--hd-primary);
+}
+
+.helpdocs-hero__print {
+    flex: none;
+    border-radius: 12px;
+    background: #fff;
+}
+
+/* ---- Section cards ---- */
+.helpdocs-sections {
+    display: grid;
+    gap: 20px;
+    max-width: 1000px;
+    min-width: 0;
+}
+
+.helpdocs-section {
+    padding: 26px 30px 18px;
+    border: 1px solid var(--hd-line);
+    border-radius: var(--hd-radius);
+    background: var(--hd-card);
+    box-shadow: var(--hd-shadow);
+    scroll-margin-top: 84px;
+}
+
+.helpdocs-section__title {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin: 0 0 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--hd-line);
+    color: var(--hd-ink);
+    font-size: 1.3rem;
+    font-weight: 750;
+    letter-spacing: -.01em;
+}
+
+.helpdocs-section__top {
+    display: inline-block;
+    margin-top: 8px;
+    color: var(--hd-muted);
+    font-size: .8rem;
+    text-decoration: none;
+}
+
+.helpdocs-section__top:hover {
+    color: var(--hd-primary);
+}
+
+/* ---- Content inside a section ---- */
+.helpdocs-section__body > :last-child {
+    margin-bottom: 0;
+}
+
+.helpdocs-section__body h3,
+.helpdocs-section__body h4 {
+    margin: 22px 0 10px;
+    padding-left: 12px;
+    border-left: 4px solid var(--hd-primary);
+    color: var(--hd-ink);
+    font-size: 1.05rem;
+    font-weight: 700;
+    scroll-margin-top: 84px;
+}
+
+.helpdocs-section__body p {
+    margin: 0 0 12px;
+}
+
+.helpdocs-section__body strong {
+    color: var(--hd-ink);
+}
+
+.helpdocs-section__body a {
+    color: var(--hd-primary);
+    font-weight: 600;
+}
+
+/* Bulleted lists: small coloured dots. */
+.helpdocs-section__body ul {
+    margin: 0 0 14px;
+    padding-left: 0;
+    list-style: none;
+}
+
+.helpdocs-section__body ul > li {
+    position: relative;
+    margin-bottom: 6px;
+    padding-left: 22px;
+}
+
+.helpdocs-section__body ul > li::before {
+    content: "";
+    position: absolute;
+    top: .65em;
+    left: 6px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--hd-primary);
+    opacity: .7;
+}
+
+/* Tables. */
+.helpdocs-table {
+    margin: 4px 0 18px;
+    overflow-x: auto;
+    border: 1px solid var(--hd-line);
+    border-radius: 14px;
+}
+
+.helpdocs-table .table {
+    margin: 0;
+    font-size: .9rem;
+}
+
+.helpdocs-table th {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--hd-line);
+    background: var(--hd-soft);
+    color: var(--hd-ink);
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.helpdocs-table td {
+    padding: 10px 14px;
+    border-color: var(--hd-line);
+    vertical-align: top;
+}
+
+.helpdocs-table tbody tr:nth-child(even) td {
+    background: rgba(15, 42, 51, .02);
+}
+
+.helpdocs-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.helpdocs-table td:first-child {
+    color: var(--hd-ink);
+    font-weight: 600;
+}
+
+/* Code. */
+.helpdocs-section__body code {
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: rgba(15, 42, 51, .06);
+    color: var(--hd-ink);
+    font-size: .86em;
+}
+
+.helpdocs-code {
+    margin: 0 0 16px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    border-radius: 12px;
+    background: #0f2a33;
+}
+
+.helpdocs-code code {
+    padding: 0;
+    background: none;
+    color: #e6f1f3;
+    white-space: pre;
+}
+
+/* Quotes as tips. */
+.helpdocs-section__body blockquote {
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    border-left: 4px solid var(--hd-primary);
+    border-radius: 0 12px 12px 0;
+    background: var(--hd-soft);
+}
+
+/* ---- Small screens ---- */
+@media (max-width: 575.98px) {
+    .helpdocs-hero {
+        flex-wrap: wrap;
+        padding: 22px 20px;
+    }
+
+    .helpdocs-hero__icon {
+        width: 52px;
+        height: 52px;
+        font-size: 1.4rem;
+    }
+
+    .helpdocs-hero__title {
+        font-size: 1.5rem;
+    }
+
+    .helpdocs-section {
+        padding: 20px 18px 14px;
+    }
+}
+
+/* ---- Print: just the content ---- */
+@media print {
+    .helpdocs-hero,
+    .helpdocs-section {
+        box-shadow: none;
+        break-inside: avoid-page;
+    }
+
+    .helpdocs-section {
+        margin-bottom: 16px;
+    }
+}

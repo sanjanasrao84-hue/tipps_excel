@@ -57,7 +57,7 @@ The learner blocks (course overview, timeline, recently accessed, starred course
 
 ## 4. Create a course
 
-You need a faculty account (section 1) or the course creator role.
+You need a faculty account (see *Get a faculty account*) or the course creator role.
 
 1. Go to **My courses** and click **Create course** (or open a course category and click **Add a new course**).
 2. Fill in **Course full name**, **Course short name**, **Course category**, start and end date, and the

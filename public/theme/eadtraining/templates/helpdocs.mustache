@@ -1,0 +1,72 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_eadtraining/helpdocs
+
+    The help guide of the user's role (help.php): a header card and one card per section.
+    The labels come from help.php (with fallbacks until the string cache knows the theme's strings).
+
+    Example context (json):
+    {
+        "guide": "student", "icon": "fa-user-graduate", "title": "Student guide", "rolelabel": "Your role: Student",
+        "intro": "<p>How to sign up.</p>", "printlabel": "Print",
+        "backtotoplabel": "Back to top", "sectioncount": "15 sections",
+        "sections": [{"id": "1-create-your-account", "title": "Create your account", "html": "<p>...</p>"}]
+    }
+}}
+<div class="helpdocs helpdocs--{{guide}}" id="helpdocs-top">
+    <header class="helpdocs-hero">
+        <span class="helpdocs-hero__icon" aria-hidden="true"><i class="fa {{icon}}"></i></span>
+        <div class="helpdocs-hero__text">
+            <span class="helpdocs-hero__role">{{rolelabel}}</span>
+            <h2 class="helpdocs-hero__title">{{title}}</h2>
+            <div class="helpdocs-hero__intro">{{{intro}}}</div>
+            <span class="helpdocs-hero__meta"><i class="fa fa-book-open" aria-hidden="true"></i> {{sectioncount}}</span>
+        </div>
+        <button type="button" class="btn btn-outline-secondary helpdocs-hero__print d-print-none" data-action="helpdocs-print">
+            <i class="fa fa-print" aria-hidden="true"></i> {{printlabel}}
+        </button>
+    </header>
+
+    <div class="helpdocs-sections">
+        {{#sections}}
+            <section class="helpdocs-section" id="{{id}}" aria-labelledby="{{id}}-title">
+                <h3 class="helpdocs-section__title" id="{{id}}-title">
+                    <span>{{title}}</span>
+                </h3>
+                <div class="helpdocs-section__body">{{{html}}}</div>
+                <a href="#helpdocs-top" class="helpdocs-section__top d-print-none">
+                    <i class="fa fa-arrow-up" aria-hidden="true"></i> {{backtotoplabel}}
+                </a>
+            </section>
+        {{/sections}}
+    </div>
+</div>
+{{#js}}
+(function() {
+    var root = document.querySelector('.helpdocs');
+    if (!root) {
+        return;
+    }
+    var print = root.querySelector('[data-action="helpdocs-print"]');
+    if (print) {
+        print.addEventListener('click', function() {
+            window.print();
+        });
+    }
+})();
+{{/js}}

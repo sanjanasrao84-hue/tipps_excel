@@ -549,3 +549,7 @@ $string['help_guide_admin'] = 'Admin guide';
 $string['help_guide_faculty'] = 'Faculty guide';
 $string['help_guide_student'] = 'Student guide';
 $string['help_missing'] = 'This help guide is not available yet.';
+$string['help_backtotop'] = 'Back to top';
+$string['help_print'] = 'Print';
+$string['help_sectioncount'] = '{$a} sections';
+$string['help_yourrole'] = 'Your role: {$a}';

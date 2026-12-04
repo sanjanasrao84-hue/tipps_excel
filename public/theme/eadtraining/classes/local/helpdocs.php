@@ -24,7 +24,7 @@ namespace theme_eadtraining\local;
  *  - admin: site admins and anyone who may edit users in the whole site (Manager);
  *  - faculty: teachers (see {@see teaching}) and anyone who may create courses (Course creator);
  *  - student: everyone else.
- * A user may also open the guides of the roles below their own (an admin sees all three).
+ * Each user sees only the guide of their own role.
  *
  * @package   theme_eadtraining
  * @copyright 2026
@@ -54,46 +54,75 @@ class helpdocs {
         return 'student';
     }
 
-    /**
-     * The guides a user with this role guide may open: their own and those of the roles below.
-     *
-     * @param string $roleguide
-     * @return string[]
-     */
-    public static function allowed(string $roleguide): array {
-        $index = array_search($roleguide, self::GUIDES, true);
-        return array_slice(self::GUIDES, 0, $index === false ? 1 : $index + 1);
-    }
+    /** @var string[] Font Awesome icon of each guide. */
+    public const ICONS = ['student' => 'fa-user-graduate', 'faculty' => 'fa-chalkboard-user', 'admin' => 'fa-user-shield'];
 
     /**
-     * The guide as HTML, without its top heading (the page shows its own).
+     * The guide split into its parts, for the theme_eadtraining/helpdocs template.
+     *
+     * A guide is "# Title", an intro paragraph, a numbered contents list, then "## N. Section" parts separated by "---".
+     * The intro is kept, the contents list of the file is dropped (the page shows only the sections), and each
+     * section becomes a card.
      *
      * The files are part of the code base, so the HTML is not cleaned: cleaning would remove the heading ids that the
-     * contents list at the top of each guide links to.
+     * contents links point to.
      *
      * @param string $guide One of {@see GUIDES}.
-     * @return string Empty when the file is missing.
+     * @return array|null ['intro' => html, 'sections' => [['id', 'number', 'title', 'html']]], null when the file is missing.
      */
-    public static function html(string $guide): string {
+    public static function parts(string $guide): ?array {
         global $CFG;
 
         if (!in_array($guide, self::GUIDES, true)) {
-            return '';
+            return null;
         }
         $file = "{$CFG->root}/docs/help/{$guide}.md";
         if (!is_readable($file)) {
-            return '';
+            return null;
         }
         $html = markdown_to_html(file_get_contents($file));
 
-        // Drop the top heading.
+        // Without the top heading (the page shows its own) and the "---" separators (sections are cards).
         $html = preg_replace('~<h1[^>]*>.*?</h1>~s', '', $html, 1);
-        // Heading ids as GitHub makes them ("## 5. Pay for a plan" -> "5-pay-for-a-plan"), for the contents links.
-        $html = preg_replace_callback('~<h([2-4])>(.*?)</h\1>~s', function (array $m): string {
+        $html = preg_replace('~<hr\s*/?>~', '', $html);
+        $html = self::decorate($html);
+
+        $chunks = preg_split('~(?=<h2>)~', $html);
+        $intro = array_shift($chunks);
+        // Drop the contents list of the file.
+        $intro = preg_replace('~<ol[^>]*>\s*<li><a href="#.*?</ol>~s', '', $intro, 1);
+
+        $sections = [];
+        foreach ($chunks as $chunk) {
+            if (!preg_match('~^<h2>(.*?)</h2>(.*)$~s', $chunk, $m)) {
+                continue;
+            }
+            $heading = trim($m[1]);
+            $number = preg_match('~^(\d+)\.\s*(.*)$~s', $heading, $n) ? $n[1] : '';
+            $sections[] = [
+                'id' => self::slug($heading),
+                'number' => $number,
+                'title' => $number !== '' ? $n[2] : $heading,
+                // Steps are shown as plain bullets, without numbers.
+                'html' => str_replace(['<ol>', '</ol>'], ['<ul>', '</ul>'], trim($m[2])),
+            ];
+        }
+        return ['intro' => trim($intro), 'sections' => $sections];
+    }
+
+    /**
+     * Ids on the smaller headings, and classes for tables, tables and code.
+     *
+     * @param string $html
+     * @return string
+     */
+    private static function decorate(string $html): string {
+        $html = preg_replace_callback('~<h([34])>(.*?)</h\1>~s', function (array $m): string {
             return "<h{$m[1]} id=\"" . s(self::slug($m[2])) . "\">{$m[2]}</h{$m[1]}>";
         }, $html);
-        // Bootstrap table styling.
-        return str_replace('<table>', '<table class="table table-sm table-bordered">', $html);
+        $html = str_replace('<table>', '<div class="helpdocs-table"><table class="table">', $html);
+        $html = str_replace('</table>', '</table></div>', $html);
+        return str_replace('<pre>', '<pre class="helpdocs-code">', $html);
     }
 
     /**

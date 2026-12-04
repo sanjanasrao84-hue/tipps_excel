@@ -9,8 +9,8 @@ Guides for the people who use the site, by role:
 | [Admin guide](admin.md) | Site administrators: approving accounts, subscription plans, payments, reports, theme, integrations |
 
 These files are also shown inside the site: the **Help** icon (question mark) in the navbar of
-`theme_eadtraining` opens `/theme/eadtraining/help.php`, which shows the guide for the logged-in user's role (admins can
-switch to the faculty and student guides, faculty to the student guide). The files are read on every visit, so an
+`theme_eadtraining` opens `/theme/eadtraining/help.php`, which shows only the guide for the logged-in user's role (admin,
+faculty or student). The files are read on every visit, so an
 edit here shows on the site straight away, without a cache purge.
 
 Labels in these guides (menu items, buttons) are the ones the site shows in English. The site may look slightly
