@@ -11,7 +11,7 @@ defined('MOODLE_INTERNAL') || die();
  */
 class setting_presets extends \admin_setting {
     public function __construct($name, $visiblename, $description) {
-        parent::__construct($name, $visiblename, $description, 'indigo');
+        parent::__construct($name, $visiblename, $description, presets::DEFAULT);
     }
 
     public function get_setting() {
@@ -30,7 +30,7 @@ class setting_presets extends \admin_setting {
         global $PAGE;
         $c = 'theme_modernui';
         $all = presets::all();
-        $selected = isset($all[$data]) ? $data : 'indigo';
+        $selected = isset($all[$data]) ? $data : presets::DEFAULT;
         $id = $this->get_id();
         $fullname = $this->get_full_name();
 
@@ -38,20 +38,20 @@ class setting_presets extends \admin_setting {
         foreach ($all as $key => $p) {
             $label = get_string('preset_' . $key, $c);
             $cards .= '<button type="button" class="mu-preset-card btn btn-outline-secondary me-2 mb-2 text-start" '
-                . 'data-preset="' . s($key) . '">'
-                . '<span class="d-block fw-bold">' . s($label) . '</span>'
-                . '<span class="d-flex gap-1 mt-1">'
+                . 'data-preset="' . s($key) . '" title="' . s($label) . '" aria-label="' . s($label) . '">'
+                . '<span class="d-flex gap-1">'
                 . '<span style="width:24px;height:24px;border-radius:50%;background:' . s($p['primary']) . '"></span>'
                 . '<span style="width:24px;height:24px;border-radius:50%;background:' . s($p['accent']) . '"></span>'
                 . '<span style="width:24px;height:24px;border-radius:50%;border:1px solid var(--bs-border-color);background:' . s($p['background']) . '"></span>'
                 . '</span></button>';
         }
-        $html = '<div id="mu-presets">'
+        $html = '<style>.mu-preset-card.active{border-color:var(--bs-primary,#4F46E5);'
+            . 'box-shadow:0 0 0 2px var(--bs-primary,#4F46E5);}</style>'
+            . '<div id="mu-presets">'
             . '<input type="hidden" id="' . $id . '" name="' . $fullname . '" value="' . s($selected) . '">'
             . '<div class="d-flex flex-wrap">' . $cards . '</div>'
-            . '<p class="mt-2 mb-2"><strong>' . get_string('presetmatches', $c) . ':</strong> '
-            . '<span id="mu-preset-status"></span></p>'
-            . '<button type="button" class="btn btn-secondary" id="mu-preset-reset">'
+            . '<span id="mu-preset-status" class="visually-hidden"></span>'
+            . '<button type="button" class="btn btn-secondary mt-2" id="mu-preset-reset">'
             . get_string('presetreset', $c) . '</button>'
             . '</div>';
 
@@ -90,6 +90,9 @@ class setting_presets extends \admin_setting {
                     });
                     status.textContent = found ? cfg.names[found] : cfg.custom;
                     hidden.value = found || 'custom';
+                    document.querySelectorAll('.mu-preset-card').forEach(function(b){
+                        b.classList.toggle('active', b.getAttribute('data-preset') === found);
+                    });
                 };
                 var apply = function(key){
                     var p = cfg.presets[key];

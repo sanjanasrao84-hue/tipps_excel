@@ -65,9 +65,34 @@ php tenants.php seed demo S
 
 ```
 php tenants.php list                      # list tenants
-php tenants.php delete <slug>             # drop database + data folder (asks you to type the slug)
+php tenants.php delete <slug> [--yes]     # drop database + data folder (asks you to type the slug, unless --yes)
+php tenants.php deactivate <slug>         # block the tenant's site without touching its data (reversible)
+php tenants.php activate <slug>           # un-block a deactivated tenant
 php tenants.php each <cli script> [args]  # run a Moodle CLI script for the main site and every tenant
 ```
+
+## Super Admin Tenant Manager (web UI)
+
+A web page that wraps the `create` / `delete` / `activate` / `deactivate` commands above, for anyone who'd
+rather click than use the CLI:
+
+```
+http://<basedomain>/<urlpattern suffix>/tenantmanager.php     e.g. http://localhost/lms/tenantmanager.php
+```
+
+It is **not** Moodle's own login and has no relation to any tenant's admin account — it's a completely
+separate credential stored only in `config-local.php` (`$superadminuser`, `$superadminpasshash`), checked
+with a plain PHP session, no database connection at all. That's deliberate: it keeps working even if a
+tenant's database is broken, and a tenant's own admin has no path to it (different login, different
+credentials, nothing shared).
+
+To change the password:
+
+```
+php -r "echo password_hash('new-password', PASSWORD_DEFAULT);"
+```
+
+and paste the result into `$superadminpasshash` in `config-local.php`.
 
 `each` is how you maintain all sites at once:
 

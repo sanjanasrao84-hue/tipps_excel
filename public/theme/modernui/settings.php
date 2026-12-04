@@ -6,7 +6,7 @@ use theme_modernui\presets;
 // Only needed on admin settings pages.
 if ($ADMIN->fulltree) {
     $c = 'theme_modernui';
-    $d = presets::get('indigo');
+    $d = presets::get(presets::DEFAULT);
     $cb = 'theme_reset_all_caches';
 
     $settings = new theme_boost_admin_settingspage_tabs('themesettingmodernui', get_string('configtitle', $c));

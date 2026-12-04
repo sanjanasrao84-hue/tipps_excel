@@ -4,6 +4,12 @@
 $basedomain  = 'lms.example.com';            // main site; tenants are <slug>.lms.example.com
 $urlpattern  = 'https://%s';                 // %s = host; add '/subfolder' if not at the domain root.
 $tenantsroot = '/var/www/moodledata-tenants'; // outside the web root, owned by www-data
+$phpbinary   = '/usr/bin/php';                // the CLI php.exe/php binary; used by tenantmanager.php to spawn tenants.php
+
+// Super admin for tenantmanager.php (independent of any Moodle site's own users). Generate the hash with:
+//   php -r "echo password_hash('CHOOSE_A_PASSWORD', PASSWORD_DEFAULT);"
+$superadminuser     = 'superadmin';
+$superadminpasshash = 'PASTE_THE_GENERATED_HASH_HERE';
 
 $CFG->dbtype    = 'mariadb';
 $CFG->dblibrary = 'native';

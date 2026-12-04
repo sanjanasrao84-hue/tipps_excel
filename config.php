@@ -44,6 +44,10 @@ if ($slug === '') {
         http_response_code(404);
         exit('Unknown site');
     }
+    if (PHP_SAPI !== 'cli' && is_file("$tenantsroot/$slug/.disabled")) {
+        http_response_code(503);
+        exit('This site is temporarily unavailable.');
+    }
     $CFG->dbname   = "tipps_$slug";
     $CFG->dataroot = "$tenantsroot/$slug";
 }

@@ -24,7 +24,7 @@ class helper {
 
     /** Admin settings with defaults filled in. */
     public static function admin(?\theme_config $theme = null): array {
-        $p = presets::get('indigo');
+        $p = presets::get(presets::DEFAULT);
         $defaults = [
             'primarycolor'    => $p['primary'],
             'accentcolor'     => $p['accent'],

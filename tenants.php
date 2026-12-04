@@ -2,7 +2,9 @@
 // Tenant management for the multi-tenant setup in config.php.
 //
 //   php tenants.php create <slug> <adminpass> [site full name]
-//   php tenants.php delete <slug>                    drops the tenant's database and dataroot (asks to confirm)
+//   php tenants.php delete <slug> [--yes]            drops the tenant's database and dataroot (asks to confirm)
+//   php tenants.php deactivate <slug>                blocks the tenant's site without touching its data
+//   php tenants.php activate <slug>                  un-blocks a deactivated tenant
 //   php tenants.php seed <slug> [XS|S|M] [userpass]  fill a tenant with generated test courses/users (test tenants only)
 //   php tenants.php list
 //   php tenants.php each <cli script> [args...]   run a Moodle CLI script for the main site and every tenant, e.g.
@@ -12,6 +14,9 @@
 
 // Some Moodle CLI scripts (e.g. the test generator) start plain `php`; make it this PHP.
 putenv('PATH=' . dirname(PHP_BINARY) . PATH_SEPARATOR . getenv('PATH'));
+
+// New tenants get this theme instead of Moodle's installer default (Boost).
+define('DEFAULT_TENANT_THEME', 'modernui');
 
 define('CLI_SCRIPT', true);
 define('ABORT_AFTER_CONFIG', true);  // Only need the settings, not a DB connection.
@@ -70,6 +75,8 @@ if ($cmd === 'list') {
         rmtree($dir);
         fail("Install failed for '$slug', rolled back.");
     }
+    // Moodle's installer always defaults to Boost; give new tenants this project's own theme instead.
+    run_for($slug, [__DIR__ . '/admin/cli/cfg.php', '--name=theme', '--set=' . DEFAULT_TENANT_THEME]);
     echo "Created tenant '$slug': " . sprintf($urlpattern, "$slug.$basedomain") . "\n";
 
 } else if ($cmd === 'delete' && isset($argv[2])) {
@@ -78,14 +85,34 @@ if ($cmd === 'list') {
     if (!preg_match('/^[a-z0-9]{1,30}$/', $slug) || !is_dir($dir)) {
         fail("No tenant '$slug'.");
     }
-    echo "This permanently deletes database tipps_$slug and $dir.\nType the slug to confirm: ";
-    if (trim((string)fgets(STDIN)) !== $slug) {
-        fail('Aborted.');
+    if (!in_array('--yes', $argv, true)) {
+        echo "This permanently deletes database tipps_$slug and $dir.\nType the slug to confirm: ";
+        if (trim((string)fgets(STDIN)) !== $slug) {
+            fail('Aborted.');
+        }
     }
     $db = new mysqli($CFG->dbhost, $CFG->dbuser, $CFG->dbpass, '', $CFG->dboptions['dbport']);
     $db->query("DROP DATABASE IF EXISTS `tipps_$slug`");
     rmtree($dir);
     echo "Deleted tenant '$slug'.\n";
+
+} else if ($cmd === 'deactivate' && isset($argv[2])) {
+    $slug = $argv[2];
+    $dir = "$tenantsroot/$slug";
+    if (!preg_match('/^[a-z0-9]{1,30}$/', $slug) || !is_dir($dir)) {
+        fail("No tenant '$slug'.");
+    }
+    file_put_contents("$dir/.disabled", date('c'));
+    echo "Deactivated tenant '$slug'. Its data is untouched; the site is blocked until reactivated.\n";
+
+} else if ($cmd === 'activate' && isset($argv[2])) {
+    $slug = $argv[2];
+    $dir = "$tenantsroot/$slug";
+    if (!preg_match('/^[a-z0-9]{1,30}$/', $slug) || !is_dir($dir)) {
+        fail("No tenant '$slug'.");
+    }
+    @unlink("$dir/.disabled");
+    echo "Activated tenant '$slug'.\n";
 
 } else if ($cmd === 'seed' && isset($argv[2])) {
     $slug = $argv[2];
@@ -121,5 +148,6 @@ if ($cmd === 'list') {
     echo "Done: ran on every site without errors.\n";
 
 } else {
-    fail('Usage: php tenants.php create <slug> <adminpass> [full name] | delete <slug> | seed <slug> [XS|S|M] [userpass] | list | each <cli script> [args...]');
+    fail('Usage: php tenants.php create <slug> <adminpass> [full name] | delete <slug> | deactivate <slug> | ' .
+        'activate <slug> | seed <slug> [XS|S|M] [userpass] | list | each <cli script> [args...]');
 }

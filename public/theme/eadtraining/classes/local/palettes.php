@@ -32,10 +32,10 @@ class palettes {
     const CONFIG = 'colortheme';
 
     /** @var string Theme used when nothing has been chosen yet. */
-    const DEFAULT = 'clinical';
+    const DEFAULT = 'learningmanagement';
 
-    /** @var string Theme marked as recommended: calm teal reads as trust and focus, which suits learning. */
-    const RECOMMENDED = 'clinical';
+    /** @var string Theme marked as recommended: the Learning Management palette (octet.design), built for LMS UIs. */
+    const RECOMMENDED = 'learningmanagement';
 
     /**
      * All colour themes, in the order they are offered.
@@ -50,6 +50,59 @@ class palettes {
      */
     public static function all(): array {
         return [
+            // octet.design "Learning Management" palette: #fbfcfe, #e2e6ee, #eeac5c, #c08cee, #1572fe, #292940.
+            // Primary is deepened from the palette's #1572fe so white text on it still passes 4.5:1.
+            'learningmanagement' => [
+                'swatches' => ['#1572fe', '#eeac5c', '#c08cee', '#292940'],
+                'primary' => '#114b9e', 'deep' => '#0b3570', 'bright' => '#1572fe', 'aqua' => '#9cc2fe',
+                'accent2' => '#c08cee', 'highlight' => '#6b3fa0',
+                'chart1' => '#1572fe', 'chart2' => '#c08cee', 'warm' => '#eeac5c',
+                'glow1' => '#9cc2fe', 'glow2' => '#dcc2f7', 'glow3' => '#f8d9ae',
+                'bgtop' => '#fbfcfe', 'bgbottom' => '#e2e6ee',
+            ],
+            // Education-specific palettes (octet.design/colors/industry-specific/education). Backgrounds are
+            // light tints derived from each page's lightest colour, not the literal hex, so the page canvas
+            // stays light like every other theme here; primaries are deepened where needed for 4.5:1 contrast.
+            'eduinfographics' => [
+                'swatches' => ['#8450cb', '#eab901', '#90a994', '#30292f'],
+                'primary' => '#5e3a94', 'deep' => '#30292f', 'bright' => '#8450cb', 'aqua' => '#90a994',
+                'accent2' => '#eab901', 'highlight' => '#7a5c00',
+                'chart1' => '#8450cb', 'chart2' => '#eab901', 'warm' => '#eab901',
+                'glow1' => '#c9aee9', 'glow2' => '#f8dd6b', 'glow3' => '#d7e3d2',
+                'bgtop' => '#f7e8cf', 'bgbottom' => '#f3ece0',
+            ],
+            'stemeducation' => [
+                'swatches' => ['#b07c59', '#8a8b86', '#3e4441', '#071618'],
+                'primary' => '#7a5238', 'deep' => '#3e4441', 'bright' => '#b07c59', 'aqua' => '#8a8b86',
+                'accent2' => '#615f58', 'highlight' => '#071618',
+                'chart1' => '#b07c59', 'chart2' => '#3e4441', 'warm' => '#b07c59',
+                'glow1' => '#c7c8c3', 'glow2' => '#d9b89c', 'glow3' => '#9aa39e',
+                'bgtop' => '#f5efe9', 'bgbottom' => '#f7f4f1',
+            ],
+            'eduplaytime' => [
+                'swatches' => ['#1e7995', '#a17c58', '#684226', '#10222b'],
+                'primary' => '#14606f', 'deep' => '#10222b', 'bright' => '#1e7995', 'aqua' => '#6fb8cc',
+                'accent2' => '#a17c58', 'highlight' => '#684226',
+                'chart1' => '#1e7995', 'chart2' => '#a17c58', 'warm' => '#c1a98f',
+                'glow1' => '#9ccedb', 'glow2' => '#e0c9a8', 'glow3' => '#d3cabe',
+                'bgtop' => '#f3efe9', 'bgbottom' => '#f7f3ee',
+            ],
+            'eduseminar' => [
+                'swatches' => ['#2a3b3d', '#706c5b', '#a8987a', '#151a15'],
+                'primary' => '#2a3b3d', 'deep' => '#151a15', 'bright' => '#44605f', 'aqua' => '#7fa6a4',
+                'accent2' => '#706c5b', 'highlight' => '#4a4435',
+                'chart1' => '#2a3b3d', 'chart2' => '#706c5b', 'warm' => '#a8987a',
+                'glow1' => '#bcd3d1', 'glow2' => '#d7cdb9', 'glow3' => '#c6c1b1',
+                'bgtop' => '#f4f5f0', 'bgbottom' => '#f0efe9',
+            ],
+            'adulteducation' => [
+                'swatches' => ['#1f2129', '#5f4b47', '#baad9f', '#cccbc7'],
+                'primary' => '#1f2129', 'deep' => '#141620', 'bright' => '#3b3f4d', 'aqua' => '#baad9f',
+                'accent2' => '#5f4b47', 'highlight' => '#5f4b47',
+                'chart1' => '#1f2129', 'chart2' => '#5f4b47', 'warm' => '#978175',
+                'glow1' => '#c7c3c9', 'glow2' => '#ddcec7', 'glow3' => '#cccbc7',
+                'bgtop' => '#f1f2f3', 'bgbottom' => '#f4f1ee',
+            ],
             'clinical' => [
                 'swatches' => ['#0f7c80', '#2dd4bf', '#4f8cf7', '#a78bfa'],
                 'primary' => '#0f7c80', 'deep' => '#0b5f66', 'bright' => '#14b8a6', 'aqua' => '#2dd4bf',
@@ -172,7 +225,7 @@ class palettes {
     const USERCHOICE = 'usercolortheme';
 
     /** @var string[] The colour themes users can pick from (on their profile page), in the order shown. */
-    const USER_CHOICES = ['clinical', 'midnight', 'forest', 'sunset', 'rose'];
+    const USER_CHOICES = ['learningmanagement', 'clinical', 'midnight', 'forest', 'sunset', 'rose'];
 
     /**
      * Whether users may pick their own colour theme (Appearance > Themes > EAD Training > Colour theme).
