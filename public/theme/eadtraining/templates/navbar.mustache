@@ -77,6 +77,17 @@
         </button>
 
         <div id="usernavigation" class="usernavigation navbar-nav ms-auto">
+            {{#usermenu}}
+                {{^unauthenticateduser}}
+                    <div class="d-flex align-items-stretch theme-eadtraining-helplink">
+                        <a class="nav-link position-relative icon-no-margin" href="{{config.wwwroot}}/theme/eadtraining/help.php"
+                           title="{{#str}}help, core{{/str}}">
+                            <i class="icon fa fa-circle-question fa-fw" aria-hidden="true"></i>
+                            <span class="sr-only">{{#str}}help, core{{/str}}</span>
+                        </a>
+                    </div>
+                {{/unauthenticateduser}}
+            {{/usermenu}}
             {{{ output.navbar_plugin_output }}}
             <div class="d-flex align-items-stretch usermenu-container" data-region="usermenu">
                 {{#usermenu}}

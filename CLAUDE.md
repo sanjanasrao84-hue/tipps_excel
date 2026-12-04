@@ -69,6 +69,10 @@ php -r '$s=json_decode(file_get_contents("lib/plugins.json"),true)["standard"];$
     `output/glass_dashboard`, announcements from those courses only, and the learner course blocks are hidden
     (`core_renderer::block()`, except while editing). Hidden, not removed: their JavaScript still runs and needs
     their elements.
+    Help icon in the navbar (`templates/navbar.mustache`) opens `help.php`, which renders `docs/help/<guide>.md` (project
+    root, outside the web root) for the user's role only (`classes/local/helpdocs.php`: admin / faculty / student),
+    split into section cards (`templates/helpdocs.mustache`, own stylesheet `style/helpdocs.css`,
+    loaded by help.php so it needs no theme cache purge).
   - `theme_eadflix` is a child of `theme_eadtraining`.
   - `theme_modernui` (in progress, branch `new-ui-theme`) is a real Boost child that uses only settings and
     `--mu-*` CSS variables. See `public/theme/modernui/README.md`.

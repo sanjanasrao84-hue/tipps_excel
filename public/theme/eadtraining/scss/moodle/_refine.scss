@@ -516,3 +516,9 @@ $ui-text-buttons: ".btn-primary, .btn-secondary, .btn-light, .btn-dark, .btn-inf
     }
 }
 /* stylelint-enable declaration-no-important */
+
+// Help icon in the navbar (help.php has its own stylesheet, style/helpdocs.css).
+.theme-eadtraining-helplink .nav-link {
+    display: flex;
+    align-items: center;
+}
