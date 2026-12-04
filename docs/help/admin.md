@@ -1,0 +1,318 @@
+# Admin guide
+
+For site administrators: accounts and role requests, subscription plans, payments, reports, the theme and the
+integrations (Google Calendar, Zoom, VdoCipher).
+
+1. [First steps on a new site](#1-first-steps-on-a-new-site)
+2. [Users and role requests](#2-users-and-role-requests)
+3. [Organisations and courses](#3-organisations-and-courses)
+4. [Payments: accounts and gateways](#4-payments-accounts-and-gateways)
+5. [Subscription plans](#5-subscription-plans)
+6. [Subscribers](#6-subscribers)
+7. [Payment attempts and UPI approvals](#7-payment-attempts-and-upi-approvals)
+8. [Access checks and overrides](#8-access-checks-and-overrides)
+9. [Organisation and Payment Reports](#9-organisation-and-payment-reports)
+10. [Look and feel: theme](#10-look-and-feel-theme)
+11. [Dashboard and blocks](#11-dashboard-and-blocks)
+12. [Google Calendar](#12-google-calendar)
+13. [Zoom, VdoCipher and certificates](#13-zoom-vdocipher-and-certificates)
+14. [Routine checks](#14-routine-checks)
+15. [Questions and problems](#15-questions-and-problems)
+
+---
+
+## 1. First steps on a new site
+
+Work through these once, in this order:
+
+1. **Site administration → General → Site home settings**: site full and short name.
+2. **Site administration → Appearance → Themes → Ead Training - Colour theme**: pick the site colours (section 10).
+3. **Site administration → Appearance → Themes → Ead Training - Advanced settings**: logo, favicon, footer text,
+   login page (section 10).
+4. **Site administration → Plugins → Local plugins → Role request settings**: which role approved Faculty and
+   Admin signups get (section 2).
+5. Create the **organisations** as top-level course categories, and the courses in them (section 3).
+6. **Payments**: create a payment account and turn on a gateway (section 4).
+7. **Site administration → Subscriptions**: settings, then the plans (section 5).
+8. Optional integrations: Google Calendar (section 12), Zoom and VdoCipher (section 13).
+9. **Site administration → Notifications** and **Server → Environment**: fix any warnings.
+
+## 2. Users and role requests
+
+### Self-signup and "I am signing up as"
+
+People who create their own account choose **I am signing up as**: Student, Faculty or Admin.
+
+- **Student**: a normal account, nothing to approve.
+- **Faculty** or **Admin**: the account starts as a student account and a **role request** is created. Admins get
+  a notification **Role request: {name} wants the {role} role**. Nothing extra is granted until you approve.
+
+The field is locked: users can't change it later. Accounts you create yourself or upload by CSV never create
+requests.
+
+### Approve or reject requests
+
+**Site administration → Users → Accounts → Role requests (n)** (n = pending requests).
+
+- The list shows user, email, requested role, date and status. **Email not confirmed** marks users who haven't
+  confirmed their email yet: check those carefully.
+- **Approve** gives the mapped role in the whole site and emails the user **Your {role} account has been approved**.
+- **Reject** leaves a normal student account and emails the user.
+
+### Which role is granted
+
+**Site administration → Plugins → Local plugins → Role request settings**:
+
+| Setting | Default | Effect |
+|---|---|---|
+| **Role for approved Faculty requests** | Course creator | Can create courses and becomes Teacher in them. |
+| **Role for approved Admin requests** | Manager | Manages the whole site (users, courses, plans, reports). |
+
+Only site administrators can open the requests page. To make someone a full site administrator, use
+**Site administration → Users → Permissions → Site administrators**.
+
+### Other user tasks
+
+- Add users: **Users → Accounts → Add a new user** or **Upload users** (CSV).
+- Make someone a teacher in one course: in the course, **Participants → Enrol users**, role **Teacher**.
+
+## 3. Organisations and courses
+
+An **organisation** in the reports is a **top-level course category**. Courses in its subcategories belong to it.
+
+- Create or rename organisations: **Site administration → Courses → Manage courses and categories**. The
+  category name is the organisation name shown in the reports.
+- Give someone the reports of one organisation: assign them the **Manager** role in that category
+  (**Assign roles** on the category).
+- Each course has the custom field **Excluded from full subscription** (category **Subscriptions**). Tick it to
+  keep a course out of every Full access plan.
+
+## 4. Payments: accounts and gateways
+
+Payments use Moodle's payment system.
+
+1. **Site administration → General → Payments → Payment accounts → Create payment account**. Give it a name.
+2. On the account, open the gateway and enable it:
+
+**Razorpay**
+
+| Field | Notes |
+|---|---|
+| **Brand name** | Shown to the learner when paying. |
+| **Client ID**, **Secret** | From the Razorpay dashboard. |
+| **Environment** | **Live**, **Sandbox**, or **Demo (simulated payments, no Razorpay)** for testing. |
+| **Payment methods** | UPI, UPI QR code, Cards, Netbanking, Wallets, EMI, Cardless EMI, Pay Later. |
+| **Your UPI ID**, **Name on the UPI ID** | For UPI / QR payments straight to your own UPI ID (needs manual approval, section 7). |
+
+**Online payment** (lmspay, shown as **Online payment (UPI / Card / Netbanking)**)
+
+| Field | Notes |
+|---|---|
+| **Take payments with** | **Razorpay**, or **Model (no money is collected)** for testing. |
+| **Razorpay Key ID**, **Razorpay Key Secret** | `rzp_test_...` for test, `rzp_live_...` for live. |
+| **Name shown at checkout**, **Payment methods**, **Your UPI ID** | As above. |
+
+Razorpay site-wide settings (**Site administration → Plugins → Payment gateways → Razorpay**), heading
+**Subscription expiry**: **Send expiry messages**, **Warn days before expiry** (default 7,3,1), **Show expiry
+banner**. These are for courses sold with core *Enrolment on payment*.
+
+Test with Sandbox / Demo / Model first, then switch to Live.
+
+## 5. Subscription plans
+
+Everything is under **Site administration → Subscriptions**. Managers can use these pages too.
+
+### Settings
+
+| Setting | Notes |
+|---|---|
+| **Enable course subscriptions (Type 1)** | Single course and bundle plans. |
+| **Enable full-LMS subscriptions (Type 2)** | Full access plans. |
+| **Bundle discount (%)** | 0–90. |
+| **Payment account** | **Automatic** uses the only enabled account; otherwise pick one. It must have Razorpay enabled. |
+| **Roles for subscribers** | The default course role for each plan type (Student). Changing it moves existing subscribers on the next cron run. |
+
+The **Subscription plans** menu item is shown to logged-in users as long as at least one plan type is enabled.
+
+### Create a plan
+
+**Plans → Add plan**:
+
+1. **General**
+   - **Plan name**, **Description**.
+   - **Plan type**: Single course, Bundle of courses, or Full access (all courses). It can't be changed later.
+   - **Roles for subscribers**: leave empty for the plan type's default (Student). Choosing a teaching role lets
+     subscribers see other learners or edit the course: only do that on purpose.
+   - **Available for purchase**.
+2. **What the plan covers**
+   - Single course: exactly one course. Bundle: two or more courses.
+   - Full access: **Categories included** (empty = all), **Include subcategories**, **Categories excluded**,
+     **Courses excluded**. New courses in the included categories are covered automatically.
+3. **Prices**: one row per **Duration option**: Monthly, Quarterly, Half-yearly, Yearly or Custom (number of
+   days), with **Price (₹)**. **Add more duration options** for more rows.
+4. **Policies**: **Device limit**, **Grace period (days)** (access continues for these days after expiry),
+   **Allow auto-renew** (recorded only for now; device limit is not enforced yet either).
+5. Save. **Preview courses covered** shows which courses the plan opens.
+
+### Manage plans
+
+The **Plans** table shows type, roles, prices, courses covered, active subscribers and status. Actions: **Edit**,
+**Preview courses covered**, **Subscribers**, **Activate / Deactivate**. A deactivated plan can't be bought or
+renewed, but existing subscribers keep access until their end date.
+
+## 6. Subscribers
+
+**Site administration → Subscriptions → Subscribers**:
+
+- Filter by status, plan, name or email.
+- Columns: user, plan, access level, status, start, end, **Source** (Payment / Granted by admin).
+- Actions:
+  - **History**: what happened to the subscription.
+  - **Extend**: add days.
+  - **Cancel**: the user keeps access until the end date, then it stops.
+  - **Revoke**: access stops immediately. This can't be undone.
+- **Attempted payments**: users who clicked **Proceed to payment** but didn't finish. Good for follow-up calls.
+
+**Grant subscription** gives a plan without payment (scholarships, staff, offline payments): choose the **User**,
+**Plan**, a **Reason** (required) and the duration. If the user already has the plan, the days are added on top.
+
+Statuses: Active, Grace period, Pending payment, Cancelled, Expired, Revoked. Expiry and grace periods are
+processed by scheduled tasks, so cron must run.
+
+## 7. Payment attempts and UPI approvals
+
+**Payment attempts** (**Site administration → Subscriptions**, also linked in each course): every checkout that was
+started, with its status: **Started, not paid**, **Paid**, **UPI payment to review**, **Paid (UPI approved)**,
+**UPI payment rejected**.
+
+- **Mark as subscriber**: gives the plan without recording a payment (for example when the user paid you another
+  way).
+
+**Approving UPI payments to your own UPI ID.** When a learner pays to your UPI ID and enters the UTR number, the
+payment waits for you:
+
+- Razorpay: **Site administration → Plugins → Payment gateways → UPI payments**.
+- Online payment (lmspay): **Site administration → Plugins → Payment gateways → UPI payments to verify**.
+
+For each payment, check the amount and the 12-digit UTR in your bank or UPI app, then:
+
+- **Approve**: the subscription starts and the learner is notified.
+- **Reject**: enter a **Reason (shown to the learner)**.
+
+Check this page every day: learners have no access until you approve.
+
+## 8. Access checks and overrides
+
+- **Access checker**: pick users and courses to see **Has access** / **No access** and **Why**. Use it when a
+  learner says a course is locked.
+- **Access overrides**: for users or cohorts and courses, **Always allow** or **Always block**, with a reason.
+  **Always block** wins over any subscription. Remove with **Delete selected**.
+
+## 9. Organisation and Payment Reports
+
+**Site administration → Reports → Organisation Reports** and **Payment Reports**.
+
+| Who | Sees |
+|---|---|
+| Site admin / Manager (site) | **All organisations** and each organisation, including Sales and Payment Reports. |
+| Manager of one organisation (category) | That organisation, with Sales and Payment Reports. |
+| Teacher / Non-editing teacher | Only the courses they teach, no Sales. Only Teachers can export. |
+
+**Organisation Reports** sections: **Overview**, **Sales**, **Bandwidth & Usage** (VdoCipher; bandwidth only for
+All organisations), **School Activity**. Date ranges: Today, Last 7 Days, Last 30 Days, This Month, Last Month,
+This Year, Custom Range. **Export**: CSV or PDF.
+
+**Payment Reports**: every payment, with filters for status, payment method, course, subscription plan and
+transaction ID.
+
+## 10. Look and feel: theme
+
+**Site colours**: **Site administration → Appearance → Themes → Ead Training - Colour theme**. Choose one of 14
+colour themes (Clinical Teal is recommended for learning). The one in use is marked **In use**. Applying it also
+sets the primary colour and clears the theme caches.
+
+**Users' own colours**: **Let users choose their colour theme** (General settings tab, on by default) lets users
+pick one of five themes in the **Colour theme** section of their profile.
+
+**Ead Training - Advanced settings** (tabs):
+
+| Tab | Main settings |
+|---|---|
+| **General settings** | Primary and secondary colour, **Navbar layout**, menu colour, sticky menu, logo, **Favicon**, background image. |
+| **User Profile** | Default course background image. |
+| **Accessibility** | Accessibility tools, VLibras. |
+| **Course** | Course summary banner, auto-enter SCORM. |
+| **Breadcrumb** | Show/hide breadcrumb parts. |
+| **Footer Settings** | Footer colour, footer blocks, **Footer text** (organisation name, copyright, links). |
+| **Login Settings** | **Login canvas theme**, login background image, login logo. |
+| **Advanced settings** | Extra SCSS (for developers). |
+
+**Landing page**: set **Login canvas theme** to **Glass landing page (site colour theme)**. The login page becomes
+a landing page with **Get started**, **Log in** and **Create new account**; the login and signup forms open in a
+window.
+
+Also under Themes: **Theme Settings Center**, **Homepage sections** (banners on the home page) and
+**Accessibility reports**.
+
+After changing theme settings, if the change doesn't show: **Site administration → Development → Purge caches**.
+
+## 11. Dashboard and blocks
+
+- Every user sees the glass **Dashboard** (learning overview, progress, recent activity, announcements).
+- Teachers automatically get the **Teachers' Dashboard** (their courses, students, links to participants and
+  grades); the learner blocks are hidden for them.
+- Blocks you can add (Dashboard, site home, course pages): **Course announcements**, **All courses**,
+  **Upcoming events (Google Calendar)**, **Calendar (Google Calendar)** (Dashboard only).
+- To set the default Dashboard for everyone: **Site administration → Appearance → Default Dashboard page**, then
+  **Reset Dashboard for all users**.
+
+## 12. Google Calendar
+
+Lets users copy their academic dates (classes, deadlines, quizzes, course and organisation events) into a separate
+calendar in their Google account.
+
+**Setup** (**Site administration → Plugins → Local plugins → Google Calendar**, the steps are also on that page):
+
+1. In Google Cloud Console, enable the **Google Calendar API** and create an **OAuth client ID** of type **Web
+   application**, with the redirect URI shown on the settings page.
+2. Create a Google service in **Site administration → Server → OAuth 2 services** with that client ID and secret.
+3. Choose it in **OAuth 2 service**.
+
+Other settings: **Calendar name** (default "{site short name} – Academic"), **Show users' own Google events**,
+**Primary calendar** (use this calendar page instead of Moodle's), **Days back** (7), **Days ahead** (180).
+
+Sync runs every 15 minutes and straight away when events or enrolments change. Organisation events: create them in
+the calendar as category events. Managers can view the sync log.
+
+## 13. Zoom, VdoCipher and certificates
+
+- **Zoom meeting link**: needs no setup; teachers paste their own invite link.
+- **Zoom meeting**: enter **Zoom account ID**, **Zoom client ID** and **Zoom client secret** (from a Zoom
+  Server-to-Server OAuth app) in **Site administration → Plugins → Activity modules → Zoom meeting**.
+- **VdoCipher**: **Site administration → Plugins → Filters → VdoCipher**: **API Secret Key** (64 characters),
+  default size, player version and ID, watermark. Then turn the filter **On** in **Manage filters**. Teachers
+  insert videos with `[vdo id="..."]`.
+- **Custom certificate**: teachers add and design certificates in their courses; anyone can check one on the
+  **Verify certificate** page.
+
+## 14. Routine checks
+
+| How often | What |
+|---|---|
+| Daily | **UPI payments** to approve; **Role requests** to approve. |
+| Weekly | **Attempted payments** (follow up), **Subscribers** in Grace period, **Payment Reports**. |
+| After every update | **Site administration → Notifications** (runs the upgrade), then purge caches. |
+| Always | Cron must run every minute: subscriptions expire, Google Calendar syncs and emails are sent by it. |
+
+## 15. Questions and problems
+
+| Problem | What to do |
+|---|---|
+| A learner paid but has no access | Check **UPI payments** (approve), then **Payment attempts**; use **Access checker** for the reason. |
+| **Subscription plans** missing from the menu | Turn on at least one plan type in **Subscriptions → Settings**. |
+| Checkout shows no payment method | No enabled payment account/gateway, or **Payment account** in Subscriptions settings points to the wrong one. |
+| Faculty can't create courses | Their request is not approved, or **Role for approved Faculty requests** is empty. |
+| Organisation name is wrong in reports | Rename the top-level course category. |
+| Google Calendar says **not configured** | Finish the OAuth setup (section 12). |
+| Subscriptions don't expire / no emails | Cron is not running. |
+| Theme change not visible | Purge caches. |
