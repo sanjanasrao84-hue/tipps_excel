@@ -76,6 +76,21 @@ class core_renderer extends \core_renderer {
     }
 
     /**
+     * Course content header, plus the learner's progress bar and "Continue" button on a course page
+     * (course_progress: course/view.php only, not while editing, enrolled users only).
+     *
+     * @param bool $onlyifnotcalledbefore
+     * @return string
+     */
+    public function course_content_header($onlyifnotcalledbefore = false) {
+        $output = parent::course_content_header($onlyifnotcalledbefore);
+        if ($output === "") {
+            return ""; // Already printed on this page.
+        }
+        return $output . course_progress::render($this->page, $this);
+    }
+
+    /**
      * Renders the context header for the page.
      *
      * @param array $headerinfo Heading information.

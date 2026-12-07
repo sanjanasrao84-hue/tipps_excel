@@ -102,10 +102,11 @@ class hook_callbacks {
             $hook->add_attribute("data-colortheme", $colortheme);
         }
         // The side bar is closed (templates/navbar.mustache). Set here, before the page is drawn,
-        // so the page does not jump when it loads. Inside a course it always starts closed and only the course
-        // index's button opens it; that is not saved (data-sidebar-auto, scss/moodle/_glass.scss).
-        if (local\course_page::in_course($PAGE)) {
-            $hook->add_attribute("data-sidebar", "closed");
+        // so the page does not jump when it loads. On every page of a course (course page, activities, participants,
+        // grades, settings...) it starts collapsed to an icon rail ("mini", scss/moodle/_navbarux.scss); its button
+        // opens it in full and collapses it again, and that is not saved (data-sidebar-auto, scss/moodle/_glass.scss).
+        if (!empty($PAGE->course->id) && $PAGE->course->id != SITEID) {
+            $hook->add_attribute("data-sidebar", "mini");
             $hook->add_attribute("data-sidebar-auto", "course");
         } else if (get_user_preferences("theme_eadtraining_sidebarclosed", false)) {
             $hook->add_attribute("data-sidebar", "closed");

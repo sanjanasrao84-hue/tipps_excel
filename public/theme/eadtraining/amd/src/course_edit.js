@@ -160,6 +160,71 @@ export const init = async() => {
     const layout = await enhance(form, {icons: {...ICONS, ...COURSE_ICONS}, descriptions});
     const refresh = layout ? layout.refresh : () => null;
 
+    // New course: the section chips take the place of the tabs bar above the page (its only tab there is the
+    // category's "More", hidden by _navbarux.scss), which then stays fixed under the top bar while scrolling.
+    // An existing course keeps its own tabs (Participants, Grades...) there, so its chips stay above the form.
+    const tabsbar = document.querySelector('#page .secondary-navigation');
+    const chips = form.parentElement.querySelector(':scope > .ce-nav');
+    if (isnew && tabsbar && chips) {
+        tabsbar.classList.add('ce-nav-host');
+        tabsbar.replaceChildren(chips);
+
+        // Keep the bar clear of the floating buttons once it sticks: it stops just below the top bar's buttons (icon
+        // group, menu buttons), and leaves room at its ends for the round drawer buttons at the screen edges.
+        // Measured again when the window or a drawer changes.
+        const topbuttons = '.navbar.fixed-top .usernavigation, .navbar.fixed-top .navbar-icons-only__toggler, ' +
+            '.navbar.fixed-top .glass-sidebar-open';
+        const visible = (r) => r.width > 0 && r.height > 0 && r.top < window.innerHeight / 3;
+        const place = () => {
+            tabsbar.style.marginLeft = '';
+            tabsbar.style.marginRight = '';
+            const bar = tabsbar.getBoundingClientRect();
+            let bottom = 0;
+            document.querySelectorAll(topbuttons).forEach((node) => {
+                const r = node.getBoundingClientRect();
+                if (visible(r) && r.left < bar.right && r.right > bar.left) {
+                    bottom = Math.max(bottom, r.bottom);
+                }
+            });
+            const top = Math.round(bottom) + 8;
+            tabsbar.style.top = `${top}px`;
+            const stuck = {top, bottom: top + bar.height};
+            document.querySelectorAll('.drawer-toggles .drawer-toggler').forEach((node) => {
+                const r = node.getBoundingClientRect();
+                if (!visible(r) || r.bottom <= stuck.top || r.top >= stuck.bottom) {
+                    return;
+                }
+                if (r.left < bar.right && r.left > bar.left + bar.width / 2) {
+                    tabsbar.style.marginRight = `${Math.ceil(bar.right - r.left) + 8}px`;
+                } else if (r.right > bar.left && r.right < bar.left + bar.width / 2) {
+                    tabsbar.style.marginLeft = `${Math.ceil(r.right - bar.left) + 8}px`;
+                }
+            });
+        };
+        let pending = false;
+        const schedule = () => {
+            if (!pending) {
+                pending = true;
+                window.requestAnimationFrame(() => {
+                    pending = false;
+                    place();
+                });
+            }
+        };
+        window.addEventListener('resize', schedule, {passive: true});
+        const page = document.getElementById('page');
+        if (page) {
+            new MutationObserver(schedule).observe(page, {attributes: true, attributeFilter: ['class']});
+        }
+        if (window.ResizeObserver) {
+            const pill = document.querySelector('.navbar.fixed-top .usernavigation');
+            if (pill) {
+                new ResizeObserver(schedule).observe(pill);
+            }
+        }
+        place();
+    }
+
     // Short name suggestion (new courses only, and only until the user types one).
     const fullname = form.querySelector('input#id_fullname');
     const shortname = form.querySelector('input#id_shortname');

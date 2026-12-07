@@ -1,0 +1,24 @@
+// One even page colour behind every page. The glass design (_glass.scss, body::before) painted the backdrop with
+// coloured glows and a light streak over a top-to-bottom gradient, so the screen looked split into differently
+// coloured parts. Now one calm colour between the colour theme's top and bottom background colours, in light and dark
+// mode alike (--g-bg-top / --g-bg-bottom come from the selected colour theme and _appearance.scss).
+
+:root {
+    --g-canvas: color-mix(in srgb, var(--g-bg-top) 55%, var(--g-bg-bottom));
+}
+
+html {
+    background: var(--g-canvas);
+}
+
+// The body itself stays see-through on every page, so the one colour shows everywhere. The course page had its own
+// white body (_layout.scss, body.path-course-view): it covered the page as far as the content went and the colour
+// showed below it, so the page looked half white and half coloured.
+body,
+body.path-course-view {
+    background: transparent;
+}
+
+body::before {
+    background: var(--g-canvas);
+}

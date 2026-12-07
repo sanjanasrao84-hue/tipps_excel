@@ -63,7 +63,7 @@
                 {{#haschildren}}
                     <a id="drop-down-{{{sort}}}" href="#"
                        class="list-group-item list-group-item-action icons-collapse-expand {{^isopen}}collapsed {{/isopen}}d-flex"
-                       data-toggle="collapse" data-target="#drop-down-menu-{{{sort}}}"
+                       data-bs-toggle="collapse" data-bs-target="#drop-down-menu-{{{sort}}}"
                        aria-expanded="{{#isopen}}true{{/isopen}}{{^isopen}}false{{/isopen}}"
                        aria-controls="drop-down-menu-{{{sort}}}">
                         {{{text}}}
@@ -98,6 +98,20 @@
                     </a>
                 {{/haschildren}}
             {{/mobileprimarynav}}
+            {{! Help and Appearance also here: on phones the top bar's icon group leaves them out to save room. }}
+            {{#usermenu}}
+                {{^unauthenticateduser}}
+                    <a href="{{config.wwwroot}}/theme/eadtraining/help.php"
+                       class="list-group-item list-group-item-action d-flex align-items-center theme-eadtraining-mobileextra">
+                        <i class="icon fa fa-circle-question fa-fw me-2" aria-hidden="true"></i>{{#str}}help, core{{/str}}
+                    </a>
+                    <button type="button" data-action="theme_eadtraining-appearance" aria-controls="theme_eadtraining-appearance"
+                            aria-haspopup="dialog"
+                            class="list-group-item list-group-item-action d-flex align-items-center theme-eadtraining-mobileextra">
+                        <i class="icon fa fa-palette fa-fw me-2" aria-hidden="true"></i>{{#str}}appearance, theme_eadtraining{{/str}}
+                    </button>
+                {{/unauthenticateduser}}
+            {{/usermenu}}
         </div>
     {{/drawercontent}}
     {{$drawerstate}}show-drawer-primary{{/drawerstate}}

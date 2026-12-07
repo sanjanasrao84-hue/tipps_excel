@@ -30,7 +30,7 @@
 {{#mobileprimarynav}}
     {{#haschildren}}
         <details class="glass-sidebar__group" {{#isopen}}open{{/isopen}}>
-            <summary class="glass-sidebar__link" data-key="{{key}}">
+            <summary class="glass-sidebar__link" data-key="{{key}}" title="{{text}}">
                 <span class="glass-sidebar__text">{{{text}}}</span>
                 <i class="fa fa-chevron-down glass-sidebar__chevron" aria-hidden="true"></i>
             </summary>
@@ -45,7 +45,7 @@
         </details>
     {{/haschildren}}
     {{^haschildren}}
-        <a href="{{{url}}}" class="glass-sidebar__link {{#isactive}}active{{/isactive}}" data-key="{{key}}"
+        <a href="{{{url}}}" class="glass-sidebar__link {{#isactive}}active{{/isactive}}" data-key="{{key}}" title="{{text}}"
            {{#isactive}}aria-current="page"{{/isactive}}>
             <span class="glass-sidebar__text">{{{text}}}</span>
         </a>

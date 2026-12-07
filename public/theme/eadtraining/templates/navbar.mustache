@@ -150,37 +150,62 @@
 {{#js}}
 // Close and open the side bar. Outside courses the choice is kept in the user preference theme_eadtraining_sidebarclosed, which
 // hook_callbacks::before_html_attributes turns into html[data-sidebar="closed"] on the next page.
+// On course pages (data-sidebar-auto) "closed" is the icon rail instead (html[data-sidebar="mini"], _navbarux.scss): the
+// side bar button opens it in full and collapses it again to icons, and that is not saved.
 require(["core_user/repository"], function(Repository) {
     const root = document.documentElement;
+    const collapsedState = root.hasAttribute("data-sidebar-auto") ? "mini" : "closed";
+    const toggle = document.querySelector(".glass-sidebar__close");
+    const openButton = document.querySelector(".glass-sidebar-open");
+    const closeLabel = toggle ? toggle.getAttribute("title") : "";
+    const openLabel = openButton ? openButton.getAttribute("title") : closeLabel;
+    // The rail's button opens the side bar: say so.
+    const labelToggle = function() {
+        if (!toggle) {
+            return;
+        }
+        const label = root.getAttribute("data-sidebar") === "mini" ? openLabel : closeLabel;
+        toggle.setAttribute("title", label);
+        const text = toggle.querySelector(".sr-only");
+        if (text) {
+            text.textContent = label;
+        }
+    };
+    const setExpanded = function(expanded) {
+        document.querySelectorAll("[aria-controls='theme_eadtraining-sidebar']").forEach(function(button) {
+            button.setAttribute("aria-expanded", expanded ? "true" : "false");
+        });
+    };
     const setClosed = function(closed) {
         if (closed) {
-            root.setAttribute("data-sidebar", "closed");
+            root.setAttribute("data-sidebar", collapsedState);
         } else {
             root.removeAttribute("data-sidebar");
         }
-        document.querySelectorAll("[aria-controls='theme_eadtraining-sidebar']").forEach(function(button) {
-            button.setAttribute("aria-expanded", closed ? "false" : "true");
-        });
-        // Inside a course the side bar always starts closed (data-sidebar-auto), so opening it there is not saved.
+        setExpanded(!closed);
+        labelToggle();
+        // On course pages (data-sidebar-auto) the side bar always starts as the icon rail, so the choice is not saved.
         // Guests cannot save preferences: the side bar then only stays as it is on this page.
         if (!root.hasAttribute("data-sidebar-auto")) {
             Repository.setUserPreference("theme_eadtraining_sidebarclosed", closed ? 1 : 0).catch(function() {
                 return null;
             });
         }
-        const focus = document.querySelector(closed ? ".glass-sidebar-open" : ".glass-sidebar__close");
+        const focus = closed && collapsedState === "closed" ? openButton : toggle;
         if (focus) {
             focus.focus();
         }
     };
-    const closedNow = root.getAttribute("data-sidebar") === "closed";
-    document.querySelectorAll("[aria-controls='theme_eadtraining-sidebar']").forEach(function(button) {
-        button.setAttribute("aria-expanded", closedNow ? "false" : "true");
-    });
+    setExpanded(!root.getAttribute("data-sidebar"));
+    labelToggle();
     document.addEventListener("click", function(e) {
+        const mini = root.getAttribute("data-sidebar") === "mini";
         if (e.target.closest("[data-action='theme_eadtraining-sidebar-close']")) {
-            setClosed(true);
+            setClosed(!mini);
         } else if (e.target.closest("[data-action='theme_eadtraining-sidebar-open']")) {
+            setClosed(false);
+        } else if (mini && e.target.closest(".glass-sidebar .glass-sidebar__group > summary")) {
+            // A menu with sub-items (Site administration...) needs the full side bar to show them.
             setClosed(false);
         }
     });
@@ -254,9 +279,28 @@ require(["core_user/repository"], function(Repository) {
     // The width of the floating icon group (help, notifications, messages, user menu, edit switch), so the page
     // keeps that much room free at the top right (--ui-pill-measured, used by --ui-pill-space in _glass.scss).
     const pill = navbar.querySelector(".usernavigation");
+    // The floating buttons (icon group, menu buttons) reach lower than the bar itself: what the bar covers is down to
+    // the lowest of them. Measured from the layout (offsetTop), so the slide animation does not change it.
+    const floating = navbar.querySelectorAll(".usernavigation, .navbar-icons-only__toggler, .glass-sidebar-open");
+    const bottomIn = (node) => {
+        let y = node.offsetHeight;
+        let n = node;
+        while (n && n !== navbar) {
+            y += n.offsetTop;
+            n = n.offsetParent;
+        }
+        return n === navbar && node.offsetWidth > 0 ? y : 0;
+    };
+    const covered = () => {
+        let bottom = navbar.offsetHeight;
+        floating.forEach((node) => {
+            bottom = Math.max(bottom, bottomIn(node));
+        });
+        return Math.ceil(bottom);
+    };
     const publish = () => {
         root.style.setProperty("--topbar-offset",
-            (navbar.classList.contains("navbar-hidden") ? 0 : navbar.offsetHeight) + "px");
+            (navbar.classList.contains("navbar-hidden") ? 0 : covered()) + "px");
         if (pill) {
             root.style.setProperty("--ui-pill-measured", Math.ceil(pill.getBoundingClientRect().width) + 24 + "px");
         }
@@ -267,6 +311,13 @@ require(["core_user/repository"], function(Repository) {
         new ResizeObserver(publish).observe(pill);
     }
     publish();
+
+    // Add / edit course (course/edit.php): the bar stays in place, so it and the form's section chips right under it
+    // keep their position while the long form is scrolled.
+    if (document.body.id === "page-course-edit") {
+        navbar.classList.remove("navbar-hidden");
+        return;
+    }
 
     const update = () => {
         ticking = false;

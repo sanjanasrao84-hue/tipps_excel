@@ -1,0 +1,71 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_eadtraining/course_progress
+
+    Top of a course page, for learners: progress through the activities with completion, and a button to the next
+    activity to do (or, without completion, the one opened last). theme_eadtraining\output\course_progress.
+
+    Example context (json):
+    {
+        "hasprogress": true,
+        "percent": 40,
+        "done": 4,
+        "total": 10,
+        "complete": false,
+        "started": true,
+        "resumed": false,
+        "next": {
+            "name": "Week 2 quiz",
+            "modname": "Quiz",
+            "iconurl": "https://example.com/theme/image.php/eadtraining/quiz/1/monologo",
+            "url": "https://example.com/mod/quiz/view.php?id=5"
+        }
+    }
+}}
+<section class="course-progress-bar" aria-labelledby="course-progress-title">
+    <div class="course-progress-bar__status">
+        <h2 class="course-progress-bar__title" id="course-progress-title">
+            {{#complete}}{{#str}} cp_complete, theme_eadtraining {{/str}}{{/complete}}
+            {{^complete}}{{#str}} cp_title, theme_eadtraining {{/str}}{{/complete}}
+        </h2>
+        {{#hasprogress}}
+            <div class="course-progress-bar__meter">
+                <div class="progress" role="progressbar" aria-labelledby="course-progress-title"
+                     aria-valuenow="{{percent}}" aria-valuemin="0" aria-valuemax="100"
+                     aria-valuetext="{{#str}} cp_percent, theme_eadtraining, {{percent}} {{/str}}">
+                    <div class="progress-bar" style="width: {{percent}}%;"></div>
+                </div>
+                <span class="course-progress-bar__percent">{{#str}} cp_percent, theme_eadtraining, {{percent}} {{/str}}</span>
+            </div>
+            <p class="course-progress-bar__count">{{#str}} cp_count, theme_eadtraining, { "done": {{done}}, "total": {{total}} } {{/str}}</p>
+        {{/hasprogress}}
+    </div>
+    {{#next}}
+        <a class="btn btn-primary course-progress-bar__next" href="{{url}}">
+            <img class="icon course-progress-bar__icon" src="{{iconurl}}" alt="" aria-hidden="true">
+            <span class="course-progress-bar__nexttext">
+                <span class="course-progress-bar__action">
+                    {{#resumed}}{{#str}} cp_resume, theme_eadtraining {{/str}}{{/resumed}}
+                    {{^resumed}}{{#started}}{{#str}} cp_next, theme_eadtraining {{/str}}{{/started}}{{^started}}{{#str}} cp_start, theme_eadtraining {{/str}}{{/started}}{{/resumed}}
+                </span>
+                <span class="course-progress-bar__name">{{name}}<span class="visually-hidden"> ({{modname}})</span></span>
+            </span>
+            <i class="fa fa-arrow-right ms-1" aria-hidden="true"></i>
+        </a>
+    {{/next}}
+</section>

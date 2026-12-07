@@ -1,0 +1,288 @@
+// Navbar on every page (course pages included): no overlaps on phones and tablets, a menu button inside courses on
+// small screens, full-size targets, a visible keyboard focus, a clearer current course tab, and anchors that do not
+// end up under the floating top bar. Built from the glass tokens (_glass.scss); loaded last.
+// Parts: the floating icon group and menu button (templates/navbar.mustache, _navbar_flexible.scss), the mobile
+// menu (templates/primary-drawer-mobile.mustache), the course tabs (secondary navigation) and the drawer buttons
+// (templates/drawers.mustache, _layout.scss).
+
+$nux-target: 44px;
+
+// Links to a part of the page (course index entries, "#section-3") stop below the top bar instead of under it.
+html {
+    scroll-padding-top: calc(var(--topbar-offset, #{$navbar-height}) + 12px);
+}
+
+// ---------------------------------------------------------------------------
+// Floating icon group (help, appearance, notifications, messages, user menu, edit switch) and the menu button.
+// ---------------------------------------------------------------------------
+.navbar.fixed-top.navbar-icons-only {
+    > .container-fluid {
+        flex-wrap: nowrap;
+        gap: 8px;
+    }
+
+    // Never wider than the bar minus the menu button, so the two cannot overlap.
+    .usernavigation {
+        min-width: 0;
+        max-width: calc(100% - #{$nux-target + 8px});
+    }
+
+    // Every icon a full-size target.
+    .usernavigation .nav-link,
+    .usernavigation .popover-region-toggle,
+    .usernavigation .usermenu .dropdown-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: $nux-target;
+        min-height: $nux-target;
+    }
+
+    .usernavigation .popover-region {
+        display: flex;
+        align-items: center;
+    }
+}
+
+// Phones and tablets inside a course: the menu button comes back, so Dashboard, My courses and the rest of the site
+// stay one tap away. The top left is free there: the course index button sits at the bottom of the screen on these
+// sizes (_layout.scss). From lg up, the side bar and the course index button take over as before (_glass.scss).
+@include media-breakpoint-down(md) {
+    html[data-sidebar-auto="course"] body .navbar.navbar-icons-only .navbar-icons-only__toggler {
+        display: inline-flex !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    // The drawer buttons at the bottom of the screen stay above the sticky footer (activity Previous / Next,
+    // grader report actions...) instead of covering it.
+    .hasstickyfooter .drawer-toggles .drawer-toggler {
+        top: calc(99vh - (#{$navbar-height} * 2.5) - #{$stickyfooter-height});
+    }
+}
+
+// Phones: Help and Appearance move to the menu (templates/primary-drawer-mobile.mustache), the other icons get a
+// little closer, and "Create account" gets smaller, so the group fits a 320px screen.
+@media (max-width: 575.98px) {
+    .navbar.fixed-top.navbar-icons-only {
+        > .container-fluid {
+            padding-right: .5rem;
+            padding-left: .5rem;
+        }
+
+        .usernavigation {
+            gap: 0;
+            padding: 2px 4px;
+        }
+
+        .theme-eadtraining-helplink,
+        .theme-eadtraining-appearancelink {
+            display: none !important; /* stylelint-disable-line declaration-no-important */
+        }
+
+        .usernavigation .nav-link,
+        .usernavigation .popover-region-toggle,
+        .usernavigation .usermenu .dropdown-toggle {
+            min-width: 40px;
+            min-height: 40px;
+            padding: 0;
+        }
+
+        .theme-eadtraining-signuplink .btn {
+            padding: .35rem .7rem;
+            font-size: .8125rem;
+        }
+    }
+}
+
+// Larger screens have the icons in the bar: the copies in the mobile menu are not needed there.
+@media (min-width: 576px) {
+    .theme-eadtraining-mobileextra {
+        display: none !important; /* stylelint-disable-line declaration-no-important */
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Mobile menu (drawer): full-size rows, the current page marked.
+// ---------------------------------------------------------------------------
+.drawer-primary-mobile .list-group-item {
+    display: flex;
+    align-items: center;
+    min-height: $nux-target;
+    font-weight: 600;
+
+    &.active {
+        border-left: 4px solid var(--g-teal-deep);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Course tabs (Course, Participants, Grades, Settings, More): a bar under the current one, so it does not rely on the
+// background colour alone. Their height stays the bar's (40px, _glass.scss): core/moremenu moves every tab that is
+// taller than its bar into "More", so a taller tab sent them all there.
+// ---------------------------------------------------------------------------
+.secondary-navigation .navigation .nav-tabs .nav-link {
+    position: relative;
+
+    &.active::after {
+        content: "";
+        position: absolute;
+        right: 1rem;
+        bottom: 4px;
+        left: 1rem;
+        height: 3px;
+        border-radius: 3px;
+        background: var(--g-teal);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Keyboard focus: a clear ring on every control of the top bar, side bar, drawers, course tabs and drawer buttons.
+// ---------------------------------------------------------------------------
+.navbar.fixed-top,
+.glass-sidebar,
+.drawer,
+.secondary-navigation,
+.drawer-toggles {
+    a:focus-visible,
+    button:focus-visible,
+    .btn:focus-visible,
+    .nav-link:focus-visible,
+    [role="button"]:focus-visible,
+    [role="menuitem"]:focus-visible {
+        outline: 2px solid var(--g-teal-deep);
+        outline-offset: 2px;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Add / edit course (course/edit.php). The top bar stays in place there (templates/navbar.mustache).
+// New course (course-1: the page belongs to the site, not to a course yet): the tabs bar above the page only held the
+// category's "More", so "More" goes and the form's section chips move into that bar (amd/src/course_edit.js), which
+// stays fixed under the top bar while the form scrolls. An existing course keeps its own tabs there.
+// ---------------------------------------------------------------------------
+#page-course-edit {
+    .navbar.fixed-top.navbar-hidden {
+        transform: none;
+    }
+
+    .ce-nav {
+        transition: none;
+    }
+
+    &.course-1 .secondary-navigation [data-region="morebutton"] {
+        display: none !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    .secondary-navigation.ce-nav-host {
+        position: sticky;
+        top: calc(var(--topbar-offset, #{$navbar-height}) + 8px);
+        z-index: 30;
+        padding: 6px;
+        background: var(--g-glass-strong);
+
+        // The chips sit straight in the bar: no second card, no own sticky offset.
+        .ce-nav {
+            position: static;
+            margin: 0;
+            padding: 0;
+            background: transparent;
+        }
+
+        .ce-nav-card {
+            padding: 0;
+            border: 0;
+            background: transparent;
+            box-shadow: none;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Side bar as an icon rail (html[data-sidebar="mini"]): how it starts on every page of a course
+// (hook_callbacks::before_html_attributes). Only the icons show, each with its name as a tooltip (title) and for screen
+// readers; the button at the top opens the full side bar and collapses it again (templates/navbar.mustache).
+// --g-sidebar-w moves the page, the course index and its button along, as for the open and closed side bar.
+// ---------------------------------------------------------------------------
+@include media-breakpoint-up(lg) {
+    .glass-sidebar {
+        transition: transform .25s var(--g-ease), visibility .25s, width .25s var(--g-ease), padding .25s var(--g-ease);
+    }
+
+    html[data-sidebar="mini"] {
+        --g-sidebar-w: 92px;
+
+        .glass-sidebar {
+            width: calc(var(--g-sidebar-w) - 28px);
+            padding: 14px 8px 10px;
+        }
+
+        // Names hidden from sight only: links keep them as their accessible name.
+        .glass-sidebar__sitename,
+        .glass-sidebar__text,
+        .glass-sidebar__username {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+        }
+
+        .glass-sidebar__chevron,
+        .glass-sidebar__sub {
+            display: none;
+        }
+
+        // Logo or mark on top, the expand button under it.
+        .glass-sidebar__head {
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 8px;
+        }
+
+        .glass-sidebar__brand {
+            flex: none;
+            justify-content: center;
+            padding: 0;
+
+            .logo {
+                max-width: 44px;
+                max-height: 36px;
+                object-fit: contain;
+            }
+        }
+
+        .glass-sidebar__close {
+            width: $nux-target;
+            height: 36px;
+            margin-top: 0;
+
+            .fa {
+                transform: rotate(180deg);
+            }
+        }
+
+        .glass-sidebar__nav {
+            align-items: stretch;
+        }
+
+        .glass-sidebar__link {
+            justify-content: center;
+            gap: 0;
+            min-height: $nux-target;
+            padding: 10px 0;
+
+            &::before {
+                width: auto;
+                font-size: 1.1rem;
+            }
+        }
+
+        .glass-sidebar__user {
+            justify-content: center;
+            padding: 6px 0;
+            border: 0;
+            background: transparent;
+        }
+    }
+}

@@ -1,0 +1,528 @@
+// Course pages, easier to use: the course page (sections and activities), the course index, activity pages, course
+// lists and categories, the enrolment page and forms. Loaded after glass, refine and appearance, and built only from
+// their tokens (--g-* colours, --ui-* layout, dark mode included), so the look stays one design system.
+// Moodle's own markup and class names only; the one new element is the course progress bar
+// (templates/course_progress.mustache, classes/output/course_progress.php).
+
+$cux-target: 44px; // Smallest click/touch target (WCAG 2.5.5).
+
+// ---------------------------------------------------------------------------
+// Course progress bar and "Continue" button (top of course/view.php, learners).
+// ---------------------------------------------------------------------------
+.course-progress-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-gap);
+    margin: 0 0 var(--ui-gap);
+    padding: var(--ui-card-pad);
+    border: 1px solid var(--g-glass-border);
+    border-radius: var(--ui-card-r);
+    background: var(--ui-card-bg);
+    box-shadow: var(--ui-shadow-card);
+
+    &__status {
+        flex: 1 1 280px;
+        min-width: 0;
+    }
+
+    &__title {
+        margin: 0 0 .5rem;
+        color: var(--g-ink);
+        font-family: var(--g-head);
+        font-size: 1.125rem;
+        font-weight: 700;
+    }
+
+    &__meter {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+
+        .progress {
+            flex: 1;
+            height: 10px;
+            border-radius: 999px;
+            background: var(--g-line);
+        }
+
+        .progress-bar {
+            border-radius: 999px;
+            background: var(--g-grad-primary);
+        }
+    }
+
+    &__percent {
+        flex: none;
+        color: var(--g-ink);
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__count {
+        margin: .35rem 0 0;
+        color: var(--g-muted);
+        font-size: .875rem;
+    }
+
+    &__next.btn {
+        display: inline-flex;
+        align-items: center;
+        gap: .75rem;
+        min-height: $cux-target;
+        max-width: 100%;
+        padding: .6rem 1.1rem;
+        border-radius: 999px;
+        text-align: start;
+    }
+
+    &__icon {
+        flex: none;
+        width: 28px;
+        height: 28px;
+        margin: 0;
+        padding: 4px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, .9);
+    }
+
+    &__nexttext {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        line-height: 1.25;
+    }
+
+    &__action {
+        font-size: .75rem;
+        font-weight: 600;
+        letter-spacing: .02em;
+        text-transform: uppercase;
+        opacity: .85;
+    }
+
+    &__name {
+        overflow: hidden;
+        font-weight: 700;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    @include media-breakpoint-down(sm) {
+        &__next.btn {
+            width: 100%;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Course page: sections easy to scan, activities as cards.
+// ---------------------------------------------------------------------------
+#region-main .course-content {
+    // Space between sections, so each reads as one block.
+    .course-section {
+        margin-bottom: var(--ui-gap);
+    }
+
+    // The section header must not clip: its ⋮ menu (Edit settings, Move, Hide, Delete...) opens below it and was cut
+    // off at the header's edge (_glass.scss gives it overflow: hidden). Its rounded corners and accent bar do not
+    // need it.
+    .course-section-header {
+        overflow: visible;
+    }
+
+    .section-item {
+        border-radius: var(--ui-card-r);
+    }
+
+    .sectionname {
+        font-size: #{"clamp(1.125rem, 1rem + .4vw, 1.35rem)"};
+        line-height: 1.3;
+    }
+
+    // The collapse/expand chevron: a full-size target with a visible hover and focus.
+    .icons-collapse-expand {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: $cux-target;
+        min-height: $cux-target;
+        border-radius: 999px;
+
+        &:hover {
+            background: var(--ui-link-hover-bg);
+        }
+    }
+
+    // "Expand all" / "Collapse all".
+    .section-collapsemenu .collapseexpand {
+        display: inline-flex;
+        align-items: center;
+        min-height: $cux-target;
+        padding: 0 .75rem;
+        border-radius: 999px;
+        font-weight: 600;
+    }
+
+    .summarytext,
+    .course-description-item {
+        color: var(--g-ink-2);
+        line-height: var(--ui-line-height);
+    }
+
+    // Activities (not labels and other inline content): cards with a little air between them.
+    .activity > .activity-item:not(.activityinline) {
+        margin: .5rem 0;
+        padding: .85rem 1rem;
+        border: 1px solid var(--g-line);
+        border-radius: var(--g-r);
+        background: var(--ui-card-bg);
+        box-shadow: var(--ui-shadow-card);
+        transition: box-shadow var(--ui-dur) ease, border-color var(--ui-dur) ease;
+
+        &:hover,
+        &:focus-within {
+            border-color: rgba(var(--g-teal-rgb), .35);
+            box-shadow: var(--ui-shadow-hover);
+        }
+    }
+
+    // The activity name is the main link: the whole name area is clickable, with a clear focus ring.
+    .activityname a,
+    .activitytitle a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 32px;
+        border-radius: 6px;
+
+        &:focus-visible {
+            outline: none;
+            box-shadow: var(--ui-focus);
+        }
+    }
+
+    // Type of activity under its name ("Quiz", "Assignment"...): quieter than the name.
+    .activitytitle .activityname + .text-uppercase,
+    .activity-item .activitybadge,
+    .activity-dates {
+        color: var(--g-muted);
+        font-size: .8125rem;
+    }
+
+    // Completion buttons ("Mark as done", "Done") and conditions: comfortable targets.
+    [data-region="completionrequirements"] .btn,
+    [data-region="completion-info"] .btn,
+    .activity-completion .btn {
+        min-height: 36px;
+        padding-inline: .9rem;
+    }
+
+    // Restrictions ("Not available unless..."): a calm note instead of a block of text.
+    .availabilityinfo {
+        padding: .5rem .75rem;
+        border-left: 3px solid var(--g-amber);
+        border-radius: 0 var(--g-r-sm) var(--g-r-sm) 0;
+        background: rgba(var(--g-teal-rgb), .04);
+        color: var(--g-ink-2);
+        font-size: .875rem;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Course index (left drawer): fewer lines, bigger rows, a clear current item.
+// ---------------------------------------------------------------------------
+.courseindex {
+    .courseindex-section {
+        margin-bottom: .25rem;
+    }
+
+    .courseindex-section-title {
+        min-height: 40px;
+        font-weight: 700;
+
+        .courseindex-link {
+            color: var(--g-ink);
+        }
+    }
+
+    .courseindex-item {
+        min-height: 36px;
+        padding-block: .35rem;
+    }
+
+    .courseindex-link {
+        border-radius: 6px;
+
+        &:focus-visible {
+            outline: none;
+            box-shadow: var(--ui-focus);
+        }
+    }
+
+    // Done activities: a quieter name, so what is left to do stands out.
+    .courseindex-item:has(.completioninfo[data-for="cm_completion"][data-value="1"]):not(.pageitem) .courseindex-link,
+    .courseindex-item:has(.completioninfo[data-for="cm_completion"][data-value="2"]):not(.pageitem) .courseindex-link {
+        color: var(--g-muted);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Breadcrumbs: wrap on small screens instead of overflowing; long names are cut with "...".
+// ---------------------------------------------------------------------------
+.breadcrumb {
+    flex-wrap: wrap;
+    row-gap: .25rem;
+
+    .breadcrumb-item {
+        max-width: 100%;
+
+        a,
+        span {
+            display: inline-block;
+            max-width: 32ch;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            vertical-align: bottom;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Activity pages (mod/*): the description and dates as a card, previous / next as clear buttons.
+// ---------------------------------------------------------------------------
+.activity-header {
+    margin-bottom: var(--ui-gap);
+
+    [data-region="activity-information"],
+    .activity-description {
+        padding: var(--ui-card-pad);
+        border: 1px solid var(--g-line);
+        border-radius: var(--ui-card-r);
+        background: var(--ui-card-bg);
+    }
+
+    [data-region="activity-information"]:empty,
+    .activity-description:empty {
+        display: none;
+    }
+}
+
+.activity-navigation {
+    margin-top: var(--ui-gap);
+    padding-top: var(--ui-gap);
+    border-top: 1px solid var(--g-line);
+
+    #prev-activity-link,
+    #next-activity-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: $cux-target;
+        max-width: 100%;
+        padding: .5rem 1rem;
+        border: 1px solid var(--g-line-strong);
+        border-radius: 999px;
+        background: var(--ui-card-bg);
+        color: var(--ui-link);
+        font-weight: 600;
+        text-decoration: none;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+
+        &:hover {
+            border-color: rgba(var(--g-teal-rgb), .45);
+            background: var(--ui-link-hover-bg);
+        }
+    }
+
+    .urlselect select {
+        min-height: $cux-target;
+    }
+
+    // Phones: previous, the "Jump to" menu and next, one per row.
+    @include media-breakpoint-down(sm) {
+        .row > [class*="col-"] {
+            flex: 0 0 100%;
+            max-width: 100%;
+            margin-bottom: .5rem;
+            text-align: center !important; /* stylelint-disable-line declaration-no-important */
+        }
+
+        #prev-activity-link,
+        #next-activity-link {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Course lists (course/index.php, categories, search results) and the enrolment page.
+// ---------------------------------------------------------------------------
+#page-course-index,
+#page-course-index-category,
+#page-course-search,
+#page-enrol-index {
+    .coursebox {
+        margin-bottom: var(--ui-gap);
+        padding: var(--ui-card-pad);
+        border: 1px solid var(--g-line);
+        border-radius: var(--ui-card-r);
+        background: var(--ui-card-bg);
+        box-shadow: var(--ui-shadow-card);
+        transition: box-shadow var(--ui-dur) ease;
+
+        &:hover,
+        &:focus-within {
+            box-shadow: var(--ui-shadow-hover);
+        }
+
+        .coursename a {
+            color: var(--g-ink);
+            font-family: var(--g-head);
+            font-size: 1.125rem;
+            font-weight: 700;
+        }
+
+        .summary {
+            color: var(--g-ink-2);
+            line-height: var(--ui-line-height);
+        }
+    }
+
+    // Category tree: the category names as clear, clickable rows.
+    .course_category_tree .category > .info {
+        display: flex;
+        align-items: center;
+        min-height: $cux-target;
+    }
+
+    .course_category_tree .categoryname a {
+        font-weight: 700;
+    }
+}
+
+// Enrolment page: each method (self enrolment, subscription, payment...) as a card with its button standing out.
+#page-enrol-index {
+    #region-main .box.generalbox,
+    #region-main .enrolmentinstance {
+        margin-bottom: var(--ui-gap);
+        padding: var(--ui-card-pad);
+        border: 1px solid var(--g-line);
+        border-radius: var(--ui-card-r);
+        background: var(--ui-card-bg);
+    }
+
+    #region-main .mform .btn-primary {
+        min-width: 180px;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Forms in the content (course settings, enrolment, assignment submission, quiz...): bigger targets, clear actions
+// and readable validation messages.
+// ---------------------------------------------------------------------------
+#region-main {
+    .mform {
+        .form-control:not(textarea),
+        .form-select,
+        .custom-select {
+            min-height: $cux-target;
+        }
+
+        .form-check-input {
+            width: 1.15em;
+            height: 1.15em;
+        }
+
+        // Collapsible groups ("General", "Availability"...): the whole header row is the target.
+        .ftoggler .fheader {
+            display: inline-flex;
+            align-items: center;
+            min-height: $cux-target;
+            font-family: var(--g-head);
+            font-size: 1.125rem;
+            font-weight: 700;
+        }
+
+        // Validation: a red edge on the field and the message with an icon, read out when it appears.
+        .form-control.is-invalid,
+        .form-select.is-invalid {
+            border-width: 2px;
+        }
+
+        .invalid-feedback,
+        .form-control-feedback.invalid-feedback {
+            font-size: .875rem;
+            font-weight: 600;
+
+            &:not(:empty)::before {
+                content: "\26A0\FE0E\00a0"; // ⚠ text symbol
+            }
+        }
+
+        // Required fields: the marker a little stronger.
+        .text-danger .icon.fa-circle-exclamation,
+        .req {
+            color: var(--bs-danger);
+        }
+    }
+
+    // Main and secondary actions (Save / Cancel, Submit / Back...): full-size buttons, the main one first.
+    .mform .fitem_actionbuttons .btn,
+    .mform [data-groupname="buttonar"] .btn,
+    .singlebutton .btn,
+    .continuebutton .btn {
+        min-height: $cux-target;
+        padding-inline: 1.25rem;
+    }
+
+    @include media-breakpoint-down(sm) {
+        .mform [data-groupname="buttonar"] .felement {
+            display: flex;
+            flex-direction: column;
+            gap: .5rem;
+
+            .btn {
+                width: 100%;
+                margin: 0 !important; /* stylelint-disable-line declaration-no-important */
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Keyboard focus: a visible ring on every control inside the course pages and drawers.
+// ---------------------------------------------------------------------------
+#region-main,
+.drawer {
+    a:focus-visible,
+    button:focus-visible,
+    .btn:focus-visible,
+    [role="button"]:focus-visible,
+    [tabindex]:focus-visible {
+        outline: 2px solid var(--g-teal-deep);
+        outline-offset: 2px;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Small screens: activity cards keep their name readable; completion buttons drop under the name.
+// ---------------------------------------------------------------------------
+@include media-breakpoint-down(md) {
+    #region-main .course-content {
+        .activity > .activity-item:not(.activityinline) {
+            padding: .75rem;
+        }
+
+        .activity-grid {
+            row-gap: .5rem;
+        }
+
+        .activity-completion {
+            width: 100%;
+        }
+    }
+}

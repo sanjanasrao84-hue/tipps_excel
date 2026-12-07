@@ -252,3 +252,12 @@ $warning-outline: #a6670e;
 
 // Each user's Appearance choices, dark mode and the Dashboard "Continue" card (must come after glass and refine).
 @import "moodle/appearance";
+
+// Course pages: progress bar, activity cards, course index, activity pages, course lists, forms (after appearance).
+@import "moodle/courseux";
+
+// Navbar on every page: no overlaps on small screens, targets, focus, current tab (after courseux).
+@import "moodle/navbarux";
+
+// One even page colour instead of the coloured glows (must stay last).
+@import "moodle/canvas";
