@@ -181,11 +181,15 @@
     background: rgba(255, 255, 255, .25);
 }
 
-/* Plan grid: as many equal columns as fit. */
+/* Plan grid: as many columns as fit (auto-fit, no empty columns); narrower screens wrap the cards. */
 .lmssub-plans .lmssub-plan-grid {
     display: grid;
-    /* auto-fit: the cards share the whole row (no empty columns); narrower screens wrap them. */
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    /* Flexible cards: each card is as tall as its own content (a plan with fewer courses is shorter, not
+       stretched to the tallest card), and a card grows only up to 440px wide, so one or two cards do not
+       spread across the whole row; the cards are centred. */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 440px));
+    justify-content: center;
+    align-items: start;
     gap: 1.5rem;
 }
 

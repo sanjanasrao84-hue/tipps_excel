@@ -176,7 +176,9 @@ $g-active-palette: map-get($g-palettes, $g-palette-key);
 @include media-breakpoint-up(lg) {
     :root {
         --ui-page-top: 28px;     // the side bar holds the navigation, so content starts near the top
-        --ui-pill-space: 200px;  // ...beside the notification, message and user icons
+        // ...beside the help, notification, message and user icons and the edit switch: their measured width
+        // (templates/navbar.mustache), 280px until the script has run.
+        --ui-pill-space: var(--ui-pill-measured, 280px);
     }
 }
 
@@ -1713,6 +1715,26 @@ label {
         -webkit-backdrop-filter: var(--g-blur);
         backdrop-filter: var(--g-blur);
         box-shadow: var(--g-shadow-sm);
+    }
+
+    // backdrop-filter makes every section its own stacking layer, so a menu opened in one section (Add content >
+    // Activity or resource, the activity and section action menus) was drawn under the next section. Lift the
+    // section that holds an open menu above its neighbours.
+    .course-section {
+        position: relative;
+
+        &:has(.dropdown-menu.show),
+        &:has(.dropdown-toggle[aria-expanded="true"]),
+        &:focus-within {
+            z-index: 10;
+        }
+    }
+
+    // No divider lines in the course content: the line between two sections and the line through "Add content"
+    // ran across the open Add content menu. The buttons on them (Add content, Add section) stay.
+    .divider hr,
+    .changenumsections hr {
+        border-top-color: transparent;
     }
 
     .course-section-header {

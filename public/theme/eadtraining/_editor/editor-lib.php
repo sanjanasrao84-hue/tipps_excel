@@ -116,7 +116,10 @@ function theme_eadtraining_compile_pages($pages, $lang, $editing) {
         $cache = cache::make("theme_eadtraining", "frontpage_cache");
 
         // Sections with "nocache" (e.g. enrolment-dependent course cards) are always rebuilt.
-        if (!$editing && empty($info->nocache) && $cache->has($cachekey) && !$previewdataid) {
+        // The sections that list the site's courses by themselves are always rebuilt too, whatever their saved copy
+        // of info.json says (added before "nocache" existed, or copied from another site), so new courses show at once.
+        $nocache = !empty($info->nocache) || in_array($page->template, ["all-courses", "psy-featured-courses"], true);
+        if (!$editing && !$nocache && $cache->has($cachekey) && !$previewdataid) {
             $localreturn = $cache->get($cachekey);
         } else {
             $localreturn = (object) ["pages" => [], "css" => [], "js" => []];

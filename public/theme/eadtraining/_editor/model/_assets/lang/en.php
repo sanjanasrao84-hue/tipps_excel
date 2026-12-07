@@ -652,6 +652,7 @@ $stringlang['psy_courses_title'] = 'Structured learning for every stage';
 $stringlang['psy_courses_intro'] = 'Progress from core concepts to advanced clinical practice with courses designed by the department.';
 $stringlang['psy_courses_all'] = 'Browse all courses';
 $stringlang['psy_courses_empty'] = 'New courses are being prepared. Please check back soon.';
+$stringlang['courses_none'] = 'No courses available yet.';
 
 $stringlang['psy_topics'] = 'Psychiatry - topic areas';
 $stringlang['psy_topics_eyebrow'] = 'What you will learn';

@@ -45,7 +45,7 @@ function psy_featured_courses_createblocks($page) {
 
     if (!$courses) {
         $strings = theme_eadtraining_get_strings_langs();
-        return '<p class="psy-courses__empty">' . s($strings['psy_courses_empty']) . '</p>';
+        return '<p class="psy-courses__empty">' . s($strings['courses_none']) . '</p>';
     }
 
     $cards = '';

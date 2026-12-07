@@ -63,6 +63,21 @@ if ($loginthemename === "teal-glass") {
     $templatecontext["signupdialogismain"] = $pagetype === "login-signup";
     $templatecontext["signupformhtml"] = "";
 
+    // Landing pages list the site's courses (a tenant's database holds only its own) as cards under the hero.
+    $templatecontext["tlcourses"] = [];
+    if ($templatecontext["islanding"]) {
+        require_once("{$CFG->dirroot}/course/lib.php");
+        $courses = core_course_category::top()->get_courses([
+            "recursive" => true,
+            "summary" => true,
+            "sort" => ["id" => 1],
+        ]);
+        foreach ($courses as $course) {
+            $templatecontext["tlcourses"][] = \theme_eadtraining\output\course_card::export($course);
+        }
+    }
+    $templatecontext["hastlcourses"] = !empty($templatecontext["tlcourses"]);
+
     // Same colours as the pages after login: the selected colour theme (palettes) as CSS variables.
     $palettevars = [];
     foreach (\theme_eadtraining\local\palettes::active() as $name => $value) {

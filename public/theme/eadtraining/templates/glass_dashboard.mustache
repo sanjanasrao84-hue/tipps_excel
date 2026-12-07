@@ -23,7 +23,12 @@
     Example context (json):
     {
         "firstname": "Sam",
+        "greeting": "Good morning, Sam",
         "learner": {
+            "continue": {"url": "#", "coursename": "Course", "activity": {"name": "Quiz", "modname": "Quiz", "iconurl": "#"},
+                "image": "#", "fresh": false, "hasprogress": true, "progress": 40},
+            "celebrate": {"text": "You completed Course. Brilliant work!", "url": "#"},
+            "hasenrolments": true, "browseurl": "#",
             "overall": 40, "remaining": 60, "hascourses": true, "coursecount": 1,
             "courses": [{"name": "Course", "url": "#", "percent": 40}],
             "status": {"total": 1, "segments": [{"key": "inprogress", "count": 1, "label": "In progress", "share": 100, "hascount": true}]},
@@ -40,7 +45,7 @@
         <div class="gd-hero__intro">
             <span class="gd-hero__mark" aria-hidden="true"><i class="fa fa-chalkboard-user"></i></span>
             <div>
-                <h2 class="gd-hero__title">{{#str}}gd_welcome, theme_eadtraining, {{firstname}}{{/str}}</h2>
+                <h2 class="gd-hero__title">{{greeting}}</h2>
                 <p class="gd-hero__subtitle">{{#str}}gd_teach_subtitle, theme_eadtraining{{/str}}</p>
             </div>
         </div>
@@ -98,7 +103,7 @@
         <div class="gd-hero__intro">
             <span class="gd-hero__mark" aria-hidden="true"><i class="fa fa-graduation-cap"></i></span>
             <div>
-                <h2 class="gd-hero__title">{{#str}}gd_welcome, theme_eadtraining, {{firstname}}{{/str}}</h2>
+                <h2 class="gd-hero__title">{{greeting}}</h2>
                 <p class="gd-hero__subtitle">{{#str}}gd_subtitle, theme_eadtraining{{/str}}</p>
             </div>
         </div>
@@ -116,7 +121,66 @@
                 <div><strong class="gd-num">{{completedactivities}}</strong><small>{{#str}}gd_activitiesdone, theme_eadtraining{{/str}}</small></div>
             </div>
         </div>
+        {{#celebrate}}
+        <div class="gd-celebrate" role="status">
+            <span class="gd-celebrate__burst" aria-hidden="true"></span>
+            <i class="fa fa-trophy gd-celebrate__icon" aria-hidden="true"></i>
+            <a href="{{url}}" class="gd-celebrate__text">{{text}}</a>
+        </div>
+        {{/celebrate}}
     </div>
+
+    {{! "Continue where you left off": the last opened activity or course (glass_dashboard::continue_card()). }}
+    {{#continue}}
+    <div class="gd-card gd-continue">
+        <div class="gd-continue__cover">
+            <img src="{{{image}}}" alt="" loading="lazy" decoding="async">
+        </div>
+        <div class="gd-continue__body">
+            <p class="gd-continue__label">
+                {{#fresh}}{{#str}}gd_continue_fresh, theme_eadtraining{{/str}}{{/fresh}}
+                {{^fresh}}{{#str}}gd_continue_label, theme_eadtraining{{/str}}{{/fresh}}
+            </p>
+            {{#activity}}
+            <p class="gd-continue__title">
+                <img class="icon gd-continue__modicon" src="{{iconurl}}" alt="" aria-hidden="true">
+                <span>{{name}}</span>
+            </p>
+            <p class="gd-continue__course"><span class="visually-hidden">{{modname}}, </span>{{coursename}}</p>
+            {{/activity}}
+            {{^activity}}
+            <p class="gd-continue__title"><span>{{coursename}}</span></p>
+            {{/activity}}
+        </div>
+        <div class="gd-continue__actions">
+            {{#hasprogress}}
+            <div class="gd-ring" style="--gd-ring: {{progress}}">
+                <svg viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+                    <circle class="gd-ring__track" cx="18" cy="18" r="15.5"/>
+                    <circle class="gd-ring__value" cx="18" cy="18" r="15.5" pathLength="100"/>
+                </svg>
+                <span class="gd-ring__text" aria-hidden="true">{{progress}}%</span>
+                <span class="visually-hidden">{{#str}}completepercent, block_myoverview, {{progress}}{{/str}}</span>
+            </div>
+            {{/hasprogress}}
+            <a href="{{url}}" class="btn btn-primary gd-continue__btn stretched-link">
+                {{#fresh}}{{#str}}gd_continue_start, theme_eadtraining{{/str}}{{/fresh}}
+                {{^fresh}}{{#str}}gd_continue_action, theme_eadtraining{{/str}}{{/fresh}}
+                <span class="visually-hidden">{{#activity}}{{name}}, {{/activity}}{{coursename}}</span>
+                <i class="fa fa-arrow-right ms-1" aria-hidden="true"></i>
+            </a>
+        </div>
+    </div>
+    {{/continue}}
+    {{^continue}}
+    <div class="gd-card gd-continue gd-continue--empty">
+        <p class="gd-continue__title">
+            {{#hasenrolments}}{{#str}}gd_continue_empty_enrolled, theme_eadtraining{{/str}}{{/hasenrolments}}
+            {{^hasenrolments}}{{#str}}gd_continue_empty, theme_eadtraining{{/str}}{{/hasenrolments}}
+        </p>
+        <a href="{{browseurl}}" class="btn btn-primary">{{#str}}gd_browsecourses, theme_eadtraining{{/str}}</a>
+    </div>
+    {{/continue}}
 
     {{#showannouncements}}
     <div class="gd-card gd-ann">

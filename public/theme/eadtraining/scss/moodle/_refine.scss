@@ -142,6 +142,84 @@ body:not(.homemode-editor):not(.pagelayout-mydashboard):not(.pagelayout-mycourse
     }
 }
 
+// The course header (theme_eadtraining/core/course_full_header) replaces #page-header with its own parts, so on a
+// course without a banner the button row ("Edit the banner image of this course") sits at the top of the page on its
+// own: keep it clear of the floating icons too. Inside a banner it is placed absolutely at the top right.
+.header-actions-container[data-region="header-actions-container"]:not(#page-header .header-actions-container) {
+    margin-right: var(--ui-pill-space);
+}
+
+// The page buttons in one even row: "Edit the banner image", "Bulk actions" and the ⋮ menu were a dark button, a bare
+// link and a bare icon at three heights. Same height, gap and pill shape; the ⋮ menu a round icon button.
+.header-actions-container[data-region="header-actions-container"] {
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 0 !important; /* stylelint-disable-line declaration-no-important */ // .mt-3
+    margin-bottom: 12px;
+
+    > .header-action {
+        margin: 0 !important; /* stylelint-disable-line declaration-no-important */ // .ms-2
+    }
+
+    > .header-action > .btn,
+    .bulkEnable {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 40px;
+        padding: 0 18px;
+        border-radius: 999px;
+        font-size: .9375rem;
+        font-weight: 600;
+        line-height: 1;
+    }
+
+    .bulkEnable {
+        border: 1px solid var(--g-glass-border);
+        background: var(--ui-card-bg);
+        box-shadow: var(--ui-shadow-card);
+
+        &:hover,
+        &:focus {
+            background: var(--ui-link-hover-bg);
+        }
+
+        .icon {
+            margin: 0;
+        }
+    }
+
+    .action-menu .dropdown-toggle,
+    .action-menu-trigger .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        border: 1px solid var(--g-glass-border);
+        border-radius: 50%;
+        background: var(--ui-card-bg);
+        box-shadow: var(--ui-shadow-card);
+
+        &:hover,
+        &:focus {
+            background: var(--ui-link-hover-bg);
+        }
+
+        .icon {
+            margin: 0;
+        }
+    }
+}
+
+#page-header.hasbannercourse .header-actions-container,
+#page-header.hasnavbarcourse .header-actions-container {
+    right: calc(var(--ui-pill-space) + 10px) !important; /* stylelint-disable-line declaration-no-important */
+}
+
 #page-header .header-actions-container {
     min-width: 0;
     max-width: 100%;
@@ -521,4 +599,18 @@ $ui-text-buttons: ".btn-primary, .btn-secondary, .btn-light, .btn-dark, .btn-inf
 .theme-eadtraining-helplink .nav-link {
     display: flex;
     align-items: center;
+}
+
+// ---------------------------------------------------------------------------
+// Open menus above the next card, on every page.
+// ---------------------------------------------------------------------------
+// The glass cards (blocks, Dashboard cards, course sections and activities, list rows, ...) use backdrop-filter,
+// which makes each one its own stacking layer: a menu opened in one card (⋮ actions, Add content, filters, sort)
+// was drawn under the card that follows it. The card holding an open menu, popover or autocomplete list comes first.
+// Stays below the top bar and the drawers (1030+).
+#page :is(.card, .block, .course-section, .section-item, .activity-item, .list-group-item, .dashboard-card,
+        [class*="glass"], [class*="__card"], [class*="-card"], tr, li):is(:has(.dropdown-menu.show),
+        :has(.dropdown-toggle[aria-expanded="true"]), :has(.form-autocomplete-suggestions:not([aria-hidden="true"]))) {
+    position: relative;
+    z-index: 20;
 }

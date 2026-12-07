@@ -174,7 +174,8 @@ function theme_eadtraining_user_preferences(): array {
             "default" => false,
             "permissioncallback" => [core_user::class, "is_current_user"],
         ],
-    ];
+        // The Appearance panel: mode, colour theme, font size, density, reduce motion, high contrast.
+    ] + \theme_eadtraining\local\appearance::user_preferences();
 }
 
 /**

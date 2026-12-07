@@ -6,6 +6,8 @@
 //   php tenants.php deactivate <slug>                blocks the tenant's site without touching its data
 //   php tenants.php activate <slug>                  un-blocks a deactivated tenant
 //   php tenants.php seed <slug> [XS|S|M] [userpass]  fill a tenant with generated test courses/users (test tenants only)
+//   php tenants.php syncdesign [slug]                the main site's look and landing page on every tenant (or one),
+//                                                    listing each tenant's own courses
 //   php tenants.php list
 //   php tenants.php each <cli script> [args...]   run a Moodle CLI script for the main site and every tenant, e.g.
 //       php tenants.php each admin/cli/cron.php --keep-alive=0
@@ -16,7 +18,7 @@
 putenv('PATH=' . dirname(PHP_BINARY) . PATH_SEPARATOR . getenv('PATH'));
 
 // New tenants get this theme instead of Moodle's installer default (Boost).
-define('DEFAULT_TENANT_THEME', 'modernui');
+define('DEFAULT_TENANT_THEME', 'eadtraining');
 
 define('CLI_SCRIPT', true);
 define('ABORT_AFTER_CONFIG', true);  // Only need the settings, not a DB connection.
@@ -47,6 +49,65 @@ function run_for(string $slug, array $args): int {
     return $rc;
 }
 
+/**
+ * Gives tenants the main site's look and landing page (sitesettings.php export on the main site, import on each),
+ * then makes each landing page list the tenant's own courses (landingcourses.php). Courses picked in landing page
+ * sections are matched by short name; the tenant's courses, users and other data are not touched.
+ *
+ * @param string[] $slugs
+ * @return string[] The tenants it failed for.
+ */
+function sync_design(array $slugs): array {
+    $dir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'tipps_design_' . getmypid();
+    echo "== (main site): export the look and landing page\n";
+    if (run_for('', [__DIR__ . '/sitesettings.php', 'export', "--dir=$dir"]) !== 0) {
+        fail('Export from the main site failed; no tenant was changed.');
+    }
+    $failed = [];
+    foreach ($slugs as $slug) {
+        echo "== $slug\n";
+        if (run_for($slug, [__DIR__ . '/sitesettings.php', 'import', "--dir=$dir"]) !== 0
+                || run_for($slug, [__DIR__ . '/landingcourses.php']) !== 0) {
+            $failed[] = $slug;
+        }
+    }
+    if (is_dir($dir)) {
+        rmtree($dir);
+    }
+    return $failed;
+}
+
+// A database account allowed to CREATE / DROP DATABASE, for when Moodle's own account ($CFG->dbuser) is not:
+// --dbadmin=<user> [--dbadminpass=<password>], or $dbadminuser / $dbadminpass in config-local.php.
+// The new tenant's database is then granted to Moodle's account.
+$dbadminuser = $dbadminuser ?? null;
+$dbadminpass = $dbadminpass ?? '';
+foreach ($argv as $i => $arg) {
+    if (preg_match('/^--dbadmin=(.*)$/', $arg, $m)) {
+        $dbadminuser = $m[1];
+        unset($argv[$i]);
+    } else if (preg_match('/^--dbadminpass=(.*)$/', $arg, $m)) {
+        $dbadminpass = $m[1];
+        unset($argv[$i]);
+    }
+}
+$argv = array_values($argv);
+
+/**
+ * A connection that may create and drop tenant databases: the --dbadmin account if given, else Moodle's own.
+ *
+ * @return mysqli
+ */
+function db_admin(): mysqli {
+    global $CFG, $dbadminuser, $dbadminpass;
+    try {
+        return new mysqli($CFG->dbhost, $dbadminuser ?: $CFG->dbuser, $dbadminuser ? $dbadminpass : $CFG->dbpass, '',
+            $CFG->dboptions['dbport']);
+    } catch (mysqli_sql_exception $e) {
+        fail('Cannot connect to the database server' . ($dbadminuser ? " as '$dbadminuser'" : '') . ': ' . $e->getMessage());
+    }
+}
+
 $cmd = $argv[1] ?? '';
 
 if ($cmd === 'list') {
@@ -63,8 +124,26 @@ if ($cmd === 'list') {
         fail("Tenant '$slug' already exists.");
     }
 
-    $db = new mysqli($CFG->dbhost, $CFG->dbuser, $CFG->dbpass, '', $CFG->dboptions['dbport']);
-    $db->query("CREATE DATABASE `tipps_$slug` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+    $db = db_admin();
+    try {
+        $db->query("CREATE DATABASE `tipps_$slug` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+        if ($dbadminuser && $dbadminuser !== $CFG->dbuser) {
+            // Moodle connects with its own account: give it the new database (as user@host it is known by).
+            $app = new mysqli($CFG->dbhost, $CFG->dbuser, $CFG->dbpass, '', $CFG->dboptions['dbport']);
+            [$appuser, $apphost] = explode('@', $app->query('SELECT CURRENT_USER()')->fetch_row()[0], 2);
+            $db->query("GRANT ALL PRIVILEGES ON `tipps_$slug`.* TO '" . $db->real_escape_string($appuser) . "'@'" .
+                $db->real_escape_string($apphost) . "'");
+        }
+    } catch (mysqli_sql_exception $e) {
+        try {
+            $db->query("DROP DATABASE IF EXISTS `tipps_$slug`");
+        } catch (mysqli_sql_exception $ignored) {
+            // Nothing was created.
+        }
+        fail("Could not create database tipps_$slug: " . $e->getMessage() .
+            ($dbadminuser ? '' : "\nIf Moodle's database account may not create databases, add --dbadmin=root " .
+                "(and --dbadminpass=<password> if it has one)."));
+    }
     mkdir($dir, 0777, true);
 
     $rc = run_for($slug, [__DIR__ . '/admin/cli/install_database.php', '--agree-license',
@@ -77,6 +156,10 @@ if ($cmd === 'list') {
     }
     // Moodle's installer always defaults to Boost; give new tenants this project's own theme instead.
     run_for($slug, [__DIR__ . '/admin/cli/cfg.php', '--name=theme', '--set=' . DEFAULT_TENANT_THEME]);
+    // The main site's look and landing page, listing the tenant's own courses (its database holds only its own).
+    if (sync_design([$slug])) {
+        echo "Warning: could not copy the main site's landing page; run: php tenants.php syncdesign $slug\n";
+    }
     echo "Created tenant '$slug': " . sprintf($urlpattern, "$slug.$basedomain") . "\n";
 
 } else if ($cmd === 'delete' && isset($argv[2])) {
@@ -91,7 +174,7 @@ if ($cmd === 'list') {
             fail('Aborted.');
         }
     }
-    $db = new mysqli($CFG->dbhost, $CFG->dbuser, $CFG->dbpass, '', $CFG->dboptions['dbport']);
+    $db = db_admin();
     $db->query("DROP DATABASE IF EXISTS `tipps_$slug`");
     rmtree($dir);
     echo "Deleted tenant '$slug'.\n";
@@ -133,6 +216,23 @@ if ($cmd === 'list') {
     }
     echo "Seeded '$slug'. Test users: tool_generator_000001, tool_generator_000002, ... password: $userpass\n";
 
+} else if ($cmd === 'syncdesign') {
+    // php tenants.php syncdesign [slug]: the main site's look and landing page on every tenant (or one).
+    $slugs = isset($argv[2]) ? [$argv[2]] : tenants($tenantsroot);
+    foreach ($slugs as $slug) {
+        if (!preg_match('/^[a-z0-9]{1,30}$/', $slug) || !is_dir("$tenantsroot/$slug")) {
+            fail("No tenant '$slug'.");
+        }
+    }
+    if (!$slugs) {
+        fail('There are no tenants.');
+    }
+    $failed = sync_design($slugs);
+    if ($failed) {
+        fail('Failed: ' . implode(', ', $failed));
+    }
+    echo "Done: " . implode(', ', $slugs) . " now have the main site's landing page, listing their own courses.\n";
+
 } else if ($cmd === 'each' && isset($argv[2])) {
     $failed = [];
     foreach (['', ...tenants($tenantsroot)] as $slug) {
@@ -149,5 +249,5 @@ if ($cmd === 'list') {
 
 } else {
     fail('Usage: php tenants.php create <slug> <adminpass> [full name] | delete <slug> | deactivate <slug> | ' .
-        'activate <slug> | seed <slug> [XS|S|M] [userpass] | list | each <cli script> [args...]');
+        'activate <slug> | seed <slug> [XS|S|M] [userpass] | syncdesign [slug] | list | each <cli script> [args...]');
 }

@@ -121,6 +121,10 @@ if ($action && (($_SERVER['REQUEST_METHOD'] === 'GET' && in_array($action, ['act
         case 'deactivate':
             [$ok, $out] = tm_run($root, $phpbinary, ['deactivate', $slug]);
             break;
+        case 'syncdesign':
+            // The main site's look and landing page, listing the tenant's own courses (empty slug: every tenant).
+            [$ok, $out] = tm_run($root, $phpbinary, $slug !== '' ? ['syncdesign', $slug] : ['syncdesign']);
+            break;
         default:
             $ok = false;
             $out = 'Unknown action.';
@@ -246,7 +250,17 @@ body { font-family: system-ui, sans-serif; background: #f3effc; margin: 0; paddi
   <div class="tm-card">
     <div class="tm-card__title"><i class="fa fa-layer-group tm-icon"></i> Existing Tenants</div>
     <div class="tm-card__body">
-      <?php if (!$tenants) : ?><p class="tm-empty">No tenants yet.</p><?php endif; ?>
+      <?php if (!$tenants) : ?><p class="tm-empty">No tenants yet.</p><?php else : ?>
+      <form method="post" class="tm-actions" style="border-top: 0; padding-top: 0; margin-bottom: 16px;"
+            onsubmit="return confirm('Replace every tenant\'s look and landing page with the main site\'s? Their courses and users are not touched.');">
+        <input type="hidden" name="csrf" value="<?php echo h($csrf); ?>">
+        <input type="hidden" name="action" value="syncdesign">
+        <button class="tm-btn tm-btn-secondary" type="submit"
+                title="Each tenant's landing page then lists its own courses">
+          <i class="fa fa-paintbrush"></i> Copy main site's landing page to all tenants
+        </button>
+      </form>
+      <?php endif; ?>
       <?php foreach ($tenants as $t) :
           $url = sprintf($urlpattern, "{$t['slug']}.{$basedomain}");
           $toggleaction = $t['active'] ? 'deactivate' : 'activate';
@@ -260,6 +274,15 @@ body { font-family: system-ui, sans-serif; background: #f3effc; margin: 0; paddi
           <br><a class="tm-tenant__url" href="<?php echo h($url); ?>" target="_blank"><?php echo h($url); ?></a>
         </div>
         <div class="tm-tenant__actions">
+          <form method="post" onsubmit="return confirm('Replace the look and landing page of &quot;<?php
+              echo h($t['slug']); ?>&quot; with the main site\'s? Its courses and users are not touched.');">
+            <input type="hidden" name="csrf" value="<?php echo h($csrf); ?>">
+            <input type="hidden" name="action" value="syncdesign">
+            <input type="hidden" name="slug" value="<?php echo h($t['slug']); ?>">
+            <button class="tm-btn tm-btn-ghost" type="submit" title="Copy the main site's landing page">
+              <i class="fa fa-paintbrush"></i> Copy main design
+            </button>
+          </form>
           <a class="tm-btn tm-btn-ghost" href="?action=<?php echo $toggleaction; ?>&slug=<?php echo h($t['slug']); ?>">
             <i class="fa <?php echo $t['active'] ? 'fa-pause' : 'fa-play'; ?>"></i>
             <?php echo $t['active'] ? 'Deactivate' : 'Activate'; ?>

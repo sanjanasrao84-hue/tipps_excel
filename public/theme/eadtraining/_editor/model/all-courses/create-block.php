@@ -22,25 +22,35 @@
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use theme_eadtraining\output\course_card;
+
 /**
  * Function all_courses_createblocks
  *
- * The same list as the site home "Available courses" (and the former "All courses" dashboard block):
- * visibility, course images and enrolment icons come from the course renderer.
- * Courses are shown in the order they were added (first course first).
+ * Every course the visitor can see (each tenant's database holds only its own courses), as the theme's course cards
+ * (image, category, summary, Enroll / Continue button) in a grid, in the order they were added (first course first).
  *
  * @param $page
  * @return string
  */
 function all_courses_createblocks($page) {
-    global $PAGE;
+    global $OUTPUT;
 
-    $renderer = $PAGE->get_renderer('core', 'course');
-    $html = $renderer->frontpage_available_courses(['id' => 1]);
+    $courses = core_course_category::top()->get_courses([
+        'recursive' => true,
+        'summary' => true,
+        'sort' => ['id' => 1],
+    ]);
 
-    if (trim(strip_tags($html, '<a><img>')) === '') {
-        return '<p class="all-courses-section__empty">' . get_string('nocoursesyet') . '</p>';
+    if (!$courses) {
+        $strings = theme_eadtraining_get_strings_langs();
+        return '<p class="all-courses-section__empty">' . s($strings['courses_none']) . '</p>';
     }
 
-    return $html;
+    $cards = '';
+    foreach ($courses as $course) {
+        $cards .= $OUTPUT->render_from_template('core_course/coursecard', course_card::export($course));
+    }
+
+    return '<div class="all-courses-section__grid" role="list">' . $cards . '</div>';
 }

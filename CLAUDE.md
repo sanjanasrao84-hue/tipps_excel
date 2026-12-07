@@ -29,9 +29,20 @@ See `TENANTS.md` for the full operator guide.
   ```
   php tenants.php create <slug> <adminpass> ["Full name"]   # CREATE DATABASE + install_database.php, rolls back on failure
   php tenants.php seed <slug> [XS|S|M] [userpass]           # tool_generator test data (test tenants only)
+  php tenants.php syncdesign [slug]                         # main site's look + landing page -> every tenant (or one)
+  php seedtenants.php --dbadmin=root                        # 3 demo tenants (mindcare, bizacademy, techskills), each
+                                                            # seed.php --reset with its own 3 courses, 10+10 users
+  # create/delete accept --dbadmin=<user> [--dbadminpass=..] (or $dbadminuser in config-local.php) when the
+  # Moodle DB account may not CREATE DATABASE (XAMPP: use root).
   php tenants.php list | delete <slug>
   php tenants.php each <cli script> [args]                  # run for main site + every tenant
   ```
+- Every tenant has the main site's landing page design, listing only its own courses (its database holds only its
+  own). `tenants.php syncdesign` (also run by `create`) exports the main site with `sitesettings.php export --dir=<tmp>`,
+  imports it on each tenant and runs `landingcourses.php` there. On import, courses picked in landing page sections
+  and course links are matched by short name (`courses.json` of the export); courses the tenant lacks are left out,
+  and links to the source site's address are rewritten. `landingcourses.php` adds an automatic "All courses"
+  section when the page has none. Rerun `syncdesign` after changing the main site's landing page.
 - After any code change that bumps a plugin `version.php`, upgrade every site:
   `php tenants.php each admin/cli/upgrade.php --non-interactive`. Purge caches with
   `php tenants.php each admin/cli/purge_caches.php`.
@@ -73,9 +84,17 @@ php -r '$s=json_decode(file_get_contents("lib/plugins.json"),true)["standard"];$
     root, outside the web root) for the user's role only (`classes/local/helpdocs.php`: admin / faculty / student),
     split into section cards (`templates/helpdocs.mustache`, own stylesheet `style/helpdocs.css`,
     loaded by help.php so it needs no theme cache purge).
+    Appearance (taken over from theme_modernui, `classes/local/appearance.php`): the admin sets font, corner radius,
+    shadows and dark mode on the Appearance settings tab (`settings/appearance.php`); each user picks mode
+    (light/dark/auto), colour theme, text size, spacing, reduce motion and high contrast in the panel opened by the
+    palette button in the navbar (`templates/appearance.mustache`, `amd/src/appearance.js`, preferences
+    `theme_eadtraining_*`). All applied at run time as attributes on `<html>` (`data-bs-theme`, `data-ui-*`) and
+    `:root` variables, styled in `scss/moodle/_appearance.scss`, so no cache purge is needed. The glass Dashboard
+    also shows a time-of-day greeting, a "Continue where you left off" card and a one-time completion celebration.
+    New tenants get this theme (`DEFAULT_TENANT_THEME` in `tenants.php`).
   - `theme_eadflix` is a child of `theme_eadtraining`.
-  - `theme_modernui` (in progress, branch `new-ui-theme`) is a real Boost child that uses only settings and
-    `--mu-*` CSS variables. See `public/theme/modernui/README.md`.
+  - `theme_modernui` is kept only as a backup: its features were merged into `theme_eadtraining` and no site
+    should use it. Do not develop it further.
 - **Other plugins.** `mod_customcert` (third-party, kept up to date from upstream), `mod_scheduler`, `mod_zoom`,
   `mod_zoomlink`, `block_allcourses`, `filter_vdocipher`.
 - **Signup roles.** `local_rolerequest` adds the "I am signing up as" profile field (Student / Faculty / Admin) to the

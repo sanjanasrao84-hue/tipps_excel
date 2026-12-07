@@ -249,3 +249,6 @@ $warning-outline: #a6670e;
 
 // Refined layout and components, built on the glass tokens (must come after it).
 @import "moodle/refine";
+
+// Each user's Appearance choices, dark mode and the Dashboard "Continue" card (must come after glass and refine).
+@import "moodle/appearance";

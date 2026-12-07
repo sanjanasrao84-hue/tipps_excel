@@ -86,9 +86,24 @@
                             <span class="sr-only">{{#str}}help, core{{/str}}</span>
                         </a>
                     </div>
+                    {{! Opens the Appearance panel (templates/appearance.mustache, amd/src/appearance.js). }}
+                    <div class="d-flex align-items-stretch theme-eadtraining-appearancelink">
+                        <button type="button" class="nav-link btn btn-link position-relative icon-no-margin"
+                                data-action="theme_eadtraining-appearance" aria-controls="theme_eadtraining-appearance"
+                                aria-haspopup="dialog" title="{{#str}}appearance, theme_eadtraining{{/str}}">
+                            <i class="icon fa fa-palette fa-fw" aria-hidden="true"></i>
+                            <span class="sr-only">{{#str}}appearance, theme_eadtraining{{/str}}</span>
+                        </button>
+                    </div>
                 {{/unauthenticateduser}}
             {{/usermenu}}
             {{{ output.navbar_plugin_output }}}
+            {{! "Create account" next to "Log in" for visitors while self-registration is on (core_renderer::signup_url). }}
+            {{#output.signup_url}}
+                <div class="d-flex align-items-center me-2 theme-eadtraining-signuplink">
+                    <a class="btn btn-outline-primary text-nowrap" href="{{.}}">{{#str}}startsignup{{/str}}</a>
+                </div>
+            {{/output.signup_url}}
             <div class="d-flex align-items-stretch usermenu-container" data-region="usermenu">
                 {{#usermenu}}
                     {{> core/user_menu }}
@@ -236,12 +251,21 @@ require(["core_user/repository"], function(Repository) {
     // How much of the top of the screen the bar covers (0 while it is slid away), for the sticky bars below it
     // (for example the section chips of settings forms, theme_eadtraining/form_layout).
     const root = document.documentElement;
+    // The width of the floating icon group (help, notifications, messages, user menu, edit switch), so the page
+    // keeps that much room free at the top right (--ui-pill-measured, used by --ui-pill-space in _glass.scss).
+    const pill = navbar.querySelector(".usernavigation");
     const publish = () => {
         root.style.setProperty("--topbar-offset",
             (navbar.classList.contains("navbar-hidden") ? 0 : navbar.offsetHeight) + "px");
+        if (pill) {
+            root.style.setProperty("--ui-pill-measured", Math.ceil(pill.getBoundingClientRect().width) + 24 + "px");
+        }
     };
     new MutationObserver(publish).observe(navbar, {attributes: true, attributeFilter: ["class"]});
     window.addEventListener("resize", publish, {passive: true});
+    if (pill && window.ResizeObserver) {
+        new ResizeObserver(publish).observe(pill);
+    }
     publish();
 
     const update = () => {

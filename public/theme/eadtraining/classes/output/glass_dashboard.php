@@ -54,12 +54,15 @@ class glass_dashboard implements renderable, templatable {
      * @return array
      */
     public function export_for_template(renderer_base $output): array {
-        $data = ['firstname' => format_string($this->user->firstname)];
+        $data = [
+            'firstname' => format_string($this->user->firstname),
+            'greeting' => $this->greeting(),
+        ];
         // Someone who teaches sees the courses they teach, not a learner overview (see local\teaching).
         if (\theme_eadtraining\local\teaching::is_teacher((int) $this->user->id)) {
             $data['teacher'] = $this->teacher_overview($output);
         } else {
-            $data['learner'] = $this->learner_overview();
+            $data['learner'] = $this->learner_overview($output);
         }
         $data += $this->announcements($output);
         return $data;
@@ -136,14 +139,21 @@ class glass_dashboard implements renderable, templatable {
      *
      * @return array
      */
-    protected function learner_overview(): array {
+    protected function learner_overview(renderer_base $output): array {
         global $CFG;
         require_once($CFG->libdir . '/completionlib.php');
 
         $courses = [];
         $completed = $inprogress = $notstarted = 0;
-        foreach (enrol_get_my_courses(['enablecompletion'], 'fullname ASC') as $course) {
+        $enrolled = enrol_get_my_courses(['enablecompletion'], 'fullname ASC');
+        $progress = [];
+        $completedids = [];
+        foreach ($enrolled as $course) {
             $percent = progress::get_course_progress_percentage($course, $this->user->id);
+            $progress[$course->id] = $percent === null ? null : (int) floor($percent);
+            if ($percent !== null && $percent >= 100) {
+                $completedids[] = (int) $course->id;
+            }
             if ($percent === null) {
                 // Completion tracking is off for this course: there is no progress to show.
                 continue;
@@ -178,6 +188,126 @@ class glass_dashboard implements renderable, templatable {
             'activitytotal' => array_sum(array_column($activity['days'], 'count')),
             'recent' => $this->recent_completions(),
             'completedactivities' => $this->completed_activity_count(),
+            'continue' => $this->continue_card($output, $enrolled, $progress),
+            'celebrate' => $this->celebrate($enrolled, $completedids),
+            'hasenrolments' => !empty($enrolled),
+            'browseurl' => (new \moodle_url('/course/index.php'))->out(false),
+        ];
+    }
+
+    /** @var string User preference: comma-separated ids of the completed courses already celebrated. */
+    const PREF_CELEBRATED = 'theme_eadtraining_celebrated';
+
+    /**
+     * "Good morning, Sam", by the hour in the user's timezone.
+     *
+     * @return string
+     */
+    protected function greeting(): string {
+        $hour = (int) (new \DateTime('now', \core_date::get_user_timezone_object()))->format('G');
+        $key = $hour < 12 ? 'gd_morning' : ($hour < 18 ? 'gd_afternoon' : 'gd_evening');
+        return get_string($key, 'theme_eadtraining', format_string($this->user->firstname));
+    }
+
+    /**
+     * One completed course not celebrated yet. It is then remembered, so each completion is celebrated once.
+     *
+     * @param array $courses Enrolled courses, by id.
+     * @param int[] $completed Ids of the completed courses.
+     * @return array|null
+     */
+    protected function celebrate(array $courses, array $completed): ?array {
+        if (\core\session\manager::is_loggedinas()) {
+            return null;
+        }
+        $seen = array_map('intval', array_filter(explode(',',
+            (string) get_user_preferences(self::PREF_CELEBRATED, '', $this->user))));
+        $new = array_values(array_diff($completed, $seen));
+        if (!$new) {
+            return null;
+        }
+        $course = $courses[$new[0]];
+        $seen[] = (int) $course->id;
+        set_user_preference(self::PREF_CELEBRATED, implode(',', array_unique($seen)), $this->user);
+        return [
+            'text' => get_string('gd_celebrate', 'theme_eadtraining',
+                format_string($course->fullname, true, ['context' => \context_course::instance($course->id)])),
+            'url' => (new \moodle_url('/course/view.php', ['id' => $course->id]))->out(false),
+        ];
+    }
+
+    /**
+     * "Continue where you left off": the last opened activity, else the last opened course, else the first course.
+     *
+     * @param renderer_base $output
+     * @param array $courses Enrolled courses, by id.
+     * @param array $progress Progress by course id (null when completion is not tracked).
+     * @return array|null
+     */
+    protected function continue_card(renderer_base $output, array $courses, array $progress): ?array {
+        global $CFG, $DB;
+
+        $course = null;
+        $activity = null;
+        $url = null;
+
+        // The newest rows of block_recentlyaccesseditems' log, read directly: its helper loads every row and the
+        // course of each just to return one. The first one the user can still open wins.
+        $recentitems = $DB->get_manager()->table_exists('block_recentlyaccesseditems')
+            ? $DB->get_records('block_recentlyaccesseditems', ['userid' => $this->user->id], 'timeaccess DESC, id DESC',
+                'id, courseid, cmid', 0, 5)
+            : [];
+        foreach ($recentitems as $item) {
+            try {
+                $modinfo = get_fast_modinfo($item->courseid, $this->user->id);
+                $cm = $modinfo->get_cm($item->cmid);
+            } catch (\moodle_exception $e) {
+                continue; // The course or activity was deleted since.
+            }
+            if (!$cm->uservisible || !$cm->url || !can_access_course($modinfo->get_course(), $this->user, '', true)) {
+                continue;
+            }
+            $course = $modinfo->get_course();
+            $activity = [
+                'name' => $cm->get_formatted_name(),
+                'modname' => get_string('modulename', $cm->modname),
+                'iconurl' => $cm->get_icon_url()->out(false),
+            ];
+            $url = $cm->url;
+            break;
+        }
+
+        $fresh = false;
+        if (!$course) {
+            require_once($CFG->dirroot . '/course/lib.php');
+            $recent = course_get_recent_courses($this->user->id, 1);
+            $course = reset($recent) ?: null;
+        }
+        if (!$course && $courses) {
+            // Enrolled but never opened a course: offer the first one as a place to start.
+            $course = reset($courses);
+            $fresh = true;
+        }
+        if (!$course) {
+            return null;
+        }
+        $url = $url ?? new \moodle_url('/course/view.php', ['id' => $course->id]);
+
+        $percent = array_key_exists($course->id, $progress)
+            ? $progress[$course->id]
+            : progress::get_course_progress_percentage($course, $this->user->id);
+        $percent = $percent === null ? null : (int) floor($percent);
+        $image = \core_course\external\course_summary_exporter::get_course_image($course)
+            ?: $output->get_generated_image_for_id($course->id);
+
+        return [
+            'url' => $url->out(false),
+            'coursename' => format_string($course->fullname, true, ['context' => \context_course::instance($course->id)]),
+            'activity' => $activity,
+            'image' => $image,
+            'fresh' => $fresh,
+            'hasprogress' => $percent !== null,
+            'progress' => $percent ?? 0,
         ];
     }
 

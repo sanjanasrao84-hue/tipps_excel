@@ -29,6 +29,8 @@ use core\hook\output\before_footer_html_generation;
 use core\hook\output\before_html_attributes;
 use core\hook\output\before_http_headers;
 use core\hook\output\before_import_map_config;
+use core\hook\output\before_standard_head_html_generation;
+use core\hook\output\before_standard_top_of_body_html_generation;
 use core\hook\navigation\primary_extend;
 use Exception;
 use moodle_url;
@@ -41,6 +43,34 @@ use moodle_url;
 class hook_callbacks {
     /** @var int */
     private static $hasicons;
+
+    /**
+     * The site's font, corners and shadows, and the user's Appearance choices on <html> (local\appearance).
+     *
+     * @param before_standard_head_html_generation $hook
+     */
+    public static function before_standard_head_html_generation(before_standard_head_html_generation $hook): void {
+        global $PAGE;
+        if (!local\appearance::applies($PAGE) || during_initial_install()) {
+            return;
+        }
+        $hook->add_html(local\appearance::head_html());
+    }
+
+    /**
+     * The Appearance panel for logged-in users (opened from the palette button in the navbar).
+     *
+     * @param before_standard_top_of_body_html_generation $hook
+     */
+    public static function before_standard_top_of_body_html_generation(before_standard_top_of_body_html_generation $hook): void {
+        global $PAGE;
+        if (!local\appearance::applies($PAGE) || !isloggedin() || isguestuser() || during_initial_install()) {
+            return;
+        }
+        $hook->add_html($PAGE->get_renderer('core')->render_from_template('theme_eadtraining/appearance',
+            local\appearance::panel_context()));
+        $PAGE->requires->js_call_amd('theme_eadtraining/appearance', 'init', [local\appearance::js_config()]);
+    }
 
     /**
      * Function before_html_attributes

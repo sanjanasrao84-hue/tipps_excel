@@ -56,6 +56,9 @@ class provider implements
     /** The user preferences for the blocks drawer. */
     const DRAWER_OPEN_BLOCK = 'drawer-open-block';
 
+    /** Appearance panel and Dashboard preferences, without the theme_eadtraining_ prefix (local\appearance). */
+    const APPEARANCE_PREFS = ['mode', 'colortheme', 'fontsize', 'density', 'motion', 'contrast', 'celebrated'];
+
     /** Accessibility log table name. */
     const ACCESSIBILITY_LOG_TABLE = 'theme_eadtraining_accesslog';
 
@@ -68,6 +71,9 @@ class provider implements
     public static function get_metadata(collection $items): collection {
         $items->add_user_preference(self::DRAWER_OPEN_INDEX, 'privacy:metadata:preference:draweropenindex');
         $items->add_user_preference(self::DRAWER_OPEN_BLOCK, 'privacy:metadata:preference:draweropenblock');
+        foreach (self::APPEARANCE_PREFS as $name) {
+            $items->add_user_preference("theme_eadtraining_{$name}", "privacy:metadata:preference:{$name}");
+        }
 
         $items->add_database_table(self::ACCESSIBILITY_LOG_TABLE, [
             'userid' => 'privacy:metadata:theme_eadtraining_accesslog:userid',
@@ -242,6 +248,14 @@ class provider implements
                 $draweropenblockpref,
                 $preferencestring
             );
+        }
+
+        foreach (self::APPEARANCE_PREFS as $name) {
+            $value = get_user_preferences("theme_eadtraining_{$name}", null, $userid);
+            if (isset($value)) {
+                writer::export_user_preference('theme_eadtraining', "theme_eadtraining_{$name}", $value,
+                    get_string("privacy:metadata:preference:{$name}", 'theme_eadtraining'));
+            }
         }
     }
 }

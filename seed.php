@@ -13,11 +13,14 @@
 // so every developer who runs `php seed.php --reset` gets the same users (same usernames), courses and plans.
 // Dates are relative to the day it runs (due dates in the coming weeks, payments in the past weeks).
 // Without --reset each run adds a further batch next to the old one. Remove everything with cleanup.php.
-// The existing admin account is never changed: the script checks it before and after, and reports any difference.
+// The admin joins the new courses (as teacher by default, --adminrole), gets them starred and receives two messages, so
+// the admin login shows the demo data too. The admin account itself is never changed: the script checks it before and
+// after, and reports any difference.
 //
 //   php seed.php --reset                  wipe the site with cleanup.php, then seed: the shared team data set
 //   php seed.php                          main site (TENANT=<slug> for a tenant)
 //   php seed.php --password=Secret#123    password of the new accounts (default Admin@123)
+//   php seed.php --adminrole=student      admin joins the courses as student (teacher by default, none to skip)
 //   php tenants.php each seed.php         every site
 
 define('CLI_SCRIPT', true);
@@ -31,16 +34,28 @@ require_once($CFG->dirroot . '/calendar/lib.php');
 require_once($CFG->dirroot . '/message/lib.php');
 require_once($CFG->dirroot . '/mod/forum/lib.php');
 
-[$options, $unrecognised] = cli_get_params(['password' => 'Admin@123', 'reset' => false, 'seed' => 20261203, 'help' => false],
-    ['h' => 'help']);
+[$options, $unrecognised] = cli_get_params(
+    ['password' => 'Admin@123', 'reset' => false, 'seed' => 20261203, 'adminrole' => 'teacher', 'courses' => '',
+        'help' => false],
+    ['h' => 'help']
+);
 if ($unrecognised) {
     cli_error('Unknown option: ' . implode(', ', $unrecognised));
 }
 if ($options['help']) {
     echo "Adds 10 students, 10 faculty, 3 courses with content, subscription plans, subscribers and payments.\n" .
-        "Usage: php seed.php [--reset] [--password=<password>] [--seed=<number>]   (TENANT=<slug> for a tenant)\n" .
-        "--reset wipes the site first (cleanup.php), so every developer ends up with the same data.\n";
+        "Usage: php seed.php [--reset] [--password=<password>] [--seed=<number>] [--adminrole=teacher|student|none]\n" .
+        "       (TENANT=<slug> for a tenant)\n" .
+        "--reset wipes the site first (cleanup.php), so every developer ends up with the same data.\n" .
+        "--courses=PSY101,PSY210,PSY180: the three catalogue courses to create, by code (default: the next three\n" .
+        "  not on the site yet). Gives each tenant its own subjects (seedtenants.php).\n" .
+        "--adminrole: how the admin joins the new courses (default teacher), so the admin login shows the data too.\n";
     exit(0);
+}
+
+$adminrolename = (string) $options['adminrole'];
+if (!in_array($adminrolename, ['teacher', 'student', 'none'], true)) {
+    cli_error('--adminrole must be teacher, student or none');
 }
 
 $site = getenv('TENANT') ?: '(main site)';
@@ -224,6 +239,7 @@ $roleid = function (string $archetype): int {
 $studentrole = $roleid('student');
 $teacherrole = $roleid('editingteacher');
 $noneditingrole = $roleid('teacher');
+$adminrole = $adminrolename === 'student' ? $studentrole : $teacherrole;
 
 /** A new person with a name not used yet on this site. */
 $usednames = [];
@@ -323,6 +339,17 @@ foreach ($catalogue as $i => $entry) {
 }
 sort($candidates);
 $picked = array_map(fn($c) => $catalogue[$c[1]], array_slice($candidates, 0, 3));
+// --courses: these three catalogue courses instead, by code.
+if ($options['courses'] !== '') {
+    $codes = array_values(array_filter(array_map('trim', explode(',', strtoupper((string) $options['courses'])))));
+    $bycode = array_column($catalogue, null, 1);
+    $unknown = array_diff($codes, array_keys($bycode));
+    if (count($codes) !== 3 || $unknown) {
+        cli_error('--courses needs exactly three catalogue codes, from: ' . implode(', ', array_keys($bycode)) .
+            ($unknown ? ' (unknown: ' . implode(', ', $unknown) . ')' : ''));
+    }
+    $picked = array_map(fn($code) => $bycode[$code], $codes);
+}
 
 $intake = userdate($now, '%B %Y');
 $courses = [];
@@ -799,6 +826,50 @@ $step('Starred courses', function () use ($students, $courses) {
         }
     }
     return "$starred stars";
+});
+
+// The admin's own view: enrolled in the new courses (role from --adminrole), the courses starred, and messages from a
+// student and a faculty member, so the admin's Dashboard, My courses, Timeline and messages show the demo data too.
+// Only enrolments, stars and messages are added: the admin account itself is not changed (checked below).
+// No random numbers are drawn here, so the rest of the data set stays the same on every machine.
+if ($adminrolename !== 'none') {
+    $step("Admin enrolled as $adminrolename in the new courses", function () use ($admin, $courses, $gen, $adminrole) {
+        $added = 0;
+        foreach ($courses as $c) {
+            $context = context_course::instance($c->course->id);
+            if (!is_enrolled($context, $admin, '', true)) {
+                $gen->enrol_user($admin->id, $c->course->id, $adminrole);
+                $added++;
+            }
+        }
+        return "$added courses";
+    });
+}
+
+$step('Admin: starred courses', function () use ($admin, $courses) {
+    $service = \core_favourites\service_factory::get_service_for_user_context(context_user::instance($admin->id));
+    $starred = 0;
+    foreach ($courses as $c) {
+        $context = context_course::instance($c->course->id);
+        if (!$service->favourite_exists('core_course', 'courses', $c->course->id, $context)) {
+            $service->create_favourite('core_course', 'courses', $c->course->id, $context);
+            $starred++;
+        }
+    }
+    return "$starred stars";
+});
+
+$step('Admin: messages from a student and a faculty member', function () use ($admin, $students, $courses) {
+    $pairs = [
+        [$students[1], "Hello, I paid for the {$courses[0]->course->fullname} plan by UPI yesterday but the course " .
+            'is still locked. Could you please check my payment?'],
+        [$courses[1]->teacher, "Hi, I have uploaded the week 1 material for {$courses[1]->course->fullname}. " .
+            'Could you review it before it opens to the students?'],
+    ];
+    foreach ($pairs as [$from, $text]) {
+        message_post_message($from, $admin, $text, FORMAT_PLAIN);
+    }
+    return count($pairs) . ' messages';
 });
 
 purge_caches(['courses' => true]);

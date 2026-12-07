@@ -26,6 +26,8 @@ use core\hook\output\before_footer_html_generation;
 use core\hook\output\before_html_attributes;
 use core\hook\output\before_http_headers;
 use core\hook\output\before_import_map_config;
+use core\hook\output\before_standard_head_html_generation;
+use core\hook\output\before_standard_top_of_body_html_generation;
 use core\hook\navigation\primary_extend;
 use theme_eadtraining\hook_callbacks;
 
@@ -53,5 +55,15 @@ $callbacks = [
         "hook" => primary_extend::class,
         "callback" => [hook_callbacks::class, "primary_extend"],
         "priority" => 0,
+    ],
+    [
+        // The site's font and look, and the user's Appearance choices (localppearance).
+        "hook" => before_standard_head_html_generation::class,
+        "callback" => [hook_callbacks::class, "before_standard_head_html_generation"],
+    ],
+    [
+        // The Appearance panel (templates/appearance.mustache).
+        "hook" => before_standard_top_of_body_html_generation::class,
+        "callback" => [hook_callbacks::class, "before_standard_top_of_body_html_generation"],
     ],
 ];

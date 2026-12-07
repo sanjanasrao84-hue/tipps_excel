@@ -3,6 +3,7 @@
   "category": "courses",
   "type": "html-form",
   "cachekey": "allcourses_{USER}",
+  "nocache": true,
   "form": {
     "title": "lang::all_courses",
     "label": "lang::all_courses_form_label",

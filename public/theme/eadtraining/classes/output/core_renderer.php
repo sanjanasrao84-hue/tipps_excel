@@ -596,6 +596,22 @@ class core_renderer extends \core_renderer {
     }
 
     /**
+     * Address of the "Create account" button in the navbar (templates/navbar.mustache): the signup page, for visitors
+     * who are not logged in while self-registration is on. Empty otherwise (logged in, signup off, or already on the
+     * login or signup page, which have their own buttons).
+     *
+     * @return string
+     */
+    public function signup_url(): string {
+        global $CFG;
+        if ((isloggedin() && !isguestuser()) || in_array($this->page->pagetype, ["login-index", "login-signup"], true)) {
+            return "";
+        }
+        require_once("{$CFG->libdir}/authlib.php");
+        return signup_is_enabled() ? (new moodle_url("/login/signup.php"))->out(false) : "";
+    }
+
+    /**
      * Renders the login form.
      *
      * @param login $form The renderable.

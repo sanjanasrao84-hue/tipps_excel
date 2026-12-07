@@ -56,6 +56,7 @@ if ($ADMIN->fulltree) {
     );
 
     require_once("settings/general.php");
+    require_once("settings/appearance.php");
     require_once("settings/advanced.php");
     require_once("settings/userprofile.php");
     require_once("settings/accessibility.php");

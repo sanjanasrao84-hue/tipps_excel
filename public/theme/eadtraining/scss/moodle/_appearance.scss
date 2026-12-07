@@ -1,0 +1,548 @@
+// Appearance: each user's choices, dark mode, the Appearance panel and the Dashboard "Continue" card.
+//
+// Taken over from theme_modernui. The choices are attributes on <html>, set before the page is drawn by
+// theme_eadtraining\local\appearance::head_html() and changed live by amd/src/appearance.js:
+//   data-bs-theme="dark"            dark mode (Bootstrap 5.3 colour mode + the glass tokens below)
+//   data-ui-fontsize="small|large"  text size
+//   data-ui-density="compact"       spacing
+//   data-ui-contrast="high"         stronger text and borders, solid surfaces
+//   data-ui-motion="reduce"         no animations
+// Imported last, so these rules win over _glass.scss / _refine.scss at the same specificity.
+
+// ---------------------------------------------------------------------------
+// Text size, spacing, contrast, motion
+// ---------------------------------------------------------------------------
+html[data-ui-fontsize="small"] {
+    font-size: 90%;
+}
+
+html[data-ui-fontsize="large"] {
+    font-size: 115%;
+}
+
+html[data-ui-density="compact"] {
+    --ui-gap: 12px;
+    --ui-card-pad: 14px;
+    --ui-panel-pad: 14px;
+    --ui-line-height: 1.45;
+
+    .gd {
+        gap: 12px;
+    }
+
+    .gd-card {
+        padding: 14px 16px;
+    }
+
+    .table > :not(caption) > * > * {
+        padding: .3rem .5rem;
+    }
+
+    .card-body {
+        padding: .75rem;
+    }
+}
+
+html[data-ui-contrast="high"] {
+    --g-muted: var(--g-ink);
+    --g-ink-2: var(--g-ink);
+    --g-line: rgba(15, 42, 51, .45);
+    --g-line-strong: rgba(15, 42, 51, .7);
+    --g-glass: linear-gradient(#fff, #fff);
+    --g-glass-strong: linear-gradient(#fff, #fff);
+    --g-glass-border: rgba(15, 42, 51, .55);
+    --ui-card-bg: #fff;
+    --bs-secondary-color: var(--g-ink);
+
+    a:not(.btn):not(.nav-link):not(.dropdown-item) {
+        text-decoration: underline;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--g-ink);
+    }
+}
+
+html[data-ui-motion="reduce"] *,
+html[data-ui-motion="reduce"] *::before,
+html[data-ui-motion="reduce"] *::after {
+    animation: none !important; /* stylelint-disable-line declaration-no-important */
+    transition: none !important; /* stylelint-disable-line declaration-no-important */
+    scroll-behavior: auto !important; /* stylelint-disable-line declaration-no-important */
+}
+
+// ---------------------------------------------------------------------------
+// Dark mode: the glass tokens in dark. Bootstrap's own components follow data-bs-theme="dark".
+// ---------------------------------------------------------------------------
+html[data-bs-theme="dark"] {
+    color-scheme: dark;
+    --g-pearl: #0d131a;
+    --g-ink: #e8eef3;
+    --g-ink-2: #c8d3db;
+    --g-muted: #95a5b0;
+    --g-line: rgba(255, 255, 255, .09);
+    --g-line-strong: rgba(255, 255, 255, .17);
+    --g-navy: #dbe6f3;
+    --g-lavender: #262236;
+    --g-champagne: #33291a;
+    --g-bg-top: #0c1218;
+    --g-bg-bottom: #121a23;
+    --g-glow-a: .3;
+    --g-gloss: linear-gradient(128deg, rgba(255, 255, 255, .07) 0%, rgba(255, 255, 255, .02) 30%, rgba(255, 255, 255, 0) 52%);
+    --g-sheen: radial-gradient(90% 60% at 0% 0%, rgba(255, 255, 255, .05) 0%, rgba(255, 255, 255, 0) 60%);
+    --g-glass: var(--g-gloss), var(--g-sheen), linear-gradient(180deg, rgba(24, 33, 44, .74) 0%, rgba(18, 26, 35, .62) 100%);
+    --g-glass-strong: var(--g-gloss), var(--g-sheen), linear-gradient(180deg, rgba(26, 36, 48, .94) 0%, rgba(20, 29, 39, .88) 100%);
+    --g-glass-border: rgba(255, 255, 255, .08);
+    --g-rim: inset 1px 1px 0 rgba(255, 255, 255, .07), inset 0 0 0 1px rgba(255, 255, 255, .02);
+    --g-shadow-sm: var(--g-rim), 0 1px 2px rgba(0, 0, 0, .4), 0 6px 16px -6px rgba(0, 0, 0, .5);
+    --g-shadow: var(--g-rim), 0 1px 2px rgba(0, 0, 0, .4), 0 18px 40px -16px rgba(0, 0, 0, .6);
+    --g-shadow-lg: var(--g-rim), 0 2px 6px rgba(0, 0, 0, .45), 0 34px 70px -24px rgba(0, 0, 0, .7);
+    --ui-card-bg: rgba(22, 31, 41, .86);
+    --ui-shadow-card: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px -14px rgba(0, 0, 0, .6);
+    --ui-shadow-hover: 0 2px 6px rgba(0, 0, 0, .45), 0 18px 36px -18px rgba(0, 0, 0, .7);
+    --ui-header-grad: linear-gradient(120deg, rgba(var(--g-teal-rgb), .2) 0%, rgba(var(--g-teal-rgb), .06) 60%, rgba(0, 0, 0, 0) 100%);
+    // Links and outlines: the palette's light accent, readable on dark.
+    --ui-link: var(--g-aqua);
+    --ui-link-hover-bg: rgba(var(--g-teal-rgb), .22);
+    --bs-link-color: var(--g-aqua);
+    --bs-link-hover-color: #fff;
+    --bs-body-color: var(--g-ink-2);
+    --bs-body-color-rgb: 200, 211, 219;
+    --bs-body-bg: var(--g-pearl);
+    --bs-body-bg-rgb: 13, 19, 26;
+    --bs-emphasis-color: var(--g-ink);
+    --bs-heading-color: var(--g-ink);
+    --bs-secondary-color: var(--g-muted);
+    --bs-tertiary-bg: #16202a;
+    --bs-secondary-bg: #1a2530;
+    --bs-border-color: var(--g-line-strong);
+    --bs-border-color-translucent: var(--g-line);
+
+    .gd {
+        --gd-track: rgba(255, 255, 255, .1);
+    }
+
+    a:not(.btn):not(.nav-link):not(.dropdown-item) {
+        color: var(--g-aqua);
+
+        &:hover {
+            color: #fff;
+        }
+    }
+
+    // Surfaces the glass styles draw in white.
+    .form-control,
+    .form-select,
+    .custom-select,
+    select.form-control,
+    textarea.form-control,
+    .login-container form .form-control,
+    .login-container form .custom-select {
+        color: var(--g-ink);
+        background-color: rgba(10, 16, 22, .6);
+        border-color: var(--g-line-strong);
+
+        &:focus {
+            color: var(--g-ink);
+            background-color: rgba(10, 16, 22, .85);
+        }
+
+        &::placeholder {
+            color: var(--g-muted);
+        }
+    }
+
+    .modal-content {
+        background: rgba(20, 28, 38, .96);
+        color: var(--g-ink-2);
+    }
+
+    .card,
+    .dropdown-menu,
+    .popover,
+    .list-group-item,
+    .offcanvas,
+    .toast {
+        background-color: #16202a;
+        color: var(--g-ink-2);
+        border-color: var(--g-line-strong);
+    }
+
+    .dropdown-item {
+        color: var(--g-ink-2);
+
+        &:hover,
+        &:focus {
+            background-color: rgba(255, 255, 255, .06);
+            color: var(--g-ink);
+        }
+    }
+
+    .btn-secondary,
+    .btn-light,
+    .btn.btn-secondary {
+        color: var(--g-ink);
+        background: rgba(255, 255, 255, .08);
+        border-color: var(--g-line-strong);
+
+        &:hover {
+            background: rgba(255, 255, 255, .14);
+            color: #fff;
+        }
+    }
+
+    .btn-outline-secondary {
+        color: var(--g-ink-2);
+        border-color: var(--g-line-strong);
+    }
+
+    .bg-white,
+    .bg-light,
+    .bg-body {
+        background-color: #16202a !important; /* stylelint-disable-line declaration-no-important */
+        color: var(--g-ink-2);
+    }
+
+    .text-dark,
+    .text-body {
+        color: var(--g-ink) !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    .table {
+        --bs-table-color: var(--g-ink-2);
+        --bs-table-bg: transparent;
+        --bs-table-striped-bg: rgba(255, 255, 255, .03);
+        --bs-table-hover-bg: rgba(255, 255, 255, .05);
+        --bs-table-border-color: var(--g-line);
+    }
+
+    .page-header-headings h1,
+    .page-header-headings h2 {
+        color: var(--g-ink);
+    }
+
+    #page-footer,
+    footer#page-footer {
+        color: var(--g-muted);
+    }
+
+    img.icon:not(.activityicon):not(.gd-continue__modicon) {
+        filter: invert(.85) hue-rotate(180deg);
+    }
+}
+
+// Dark + high contrast: solid dark surfaces instead of the white ones above.
+html[data-bs-theme="dark"][data-ui-contrast="high"] {
+    --g-glass: linear-gradient(#0d131a, #0d131a);
+    --g-glass-strong: linear-gradient(#0d131a, #0d131a);
+    --g-glass-border: rgba(255, 255, 255, .6);
+    --g-line: rgba(255, 255, 255, .45);
+    --g-line-strong: rgba(255, 255, 255, .7);
+    --g-ink: #fff;
+    --g-ink-2: #fff;
+    --g-muted: #fff;
+    --ui-card-bg: #0d131a;
+
+    :focus-visible {
+        outline-color: #fff;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// The Appearance panel
+// ---------------------------------------------------------------------------
+// The palette button in the navbar, next to the help icon (same look as .theme-eadtraining-helplink).
+.theme-eadtraining-appearancelink .btn-link {
+    display: flex;
+    align-items: center;
+    border: 0;
+    border-radius: 0;
+    color: inherit;
+    text-decoration: none;
+    box-shadow: none;
+}
+
+.ui-appearance {
+    --bs-offcanvas-width: 360px;
+    background: var(--g-glass-strong);
+    -webkit-backdrop-filter: var(--g-blur);
+    backdrop-filter: var(--g-blur);
+    color: var(--g-ink-2);
+    border-left: 1px solid var(--g-glass-border);
+
+    .offcanvas-title {
+        color: var(--g-ink);
+    }
+}
+
+.ui-appearance__intro {
+    color: var(--g-muted);
+    font-size: .875rem;
+}
+
+.ui-appearance__group {
+    margin-bottom: 1.25rem;
+
+    legend {
+        margin-bottom: .5rem;
+        font-size: .8125rem;
+        font-weight: 700;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        color: var(--g-muted);
+    }
+}
+
+.ui-appearance__segmented {
+    display: flex;
+    width: 100%;
+
+    .btn {
+        flex: 1 1 0;
+        font-size: .875rem;
+    }
+}
+
+.ui-appearance__note {
+    margin: .5rem 0 0;
+    font-size: .8125rem;
+    color: var(--g-muted);
+}
+
+.ui-appearance__colours {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.ui-appearance__colour {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--g-line-strong);
+    border-radius: var(--g-r);
+    cursor: pointer;
+    font-size: .8125rem;
+    line-height: 1.25;
+    transition: border-color var(--ui-dur) ease, box-shadow var(--ui-dur) ease;
+
+    &:hover {
+        border-color: rgba(var(--g-teal-rgb), .5);
+    }
+}
+
+.btn-check:checked + .ui-appearance__colour {
+    border-color: var(--g-teal);
+    box-shadow: 0 0 0 2px rgba(var(--g-teal-rgb), .35);
+    font-weight: 600;
+}
+
+.btn-check:focus-visible + .ui-appearance__colour {
+    outline: 2px solid rgba(var(--g-teal-rgb), .6);
+    outline-offset: 2px;
+}
+
+.ui-appearance__dots {
+    display: inline-flex;
+    flex: none;
+
+    span {
+        width: 16px;
+        height: 16px;
+        border: 2px solid var(--g-pearl);
+        border-radius: 50%;
+
+        & + span {
+            margin-left: -6px;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Dashboard: "Continue where you left off", progress ring, completion celebration
+// ---------------------------------------------------------------------------
+@keyframes gd-ring-fill {
+    from {
+        stroke-dasharray: 0 100;
+    }
+}
+
+@keyframes gd-burst {
+    0% {
+        opacity: 0;
+        transform: scale(.4);
+    }
+    30% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: scale(1.6);
+    }
+}
+
+.gd-continue {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 20px;
+
+    @include media-breakpoint-down(sm) {
+        grid-template-columns: 72px minmax(0, 1fr);
+
+        .gd-continue__actions {
+            grid-column: 1 / -1;
+            justify-content: space-between;
+        }
+    }
+}
+
+.gd-continue__cover {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--g-r);
+    background: rgba(var(--g-teal-rgb), .12);
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.gd-continue__body p {
+    margin: 0;
+}
+
+.gd-continue__label {
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--g-teal);
+
+    html[data-bs-theme="dark"] & {
+        color: var(--g-aqua);
+    }
+}
+
+.gd-continue__title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px !important; /* stylelint-disable-line declaration-no-important */
+    font-family: var(--g-head);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--g-ink);
+}
+
+.gd-continue__modicon {
+    width: 24px;
+    height: 24px;
+}
+
+.gd-continue__course {
+    margin-top: 2px !important; /* stylelint-disable-line declaration-no-important */
+    color: var(--g-muted);
+    font-size: .875rem;
+}
+
+.gd-continue__actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.gd-continue__btn {
+    white-space: nowrap;
+}
+
+.gd-continue--empty {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.gd-ring {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    flex: none;
+
+    svg {
+        width: 100%;
+        height: 100%;
+        transform: rotate(-90deg);
+    }
+
+    circle {
+        fill: none;
+        stroke-width: 3.5;
+    }
+}
+
+.gd-ring__track {
+    stroke: var(--gd-track, rgba(15, 42, 51, .08));
+}
+
+.gd-ring__value {
+    stroke: var(--g-teal);
+    stroke-linecap: round;
+    stroke-dasharray: var(--gd-ring) 100;
+    animation: gd-ring-fill .9s var(--g-ease) both;
+
+    html[data-bs-theme="dark"] & {
+        stroke: var(--g-aqua);
+    }
+}
+
+.gd-ring__text {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: .75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--g-ink);
+}
+
+.gd-celebrate {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+    padding: 10px 14px;
+    border-radius: var(--g-r);
+    background: rgba(var(--g-teal-rgb), .1);
+    border: 1px solid rgba(var(--g-teal-rgb), .25);
+}
+
+.gd-celebrate__icon {
+    color: var(--g-amber);
+    font-size: 1.15rem;
+}
+
+.gd-celebrate__text {
+    font-weight: 600;
+}
+
+.gd-celebrate__burst {
+    position: absolute;
+    left: 6px;
+    top: 50%;
+    width: 36px;
+    height: 36px;
+    margin-top: -18px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(245, 158, 11, .45) 0%, rgba(245, 158, 11, 0) 70%);
+    pointer-events: none;
+    animation: gd-burst 1.4s var(--g-ease) 2 both;
+}

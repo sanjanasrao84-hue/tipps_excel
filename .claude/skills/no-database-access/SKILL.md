@@ -37,7 +37,8 @@ real-looking Indian names, 3 courses from a catalogue of real subjects (2, 3 and
 activity type, named for its topic), announcements, forum discussions, book chapters, glossary terms, quiz
 questions, assignment submissions and grades, calendar events, subscription plans with different roles, paid
 subscribers (core payments, lmspay and lmssub orders), pending and failed payment attempts, role requests, a
-cohort, messages and starred courses. It draws everything from a fixed random seed (`--seed`,
+cohort, messages and starred courses. The admin joins the new courses (as teacher; `--adminrole=student|none`), gets them
+starred and two messages, so the admin login shows the data too; the admin account itself is never changed. It draws everything from a fixed random seed (`--seed`,
 default 20261203), so `php seed.php --reset` (cleanup.php first, then seed) gives every developer the same data
 set with the same usernames. Keep it that way: use `mt_rand`/`array_rand`, never `random_int` or `random_string`.
 Without `--reset` a run adds a further batch next to the old one. One site: `php seed.php [--password=...]`; every site:

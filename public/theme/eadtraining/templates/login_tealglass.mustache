@@ -383,6 +383,18 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
 .tl-box:hover { transform: translateY(-3px); box-shadow: var(--tl-shadow-lg); }
 .tl-page .tl-box h3 { font-size: 19px; }
 .tl-box p { color: var(--tl-text-muted); margin: 0 !important; font-size: 15px; }
+/* Course cards: image on top, then category, name, summary and the Enroll / Continue button at the bottom. */
+.tl-course { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.tl-course-image { display: block; aspect-ratio: 16 / 9; background: var(--tl-brand-grad) center / cover no-repeat; }
+.tl-course-body { display: flex; flex-direction: column; flex: 1; gap: var(--tl-space-2); padding: var(--tl-space-5); }
+.tl-course-cat { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--tl-link); }
+.tl-page .tl-course h3 { margin: 0; font-size: 18px; line-height: 1.3; }
+.tl-page .tl-course h3 a { color: var(--tl-text); text-decoration: none; }
+.tl-page .tl-course h3 a:hover { color: var(--tl-link); }
+.tl-course p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.tl-course-action { margin-top: auto; align-self: flex-start; }
+.tl-course-body > :last-child:not(.tl-course-action) { margin-bottom: auto; }
+.tl-courses-empty { text-align: center; }
 .tl-feature-icon { width: 48px; height: 48px; border-radius: var(--tl-radius-md); display: grid; place-items: center; margin-bottom: var(--tl-space-4); background: var(--tl-brand-grad); color: #fff; box-shadow: var(--tl-shadow-brand); }
 .tl-step-num { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: var(--tl-link); background: var(--tl-glass-bg-strong); border: 1px solid var(--tl-glass-border); margin-bottom: var(--tl-space-4); }
 
@@ -433,6 +445,7 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
         </a>
 
         <ul class="tl-nav-links" id="tl-nav-links">
+            {{#islanding}}<li><a href="#tl-courses">{{#str}} tealglass_nav_courses, theme_eadtraining {{/str}}</a></li>{{/islanding}}
             <li><a href="#tl-features">{{#str}} tealglass_nav_features, theme_eadtraining {{/str}}</a></li>
             <li><a href="#tl-how">{{#str}} tealglass_nav_how, theme_eadtraining {{/str}}</a></li>
         </ul>
@@ -503,6 +516,41 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
             {{/islanding}}
         </div>
     </section>
+
+    {{#islanding}}
+    {{! The site's courses (layout/login.php: tlcourses, from course_card::export). }}
+    <section class="tl-section" id="tl-courses" aria-labelledby="tl-courses-title">
+        <div class="tl-container">
+            <div class="tl-section-head">
+                <span class="tl-kicker">{{#str}} tealglass_courses_kicker, theme_eadtraining {{/str}}</span>
+                <h2 id="tl-courses-title">{{#str}} tealglass_courses_title, theme_eadtraining {{/str}}</h2>
+                <p>{{#str}} tealglass_courses_sub, theme_eadtraining {{/str}}</p>
+            </div>
+            {{#hastlcourses}}
+            <div class="tl-grid-3 tl-courses" role="list">
+                {{#tlcourses}}
+                <article class="tl-box tl-glass tl-course" role="listitem">
+                    <a class="tl-course-image" href="{{viewurl}}" tabindex="-1" aria-hidden="true"
+                       style="background-image: url('{{courseimage}}');"></a>
+                    <div class="tl-course-body">
+                        {{#coursecategory}}<span class="tl-course-cat">{{{coursecategory}}}</span>{{/coursecategory}}
+                        <h3><a href="{{viewurl}}">{{{fullname}}}</a></h3>
+                        {{#summary}}<p>{{{summary}}}</p>{{/summary}}
+                        {{#action}}
+                        <a class="tl-btn {{#primary}}tl-btn-primary{{/primary}}{{^primary}}tl-btn-secondary{{/primary}} tl-course-action"
+                           href="{{url}}" aria-label="{{arialabel}}">{{label}}</a>
+                        {{/action}}
+                    </div>
+                </article>
+                {{/tlcourses}}
+            </div>
+            {{/hastlcourses}}
+            {{^hastlcourses}}
+            <p class="tl-box tl-glass tl-courses-empty">{{#str}} tealglass_courses_none, theme_eadtraining {{/str}}</p>
+            {{/hastlcourses}}
+        </div>
+    </section>
+    {{/islanding}}
 
     <section class="tl-section" id="tl-features" aria-labelledby="tl-features-title">
         <div class="tl-container">
@@ -733,7 +781,16 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
         return !a.hidden && a.textContent.trim();
     });
     var wanted = null;
-    try { wanted = new URLSearchParams(location.search).get('tlopen'); } catch (e) {}
+    try {
+        var params = new URLSearchParams(location.search);
+        wanted = params.get('tlopen');
+        if (wanted !== null) {
+            /* Only for this visit: drop it from the address, so a refresh shows the page without the dialog. */
+            params.delete('tlopen');
+            var query = params.toString();
+            history.replaceState(history.state, '', location.pathname + (query ? '?' + query : '') + location.hash);
+        }
+    } catch (e) {}
     if (hasMessage) {
         openDialog('login', alertBox && !alertBox.hidden ? alertBox : null);
     } else if (document.querySelector('[data-tl-autoopen]')) {
