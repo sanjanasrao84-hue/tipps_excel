@@ -26,16 +26,19 @@ import {getPluginMetadata} from 'editor_tiny/utils';
 import {component, pluginName} from './common';
 import * as Commands from './commands';
 import * as Configuration from './configuration';
+import * as Placeholder from './placeholder';
 
 // eslint-disable-next-line no-async-promise-executor
 export default new Promise(async(resolve) => {
-    const [tinyMCE, setupCommands, pluginMetadata] = await Promise.all([
+    const [tinyMCE, setupCommands, setupPlaceholder, pluginMetadata] = await Promise.all([
         getTinyMCE(),
         Commands.getSetup(),
+        Placeholder.getSetup(),
         getPluginMetadata(component, pluginName),
     ]);
 
     tinyMCE.PluginManager.add(`${component}/plugin`, (editor) => {
+        setupPlaceholder(editor);
         setupCommands(editor);
         return pluginMetadata;
     });

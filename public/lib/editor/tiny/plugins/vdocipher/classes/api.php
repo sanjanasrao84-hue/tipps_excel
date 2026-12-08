@@ -95,6 +95,63 @@ class api {
     }
 
     /**
+     * The tag every video uploaded from this site gets: the site's host name, which tells the tenants apart.
+     *
+     * @return string
+     */
+    public static function site_tag(): string {
+        global $CFG;
+        return (string)parse_url($CFG->wwwroot, PHP_URL_HOST);
+    }
+
+    /**
+     * Search the account's videos by title or id, newest first.
+     *
+     * Unless the setting searchscope is 'all', only this site's videos (tagged with {@see self::site_tag()}) are
+     * searched, so a tenant does not see the videos of the others in the shared account.
+     *
+     * @param string $query text in the title or the id; empty lists the newest videos
+     * @param int $limit at most 40, the API's maximum
+     * @return array[] ['videoid', 'title', 'status', 'length' => seconds, 'poster' => URL or '', 'uploaded' => timestamp]
+     */
+    public static function search_videos(string $query, int $limit = 20): array {
+        $params = ['page' => 1, 'limit' => max(1, min(40, $limit))];
+        if ($query !== '') {
+            $params['q'] = $query;
+        }
+        if (get_config('tiny_vdocipher', 'searchscope') !== 'all') {
+            $params['tags'] = self::site_tag();
+        }
+        $data = self::request('GET', 'videos?' . http_build_query($params, '', '&'));
+        $videos = [];
+        foreach ($data['rows'] ?? [] as $row) {
+            $id = (string)($row['id'] ?? '');
+            if (!preg_match('/^[A-Za-z0-9]{32}$/', $id)) {
+                continue;
+            }
+            // The smallest poster that is still at least 160 px wide, or else the widest there is.
+            $poster = '';
+            $posters = array_filter($row['posters'] ?? [], fn($p) => !empty($p['posterUrl']));
+            usort($posters, fn($a, $b) => (int)($a['width'] ?? 0) <=> (int)($b['width'] ?? 0));
+            foreach ($posters as $p) {
+                $poster = (string)$p['posterUrl'];
+                if ((int)($p['width'] ?? 0) >= 160) {
+                    break;
+                }
+            }
+            $videos[] = [
+                'videoid' => $id,
+                'title' => (string)($row['title'] ?? ''),
+                'status' => strtolower((string)($row['status'] ?? '')),
+                'length' => (int)($row['length'] ?? 0),
+                'poster' => $poster,
+                'uploaded' => (int)($row['upload_time'] ?? 0),
+            ];
+        }
+        return $videos;
+    }
+
+    /**
      * Create an empty video and get the policy the browser uploads its file with.
      *
      * The video is put in the folder set in the plugin settings, and tagged with the site's host name (so the videos
@@ -104,7 +161,6 @@ class api {
      * @return array ['videoid' => string, 'uploadlink' => string, 'fields' => [name => value]]
      */
     public static function create_upload(string $title): array {
-        global $CFG;
         $query = ['title' => $title];
         $folderid = trim((string)get_config('tiny_vdocipher', 'folderid'));
         if ($folderid !== '') {
@@ -124,7 +180,7 @@ class api {
         }
 
         // Tags cannot be given on creation. Failing to tag must not stop the upload.
-        $tags = array_filter([parse_url($CFG->wwwroot, PHP_URL_HOST), trim((string)get_config('tiny_vdocipher', 'tag'))]);
+        $tags = array_filter([self::site_tag(), trim((string)get_config('tiny_vdocipher', 'tag'))]);
         try {
             self::request('POST', 'videos/tags', ['videos' => [$videoid], 'tags' => array_values($tags)]);
         } catch (\moodle_exception $e) {
@@ -132,5 +188,32 @@ class api {
         }
 
         return ['videoid' => $videoid, 'uploadlink' => (string)$payload['uploadLink'], 'fields' => $fields];
+    }
+
+    /**
+     * Title and status of a video, cached for a few minutes.
+     *
+     * @param string $videoid
+     * @return array|null ['title' => string, 'status' => lower case status], null when VdoCipher does not know the video
+     */
+    public static function get_video(string $videoid): ?array {
+        if (!preg_match('/^[A-Za-z0-9]{32}$/', $videoid)) {
+            return null;
+        }
+        $cache = \cache::make('tiny_vdocipher', 'videos');
+        $cached = $cache->get($videoid);
+        if ($cached !== false) {
+            return $cached ?: null;
+        }
+        try {
+            $data = self::request('GET', 'videos/' . $videoid);
+            $video = ['title' => (string)($data['title'] ?? ''), 'status' => strtolower((string)($data['status'] ?? ''))];
+        } catch (\moodle_exception $e) {
+            // Unknown id, or the API is unreachable: the card shows without a title. Cached as empty too, so an
+            // editor load does not retry it every time.
+            $video = [];
+        }
+        $cache->set($videoid, $video);
+        return $video ?: null;
     }
 }

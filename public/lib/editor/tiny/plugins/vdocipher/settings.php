@@ -36,4 +36,10 @@ if ($ADMIN->fulltree) {
     $settings->add(new admin_setting_configtext('tiny_vdocipher/tag',
         new lang_string('tag', 'tiny_vdocipher'),
         new lang_string('tag_desc', 'tiny_vdocipher'), '', PARAM_TEXT));
+    $settings->add(new admin_setting_configselect('tiny_vdocipher/searchscope',
+        new lang_string('searchscope', 'tiny_vdocipher'),
+        new lang_string('searchscope_desc', 'tiny_vdocipher'), 'site', [
+            'site' => new lang_string('searchscope_site', 'tiny_vdocipher'),
+            'all' => new lang_string('searchscope_all', 'tiny_vdocipher'),
+        ]));
 }

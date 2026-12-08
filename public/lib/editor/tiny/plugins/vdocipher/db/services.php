@@ -32,4 +32,18 @@ $functions = [
         'ajax'         => true,
         'capabilities' => 'tiny/vdocipher:upload',
     ],
+    'tiny_vdocipher_search_videos' => [
+        'classname'    => \tiny_vdocipher\external\search_videos::class,
+        'description'  => 'Search the VdoCipher videos by title or id.',
+        'type'         => 'read',
+        'ajax'         => true,
+        'capabilities' => 'tiny/vdocipher:upload',
+    ],
+    'tiny_vdocipher_get_videos' => [
+        'classname'    => \tiny_vdocipher\external\get_videos::class,
+        'description'  => 'Title and processing status of VdoCipher videos, for the video cards in the editor.',
+        'type'         => 'read',
+        'ajax'         => true,
+        'capabilities' => 'tiny/vdocipher:upload',
+    ],
 ];

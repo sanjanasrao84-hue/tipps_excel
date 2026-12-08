@@ -68,7 +68,7 @@ class vdocipher {
         if ($text === null || strpos($text, '[vdo ') === false) {
             return [];
         }
-        preg_match_all('/\[vdo\s+([A-Za-z0-9\=\s\"\']+)\]/', $text, $codes);
+        preg_match_all('/\[vdo\s+([A-Za-z0-9_\=\s\"\']+)\]/', $text, $codes);
         $ids = [];
         foreach ($codes[1] as $attributes) {
             if (preg_match('/\bid\s*=\s*["\']?([A-Za-z0-9]+)/', $attributes, $m)) {

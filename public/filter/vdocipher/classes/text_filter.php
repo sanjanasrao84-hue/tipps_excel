@@ -69,12 +69,13 @@ class text_filter extends \vdo_base_filter
         // Playback keys are only created inside course activities, for logged in users. Course summaries,
         // the front page and blocks are visible without enrolment, so a video there would leak.
         if ($this->context->contextlevel != CONTEXT_MODULE || !isloggedin() || isguestuser()) {
-            return preg_replace('/\[vdo\s+([A-Za-z0-9\=\s\"\']+)\]/',
+            return preg_replace('/\[vdo\s+([A-Za-z0-9_\=\s\"\']+)\]/',
                 get_string('videoonlyinactivity', 'filter_vdocipher'), $text);
         }
-        return preg_replace_callback('/\[vdo\s+([A-Za-z0-9\=\s\"\']+)\]/', function ($matches) {
+        // Local change: "_" allowed, so the documented attributes no_annotate and cc_language are recognised.
+        return preg_replace_callback('/\[vdo\s+([A-Za-z0-9_\=\s\"\']+)\]/', function ($matches) {
             $attrs = array();
-            $regex = '/\b([a-zA-Z0-9]+)\=[\"\']*([A-Za-z0-9]+)[\"\']*\b/';
+            $regex = '/\b([a-zA-Z0-9_]+)\=[\"\']*([A-Za-z0-9]+)[\"\']*\b/';
             $output = preg_replace_callback($regex, function ($matches) use (&$attrs) {
                 $attrs[$matches[1]] = $matches[2];
             }, $matches[1]);

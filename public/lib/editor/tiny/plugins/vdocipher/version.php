@@ -24,11 +24,11 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version   = 2026120800;
+$plugin->version   = 2026120802;
 $plugin->requires  = 2026100200;
 $plugin->component = 'tiny_vdocipher';
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.0';
+$plugin->release   = '1.2';
 $plugin->dependencies = [
     'filter_vdocipher' => ANY_VERSION,
 ];

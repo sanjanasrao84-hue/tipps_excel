@@ -61,9 +61,19 @@
                     </div>
                 </div>
                 <div class="tab-pane fade" id="{{elementid}}-{{uniqid}}-existing" role="tabpanel">
+                    <div class="mb-2">
+                        <label class="form-label" for="{{elementid}}-{{uniqid}}-search">{{#str}} search, tiny_vdocipher {{/str}}</label>
+                        <input type="search" class="form-control" name="search" autocomplete="off"
+                               placeholder="{{#str}} searchplaceholder, tiny_vdocipher {{/str}}"
+                               id="{{elementid}}-{{uniqid}}-search" aria-controls="{{elementid}}-{{uniqid}}-results">
+                    </div>
+                    <div class="small text-muted mb-1" data-region="searchstatus" aria-live="polite"></div>
+                    <div class="list-group mb-3 overflow-auto" style="max-height: 300px;" data-region="results"
+                         id="{{elementid}}-{{uniqid}}-results" role="listbox"
+                         aria-label="{{#str}} search, tiny_vdocipher {{/str}}"></div>
                     <div class="mb-3">
                         <label class="form-label" for="{{elementid}}-{{uniqid}}-videoid">{{#str}} existingid, tiny_vdocipher {{/str}}</label>
-                        <input type="text" class="form-control" name="videoid" maxlength="32" autocomplete="off"
+                        <input type="text" class="form-control" name="videoid" maxlength="32" autocomplete="off" disabled
                                id="{{elementid}}-{{uniqid}}-videoid" aria-describedby="{{elementid}}-{{uniqid}}-idhelp">
                         <div class="form-text" id="{{elementid}}-{{uniqid}}-idhelp">{{#str}} existingid_help, tiny_vdocipher {{/str}}</div>
                     </div>

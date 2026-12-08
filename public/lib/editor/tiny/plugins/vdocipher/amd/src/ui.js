@@ -55,7 +55,8 @@ export const handleAction = async(editor) => {
         box.classList.toggle('d-none', !message);
     };
     const setBusy = (busy) => {
-        form.querySelectorAll('input, button').forEach((el) => {
+        // The video id field stays disabled: it is filled by picking a video from the search results.
+        form.querySelectorAll('input:not([name="videoid"]), button').forEach((el) => {
             el.disabled = busy;
         });
         root.querySelector('[data-action="save"]').disabled = busy;
@@ -148,6 +149,145 @@ export const handleAction = async(editor) => {
         const file = field('file').files[0];
         if (file && !field('title').value.trim()) {
             field('title').value = file.name.replace(/\.[^.]+$/, '');
+        }
+    });
+
+    // Enter in a field must not submit the form (it would reload the page).
+    form.addEventListener('submit', (e) => e.preventDefault());
+
+    setupSearch(editor, root, field, () => {
+        insert(field('videoid').value.trim());
+        modal.destroy();
+    });
+};
+
+/**
+ * Format a duration in seconds as m:ss or h:mm:ss.
+ *
+ * @param {number} seconds
+ * @returns {string}
+ */
+const formatDuration = (seconds) => {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = String(seconds % 60).padStart(2, '0');
+    return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
+};
+
+/**
+ * Search box of the Existing video tab: lists the newest videos when the tab opens, and searches by title as the user
+ * types. Clicking a result fills in its id; double-clicking inserts it.
+ *
+ * @param {TinyMCE.Editor} editor
+ * @param {HTMLElement} root the dialogue
+ * @param {Function} field returns the form field of a name
+ * @param {Function} insertSelected inserts the video in the id field and closes the dialogue
+ */
+const setupSearch = (editor, root, field, insertSelected) => {
+    const results = root.querySelector('[data-region="results"]');
+    const status = root.querySelector('[data-region="searchstatus"]');
+    let timer = null;
+    let sequence = 0;
+    let loaded = false;
+
+    const select = (item) => {
+        results.querySelectorAll('[role="option"]').forEach((el) => {
+            el.classList.toggle('active', el === item);
+            el.setAttribute('aria-selected', el === item ? 'true' : 'false');
+        });
+        field('videoid').value = item.dataset.videoid;
+    };
+
+    const render = async(videos) => {
+        results.replaceChildren();
+        if (!videos.length) {
+            status.textContent = await getString('searchnone', component);
+            return;
+        }
+        status.textContent = '';
+        const processing = await getString('cardprocessing', component, '');
+        videos.forEach((video) => {
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'list-group-item list-group-item-action d-flex align-items-center gap-3';
+            item.setAttribute('role', 'option');
+            item.setAttribute('aria-selected', 'false');
+            item.dataset.videoid = video.videoid;
+
+            const thumb = document.createElement(video.poster ? 'img' : 'span');
+            thumb.className = 'flex-shrink-0 rounded bg-dark';
+            thumb.style.cssText = 'width: 80px; height: 45px; object-fit: cover;';
+            if (video.poster) {
+                thumb.src = video.poster;
+                thumb.alt = '';
+                thumb.loading = 'lazy';
+            }
+
+            const text = document.createElement('span');
+            text.className = 'text-start text-truncate';
+            const title = document.createElement('strong');
+            title.className = 'd-block text-truncate';
+            title.textContent = video.title || video.videoid;
+            const meta = document.createElement('small');
+            meta.className = 'd-block text-muted text-truncate';
+            meta.textContent = [
+                video.length ? formatDuration(video.length) : '',
+                video.status && video.status !== 'ready' ? processing.trim() : '',
+                video.videoid,
+            ].filter(Boolean).join(' · ');
+            text.append(title, meta);
+
+            item.append(thumb, text);
+            item.addEventListener('click', () => select(item));
+            item.addEventListener('dblclick', () => {
+                select(item);
+                insertSelected();
+            });
+            if (item.dataset.videoid === field('videoid').value.trim()) {
+                item.classList.add('active');
+                item.setAttribute('aria-selected', 'true');
+            }
+            results.append(item);
+        });
+    };
+
+    const search = async() => {
+        const current = ++sequence;
+        const pending = new Pending('tiny_vdocipher/search');
+        status.textContent = await getString('searching', component);
+        try {
+            const videos = await fetchMany([{
+                methodname: 'tiny_vdocipher_search_videos',
+                args: {contextid: getContextId(editor), query: field('search').value.trim()},
+            }])[0];
+            // A slower answer to an older query must not replace the newer one.
+            if (current === sequence) {
+                await render(videos);
+            }
+        } catch (error) {
+            if (current === sequence) {
+                results.replaceChildren();
+                status.textContent = await getString('searchfailed', component, error.message || String(error));
+            }
+        } finally {
+            pending.resolve();
+        }
+    };
+
+    root.querySelector('[data-tab="existing"]').addEventListener('click', () => {
+        if (!loaded) {
+            loaded = true;
+            search();
+        }
+    });
+    field('search').addEventListener('input', () => {
+        clearTimeout(timer);
+        timer = setTimeout(search, 400);
+    });
+    field('search').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            clearTimeout(timer);
+            search();
         }
     });
 };

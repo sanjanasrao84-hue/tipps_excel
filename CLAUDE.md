@@ -101,7 +101,10 @@ php -r '$s=json_decode(file_get_contents("lib/plugins.json"),true)["standard"];$
   `public/lib/editor/tiny/plugins/vdocipher`) adds an editor button: the web service
   `tiny_vdocipher_get_upload_credentials` creates the video with the filter's API key (`classes/api.php`, tagged with
   the site host) and the browser posts the file straight to VdoCipher's upload link (`amd/src/ui.js`), then inserts
-  the shortcode. Capability `tiny/vdocipher:upload`. `report_orgreports` reads video sizes and bandwidth from the API.
+  the shortcode. In the editor, shortcodes show as non-editable video cards (`amd/src/placeholder.js`: converted on
+  BeforeSetContent, back to the shortcode on GetContent; titles from `tiny_vdocipher_get_videos`), so saved content
+  is always the plain shortcode. Local change to the filter: `_` allowed in shortcode attributes (`no_annotate`,
+  `cc_language`); keep it when updating the filter from upstream. Capability `tiny/vdocipher:upload`. `report_orgreports` reads video sizes and bandwidth from the API.
 - **Signup roles.** `local_rolerequest` adds the "I am signing up as" profile field (Student / Faculty / Admin) to the
   signup form. Faculty and Admin only create a pending request (observer on `user_created`, self-signups only); site
   admins approve it on Users > Accounts > Role requests, which assigns the role mapped in its settings (defaults:

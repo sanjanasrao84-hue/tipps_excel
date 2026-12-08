@@ -121,7 +121,12 @@ For office hours, viva slots or one-to-one sessions:
 editor toolbar (also under **Insert → VdoCipher video**). On **Upload video**, choose the file, check the title and
 click **Insert**. The file goes straight from your browser to VdoCipher (up to 5 GB), and the video is inserted when
 the upload ends, so keep the window open until then. VdoCipher then needs a few minutes to process it before it
-plays. To add a video that is already in VdoCipher, paste its ID on the **Existing video** tab.
+plays. To add a video that is already in VdoCipher, open the **Existing video** tab: it lists the newest videos, and
+**Search by video name** finds one by its title. Click a video and **Insert**, or double-click it.
+
+In the editor the video shows as a dark card with its title (and "processing" until VdoCipher is done). The card
+cannot be typed into, so the video ID cannot be changed by accident: click it to select it, and press Delete to
+remove the video.
 
 You can also type the shortcode yourself:
 
