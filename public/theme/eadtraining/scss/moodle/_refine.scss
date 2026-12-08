@@ -454,11 +454,29 @@ body:not(.homemode-editor):not(.pagelayout-mydashboard):not(.pagelayout-mycourse
         }
     }
 
-    .gradeparent,
+    // The gradebook is genuinely wide, so it keeps its own horizontal scroll.
+    .gradeparent {
+        max-width: 100%;
+        overflow-x: auto;
+
+        // That makes this box the sticky rows' scroll container, so core's page offsets (header row 60px down for the
+        // navbar, "Overall average" row a sticky footer's height up) pushed both rows onto the student rows.
+        // Inside the box they stick to its own edges.
+        tr.heading {
+            top: 0;
+        }
+
+        tr.lastrow:not(.userrow) {
+            bottom: -1px;
+        }
+    }
+
+    // Other tables show in full. overflow-x: auto here also made the vertical axis scroll (CSS spec), boxing
+    // short lists like the Users list into a scroll area and cutting off the last row's action menu.
     .table-responsive,
     .reportbuilder-wrapper {
         max-width: 100%;
-        overflow-x: auto;
+        overflow: visible;
     }
 }
 

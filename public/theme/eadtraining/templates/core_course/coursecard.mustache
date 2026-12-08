@@ -85,6 +85,13 @@
                 <a class="psy-course__btn psy-course__btn--primary" href="{{{viewurl}}}">
                     {{#str}} coursecard_continue, theme_eadtraining {{/str}}
                 </a>
+                {{! My courses / Recently accessed (the user's own courses): their grades in one click. grade/report/index.php
+                    opens the right report: the user's own grades and feedback, or the grader report for teachers.
+                    Site address: globals.config in JavaScript-rendered cards, config in PHP-rendered ones (one is empty). }}
+                <a class="psy-course__btn" href="{{globals.config.wwwroot}}{{config.wwwroot}}/grade/report/index.php?id={{id}}"
+                   aria-label="{{#str}} grades {{/str}}: {{fullname}}">
+                    <i class="fa fa-chart-simple me-1" aria-hidden="true"></i>{{#str}} grades {{/str}}
+                </a>
             {{/action}}
         </div>
     </div>

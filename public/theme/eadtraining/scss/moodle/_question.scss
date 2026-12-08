@@ -214,6 +214,44 @@ table.question-bank-table {
         margin: 0;
     }
 
+    // "Add" (a new question / from question bank / a random question): a real button instead of a small link.
+    .add-menu-outer .dropdown-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        padding: .45rem 1.1rem;
+        border-radius: 999px;
+        background: var(--g-teal);
+        color: #fff;
+        font-size: 1rem;
+        font-weight: 600;
+        text-decoration: none;
+        box-shadow: var(--g-shadow-sm);
+
+        &:hover,
+        &:focus-visible {
+            background: var(--g-teal-deep);
+            color: #fff;
+        }
+
+        .icon {
+            color: inherit;
+        }
+    }
+
+    // Core gives the bottom "Add" row a fixed 1.5em height with the button absolutely placed in it; the bigger
+    // button needs the row to grow with it.
+    .last-add-menu {
+        display: flex;
+        justify-content: flex-end;
+        height: auto;
+        margin: .75rem 20px;
+
+        .add-menu-outer {
+            position: static;
+        }
+    }
+
     div.questionbankwindow.block {
         padding: 0;
     }

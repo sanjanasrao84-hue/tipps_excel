@@ -157,6 +157,11 @@
                     </div>
                 {{/hasblocks}}
             </div>
+            {{#backurl}}
+            <a class="btn btn-sm btn-outline-secondary rounded-pill mb-2 d-print-none" href="{{backurl}}">
+                <i class="fa fa-arrow-left me-1" aria-hidden="true"></i>{{#str}}back{{/str}}
+            </a>
+            {{/backurl}}
             {{{ output.full_header }}}
             {{{ output.course_content_header }}}
             {{#secondarymoremenu}}
@@ -220,6 +225,48 @@
     require(["theme_boost/loader", "theme_boost/drawer"], function(Loader, Drawer) {
         Drawer.init();
         M.util.js_complete("theme_boost/loader");
+    });
+
+    // Side panels close, with their usual slide, on a click outside them: the blocks drawer (right; as core already
+    // does on small screens, but not while editing, when blocks are dragged in and out of it) and the messages drawer.
+    // A panel closes only if it was already open when the click began, so a button that opens one never closes it
+    // again; clicks on toggles, in menus and in dialogs are left alone.
+    require(["theme_boost/drawers", "core/pubsub", "core_message/message_drawer_events"],
+            function(DrawersModule, PubSubModule, EventsModule) {
+        var Drawers = DrawersModule.default || DrawersModule;
+        var PubSub = PubSubModule.default || PubSubModule;
+        var MessageEvents = EventsModule.default || EventsModule;
+        var IGNORE = '[data-toggler="drawers"], .drawer-toggler, .popover-region, [data-region="popover-region"],'
+            + ' .modal, .dropdown-menu, .popover, .moodle-dialogue-base, .tox';
+        var blocks = function() {
+            var node = document.getElementById("theme_eadtraining-drawers-blocks");
+            return node && node.classList.contains("show") && !document.body.classList.contains("editing") ? node : null;
+        };
+        var messages = function() {
+            var node = document.querySelector('[data-region="right-hand-drawer"]');
+            return node && !node.classList.contains("hidden") ? node : null;
+        };
+        var openAtStart = {};
+        document.addEventListener("pointerdown", function() {
+            openAtStart = {blocks: blocks(), messages: messages()};
+        }, true);
+        document.addEventListener("click", function(e) {
+            var target = e.target;
+            if (!target.isConnected || target.closest(IGNORE)) {
+                return;
+            }
+            var drawer = openAtStart.blocks;
+            if (drawer && drawer === blocks() && !drawer.contains(target)) {
+                var instance = Drawers.getDrawerInstanceForNode(drawer);
+                if (instance) {
+                    instance.closeDrawer({focusOnOpenButton: false});
+                }
+            }
+            drawer = openAtStart.messages;
+            if (drawer && drawer === messages() && !drawer.contains(target)) {
+                PubSub.publish(MessageEvents.HIDE, {});
+            }
+        });
     });
 
     {{#scorm_autoenter}}

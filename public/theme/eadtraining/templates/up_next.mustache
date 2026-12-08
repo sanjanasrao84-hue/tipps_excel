@@ -1,0 +1,51 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_eadtraining/up_next
+
+    "Up next" bar at the bottom of an activity page (core_renderer::activity_navigation()).
+
+    Example context (json):
+    {
+        "nexturl": "#",
+        "nextlabel": "Next: Quiz 1",
+        "hasnext": true,
+        "markdone": {"action": "#", "cmid": 5, "state": 1, "sesskey": "abc", "backto": "#", "label": "Mark as done & next"}
+    }
+}}
+<nav class="activity-navigation d-print-none d-flex flex-wrap align-items-center justify-content-end gap-2 mt-5 mb-1"
+     aria-label="{{#str}}activitynavigation, course{{/str}}">
+    {{#markdone}}
+    <form method="post" action="{{action}}" class="m-0">
+        <input type="hidden" name="id" value="{{cmid}}">
+        <input type="hidden" name="completionstate" value="{{state}}">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <input type="hidden" name="backto" value="{{backto}}">
+        <button type="submit" class="btn btn-primary">
+            <i class="fa fa-check me-1" aria-hidden="true"></i>{{label}}
+        </button>
+    </form>
+    <a class="btn btn-outline-secondary" href="{{nexturl}}">
+        {{nextlabel}} <i class="fa fa-arrow-right ms-1" aria-hidden="true"></i>
+    </a>
+    {{/markdone}}
+    {{^markdone}}
+    <a class="btn {{#hasnext}}btn-primary{{/hasnext}}{{^hasnext}}btn-outline-secondary{{/hasnext}}" href="{{nexturl}}">
+        {{nextlabel}} <i class="fa fa-arrow-right ms-1" aria-hidden="true"></i>
+    </a>
+    {{/markdone}}
+</nav>

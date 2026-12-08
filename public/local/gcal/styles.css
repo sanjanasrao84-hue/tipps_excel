@@ -445,6 +445,43 @@ section.block_gcal_calendar.card {
     white-space: nowrap;
 }
 
+/* Month view: events as pills (a coloured dot, the title in full width; the time is in the details, Week / Day
+   views and "Coming up"). */
+.lgc-calendar .fc-dayGridMonth-view .fc-daygrid-event.lgc-event {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 1px 5px 3px;
+    padding: 2px 9px 2px 7px;
+    border: 1px solid color-mix(in srgb, var(--lgc-c, var(--lgc-teal)) 30%, #fff);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--lgc-c, var(--lgc-teal)) 12%, #fff);
+    font-size: .74rem;
+    line-height: 1.35;
+}
+
+.lgc-calendar .fc-dayGridMonth-view .fc-daygrid-event.lgc-event::before {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--lgc-c, var(--lgc-teal));
+}
+
+.lgc-calendar .fc-dayGridMonth-view .fc-daygrid-event.lgc-event .fc-event-main {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.lgc-calendar .fc-dayGridMonth-view .fc-daygrid-event.lgc-event .fc-event-time {
+    display: none;
+}
+
+.lgc-calendar .fc-dayGridMonth-view .fc-daygrid-event.lgc-event--google {
+    border-style: dashed;
+}
+
 .lgc-calendar .fc-event.lgc-event--google {
     border-left-style: dashed;
 }
