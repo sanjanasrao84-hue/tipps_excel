@@ -92,6 +92,22 @@ $buildregionmainsettings = !$PAGE->include_region_main_settings_in_header_action
 // If the settings menu will be included in the header then don't add it here.
 $regionmainsettingsmenu = $buildregionmainsettings ? $OUTPUT->region_main_settings_menu() : false;
 
+// "Back" above the page title on Site administration pages (/admin/...): to the page one level up in the breadcrumb,
+// or the Site administration home. Not on that home itself (admin/search.php, admin/index.php).
+$backurl = null;
+$adminpath = $PAGE->has_set_url() ? $PAGE->url->get_path() : '';
+if (preg_match('~/admin/~', $adminpath) && !preg_match('~/admin/(search|index)\.php$~', $adminpath)) {
+    $backurl = new moodle_url('/admin/search.php');
+    foreach (array_reverse((new \theme_eadtraining\output\navbar($PAGE))->get_items()) as $item) {
+        if ($item->action instanceof moodle_url
+                && !($PAGE->has_set_url() && $item->action->compare($PAGE->url, URL_MATCH_BASE))) {
+            $backurl = $item->action;
+            break;
+        }
+    }
+    $backurl = $backurl->out(false);
+}
+
 $header = $PAGE->activityheader;
 $headercontent = $header->export_for_template($renderer);
 
@@ -115,6 +131,7 @@ $templatecontext = [
     "hasregionmainsettingsmenu" => !empty($regionmainsettingsmenu),
     "overflow" => $overflow,
     "headercontent" => $headercontent,
+    "backurl" => $backurl,
     "addblockbutton" => $addblockbutton,
     "scorm_autoenter" => get_config("theme_eadtraining", "scorm_autoenter"),
 ];

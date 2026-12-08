@@ -47,10 +47,11 @@ $siteadmin-muted: #5c6d75;
         font-weight: 600;
     }
 
-    // Administration home (admin/search.php): one card per category.
+    // Administration home (admin/search.php): one card per category. auto-fit: a tab with few cards stretches them
+    // over the whole width instead of leaving empty columns.
     .tab-content > .tab-pane > .container-fluid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
         gap: 1.25rem;
         padding: 0;
 
@@ -146,10 +147,11 @@ $siteadmin-muted: #5c6d75;
                 display: none;
             }
 
+            // A wide card puts its links side by side in columns, so a long list doesn't make the page scroll.
             ul {
-                display: flex;
-                flex-direction: column;
-                gap: .4rem;
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+                gap: .4rem .6rem;
                 margin: 0;
                 padding: 0;
                 list-style: none;

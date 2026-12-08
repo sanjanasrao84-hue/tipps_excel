@@ -73,7 +73,14 @@
     <div class="gd-card gd-teach">
         <div class="gd-card__head">
             <h3>{{#str}}gd_teach_title, theme_eadtraining{{/str}}</h3>
-            <span class="gd-card__meta">{{coursecount}} {{#str}}courses{{/str}}</span>
+            <div class="d-flex align-items-center gap-3">
+                <span class="gd-card__meta">{{coursecount}} {{#str}}courses{{/str}}</span>
+                {{#createcourseurl}}
+                <a class="btn btn-sm btn-primary" href="{{createcourseurl}}">
+                    <i class="fa fa-plus me-1" aria-hidden="true"></i>{{#str}}addnewcourse{{/str}}
+                </a>
+                {{/createcourseurl}}
+            </div>
         </div>
         <ul class="gd-teach__list">
             {{#courses}}
@@ -120,6 +127,11 @@
                 <span class="gd-chip__icon gd-chip__icon--blue" aria-hidden="true"><i class="fa fa-check-circle"></i></span>
                 <div><strong class="gd-num">{{completedactivities}}</strong><small>{{#str}}gd_activitiesdone, theme_eadtraining{{/str}}</small></div>
             </div>
+            {{#createcourseurl}}
+            <a class="btn btn-primary align-self-center" href="{{createcourseurl}}">
+                <i class="fa fa-plus me-1" aria-hidden="true"></i>{{#str}}addnewcourse{{/str}}
+            </a>
+            {{/createcourseurl}}
         </div>
         {{#celebrate}}
         <div class="gd-celebrate" role="status">
@@ -181,6 +193,7 @@
         <a href="{{browseurl}}" class="btn btn-primary">{{#str}}gd_browsecourses, theme_eadtraining{{/str}}</a>
     </div>
     {{/continue}}
+
 
     {{#showannouncements}}
     <div class="gd-card gd-ann">

@@ -241,6 +241,8 @@ $coursecard-shadow: var(--g-shadow) !default;
 }
 
 .psy-course__footer {
+    display: flex;
+    gap: 8px;
     margin-top: auto;
 }
 

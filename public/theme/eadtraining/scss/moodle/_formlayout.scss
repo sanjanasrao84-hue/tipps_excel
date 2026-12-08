@@ -432,3 +432,45 @@ body:has(#region-main form.mform > fieldset.collapsible) #sticky-footer {
         font-weight: 600;
     }
 }
+
+// Date fields on every form: the calendar picker theme_eadtraining/date_picker puts in place of core's dropdowns.
+// The field is styled here; the popup itself is the browser's own (only its colour scheme can be set).
+.ce-date {
+    min-width: 15rem;
+    height: 2.6rem;
+    padding: .45rem .85rem;
+    border-radius: .65rem;
+    border-color: rgba(var(--g-teal-rgb), .3);
+    background: var(--bs-body-bg);
+    color: var(--bs-body-color);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    color-scheme: light;
+    transition: border-color .15s ease, box-shadow .15s ease;
+
+    &:hover {
+        border-color: rgba(var(--g-teal-rgb), .6);
+    }
+
+    &:focus {
+        border-color: var(--g-teal);
+        box-shadow: 0 0 0 .2rem rgba(var(--g-teal-rgb), .18);
+    }
+
+    &::-webkit-calendar-picker-indicator {
+        padding: .2rem;
+        border-radius: .35rem;
+        opacity: .65;
+        cursor: pointer;
+    }
+
+    &:hover::-webkit-calendar-picker-indicator {
+        background: rgba(var(--g-teal-rgb), .1);
+        opacity: 1;
+    }
+}
+
+// The date picker popup in dark mode (the browser draws it, from the field's colour scheme).
+html[data-bs-theme="dark"] .ce-date {
+    color-scheme: dark;
+}

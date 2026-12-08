@@ -76,6 +76,68 @@ class core_renderer extends \core_renderer {
     }
 
     /**
+     * "Up next" bar at the bottom of an activity page. Core shows no previous / next links when the course index is
+     * used (as here), so learners went back to the course page after every activity. This links to the next activity
+     * (in core's order and with its rules) and, for an activity completed by hand and not done yet, "Mark as done &
+     * next": core's own course/togglecompletion.php, which marks it and then opens the next activity.
+     * Only on an activity's main page (pagetype mod-*-view), not in a quiz attempt or other sub-pages.
+     *
+     * @return string
+     */
+    public function activity_navigation() {
+        global $CFG, $USER;
+        $core = parent::activity_navigation();
+        $page = $this->page;
+        if ($core !== '' || $page->pagelayout !== 'incourse' || $page->context->contextlevel != CONTEXT_MODULE
+                || !preg_match('/^mod-[a-z0-9_]+-view$/', $page->pagetype) || !isloggedin() || isguestuser()
+                || $page->cm->is_stealth()) {
+            return $core;
+        }
+        $cm = $page->cm;
+
+        // The next activity, as core's activity navigation picks it.
+        $next = null;
+        $passed = false;
+        foreach (get_fast_modinfo($cm->course)->get_cms() as $mod) {
+            if ($mod->id == $cm->id) {
+                $passed = true;
+                continue;
+            }
+            if ($passed && $mod->uservisible && !$mod->is_stealth() && !empty($mod->url)
+                    && $mod->is_of_type_that_can_display()) {
+                $next = $mod;
+                break;
+            }
+        }
+        $courseurl = course_get_url($cm->get_course(), $cm->get_section_info());
+        $nexturl = $next ? new moodle_url($next->url, ['forceview' => 1]) : $courseurl;
+
+        $data = [
+            'nexturl' => $nexturl->out(false),
+            'nextlabel' => $next ? get_string('upnext_next', 'theme_eadtraining', $next->get_formatted_name())
+                : get_string('upnext_course', 'theme_eadtraining'),
+            'hasnext' => (bool) $next,
+        ];
+
+        // Completed by hand and not done yet: one button marks it and moves on.
+        require_once($CFG->libdir . '/completionlib.php');
+        $completion = new \completion_info($cm->get_course());
+        if ($completion->is_enabled($cm) == COMPLETION_TRACKING_MANUAL
+                && has_capability('moodle/course:togglecompletion', $page->context)
+                && $completion->get_data($cm, true, $USER->id)->completionstate == COMPLETION_INCOMPLETE) {
+            $data['markdone'] = [
+                'action' => (new moodle_url('/course/togglecompletion.php'))->out(false),
+                'cmid' => $cm->id,
+                'state' => COMPLETION_COMPLETE,
+                'sesskey' => sesskey(),
+                'backto' => $nexturl->out(false),
+                'label' => get_string($next ? 'upnext_done' : 'upnext_doneonly', 'theme_eadtraining'),
+            ];
+        }
+        return $this->render_from_template('theme_eadtraining/up_next', $data);
+    }
+
+    /**
      * Course content header, plus the learner's progress bar and "Continue" button on a course page
      * (course_progress: course/view.php only, not while editing, enrolled users only).
      *

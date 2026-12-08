@@ -1107,6 +1107,15 @@ hr {
     transform: translateY(-1px);
 }
 
+// A stretched link (its ::after makes the whole card clickable, e.g. "Continue where you left off") must not move on
+// hover: a transform makes the link the containing block of that ::after, shrinking the clickable area to the link
+// itself; the pointer then leaves it, the hover ends, the area grows back, and the hover starts again (the pointer
+// flickers).
+.stretched-link:hover,
+.stretched-link:focus-visible {
+    transform: none;
+}
+
 .btn-secondary,
 .btn-outline-secondary,
 .btn-light {
@@ -1281,6 +1290,21 @@ label {
 .reportbuilder-table {
     border-radius: var(--g-r-lg);
     overflow: hidden;
+
+    // overflow: hidden clips an open row action menu (e.g. the Users list's three-dot menu) along with the
+    // rounded corners. Only lift the clipping while a menu inside is actually open; the rest of the time the
+    // table looks exactly as before. Not giving this a position change: .dropdown-menu is positioned (absolute)
+    // via Bootstrap on its own, and making an ancestor position:relative here would shift the offsetParent
+    // Popper measures against at the exact moment it positions the menu, visibly misplacing it.
+    &:has(.dropdown-menu.show) {
+        overflow: visible;
+    }
+
+    .dropdown-menu.show {
+        // Out-stacks the fixed sidebar/navbar (z-index up to 1035 in this theme), not just Bootstrap's own
+        // default dropdown z-index (1000). Safe to set directly: .dropdown-menu is already position: absolute.
+        z-index: 1040;
+    }
 }
 
 .table-responsive,

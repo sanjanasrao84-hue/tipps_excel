@@ -643,3 +643,9 @@ $string['privacy:metadata:preference:density'] = 'The spacing the user chose.';
 $string['privacy:metadata:preference:motion'] = 'Whether the user chose to reduce motion.';
 $string['privacy:metadata:preference:contrast'] = 'Whether the user chose high contrast.';
 $string['privacy:metadata:preference:celebrated'] = 'The completed courses the Dashboard has already congratulated the user on, so each is celebrated once.';
+
+// "Up next" bar at the bottom of an activity page (output/core_renderer::activity_navigation()).
+$string['upnext_course'] = 'Back to course';
+$string['upnext_done'] = 'Mark as done & next';
+$string['upnext_doneonly'] = 'Mark as done';
+$string['upnext_next'] = 'Next: {$a}';

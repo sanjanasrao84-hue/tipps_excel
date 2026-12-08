@@ -138,6 +138,7 @@ class hook_callbacks {
 
         self::background_profile_image($hook);
         self::acctoolbar();
+        self::dropdown_boundary();
         self::vlibras($hook);
         self::mod_page_editor_integration($hook);
         self::contentbank_unlisted();
@@ -187,6 +188,17 @@ class hook_callbacks {
             $PAGE->requires->strings_for_js(["acctoolbar_image_without_alt"], "theme_eadtraining");
             $PAGE->requires->js_call_amd("theme_eadtraining/acctoolbar", "init");
         }
+    }
+
+    /**
+     * Makes every Bootstrap dropdown (action menus included) flip against the real browser viewport instead
+     * of the document, so a menu near the bottom of a short page doesn't render off-screen.
+     */
+    private static function dropdown_boundary() {
+        global $PAGE;
+        $PAGE->requires->js_call_amd('theme_eadtraining/dropdown_boundary', 'init');
+        // Every form's date fields as one calendar picker (theme_eadtraining/date_picker).
+        $PAGE->requires->js_call_amd('theme_eadtraining/date_picker', 'init');
     }
 
     /**

@@ -85,8 +85,12 @@ class navbar implements \renderable {
     protected function prepare_nodes_for_boost(): void {
         global $PAGE;
 
+        // Site administration pages (/admin/...) keep their whole path (Site administration > Users > Accounts > ...),
+        // even the steps that are also in the sidebar or the tabs, so it's clear how the page was reached.
+        $adminpath = $this->page->has_set_url() && strpos($this->page->url->get_path(), '/admin/') !== false;
+
         // Remove the navbar nodes that already exist in the primary navigation menu.
-        if (!$this->is_breadcrumb_setting_enabled("shownavigationduplicates")) {
+        if (!$adminpath && !$this->is_breadcrumb_setting_enabled("shownavigationduplicates")) {
             $this->remove_items_that_exist_in_navigation($PAGE->primarynav);
         }
 
@@ -181,7 +185,7 @@ class navbar implements \renderable {
 
         if ($this->page->context->contextlevel == CONTEXT_SYSTEM) {
             // Remove the navbar nodes that already exist in the secondary navigation menu.
-            if (!$this->is_breadcrumb_setting_enabled("shownavigationduplicates")) {
+            if (!$adminpath && !$this->is_breadcrumb_setting_enabled("shownavigationduplicates")) {
                 $this->remove_items_that_exist_in_navigation($PAGE->secondarynav);
             }
         }

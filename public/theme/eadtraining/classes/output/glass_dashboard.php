@@ -54,10 +54,17 @@ class glass_dashboard implements renderable, templatable {
      * @return array
      */
     public function export_for_template(renderer_base $output): array {
+        global $CFG;
         $data = [
             'firstname' => format_string($this->user->firstname),
             'greeting' => $this->greeting(),
         ];
+        // Faculty (Course creator) get "Add a new course" on the Dashboard instead of hunting for it in the
+        // Courses page's "More" menu. Same link core uses there (course/classes/output/category_action_bar.php).
+        if (has_capability('moodle/course:create', \context_system::instance(), $this->user)) {
+            $data['createcourseurl'] = (new \moodle_url('/course/edit.php',
+                ['category' => $CFG->defaultrequestcategory, 'returnto' => 'topcat']))->out(false);
+        }
         // Someone who teaches sees the courses they teach, not a learner overview (see local\teaching).
         if (\theme_eadtraining\local\teaching::is_teacher((int) $this->user->id)) {
             $data['teacher'] = $this->teacher_overview($output);
