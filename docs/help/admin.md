@@ -291,7 +291,10 @@ the calendar as category events. Managers can view the sync log.
   Server-to-Server OAuth app) in **Site administration → Plugins → Activity modules → Zoom meeting**.
 - **VdoCipher**: **Site administration → Plugins → Filters → VdoCipher**: **API Secret Key** (64 characters),
   default size, player version and ID, watermark. Then turn the filter **On** in **Manage filters**. Teachers
-  insert videos with `[vdo id="..."]`.
+  insert videos with `[vdo id="..."]`, or upload them with the **VdoCipher video** editor button (capability
+  **tiny/vdocipher:upload**, given to Managers and Teachers). Uploads use the filter's API key and are tagged with
+  the site's host name; a target folder and an extra tag can be set in **Site administration → Plugins → Text
+  editors → TinyMCE editor → VdoCipher video upload**.
 - **Custom certificate**: teachers add and design certificates in their courses; anyone can check one on the
   **Verify certificate** page.
 

@@ -1,0 +1,79 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template tiny_vdocipher/modal
+
+    Dialogue to upload a video to VdoCipher, or enter the id of one already there.
+
+    Example context (json):
+    {
+        "elementid": "id_introeditor",
+        "uniqid": "abc"
+    }
+}}
+{{< core/modal }}
+    {{$title}}{{#str}} buttontitle, tiny_vdocipher {{/str}}{{/title}}
+    {{$body}}
+        <form class="tiny_vdocipher_form" novalidate>
+            <ul class="nav nav-tabs mb-3" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link active" data-bs-toggle="tab" data-tab="upload" href="#{{elementid}}-{{uniqid}}-upload"
+                       role="tab" aria-controls="{{elementid}}-{{uniqid}}-upload" aria-selected="true">
+                        {{#str}} tab_upload, tiny_vdocipher {{/str}}
+                    </a>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link" data-bs-toggle="tab" data-tab="existing" href="#{{elementid}}-{{uniqid}}-existing"
+                       role="tab" aria-controls="{{elementid}}-{{uniqid}}-existing" aria-selected="false">
+                        {{#str}} tab_existing, tiny_vdocipher {{/str}}
+                    </a>
+                </li>
+            </ul>
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="{{elementid}}-{{uniqid}}-upload" role="tabpanel">
+                    <div class="mb-3">
+                        <label class="form-label" for="{{elementid}}-{{uniqid}}-file">{{#str}} choosefile, tiny_vdocipher {{/str}}</label>
+                        <input type="file" class="form-control" name="file" accept="video/*"
+                               id="{{elementid}}-{{uniqid}}-file" aria-describedby="{{elementid}}-{{uniqid}}-filehelp">
+                        <div class="form-text" id="{{elementid}}-{{uniqid}}-filehelp">{{#str}} choosefile_help, tiny_vdocipher {{/str}}</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{elementid}}-{{uniqid}}-title">{{#str}} title, tiny_vdocipher {{/str}}</label>
+                        <input type="text" class="form-control" name="title" maxlength="250" id="{{elementid}}-{{uniqid}}-title">
+                    </div>
+                    <div class="progress d-none" data-region="progress" style="height: 1.5rem;">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar"
+                             style="width: 0%;" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="{{elementid}}-{{uniqid}}-existing" role="tabpanel">
+                    <div class="mb-3">
+                        <label class="form-label" for="{{elementid}}-{{uniqid}}-videoid">{{#str}} existingid, tiny_vdocipher {{/str}}</label>
+                        <input type="text" class="form-control" name="videoid" maxlength="32" autocomplete="off"
+                               id="{{elementid}}-{{uniqid}}-videoid" aria-describedby="{{elementid}}-{{uniqid}}-idhelp">
+                        <div class="form-text" id="{{elementid}}-{{uniqid}}-idhelp">{{#str}} existingid_help, tiny_vdocipher {{/str}}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="alert alert-danger mt-3 mb-0 d-none" role="alert" data-region="error"></div>
+        </form>
+    {{/body}}
+    {{$footer}}
+        <button type="button" class="btn btn-secondary" data-action="cancel">{{#str}} cancel, moodle {{/str}}</button>
+        <button type="button" class="btn btn-primary" data-action="save">{{#str}} insert, tiny_vdocipher {{/str}}</button>
+    {{/footer}}
+{{/ core/modal }}
