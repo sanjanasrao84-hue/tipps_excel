@@ -47,6 +47,9 @@ if ($hassiteconfig) {
     $title = "{$pluginname} - " . get_string("report_accessibility_title", "theme_eadtraining");
     $url = new moodle_url("/theme/eadtraining/report.php");
     $ADMIN->add("themes", new admin_externalpage("theme_eadtraining_report", $title, $url));
+
+    // Remove the "AI" category from Site administration > General; this project doesn't use it.
+    $ADMIN->prune("ai");
 }
 
 if ($ADMIN->fulltree) {

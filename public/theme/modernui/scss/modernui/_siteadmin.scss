@@ -1,0 +1,278 @@
+// Modern UI: Site administration (pages under /admin/). var(--mu-*) only.
+// Scoped to body.path-admin: course settings pages also use the "admin" layout and are not changed.
+
+.path-admin {
+
+    // Links: no permanent underline; colour on hover, clear ring on keyboard focus.
+    #region-main,
+    #page-header .breadcrumb {
+        a:not(.btn):not(.nav-link):not(.dropdown-item) {
+            text-decoration: none;
+
+            &:hover {
+                color: var(--mu-primary-hover);
+                text-decoration: none;
+            }
+
+            &:focus-visible {
+                border-radius: 4px;
+                outline: 2px solid rgba(var(--mu-primary-rgb), 0.6);
+                outline-offset: 2px;
+                text-decoration: none;
+            }
+        }
+    }
+
+    // Category tabs (General, Users, Courses...): on small screens they wrap instead of widening the page.
+    @include media-breakpoint-down(md) {
+        .secondary-navigation .moremenu .more-nav {
+            flex-wrap: wrap;
+            height: auto;
+            overflow: visible;
+        }
+    }
+
+    // Links inside explanatory text stay recognisable without an underline.
+    #region-main .form-text a,
+    #region-main .form-description a,
+    #region-main .box p a {
+        font-weight: 600;
+    }
+
+    // Administration home (admin/search.php): one card per category.
+    .tab-content > .tab-pane > .container-fluid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+        gap: 1.25rem;
+        padding: 0;
+
+        > hr {
+            display: none;
+        }
+
+        > .row {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            margin: 0;
+            padding: 1.375rem 1.5rem 1.125rem;
+            border: 1px solid var(--mu-border);
+            border-radius: var(--mu-radius-lg);
+            background: var(--mu-surface);
+            box-shadow: var(--mu-shadow);
+            transition: box-shadow var(--mu-dur) var(--mu-ease), transform var(--mu-dur) var(--mu-ease);
+
+            // A soft theme-coloured glow in the corner, alternating brand / accent so the grid doesn't
+            // read as one flat block, without inventing any colour the theme doesn't already define.
+            &::after {
+                position: absolute;
+                top: -3rem;
+                right: -3rem;
+                width: 7rem;
+                height: 7rem;
+                border-radius: 50%;
+                background: radial-gradient(circle, rgba(var(--mu-primary-rgb), 0.12), transparent 70%);
+                content: "";
+                pointer-events: none;
+            }
+
+            &:nth-of-type(even)::after {
+                background: radial-gradient(circle, rgba(var(--mu-accent-rgb), 0.14), transparent 70%);
+            }
+
+            &:hover {
+                box-shadow: var(--mu-shadow-hover);
+                transform: translateY(-2px);
+            }
+
+            > [class*="col"] {
+                position: relative;
+                width: 100%;
+                max-width: 100%;
+                flex: 0 0 auto;
+                padding: 0;
+            }
+
+            // The category name, with an icon.
+            h4 {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                margin: 0 0 0.875rem;
+                padding-bottom: 0.875rem;
+                border-bottom: 1px solid var(--mu-border);
+                color: var(--mu-text);
+                font-size: 1.125rem;
+                font-weight: 700;
+                letter-spacing: -0.01em;
+
+                &::before {
+                    display: inline-flex;
+                    flex-shrink: 0;
+                    align-items: center;
+                    justify-content: center;
+                    width: 2.75rem;
+                    height: 2.75rem;
+                    border-radius: var(--mu-radius);
+                    background: var(--mu-tint);
+                    color: var(--mu-primary);
+                    font: var(--fa-font-solid);
+                    font-size: 1.0625rem;
+                    content: "\f07c";
+                }
+
+                a {
+                    color: inherit;
+
+                    &:hover {
+                        color: var(--mu-primary);
+                    }
+                }
+            }
+
+            &:nth-of-type(even) h4::before {
+                background: rgba(var(--mu-accent-rgb), 0.16);
+                color: var(--mu-accent);
+            }
+
+            // The first group of a tab has no category name.
+            > .col-sm-3:empty {
+                display: none;
+            }
+
+            // A category with no settings of its own (e.g. "Users", whose pages are all in its subcategories)
+            // would be an empty card.
+            &:not(:has(a)) {
+                display: none;
+            }
+
+            ul {
+                display: flex;
+                flex-direction: column;
+                gap: 0.4rem;
+                margin: 0;
+                padding: 0;
+                list-style: none;
+            }
+
+            li > a {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                padding: 0.6rem 0.75rem;
+                border: 1px solid var(--mu-border);
+                border-radius: var(--mu-radius-sm);
+                background: var(--mu-surface-2);
+                color: var(--mu-text);
+                line-height: 1.4;
+                transition: border-color var(--mu-dur-fast) var(--mu-ease),
+                    background var(--mu-dur-fast) var(--mu-ease),
+                    transform var(--mu-dur-fast) var(--mu-ease);
+
+                &:focus-visible {
+                    outline: 2px solid var(--mu-primary);
+                    outline-offset: 2px;
+                }
+
+                &::before {
+                    flex-shrink: 0;
+                    width: 0.375rem;
+                    height: 0.375rem;
+                    border-radius: 50%;
+                    background: rgba(var(--mu-primary-rgb), 0.4);
+                    content: "";
+                }
+
+                &::after {
+                    margin-left: auto;
+                    color: rgba(var(--mu-primary-rgb), 0.45);
+                    font: var(--fa-font-solid);
+                    font-size: 0.6875rem;
+                    content: "\f054";
+                }
+
+                &:hover {
+                    border-color: rgba(var(--mu-primary-rgb), 0.35);
+                    background: var(--mu-tint);
+                    color: var(--mu-primary);
+                    transform: translateX(2px);
+
+                    &::before {
+                        background: var(--mu-primary);
+                    }
+                }
+            }
+
+            // Nested groups (for example Users > Accounts).
+            li > ul {
+                margin: 0.4rem 0 0.25rem 0.25rem;
+                padding-left: 0.75rem;
+                border-left: 2px solid var(--mu-border);
+            }
+        }
+    }
+
+    // Category pages (admin/category.php): headings are links to each settings page.
+    #adminsettings fieldset > h3 {
+        margin: 0;
+        border-bottom: 1px solid var(--mu-border);
+        font-size: 1rem;
+        font-weight: 600;
+
+        > a {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 0.75rem 0.75rem;
+            border-radius: var(--mu-radius-sm);
+            color: var(--mu-text);
+
+            &::after {
+                color: rgba(var(--mu-primary-rgb), 0.55);
+                font: var(--fa-font-solid);
+                font-size: 0.75rem;
+                content: "\f054";
+            }
+
+            &:hover {
+                background: var(--mu-tint);
+                color: var(--mu-primary);
+            }
+        }
+    }
+
+    // Settings pages: section headings and setting rows.
+    #adminsettings h3.main {
+        margin: 1.75rem 0 1rem;
+        padding: 0.625rem 1rem;
+        border-left: 4px solid var(--mu-primary);
+        border-radius: var(--mu-radius-sm);
+        background: var(--mu-tint);
+        color: var(--mu-text);
+        font-size: 1.0625rem;
+        font-weight: 700;
+    }
+
+    #adminsettings .form-item {
+        margin-right: 0;
+        margin-left: 0;
+        padding: 1rem 0;
+
+        & + .form-item {
+            border-top: 1px solid var(--mu-border);
+        }
+
+        .form-label label {
+            color: var(--mu-text);
+            font-weight: 600;
+        }
+
+        .form-shortname,
+        .form-description,
+        .form-text {
+            color: var(--mu-muted);
+        }
+    }
+}

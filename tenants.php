@@ -5,6 +5,7 @@
 //   php tenants.php delete <slug> [--yes]            drops the tenant's database and dataroot (asks to confirm)
 //   php tenants.php deactivate <slug>                blocks the tenant's site without touching its data
 //   php tenants.php activate <slug>                  un-blocks a deactivated tenant
+//   php tenants.php resetpassword <slug> <newpassword> [username]  reset a user's password (default username: admin)
 //   php tenants.php seed <slug> [XS|S|M] [userpass]  fill a tenant with generated test courses/users (test tenants only)
 //   php tenants.php syncdesign [slug]                the main site's look and landing page on every tenant (or one),
 //                                                    listing each tenant's own courses
@@ -175,7 +176,11 @@ if ($cmd === 'list') {
         }
     }
     $db = db_admin();
-    $db->query("DROP DATABASE IF EXISTS `tipps_$slug`");
+    try {
+        $db->query("DROP DATABASE IF EXISTS `tipps_$slug`");
+    } catch (mysqli_sql_exception $e) {
+        fail("Could not drop database tipps_$slug: " . $e->getMessage() . "; nothing was deleted, the tenant is unchanged.");
+    }
     rmtree($dir);
     echo "Deleted tenant '$slug'.\n";
 
@@ -196,6 +201,19 @@ if ($cmd === 'list') {
     }
     @unlink("$dir/.disabled");
     echo "Activated tenant '$slug'.\n";
+
+} else if ($cmd === 'resetpassword' && isset($argv[3])) {
+    [, , $slug, $newpass] = $argv;
+    $username = $argv[4] ?? 'admin'; // The admin may have renamed their own account since creation.
+    if (!preg_match('/^[a-z0-9]{1,30}$/', $slug) || !is_dir("$tenantsroot/$slug")) {
+        fail("No tenant '$slug'.");
+    }
+    $rc = run_for($slug, [__DIR__ . '/admin/cli/reset_password.php',
+        "--username=$username", "--password=$newpass", '--ignore-password-policy']);
+    if ($rc !== 0) {
+        fail("Could not reset the password for '$slug' (username '$username').");
+    }
+    echo "Password reset for '$slug' (username '$username').\n";
 
 } else if ($cmd === 'seed' && isset($argv[2])) {
     $slug = $argv[2];
@@ -249,5 +267,6 @@ if ($cmd === 'list') {
 
 } else {
     fail('Usage: php tenants.php create <slug> <adminpass> [full name] | delete <slug> | deactivate <slug> | ' .
-        'activate <slug> | seed <slug> [XS|S|M] [userpass] | syncdesign [slug] | list | each <cli script> [args...]');
+        'activate <slug> | resetpassword <slug> <newpassword> [username] | seed <slug> [XS|S|M] [userpass] | ' .
+        'syncdesign [slug] | list | each <cli script> [args...]');
 }

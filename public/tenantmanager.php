@@ -125,6 +125,16 @@ if ($action && (($_SERVER['REQUEST_METHOD'] === 'GET' && in_array($action, ['act
             // The main site's look and landing page, listing the tenant's own courses (empty slug: every tenant).
             [$ok, $out] = tm_run($root, $phpbinary, $slug !== '' ? ['syncdesign', $slug] : ['syncdesign']);
             break;
+        case 'resetpassword':
+            $newpass = (string)($_POST['newpass'] ?? '');
+            $username = trim((string)($_POST['username'] ?? '')) ?: 'admin';
+            if ($newpass === '') {
+                $ok = false;
+                $out = 'New password was empty; nothing changed.';
+                break;
+            }
+            [$ok, $out] = tm_run($root, $phpbinary, ['resetpassword', $slug, $newpass, $username]);
+            break;
         default:
             $ok = false;
             $out = 'Unknown action.';
@@ -194,6 +204,10 @@ body { font-family: system-ui, sans-serif; background: #f3effc; margin: 0; paddi
 .tm-tenant__actions form { display: inline-flex; align-items: center; gap: 8px; }
 .tm-tenant__actions input[type="text"] { padding: 7px 10px; border: 1px solid #ddd4f2; border-radius: 8px; font-size: .82rem; width: 150px; }
 .tm-empty { color: #8a81a8; font-style: italic; }
+.tm-pwform { display: flex; align-items: center; gap: 8px; margin: -4px 0 12px; padding: 12px 20px;
+    border: 1px solid #ece4fb; border-top: none; border-radius: 0 0 14px 14px; background: #fdfcff; }
+.tm-pwform input[type="password"], .tm-pwform input[type="text"] { flex: 1; max-width: 200px; padding: 8px 12px;
+    border: 1px solid #d8cff2; border-radius: 8px; font-size: .9rem; }
 </style></head><body>
 <div class="tm-wrap">
   <div class="tm-top"><a href="?logout=1">Log out</a></div>
@@ -287,6 +301,9 @@ body { font-family: system-ui, sans-serif; background: #f3effc; margin: 0; paddi
             <i class="fa <?php echo $t['active'] ? 'fa-pause' : 'fa-play'; ?>"></i>
             <?php echo $t['active'] ? 'Deactivate' : 'Activate'; ?>
           </a>
+          <button type="button" class="tm-btn tm-btn-ghost" onclick="tmTogglePwForm('<?php echo h($t['slug']); ?>')">
+            <i class="fa fa-key"></i> Reset admin password
+          </button>
           <form method="post" onsubmit="return confirm('This permanently deletes the database and files for &quot;<?php
               echo h($t['slug']); ?>&quot;. This cannot be undone. If you just want to pause this tenant, use Deactivate instead.');">
             <input type="hidden" name="csrf" value="<?php echo h($csrf); ?>">
@@ -297,6 +314,17 @@ body { font-family: system-ui, sans-serif; background: #f3effc; margin: 0; paddi
           </form>
         </div>
       </div>
+      <form method="post" id="tm-pwform-<?php echo h($t['slug']); ?>" class="tm-pwform" style="display:none;">
+        <input type="hidden" name="csrf" value="<?php echo h($csrf); ?>">
+        <input type="hidden" name="action" value="resetpassword">
+        <input type="hidden" name="slug" value="<?php echo h($t['slug']); ?>">
+        <input type="text" name="username" placeholder="Username (default: admin)">
+        <input type="password" name="newpass" placeholder="New password" required minlength="8">
+        <button class="tm-btn tm-btn-primary" type="submit"><i class="fa fa-check"></i> Set new password</button>
+        <button type="button" class="tm-btn tm-btn-secondary" onclick="tmTogglePwForm('<?php echo h($t['slug']); ?>')">
+          <i class="fa fa-xmark"></i> Cancel
+        </button>
+      </form>
       <?php endforeach; ?>
     </div>
   </div>
@@ -308,6 +336,11 @@ function tmTogglePw() {
   var show = input.type === 'password';
   input.type = show ? 'text' : 'password';
   icon.className = show ? 'fa fa-eye-slash' : 'fa fa-eye';
+}
+
+function tmTogglePwForm(slug) {
+  var form = document.getElementById('tm-pwform-' + slug);
+  form.style.display = form.style.display === 'none' ? 'flex' : 'none';
 }
 </script>
 </body></html>

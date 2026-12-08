@@ -59,17 +59,39 @@ $siteadmin-muted: #5c6d75;
         }
 
         > .row {
+            position: relative;
             display: flex;
             flex-direction: column;
+            overflow: hidden;
             margin: 0;
-            padding: 1.125rem 1.25rem 1rem;
+            padding: 1.375rem 1.5rem 1.125rem;
             border: 1px solid $siteadmin-border;
             border-radius: $siteadmin-radius;
             background: var(--g-glass-strong);
             backdrop-filter: var(--g-blur);
             box-shadow: var(--g-shadow-sm);
+            transition: box-shadow .18s ease, transform .18s ease;
+
+            // A soft theme-coloured glow in the corner, so the grid doesn't read as one flat block.
+            &::after {
+                position: absolute;
+                top: -3rem;
+                right: -3rem;
+                width: 7rem;
+                height: 7rem;
+                border-radius: 50%;
+                background: radial-gradient(circle, rgba(var(--g-teal-rgb), .14), transparent 70%);
+                content: "";
+                pointer-events: none;
+            }
+
+            &:hover {
+                box-shadow: var(--g-shadow-md, var(--g-shadow-sm));
+                transform: translateY(-2px);
+            }
 
             > [class*="col"] {
+                position: relative;
                 width: 100%;
                 max-width: 100%;
                 flex: 0 0 auto;
@@ -80,26 +102,27 @@ $siteadmin-muted: #5c6d75;
             h4 {
                 display: flex;
                 align-items: center;
-                gap: .625rem;
-                margin: 0 0 .75rem;
-                padding-bottom: .75rem;
+                gap: .75rem;
+                margin: 0 0 .875rem;
+                padding-bottom: .875rem;
                 border-bottom: 1px solid $siteadmin-border;
                 color: $siteadmin-heading;
-                font-size: 1.0625rem;
+                font-size: 1.125rem;
                 font-weight: 700;
+                letter-spacing: -.01em;
 
                 &::before {
                     display: inline-flex;
                     flex-shrink: 0;
                     align-items: center;
                     justify-content: center;
-                    width: 2rem;
-                    height: 2rem;
-                    border-radius: 8px;
+                    width: 2.75rem;
+                    height: 2.75rem;
+                    border-radius: 10px;
                     background: $siteadmin-tint;
-                    color: $primary;
+                    color: var(--g-teal);
                     font: var(--fa-font-solid);
-                    font-size: .875rem;
+                    font-size: 1.0625rem;
                     content: fa-content($fa-var-folder-open);
                 }
 
@@ -124,22 +147,57 @@ $siteadmin-muted: #5c6d75;
             }
 
             ul {
+                display: flex;
+                flex-direction: column;
+                gap: .4rem;
                 margin: 0;
                 padding: 0;
                 list-style: none;
             }
 
             li > a {
-                display: block;
-                margin: 0 -.5rem;
-                padding: .3rem .5rem;
+                display: flex;
+                align-items: center;
+                gap: .5rem;
+                padding: .6rem .75rem;
+                border: 1px solid rgba(var(--g-teal-rgb), .3);
                 border-radius: 8px;
+                background: rgba(255, 255, 255, .35);
                 color: $siteadmin-link;
                 line-height: 1.4;
+                transition: border-color .15s ease, background .15s ease, transform .15s ease;
+
+                &:focus-visible {
+                    outline: 2px solid var(--g-teal);
+                    outline-offset: 2px;
+                }
+
+                &::before {
+                    flex-shrink: 0;
+                    width: .375rem;
+                    height: .375rem;
+                    border-radius: 50%;
+                    background: rgba(var(--g-teal-rgb), .5);
+                    content: "";
+                }
+
+                &::after {
+                    margin-left: auto;
+                    color: rgba(var(--g-teal-rgb), .55);
+                    font: var(--fa-font-solid);
+                    font-size: .6875rem;
+                    content: fa-content($fa-var-chevron-right);
+                }
 
                 &:hover {
+                    border-color: rgba(var(--g-teal-rgb), .55);
                     background: $siteadmin-tint;
                     color: darken($primary, 20%);
+                    transform: translateX(2px);
+
+                    &::before {
+                        background: var(--g-teal);
+                    }
                 }
             }
 
