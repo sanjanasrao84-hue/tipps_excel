@@ -61,6 +61,8 @@
         </div>
     </div>
 
+    {{#showfeeds}}
+    <div class="gd-grid gd-grid--2 gd-feeds">
     {{#showannouncements}}
     <div class="gd-card gd-ann">
         <div class="gd-card__head">
@@ -69,6 +71,17 @@
         {{{announcementshtml}}}
     </div>
     {{/showannouncements}}
+
+    {{#showupdates}}
+    <div class="gd-card gd-updates">
+        <div class="gd-card__head">
+            <h3><i class="fa fa-bolt gd-ann__icon" aria-hidden="true"></i>{{#str}}latestupdates, block_courseupdates{{/str}}</h3>
+        </div>
+        {{{updateshtml}}}
+    </div>
+    {{/showupdates}}
+    </div>
+    {{/showfeeds}}
 
     <div class="gd-card gd-teach">
         <div class="gd-card__head">
@@ -194,7 +207,8 @@
     </div>
     {{/continue}}
 
-
+    {{#showfeeds}}
+    <div class="gd-grid gd-grid--2 gd-feeds">
     {{#showannouncements}}
     <div class="gd-card gd-ann">
         <div class="gd-card__head">
@@ -203,6 +217,17 @@
         {{{announcementshtml}}}
     </div>
     {{/showannouncements}}
+
+    {{#showupdates}}
+    <div class="gd-card gd-updates">
+        <div class="gd-card__head">
+            <h3><i class="fa fa-bolt gd-ann__icon" aria-hidden="true"></i>{{#str}}latestupdates, block_courseupdates{{/str}}</h3>
+        </div>
+        {{{updateshtml}}}
+    </div>
+    {{/showupdates}}
+    </div>
+    {{/showfeeds}}
 
     <div class="gd-grid gd-grid--2">
         <div class="gd-card">

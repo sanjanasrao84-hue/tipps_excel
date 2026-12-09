@@ -32,6 +32,7 @@ $string['course_announcements:myaddinstance'] = 'Add a new Course announcements 
 $string['loaderror'] = 'The announcements could not be loaded.';
 $string['loading'] = 'Loading announcements';
 $string['new'] = 'New';
+$string['showdetails'] = 'Show details';
 $string['noannouncements'] = 'No announcements yet.';
 $string['pinned'] = 'Pinned';
 $string['pluginname'] = 'Course announcements';

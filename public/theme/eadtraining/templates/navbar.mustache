@@ -303,6 +303,12 @@ require(["core_user/repository"], function(Repository) {
             (navbar.classList.contains("navbar-hidden") ? 0 : covered()) + "px");
         if (pill) {
             root.style.setProperty("--ui-pill-measured", Math.ceil(pill.getBoundingClientRect().width) + 24 + "px");
+            // Where the icon group ends, from the top of the screen (layout, not the slide animation): headers that
+            // span the full width start below it (--ui-pill-bottom, moodle/_refine.scss).
+            const pillbottom = bottomIn(pill);
+            if (pillbottom) {
+                root.style.setProperty("--ui-pill-bottom", pillbottom + "px");
+            }
         }
     };
     new MutationObserver(publish).observe(navbar, {attributes: true, attributeFilter: ["class"]});

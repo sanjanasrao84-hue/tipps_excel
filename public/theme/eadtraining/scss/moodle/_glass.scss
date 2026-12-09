@@ -2735,6 +2735,22 @@ label {
     }
 }
 
+// Dashboard: Announcements and Latest updates side by side (one column on phones, see .gd-grid--2). Each card is as
+// tall as its own content (it grows when an item opens its details); a card alone takes the whole row.
+.gd-feeds {
+    align-items: start;
+    margin-bottom: 20px;
+
+    > .gd-card {
+        margin-bottom: 0;
+        min-width: 0;
+    }
+
+    > .gd-card:only-child {
+        grid-column: 1 / -1;
+    }
+}
+
 // Dashboard: the announcements widget of block_course_announcements inside the glass overview (glass_dashboard).
 // The widget brings its own layout (blocks/course_announcements/styles.css); this gives it the glass colours.
 .gd-ann {

@@ -39,5 +39,17 @@ function xmldb_local_rolerequest_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026113001, 'local', 'rolerequest');
     }
 
+    if ($oldversion < 2026120800) {
+        // New teacher roles: Practitioner and Psychologist, copies of Teacher.
+        \local_rolerequest\teacher_roles::ensure();
+        upgrade_plugin_savepoint(true, 2026120800, 'local', 'rolerequest');
+    }
+
+    if ($oldversion < 2026120900) {
+        // One more teacher role: Psychiatrist (the existing ones are left as they are).
+        \local_rolerequest\teacher_roles::ensure();
+        upgrade_plugin_savepoint(true, 2026120900, 'local', 'rolerequest');
+    }
+
     return true;
 }

@@ -1,0 +1,75 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template block_courseupdates/widget
+
+    The updates widget. It starts in the loading state; block_courseupdates/updates loads the updates through
+    the web service and fills it (list, empty or error state).
+
+    Example context (json):
+    {
+        "uniqid": "bcu1",
+        "limit": 10,
+        "courseid": 0,
+        "incourse": false,
+        "full": false,
+        "filter": true,
+        "filled": false,
+        "showfilter": false,
+        "options": [],
+        "placeholders": [true, true, true],
+        "viewallurl": "#"
+    }
+}}
+<div class="block-courseupdates{{#incourse}} bcu--course{{/incourse}}{{#full}} bcu--full{{/full}}" id="{{uniqid}}"
+     data-region="bcu-widget" data-limit="{{limit}}" data-seen="{{seen}}" data-courseid="{{courseid}}" data-full="{{#full}}1{{/full}}{{^full}}0{{/full}}" data-mixed="{{#full}}0{{/full}}{{^full}}1{{/full}}">
+    {{#filter}}
+        <div class="bcu-filter" data-region="bcu-filter"{{#filled}} data-filled="1"{{/filled}}{{^showfilter}} hidden{{/showfilter}}>
+            <label for="{{uniqid}}-course" class="visually-hidden">{{#str}} filtercourse, block_courseupdates {{/str}}</label>
+            <select id="{{uniqid}}-course" class="form-select form-select-sm" data-action="bcu-filter">
+                <option value="0">{{#str}} allcourses, block_courseupdates {{/str}}</option>
+                {{#options}}<option value="{{id}}"{{#selected}} selected{{/selected}}>{{{name}}}</option>{{/options}}
+            </select>
+        </div>
+    {{/filter}}
+
+    <div class="bcu-loading" data-region="bcu-loading" aria-busy="true">
+        <span class="visually-hidden">{{#str}} loading, block_courseupdates {{/str}}</span>
+        {{#placeholders}}
+            <div class="bcu-skeleton" aria-hidden="true">
+                <span class="bcu-skeleton__icon"></span>
+                <span class="bcu-skeleton__lines"><span></span><span></span></span>
+            </div>
+        {{/placeholders}}
+    </div>
+
+    <div data-region="bcu-content" aria-live="polite"></div>
+
+    <div class="bcu-error" data-region="bcu-error" role="alert" hidden>
+        <p>{{#str}} loaderror, block_courseupdates {{/str}}</p>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="bcu-retry">{{#str}} retry, block_courseupdates {{/str}}</button>
+    </div>
+
+    <div class="bcu-footer" data-region="bcu-footer" hidden>
+        {{#full}}
+            <button type="button" class="btn btn-outline-secondary" data-action="bcu-more">{{#str}} loadmore, block_courseupdates {{/str}}</button>
+        {{/full}}
+        {{^full}}
+            <a href="{{viewallurl}}" class="bcu-viewall">{{#str}} viewall, block_courseupdates {{/str}}</a>
+        {{/full}}
+    </div>
+</div>

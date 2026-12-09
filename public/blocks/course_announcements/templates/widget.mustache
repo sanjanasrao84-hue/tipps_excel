@@ -27,8 +27,8 @@
         "viewallurl": "#"
     }
 }}
-<div class="block-course-announcements" id="bca-{{uniqid}}" data-region="bca-widget" data-limit="{{limit}}">
-    <div class="bca-loading" data-region="bca-loading" aria-busy="true">
+<div class="block-course-announcements" id="bca-{{uniqid}}" data-region="bca-widget" data-limit="{{limit}}"{{#prerendered}} data-prerendered="1"{{/prerendered}}>
+    <div class="bca-loading" data-region="bca-loading" aria-busy="true"{{#prerendered}} hidden{{/prerendered}}>
         <span class="visually-hidden">{{#str}} loading, block_course_announcements {{/str}}</span>
         {{#placeholders}}
             <div class="bca-skeleton" aria-hidden="true">
@@ -39,14 +39,14 @@
         {{/placeholders}}
     </div>
 
-    <div data-region="bca-content" aria-live="polite"></div>
+    <div data-region="bca-content" aria-live="polite">{{{itemshtml}}}</div>
 
     <div class="bca-error" data-region="bca-error" role="alert" hidden>
         <p class="mb-2">{{#str}} loaderror, block_course_announcements {{/str}}</p>
         <button type="button" class="btn btn-secondary btn-sm" data-action="bca-retry">{{#str}} retry, block_course_announcements {{/str}}</button>
     </div>
 
-    <div class="bca-footer" data-region="bca-footer" hidden>
+    <div class="bca-footer" data-region="bca-footer"{{^hasitems}} hidden{{/hasitems}}>
         <a href="{{viewallurl}}">{{#str}} viewall, block_course_announcements {{/str}}</a>
     </div>
 </div>

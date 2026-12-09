@@ -59,3 +59,12 @@ When the user wants more or other data cleaned up, edit `cleanup.php`. Use Moodl
 `delete_user`, `core_course_category::delete_full`, `cohort_delete_cohort`) so related records and files go
 too, and empty a plugin's data tables only after checking its `db/install.xml`. When you add a plugin with data
 tables, add those tables to the list in `cleanup.php`. Then tell the user to run it. Never run it yourself.
+
+## Removing only the demo data
+
+`unseed.php` (project root) removes only what the seeding scripts added and keeps real data: seed.php's users
+(email `<username>@example.com`), courses (catalogue code + month, e.g. `PSY101-202612`), their plans, payments,
+subscriptions, role requests, messages, cohorts and site events; `tenants.php seed`'s `tool_generator_*` users and
+`testcourse_*` courses; the `samples/` courses and Level 2 activities; then empty seeding categories.
+`php unseed.php --dry-run` lists it, `php unseed.php --yes` removes it; every site: `php tenants.php each unseed.php --yes`.
+When a seeding script starts creating something new, add how to recognise it to `unseed.php`. Never run it yourself.

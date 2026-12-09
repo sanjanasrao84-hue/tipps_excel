@@ -30,8 +30,14 @@ See `TENANTS.md` for the full operator guide.
   php tenants.php create <slug> <adminpass> ["Full name"]   # CREATE DATABASE + install_database.php, rolls back on failure
   php tenants.php seed <slug> [XS|S|M] [userpass]           # tool_generator test data (test tenants only)
   php tenants.php syncdesign [slug]                         # main site's look + landing page -> every tenant (or one)
-  php seedtenants.php --dbadmin=root                        # 3 demo tenants (mindcare, bizacademy, techskills), each
-                                                            # seed.php --reset with its own 3 courses, 10+10 users
+  php seedtenants.php --dbadmin=root                        # 3 demo tenants (mindcare, bizacademy, techskills): full
+                                                            # cleanup, then seed.php --reset --teacherroles=practitioner,
+                                                            # psychologist --category=..: 3 courses in one category,
+                                                            # 10 students/practitioners/psychologists each in two courses,
+                                                            # 3 plans (one per course) giving all three roles
+                                                            # mindcare: --teacherroles=practitioner,psychiatrist,
+                                                            # 2 categories (2 + 1 courses), --plantypes: Single /
+                                                            # Bundle / All access plans, each a pair of roles
   # create/delete accept --dbadmin=<user> [--dbadminpass=..] (or $dbadminuser in config-local.php) when the
   # Moodle DB account may not CREATE DATABASE (XAMPP: use root).
   php tenants.php list | delete <slug>

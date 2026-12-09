@@ -178,3 +178,29 @@ body {
         color: var(--bs-primary);
     }
 }
+
+// Wider screens: the path stays on one line; the middle items shorten with "..." (the first and the current page keep
+// their full text), so a long activity name no longer pushes the path onto a second line.
+@include media-breakpoint-up(md) {
+    body #page-navbar .breadcrumb:not(:empty) {
+        flex-wrap: nowrap;
+
+        .breadcrumb-item {
+            flex: 0 1 auto;
+            min-width: 0;
+
+            > a,
+            > span {
+                min-width: 0;
+                max-width: 100%;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            &:first-child,
+            &:last-child {
+                flex: none;
+            }
+        }
+    }
+}

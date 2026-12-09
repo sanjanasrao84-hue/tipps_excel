@@ -118,6 +118,27 @@ const load = async widget => {
 };
 
 /**
+ * Opens or closes an announcement's details (the excerpt).
+ *
+ * @param {Event} e
+ */
+const toggleDetails = e => {
+    const button = e.target.closest('[data-action="bca-toggle"]');
+    if (!button) {
+        return;
+    }
+    const item = button.closest('[data-region="bca-item"]');
+    const open = !item.classList.contains('is-open');
+    item.classList.toggle('is-open', open);
+    button.setAttribute('aria-expanded', open ? 'true' : 'false');
+};
+// One listener for every list on the page (the Dashboard widget and the "View all" page).
+if (!document.body.dataset.bcaToggles) {
+    document.body.dataset.bcaToggles = '1';
+    document.addEventListener('click', toggleDetails);
+}
+
+/**
  * Starts the widget.
  *
  * @param {String} selector The widget element.
@@ -133,5 +154,10 @@ export const init = selector => {
             load(widget);
         }
     });
+    if (widget.dataset.prerendered === '1') {
+        // Already rendered with the page.
+        humanizeDates(widget);
+        return;
+    }
     load(widget);
 };

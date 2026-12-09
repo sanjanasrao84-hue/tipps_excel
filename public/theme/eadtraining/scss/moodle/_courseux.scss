@@ -526,3 +526,129 @@ $cux-target: 44px; // Smallest click/touch target (WCAG 2.5.5).
         }
     }
 }
+
+// Activity pages: the description and dates are cards themselves (.activity-header above), so the grey box Moodle
+// puts around them (moodle/_modules.scss) is dropped: no box inside a box.
+body.path-mod .activity-header:not(:empty) {
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+// Linear course navigation (core_courseformat, Moodle 5.x): the "Previous / Next / Back to course" bar fixed at the
+// bottom of activity pages. A frosted bar with the links as pill buttons, and room under the content so the bar never
+// covers its last lines.
+.stickyfooter:has(.course-linear-navigation-footer-content) {
+    border-top: 1px solid var(--g-line);
+    background: var(--g-glass-strong);
+    -webkit-backdrop-filter: var(--g-blur);
+    backdrop-filter: var(--g-blur);
+    box-shadow: 0 -10px 30px -22px rgba(16, 40, 74, .45);
+}
+
+.course-linear-navigation-footer-content {
+    gap: 12px;
+    padding-left: var(--ui-gutter) !important; /* stylelint-disable-line declaration-no-important */ // .px-sm-0
+    padding-right: var(--ui-gutter) !important; /* stylelint-disable-line declaration-no-important */
+
+    // The theme's own buttons (moodle/_glass.scss .btn-secondary / .btn-primary), in the colours of the active colour
+    // theme (the site's, or the one the user picked) and of dark mode.
+    // "Previous": a secondary button.
+    .course-linear-navigation-link {
+        min-height: 42px;
+        padding: 0 1.25rem;
+        border: 1px solid var(--g-line-strong);
+        border-radius: var(--g-r-pill, 999px);
+        background: rgba(255, 255, 255, .78);
+        box-shadow: var(--g-shadow-sm);
+        color: var(--g-ink);
+        font-weight: 600;
+        letter-spacing: .005em;
+        white-space: nowrap;
+        transition: transform .16s var(--g-ease), box-shadow .2s var(--g-ease), background .2s ease, color .2s ease,
+            border-color .2s ease;
+
+        &:hover,
+        &:focus-visible {
+            border-color: rgba(var(--g-teal-rgb), .35);
+            background: #fff;
+            box-shadow: var(--g-shadow);
+            color: var(--g-ink);
+        }
+
+        &:active {
+            transform: translateY(1px);
+        }
+
+        .icon {
+            margin: 0;
+            color: inherit;
+        }
+    }
+
+    // "Next" (or "Back to course" after the last activity): the main way on, a primary button.
+    [data-for="course-linear-navigation-footer"] > .course-linear-navigation-link {
+        border: 0;
+        background: var(--g-grad-primary);
+        box-shadow: var(--g-glow);
+        color: #fff;
+
+        &:hover,
+        &:focus-visible {
+            background: linear-gradient(180deg, rgba(255, 255, 255, .3) 0%, rgba(255, 255, 255, .1) 48%,
+                rgba(255, 255, 255, 0) 52%), linear-gradient(135deg, var(--g-teal-deep) -20%, var(--g-teal-bright) 120%);
+            box-shadow: 0 12px 26px -10px rgba(var(--g-teal-rgb), .65);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        &:active {
+            transform: translateY(1px);
+        }
+
+        // White text and arrow in every state: general link and icon colours of the theme must not win here.
+        &,
+        &:hover,
+        &:focus,
+        &:focus-visible,
+        &:active,
+        &:visited,
+        span,
+        .icon {
+            color: #fff !important; /* stylelint-disable-line declaration-no-important */
+        }
+    }
+
+    // Keyboard focus: the theme's focus ring.
+    .course-linear-navigation-link:focus-visible {
+        outline: 0;
+        box-shadow: var(--ui-focus);
+    }
+
+    .vr {
+        opacity: .25;
+    }
+}
+
+body.hasstickyfooter:has(.course-linear-navigation-footer-content) #page-content {
+    padding-bottom: calc(var(--sticky-footer-total-height, 4rem) + 1.5rem) !important; /* stylelint-disable-line declaration-no-important */
+}
+
+// Pages with a video player (VdoCipher, Moodle media): no frosted glass. A blurred bar or panel over a playing video
+// makes the browser blur it again for every frame, which makes playback stutter; the glass stays, without the blur.
+html:has(.vdocipher-player, iframe[src*="player.vdocipher.com"], video) {
+    --g-blur: none;
+}
+
+// Dark mode: "Previous" like the theme's dark secondary buttons (moodle/_appearance.scss).
+html[data-bs-theme="dark"] .course-linear-navigation-footer-content > .course-linear-navigation-link {
+    border-color: var(--g-line-strong);
+    background: rgba(255, 255, 255, .08);
+    color: var(--g-ink);
+
+    &:hover,
+    &:focus-visible {
+        background: rgba(255, 255, 255, .14);
+        color: #fff;
+    }
+}

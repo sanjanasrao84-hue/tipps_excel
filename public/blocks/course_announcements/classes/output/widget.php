@@ -40,9 +40,23 @@ class widget {
 
         $uniqid = \html_writer::random_id();
         $PAGE->requires->js_call_amd('block_course_announcements/announcements', 'init', ['#bca-' . $uniqid]);
+        // The first page is rendered here, with the page, so the announcements show without waiting for (or
+        // depending on) the web service call. The JavaScript only reloads them on "Retry".
+        $itemshtml = null;
+        try {
+            $items = \block_course_announcements\local\announcements::fetch($limit)['items'];
+            $itemshtml = $output->render_from_template('block_course_announcements/items',
+                ['announcements' => $items, 'hasitems' => (bool) $items]);
+        } catch (\Throwable $e) {
+            debugging('Announcements could not be loaded: ' . $e->getMessage(), DEBUG_DEVELOPER);
+            $items = [];
+        }
         return $output->render_from_template('block_course_announcements/widget', [
             'uniqid' => $uniqid,
             'limit' => $limit,
+            'prerendered' => $itemshtml !== null,
+            'itemshtml' => $itemshtml,
+            'hasitems' => (bool) $items,
             'placeholders' => array_fill(0, min(3, $limit), true),
             'viewallurl' => (new moodle_url('/blocks/course_announcements/all.php'))->out(false),
         ]);

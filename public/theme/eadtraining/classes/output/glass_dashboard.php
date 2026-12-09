@@ -72,6 +72,9 @@ class glass_dashboard implements renderable, templatable {
             $data['learner'] = $this->learner_overview($output);
         }
         $data += $this->announcements($output);
+        $data += $this->updates($output);
+        // Announcements and Latest updates sit side by side (one grid), when either is shown.
+        $data['showfeeds'] = !empty($data['showannouncements']) || !empty($data['showupdates']);
         return $data;
     }
 
@@ -138,6 +141,27 @@ class glass_dashboard implements renderable, templatable {
         return [
             'showannouncements' => true,
             'announcementshtml' => $widget::render($output, self::ANNOUNCEMENTS),
+        ];
+    }
+
+    /** @var int Updates shown on the Dashboard; the rest are on the "View all" page. */
+    const UPDATES = 5;
+
+    /**
+     * The latest updates widget of block_courseupdates (it loads them through its web service, which checks what
+     * the user may see on the server). Nothing when that plugin is not installed.
+     *
+     * @param renderer_base $output
+     * @return array
+     */
+    protected function updates(renderer_base $output): array {
+        $widget = '\block_courseupdates\output\widget';
+        if (!class_exists($widget) || !get_config('block_courseupdates', 'version')) {
+            return [];
+        }
+        return [
+            'showupdates' => true,
+            'updateshtml' => $widget::render($output, self::UPDATES),
         ];
     }
 

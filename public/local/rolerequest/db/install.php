@@ -31,6 +31,8 @@ function xmldb_local_rolerequest_install() {
     global $DB;
 
     \local_rolerequest\manager::ensure_profile_field();
+    // Extra teacher roles: Practitioner and Psychologist, copies of Teacher.
+    \local_rolerequest\teacher_roles::ensure();
 
     // Approved Faculty: Course creator (creates and teaches courses). Approved Admin: Manager (site-wide admin role).
     foreach (['facultyrole' => 'coursecreator', 'adminrole' => 'manager'] as $setting => $shortname) {

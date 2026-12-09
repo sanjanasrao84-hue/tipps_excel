@@ -41,6 +41,9 @@ class text_filter extends \vdo_base_filter
     private static $playerTheme;
     private static $width;
     private static $height;
+    /** @var bool Whether this page already has the v2 player script. */
+    private static bool $playerscript = false;
+
     public function filter($text, array $options = array())
     {
         self::$csk = get_config('filter_vdocipher', 'csk');
@@ -172,13 +175,23 @@ EOF;
                 if (isset($attrs['litemode']) && $attrs['litemode'] === 'true') {
                     $url .= "&litemode=true";
                 }
+                // The player script and early connections to VdoCipher's servers, once per page (several videos on
+                // one page shared nothing before and each loaded it again), so the player starts sooner.
+                $head = '';
+                if (!self::$playerscript) {
+                    self::$playerscript = true;
+                    $head = '<link rel="preconnect" href="https://player.vdocipher.com" crossorigin>' .
+                        '<link rel="dns-prefetch" href="https://d1z78r8i505acl.cloudfront.net">' .
+                        '<script src="https://player.vdocipher.com/v2/api.js"></script>';
+                }
                 $output = <<<END
-<script src="https://player.vdocipher.com/v2/api.js"></script>
+$head
 <iframe
   src="$url"
   id="$uniq"
+  class="vdocipher-player"
   style="height:$height;width:$width;max-width:100%;border:0;display: block;"
-  allow="encrypted-media"
+  allow="encrypted-media; autoplay; fullscreen; picture-in-picture"
   allowfullscreen
 ></iframe>
 <script>
@@ -225,10 +238,13 @@ END;
             "Content-Type: application/json",
             "Authorization: Apisecret {$client_key}"
         ];
+        // The page waits for this request: do not let a slow answer hold it up for long (Moodle's default is none).
         $options = [
             'CURLOPT_HTTPHEADER' => $headers,
             'CURLOPT_FAILONERROR' => true,
             'CURLOPT_RETURNTRANSFER' => true,
+            'CURLOPT_CONNECTTIMEOUT' => 5,
+            'CURLOPT_TIMEOUT' => 12,
         ];
         $curl = new \curl();
         $response = $curl->post($url, $postParams, $options);

@@ -139,7 +139,8 @@ class core_renderer extends \core_renderer {
 
     /**
      * Course content header, plus the learner's progress bar and "Continue" button on a course page
-     * (course_progress: course/view.php only, not while editing, enrolled users only).
+     * (course_progress: course/view.php only, not while editing, enrolled users only), then the course's
+     * "Latest updates" above its sections (block_courseupdates, when installed; it checks the user may see them).
      *
      * @param bool $onlyifnotcalledbefore
      * @return string
@@ -149,7 +150,14 @@ class core_renderer extends \core_renderer {
         if ($output === "") {
             return ""; // Already printed on this page.
         }
-        return $output . course_progress::render($this->page, $this);
+        $output .= course_progress::render($this->page, $this);
+
+        $updates = '\block_courseupdates\output\widget';
+        if (class_exists($updates) && str_starts_with($this->page->pagetype, 'course-view-')
+                && $this->page->course->id != SITEID) {
+            $output .= $updates::render_course_section($this, $this->page->course);
+        }
+        return $output;
     }
 
     /**

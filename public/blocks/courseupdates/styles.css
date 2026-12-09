@@ -1,0 +1,438 @@
+/* Latest course updates. Colours: theme_eadtraining's tokens (--accent, --line, ...) when present, else Bootstrap's. */
+
+.block-courseupdates {
+    --bcu-accent: var(--accent, var(--bs-primary));
+    --bcu-accent-soft: var(--accent-soft, rgba(var(--bs-primary-rgb), .1));
+    --bcu-ink: var(--ink, var(--bs-body-color));
+    --bcu-muted: var(--muted-strong, var(--bs-secondary-color));
+    --bcu-line: var(--line, var(--bs-border-color));
+    --bcu-card: var(--card, var(--bs-body-bg));
+    --bcu-soft: var(--grey-bg, var(--bs-tertiary-bg));
+    color: var(--bcu-ink);
+}
+
+.block-courseupdates .bcu-filter {
+    margin-bottom: .75rem;
+}
+
+.block-courseupdates .bcu-filter .form-select {
+    max-width: 22rem;
+    min-height: 2.75rem;
+    border-radius: 12px;
+}
+
+.block-courseupdates .bcu-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.block-courseupdates .bcu-item {
+    position: relative;
+    display: flex;
+    gap: .85rem;
+    padding: .85rem 0;
+    border-bottom: 1px solid var(--bcu-line);
+}
+
+.block-courseupdates .bcu-item:last-child {
+    border-bottom: 0;
+}
+
+.block-courseupdates .bcu-icon {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 12px;
+    background: var(--bcu-accent-soft);
+    color: var(--bcu-accent);
+    font-size: 1rem;
+}
+
+/* One colour family per group of types. */
+.block-courseupdates .bcu-type-announcement .bcu-icon,
+.block-courseupdates .bcu-type-forumpost .bcu-icon {
+    background: rgba(var(--bs-info-rgb), .14);
+    color: var(--bs-info-text-emphasis);
+}
+
+.block-courseupdates .bcu-type-deadline .bcu-icon,
+.block-courseupdates .bcu-type-quizopened .bcu-icon {
+    background: rgba(var(--bs-warning-rgb), .18);
+    color: var(--bs-warning-text-emphasis);
+}
+
+.block-courseupdates .bcu-type-gradeposted .bcu-icon {
+    background: var(--green-bg, rgba(var(--bs-success-rgb), .14));
+    color: var(--green-ink, var(--bs-success-text-emphasis));
+}
+
+.block-courseupdates .bcu-type-submission .bcu-icon,
+.block-courseupdates .bcu-type-quizattempt .bcu-icon,
+.block-courseupdates .bcu-type-enrolment .bcu-icon,
+.block-courseupdates .bcu-type-coursechanged .bcu-icon {
+    background: var(--bcu-soft);
+    color: var(--bcu-muted);
+}
+
+.block-courseupdates .bcu-body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.block-courseupdates .bcu-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem .5rem;
+    margin-bottom: .15rem;
+    font-size: .75rem;
+}
+
+.block-courseupdates .bcu-type {
+    font-weight: 700;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    color: var(--bcu-muted);
+}
+
+.block-courseupdates .bcu-new {
+    padding: .05rem .5rem;
+    border-radius: 99px;
+    background: var(--bcu-accent);
+    color: var(--on-accent, #fff);
+    font-weight: 700;
+}
+
+.block-courseupdates .bcu-course {
+    max-width: 100%;
+    padding: .05rem .55rem;
+    overflow: hidden;
+    border-radius: 99px;
+    background: var(--bcu-soft);
+    color: var(--bcu-ink);
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.block-courseupdates .bcu-course:hover,
+.block-courseupdates .bcu-course:focus-visible {
+    background: var(--bcu-accent-soft);
+    color: var(--bcu-accent);
+}
+
+.block-courseupdates .bcu-title {
+    display: block;
+    color: var(--bcu-ink);
+    font-weight: 600;
+    line-height: 1.35;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+/* The whole row opens the update. */
+.block-courseupdates .bcu-title::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.block-courseupdates .bcu-course {
+    position: relative;
+    z-index: 1;
+}
+
+.block-courseupdates .bcu-item:hover .bcu-title {
+    color: var(--bcu-accent);
+}
+
+.block-courseupdates .bcu-title:focus-visible {
+    outline: 0;
+}
+
+.block-courseupdates .bcu-title:focus-visible::after {
+    border-radius: 12px;
+    box-shadow: 0 0 0 3px var(--bcu-accent);
+}
+
+.block-courseupdates .bcu-desc {
+    margin: .15rem 0 0;
+    color: var(--bcu-muted);
+    font-size: .875rem;
+    overflow-wrap: anywhere;
+}
+
+/* Details (the description): closed, opened by the chevron button or keyboard focus. */
+.block-courseupdates .bcu-details {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .2s ease;
+}
+
+.block-courseupdates .bcu-details > div {
+    overflow: hidden;
+}
+
+.block-courseupdates .bcu-item.is-open .bcu-details,
+.block-courseupdates .bcu-item:has(:focus-visible) .bcu-details {
+    grid-template-rows: 1fr;
+}
+
+/* Above the row's link overlay (.bcu-title::after), so it toggles instead of opening the update. */
+.block-courseupdates .bcu-toggle {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    align-self: flex-start;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--bcu-muted);
+    line-height: 1;
+}
+
+.block-courseupdates .bcu-toggle:hover,
+.block-courseupdates .bcu-toggle:focus-visible {
+    background: var(--bcu-soft);
+    color: var(--bcu-ink);
+}
+
+.block-courseupdates .bcu-toggle .fa {
+    transition: transform .2s ease;
+}
+
+.block-courseupdates .bcu-item.is-open .bcu-toggle .fa {
+    transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .block-courseupdates .bcu-details,
+    .block-courseupdates .bcu-toggle .fa {
+        transition: none;
+    }
+}
+
+.block-courseupdates .bcu-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+    margin-top: .3rem;
+    color: var(--bcu-muted);
+    font-size: .8rem;
+}
+
+.block-courseupdates .bcu-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .5rem;
+    padding: 2rem 1rem;
+    border: 2px dashed var(--bcu-line);
+    border-radius: 16px;
+    color: var(--bcu-muted);
+    text-align: center;
+}
+
+.block-courseupdates .bcu-empty p {
+    margin: 0;
+}
+
+.block-courseupdates .bcu-empty__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: var(--bcu-soft);
+    font-size: 1.2rem;
+}
+
+.block-courseupdates .bcu-error {
+    padding: 1rem 0;
+}
+
+.block-courseupdates .bcu-footer {
+    padding-top: .75rem;
+    text-align: center;
+}
+
+.block-courseupdates .bcu-viewall {
+    font-weight: 600;
+}
+
+.block-courseupdates .bcu-skeleton {
+    display: flex;
+    gap: .85rem;
+    padding: .85rem 0;
+}
+
+.block-courseupdates .bcu-skeleton__icon,
+.block-courseupdates .bcu-skeleton__lines span {
+    display: block;
+    border-radius: 8px;
+    background: var(--bcu-soft);
+    animation: bcu-pulse 1.4s ease-in-out infinite;
+}
+
+.block-courseupdates .bcu-skeleton__icon {
+    flex: 0 0 auto;
+    width: 2.5rem;
+    height: 2.5rem;
+}
+
+.block-courseupdates .bcu-skeleton__lines {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: .45rem;
+}
+
+.block-courseupdates .bcu-skeleton__lines span {
+    width: 70%;
+    height: .8rem;
+}
+
+.block-courseupdates .bcu-skeleton__lines span:last-child {
+    width: 45%;
+}
+
+@keyframes bcu-pulse {
+    50% {
+        opacity: .45;
+    }
+}
+
+/* The section at the top of a course page: a distinct card above the course sections. */
+.bcu-course-section {
+    margin: 0 0 1.5rem;
+    border: 1px solid var(--line, var(--bs-border-color));
+    border-left: 4px solid var(--accent, var(--bs-primary));
+    border-radius: 20px;
+    background: linear-gradient(135deg, var(--accent-soft, rgba(var(--bs-primary-rgb), .08)), var(--card, var(--bs-body-bg)) 60%);
+    box-shadow: 0 1px 3px rgba(30, 27, 75, .06);
+}
+
+.bcu-course-section summary {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    min-height: 3.5rem;
+    padding: .75rem 1.25rem;
+    cursor: pointer;
+    list-style: none;
+}
+
+.bcu-course-section summary::-webkit-details-marker {
+    display: none;
+}
+
+.bcu-course-section summary:focus-visible {
+    border-radius: 20px;
+    outline: 3px solid var(--accent, var(--bs-primary));
+    outline-offset: -3px;
+}
+
+.bcu-course-section h2 {
+    flex: 1 1 auto;
+    margin: 0;
+    color: var(--ink, var(--bs-body-color));
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.bcu-course-section__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 12px;
+    background: var(--accent, var(--bs-primary));
+    color: var(--on-accent, #fff);
+}
+
+.bcu-course-section__chevron {
+    color: var(--muted-strong, var(--bs-secondary-color));
+    transition: transform .15s ease;
+}
+
+.bcu-course-section details:not([open]) .bcu-course-section__chevron {
+    transform: rotate(-90deg);
+}
+
+.bcu-course-section .block-courseupdates {
+    padding: 0 1.25rem .75rem;
+}
+
+/* Two columns of updates on wide course pages. */
+@media (min-width: 1200px) {
+    .bcu-course-section .bcu-list {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        column-gap: 2rem;
+    }
+
+    .bcu-course-section .bcu-item:nth-last-child(2):nth-child(odd) {
+        border-bottom: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .block-courseupdates .bcu-skeleton__icon,
+    .block-courseupdates .bcu-skeleton__lines span {
+        animation: none;
+    }
+}
+
+/* Unread: happened since the user last opened the course. */
+.block-courseupdates .bcu-icon,
+.bcu-course-section__icon {
+    position: relative;
+}
+
+.block-courseupdates .bcu-dot {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: .7rem;
+    height: .7rem;
+    border: 2px solid var(--bcu-surface, var(--bs-body-bg, #fff));
+    border-radius: 50%;
+    background: var(--bs-danger, #dc3545);
+}
+
+.block-courseupdates .bcu-item--unread .bcu-title,
+.block-courseupdates .bcu-item--unread .bcu-type {
+    font-weight: 800;
+    color: var(--bcu-ink);
+}
+
+.block-courseupdates .bcu-item--unread .bcu-icon {
+    background: var(--bcu-accent);
+    color: var(--on-accent, #fff);
+}
+
+.bcu-course-section__icon .bcu-count {
+    position: absolute;
+    top: -.45rem;
+    right: -.55rem;
+    min-width: 1.2rem;
+    height: 1.2rem;
+    padding: 0 .3rem;
+    border: 2px solid var(--bs-body-bg, #fff);
+    border-radius: 99px;
+    background: var(--bs-danger, #dc3545);
+    color: #fff;
+    font-size: .7rem;
+    font-weight: 800;
+    line-height: .85rem;
+    text-align: center;
+}
