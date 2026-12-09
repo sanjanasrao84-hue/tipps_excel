@@ -82,6 +82,24 @@
             min-height: 45px;
         }
 
+        // Phones: a smaller button without the "CTRL+F2" label (no keyboard shortcut on a touch screen).
+        @include media-breakpoint-down(sm) {
+            > div {
+                padding: 4px !important; /* stylelint-disable-line declaration-no-important */
+            }
+
+            > div span {
+                display: none;
+            }
+
+            > div img {
+                width: 32px;
+                height: 32px;
+                min-width: 32px;
+                min-height: 32px;
+            }
+        }
+
         &.mic-access-tool-general-button-right {
             left: auto;
             right: 7px;
@@ -110,6 +128,8 @@
         -webkit-box-shadow: 1px 0 4px 0 #777;
         position: fixed;
         width: 370px;
+        max-width: calc(100vw - 20px);
+        max-height: calc(100dvh - 20px);
         top: 10px;
         left: 10px;
         z-index: 9999999999999;

@@ -474,3 +474,14 @@ body:has(#region-main form.mform > fieldset.collapsible) #sticky-footer {
 html[data-bs-theme="dark"] .ce-date {
     color-scheme: dark;
 }
+
+// iOS Safari zooms the page into any field under 16px when it gets focus; keep phone fields at 16px.
+@supports (-webkit-touch-callout: none) {
+    @include media-breakpoint-down(md) {
+        .form-control,
+        .form-select,
+        .custom-select {
+            font-size: 16px;
+        }
+    }
+}

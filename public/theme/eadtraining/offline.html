@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>You're offline</title>
+<style>
+    body {
+        margin: 0;
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        box-sizing: border-box;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        background: #f4f7fb;
+        color: #1d2a3a;
+        text-align: center;
+    }
+    main {
+        max-width: 420px;
+    }
+    .icon {
+        width: 72px;
+        height: 72px;
+        margin: 0 auto 16px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: #e3ecfa;
+        color: #114b9e;
+    }
+    h1 {
+        font-size: 1.4rem;
+        margin: 0 0 8px;
+    }
+    p {
+        margin: 0 0 24px;
+        line-height: 1.5;
+        color: #4a5a6e;
+    }
+    button {
+        font: inherit;
+        font-weight: 600;
+        min-height: 44px;
+        padding: 0 28px;
+        border: 0;
+        border-radius: 999px;
+        background: #114b9e;
+        color: #fff;
+        cursor: pointer;
+    }
+    @media (prefers-color-scheme: dark) {
+        body {
+            background: #10161f;
+            color: #e6edf5;
+        }
+        .icon {
+            background: #1c2a3d;
+            color: #9cc2fe;
+        }
+        p {
+            color: #a9b6c6;
+        }
+    }
+</style>
+</head>
+<body>
+<main>
+    <div class="icon" aria-hidden="true">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5.2-2.8M19 13a10 10 0 0 0-2.3-1.6M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8A15 15 0 0 0 11 5M12 20h.01"/>
+        </svg>
+    </div>
+    <h1>You're offline</h1>
+    <p>This page needs an internet connection. Check your connection and try again.</p>
+    <button type="button" onclick="location.reload()">Try again</button>
+</main>
+<script>
+    // Back online: load the page the user asked for.
+    window.addEventListener('online', function() {
+        location.reload();
+    });
+</script>
+</body>
+</html>

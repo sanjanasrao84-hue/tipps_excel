@@ -479,7 +479,17 @@ body:not(.homemode-editor):not(.pagelayout-mydashboard):not(.pagelayout-mycourse
     .table-responsive,
     .reportbuilder-wrapper {
         max-width: 100%;
-        overflow: visible;
+        @include media-breakpoint-up(lg) {
+            overflow: visible;
+        }
+    }
+}
+
+// Report pages (quiz results, logs...) have wide tables that would widen the whole page: they scroll in their box.
+// Not Participants: its in-table role editor opens a list that a scroll box would cut off on the last rows.
+.pagelayout-report #page.drawers #region-main .table-responsive {
+    @include media-breakpoint-up(lg) {
+        overflow-x: auto;
     }
 }
 
@@ -646,4 +656,30 @@ $ui-text-buttons: ".btn-primary, .btn-secondary, .btn-light, .btn-dark, .btn-inf
     overflow-wrap: anywhere;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
+}
+
+// Toggle groups (btn-check: Appearance mode, text size, spacing...): the filled-button rule above also filled the
+// options that are not selected, so the selected one did not stand out. Unselected options stay light.
+/* stylelint-disable declaration-no-important */
+.btn-check:not(:checked) + .btn:not(.btn-icon),
+.btn-check:not(:checked) + .btn:not(.btn-icon):hover {
+    border-color: rgba(var(--g-teal-rgb), .45) !important;
+    background: transparent !important;
+    color: var(--g-teal-deep) !important;
+    box-shadow: none !important;
+}
+
+.btn-check:not(:checked) + .btn:not(.btn-icon):hover {
+    background: var(--g-teal-tint-2) !important;
+}
+/* stylelint-enable declaration-no-important */
+
+.path-mod-assign #page.drawers #region-main .gradingtable {
+    overflow-x: auto;
+}
+
+// Tab rows with many items (assignment Submissions: search, filters, Advanced, Grade) wrap instead of running off the page.
+.tertiary-navigation .d-flex {
+    flex-wrap: wrap;
+    row-gap: .5rem;
 }

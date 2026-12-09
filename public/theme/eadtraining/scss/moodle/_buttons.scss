@@ -144,3 +144,14 @@ p.arrow_button {
     --#{$prefix}btn-focus-shadow-rgb: #{to-rgb($gray-600)};
     @include button-focus($gray-600, $white);
 }
+
+// Phones: large buttons (btn-lg, e.g. the landing page's "Explore Courses") at a normal size. [class*="__actions"]
+// outranks the page builder blocks' own saved button padding.
+@include media-breakpoint-down(sm) {
+    .btn.btn-lg,
+    .btn-group-lg > .btn,
+    [class*="__actions"] .btn.btn-lg {
+        padding: .6rem 1.25rem;
+        font-size: 1rem;
+    }
+}

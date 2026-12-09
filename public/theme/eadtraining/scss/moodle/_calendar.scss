@@ -282,12 +282,14 @@ $calendarCurrentDateBackground: $primary;
         }
 
         td.day {
-            &:hover {
-                transform: scale(1.25);
-                background-color: rgba(darken($primary, 20%), .2);
-                box-shadow: 0 8px 20px rgba(darken($primary, 20%), .15);
-                z-index: 2;
-                position: relative
+            @media (hover: hover) {
+                &:hover {
+                    transform: scale(1.25);
+                    background-color: rgba(darken($primary, 20%), .2);
+                    box-shadow: 0 8px 20px rgba(darken($primary, 20%), .15);
+                    z-index: 2;
+                    position: relative
+                }
             }
 
             [data-region="day-content"] ul {
@@ -300,24 +302,18 @@ $calendarCurrentDateBackground: $primary;
                 }
             }
 
-            &:hover [data-region="event-item"] {
-                .calendar-circle::before {
-                    margin-bottom: 4px;
-                    font-size: 1rem;
-                    opacity: .9
-                }
+            @media (hover: hover) {
+                &:hover [data-region="event-item"] {
+                    .calendar-circle::before {
+                        margin-bottom: 4px;
+                        font-size: 1rem;
+                        opacity: .9
+                    }
 
-                .eventname {
-                    font-weight: 600;
-                    margin-top: 4px
-                }
-
-                &::after {
-                    content: "🕒 10:00 AM";
-                    font-size: .7rem;
-                    color: #666;
-                    margin-top: 2px;
-                    opacity: .8
+                    .eventname {
+                        font-weight: 600;
+                        margin-top: 4px
+                    }
                 }
             }
 
@@ -328,48 +324,50 @@ $calendarCurrentDateBackground: $primary;
                 transform: translateY(0)
             }
 
-            &:hover [data-region="day-content"] {
-                ul {
-                    display: block;
-                    margin-top: 10px;
-                    transform: scale(1);
-                    opacity: 1;
-                    transition: all 0.3s ease-in-out;
-
-                    li {
-                        background: #f3f3f3;
-                        border-left: 4px solid $primary;
-                        padding: 8px 12px;
-                        border-radius: 6px;
-                        margin-bottom: 6px;
+            @media (hover: hover) {
+                &:hover [data-region="day-content"] {
+                    ul {
+                        display: block;
+                        margin-top: 10px;
+                        transform: scale(1);
                         opacity: 1;
-                        display: flex;
-                        flex-direction: column;
-                        align-items: flex-start;
-                        font-size: .85rem;
-                        color: #222;
-                        box-shadow: 0 2px 4px rgba(0, 0, 0, .04);
-                        border-left: 4px solid $primary;
-                        animation: fadeSlideIn 0.4s ease forwards;
+                        transition: all 0.3s ease-in-out;
 
-                        &:nth-child(1) {
-                            animation-delay: 0.05s
-                        }
+                        li {
+                            background: #f3f3f3;
+                            border-left: 4px solid $primary;
+                            padding: 8px 12px;
+                            border-radius: 6px;
+                            margin-bottom: 6px;
+                            opacity: 1;
+                            display: flex;
+                            flex-direction: column;
+                            align-items: flex-start;
+                            font-size: .85rem;
+                            color: #222;
+                            box-shadow: 0 2px 4px rgba(0, 0, 0, .04);
+                            border-left: 4px solid $primary;
+                            animation: fadeSlideIn 0.4s ease forwards;
 
-                        &:nth-child(2) {
-                            animation-delay: 0.15s
-                        }
+                            &:nth-child(1) {
+                                animation-delay: 0.05s
+                            }
 
-                        &:nth-child(3) {
-                            animation-delay: 0.25s
-                        }
+                            &:nth-child(2) {
+                                animation-delay: 0.15s
+                            }
 
-                        &:nth-child(4) {
-                            animation-delay: 0.35s
-                        }
+                            &:nth-child(3) {
+                                animation-delay: 0.25s
+                            }
 
-                        &:nth-child(5) {
-                            animation-delay: 0.45s
+                            &:nth-child(4) {
+                                animation-delay: 0.35s
+                            }
+
+                            &:nth-child(5) {
+                                animation-delay: 0.45s
+                            }
                         }
                     }
                 }

@@ -249,7 +249,7 @@
             @include button-variant($info, $info);
             border: 0;
             margin: 0.4rem 0.2rem 0.45rem;
-            font-size: 10.4px;
+            font-size: 12px;
 
             &.active-page {
                 @include button-variant($primary, $primary);

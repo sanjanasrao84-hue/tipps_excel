@@ -110,6 +110,11 @@
                             class="list-group-item list-group-item-action d-flex align-items-center theme-eadtraining-mobileextra">
                         <i class="icon fa fa-palette fa-fw me-2" aria-hidden="true"></i>{{#str}}appearance, theme_eadtraining{{/str}}
                     </button>
+                    {{! Shown by theme_eadtraining/pwa when the site can be installed as an app. }}
+                    <button type="button" data-action="theme_eadtraining-install" hidden
+                            class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="icon fa fa-download fa-fw me-2" aria-hidden="true"></i>{{#str}}pwa_install, theme_eadtraining{{/str}}
+                    </button>
                 {{/unauthenticateduser}}
             {{/usermenu}}
         </div>

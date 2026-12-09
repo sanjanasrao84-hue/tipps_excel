@@ -56,6 +56,7 @@ html {
     // grader report actions...) instead of covering it.
     .hasstickyfooter .drawer-toggles .drawer-toggler {
         top: calc(99vh - (#{$navbar-height} * 2.5) - #{$stickyfooter-height});
+        top: calc(99dvh - (#{$navbar-height} * 2.5) - #{$stickyfooter-height}); // Above the mobile browser toolbar.
     }
 }
 

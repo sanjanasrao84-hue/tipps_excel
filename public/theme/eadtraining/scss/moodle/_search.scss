@@ -18,7 +18,12 @@
     background: #ecf3fa;
 
     @media (max-width: 600px) {
-        display: none;
+        input,
+        input:focus {
+            width: auto !important; /* stylelint-disable-line declaration-no-important */
+            flex: 1 1 auto;
+            min-width: 0;
+        }
     }
 
     .input-group {

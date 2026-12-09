@@ -317,6 +317,10 @@ function theme_eadtraining_progress_content() {
     }
 
     if (!$completion->is_tracked_user($USER->id)) {
+        // Teachers and other enrolled users whose progress is not tracked are enrolled: no notice for them.
+        if (is_enrolled(context_course::instance($COURSE->id), $USER->id, '', true)) {
+            return ["isprogress" => false];
+        }
         $SESSION->notifications[] = (object) [
             "message" => get_string("notenrolledincourse", "theme_eadtraining"),
             "type" => notification::NOTIFY_WARNING,

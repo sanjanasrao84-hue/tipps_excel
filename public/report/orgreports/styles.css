@@ -1793,3 +1793,18 @@ body.orgr-noscroll {
         width: 100%;
     }
 }
+
+/* Touch screens: buttons big enough for a finger (44px). Mouse users keep the compact sizes. */
+@media (pointer: coarse) {
+    .orgr-btn,
+    .orgr-btn-sm,
+    .orgr-iconbtn {
+        height: auto;
+        min-height: 44px;
+    }
+
+    .orgr-iconbtn {
+        width: auto;
+        min-width: 44px;
+    }
+}

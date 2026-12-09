@@ -349,3 +349,16 @@
 
     }
 }
+
+// Phones: "With selected users..." / bulk action menus (Participants, admin Browse list of users) fit the screen
+// instead of running past its edge.
+@include media-breakpoint-down(sm) {
+    #region-main .d-flex.flex-wrap > .fitem,
+    #region-main .d-flex.flex-wrap > .d-flex {
+        max-width: 100%;
+    }
+
+    #region-main .d-flex.flex-wrap select.form-select {
+        max-width: 100%;
+    }
+}

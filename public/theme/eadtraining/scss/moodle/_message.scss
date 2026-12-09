@@ -260,7 +260,7 @@
             }
 
             .timestamp {
-                font-size: 10px;
+                font-size: 12px;
                 line-height: 10px;
                 margin: 0;
                 color: $message-notif-area-timestamp-color;
@@ -631,7 +631,7 @@ $message-day-color: color-contrast($message-app-bg) !default;
 
     #region-main {
         height: 100%;
-        margin-top: 0;
+        margin-top: 3.25rem; // Clear of the fixed top bar, as the page header is hidden.
 
         .conversationcontainer {
             .section {

@@ -516,6 +516,7 @@ define([
 
         fullCalendarReady().then((FullCalendar) => {
             const small = window.innerWidth < SMALL_SCREEN;
+            let wasSmall = window.innerWidth < SMALL_SCREEN;
             calendar = new FullCalendar.Calendar(root.querySelector('[data-region="calendar"]'), {
                 timeZone: 'UTC',
                 locale: config.locale,
@@ -557,10 +558,13 @@ define([
                     }
                 },
                 windowResize: () => {
+                    // Only when the window shrinks to phone size: rotating a phone or opening its keyboard also
+                    // fires this, and must not undo a Month / Week view the user picked.
                     const isSmall = window.innerWidth < SMALL_SCREEN;
-                    if (isSmall && calendar.view.type !== 'listWeek') {
+                    if (isSmall && !wasSmall && calendar.view.type !== 'listWeek') {
                         calendar.changeView('listWeek');
                     }
+                    wasSmall = isSmall;
                 },
             });
             calendar.render();

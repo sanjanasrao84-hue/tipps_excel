@@ -29,7 +29,7 @@
     <div class="gd-columns__axis"><span class="gd-num">{{#hasdata}}{{max}}{{/hasdata}}{{^hasdata}}1{{/hasdata}}</span><span class="gd-num">0</span></div>
     <div class="gd-columns__plot">
         {{#days}}
-            <div class="gd-col{{#iszero}} gd-col--zero{{/iszero}}">
+            <div class="gd-col{{#iszero}} gd-col--zero{{/iszero}}" tabindex="-1">
                 <span class="gd-col__bar" style="height: {{height}}%"></span>
                 <span class="gd-col__tip"><strong class="gd-num">{{count}}</strong> {{label}}</span>
                 <span class="gd-col__label">{{short}}</span>

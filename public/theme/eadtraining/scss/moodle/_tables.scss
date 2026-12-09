@@ -87,7 +87,10 @@ table {
     // one that fits fine and has no real need to scroll; that box (and its scrollbar) is confusing on pages
     // like the Users list with only a row or two. Show the table in full instead; a table genuinely too wide
     // for the viewport still just widens the page, same as a plain (pre-Bootstrap-4) HTML table would.
-    overflow-x: visible;
+    // Phones and tablets keep Bootstrap's scroll, so a wide table doesn't widen the whole page.
+    @include media-breakpoint-up(lg) {
+        overflow-x: visible;
+    }
 
     // Fix dropdown menu position inside responsive tables.
     .dropdown {

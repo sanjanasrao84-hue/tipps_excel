@@ -188,6 +188,7 @@ body {
         .drawer-right-toggle,
         .drawer-left-toggle {
             top: calc(99vh - (#{$navbar-height} * 2.5));
+            top: calc(99dvh - (#{$navbar-height} * 2.5)); // Above the mobile browser toolbar.
         }
     }
     #page.drawers.scroll-down {
@@ -208,6 +209,14 @@ body {
     }
     .hasstickyfooter:has(.drawer-left-toggle) .maintenancewarning {
         margin-left: 3.5rem;
+    }
+}
+
+// Phones: the panel buttons become slim tabs on the screen edge, so they sit in the page gutter instead of on the text.
+@include media-breakpoint-down(sm) {
+    .drawer-toggles .drawer-toggler .btn,
+    .drawer-toggles .drawer-toggler .btn:hover {
+        padding: 10px 5px !important; /* stylelint-disable-line declaration-no-important */
     }
 }
 
@@ -308,5 +317,71 @@ body {
 
     .buttons {
         z-index: 1;
+    }
+}
+
+// "Install app" for logged-out visitors (amd/src/pwa.js): a floating pill, bottom centre on phones, bottom right on
+// larger screens; above page content, below dialogs.
+.theme-eadtraining-installbar {
+    position: fixed;
+    z-index: 1030;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+    padding: .25rem .25rem .25rem .25rem;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 10px 30px -8px rgba(15, 23, 42, .35);
+    transform: translateX(-50%);
+
+    &[hidden] {
+        display: none;
+    }
+
+    .btn-primary {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        // Wide enough to read at a glance; never wider than the screen.
+        width: min(18rem, calc(100vw - 6rem));
+        min-height: 3.75rem;
+        padding: .75rem 1.5rem .75rem 1.25rem;
+        border-radius: 999px;
+        white-space: nowrap;
+        text-align: start;
+
+        .icon {
+            font-size: 1.5rem;
+        }
+
+        span {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.15;
+        }
+
+        strong {
+            font-size: 1.15rem;
+        }
+
+        small {
+            font-size: .8rem;
+            opacity: .85;
+        }
+    }
+
+    .btn-close {
+        width: 2.75rem;
+        height: 2.75rem;
+        padding: 0;
+        background-size: .75rem;
+    }
+
+    @include media-breakpoint-up(md) {
+        right: 1.5rem;
+        left: auto;
+        transform: none;
     }
 }

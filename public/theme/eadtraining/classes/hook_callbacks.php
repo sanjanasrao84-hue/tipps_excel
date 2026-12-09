@@ -55,6 +55,28 @@ class hook_callbacks {
             return;
         }
         $hook->add_html(local\appearance::head_html());
+        $hook->add_html(self::pwa_head());
+    }
+
+    /**
+     * Progressive web app tags: the manifest (manifest.php), theme colour and home screen icon.
+     *
+     * @return string
+     */
+    private static function pwa_head(): string {
+        global $CFG, $SITE;
+        $theme = $CFG->wwwroot . '/theme/eadtraining/';
+        $html = '<meta name="theme-color" content="' . s(local\palettes::active()['primary']) . '">'
+            . '<meta name="mobile-web-app-capable" content="yes">'
+            . '<meta name="apple-mobile-web-app-title" content="' . s(format_string($SITE->shortname, true, ['escape' => false])) . '">'
+            . '<link rel="apple-touch-icon" href="' . $theme . 'pwaicon.php?rev=' . theme_get_revision() . '&amp;size=180">';
+        // With smart app banners on, tool_mobile links its own manifest ("use the Moodle app"): a page has only one.
+        $appbanner = !empty($CFG->enablemobilewebservice) && get_config('tool_mobile', 'enablesmartappbanners')
+            && get_config('tool_mobile', 'androidappid');
+        if (!$appbanner) {
+            $html .= '<link rel="manifest" href="' . $theme . 'manifest.php">';
+        }
+        return $html;
     }
 
     /**
@@ -199,6 +221,11 @@ class hook_callbacks {
         $PAGE->requires->js_call_amd('theme_eadtraining/dropdown_boundary', 'init');
         // Every form's date fields as one calendar picker (theme_eadtraining/date_picker).
         $PAGE->requires->js_call_amd('theme_eadtraining/date_picker', 'init');
+        // Progressive web app: service worker and "Install app" (theme_eadtraining/pwa).
+        // Logged-out visitors (landing, login, signup) have no menu: they get a floating "Install app" button.
+        $PAGE->requires->strings_for_js(['pwa_install', 'pwa_installbar', 'pwa_ready', 'pwa_ios'], 'theme_eadtraining');
+        $PAGE->requires->strings_for_js(['closebuttontitle'], 'moodle');
+        $PAGE->requires->js_call_amd('theme_eadtraining/pwa', 'init', [!isloggedin() || isguestuser()]);
     }
 
     /**

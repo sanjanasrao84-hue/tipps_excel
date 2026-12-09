@@ -1484,6 +1484,11 @@ label {
 
 .popover-region-container {
     border-radius: var(--g-r-lg) !important;
+
+    // Phones: the popover is a full-screen sheet (_popover-region.scss), so no rounded corners.
+    @include media-breakpoint-down(sm) {
+        border-radius: 0 !important; /* stylelint-disable-line declaration-no-important */
+    }
     border-color: var(--g-glass-border) !important;
     box-shadow: var(--g-shadow-lg) !important;
     overflow: hidden;
@@ -2140,6 +2145,7 @@ label {
 
 .gd-card__head {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
     gap: 12px;
@@ -2528,7 +2534,7 @@ label {
     position: absolute;
     bottom: -20px;
     color: var(--g-muted);
-    font-size: .68rem;
+    font-size: .72rem;
     white-space: nowrap;
 }
 
@@ -2549,7 +2555,13 @@ label {
     transition: opacity .15s ease, transform .15s ease;
 }
 
-.gd-col:hover .gd-col__tip {
+// Touch screens: a tap focuses the column (tabindex="-1" in glass_dashboard_columns) and shows its tip.
+.gd-col:focus {
+    outline: none;
+}
+
+.gd-col:hover .gd-col__tip,
+.gd-col:focus .gd-col__tip {
     opacity: 1;
     transform: none;
 }

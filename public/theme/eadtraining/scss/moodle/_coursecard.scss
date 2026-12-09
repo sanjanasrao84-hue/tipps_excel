@@ -244,6 +244,25 @@ $coursecard-shadow: var(--g-shadow) !default;
     display: flex;
     gap: 8px;
     margin-top: auto;
+
+    // Phones: compact one-line buttons ("Continue learning", "Grades") instead of tall two-line ones.
+    @include media-breakpoint-down(sm) {
+        .psy-course__btn {
+            min-height: 40px;
+            padding: 8px 12px;
+            font-size: .875rem;
+            white-space: nowrap;
+        }
+
+        .psy-course__btn--primary {
+            flex: 1 1 auto;
+        }
+
+        .psy-course__btn:not(.psy-course__btn--primary) {
+            flex: 0 0 auto;
+            width: auto;
+        }
+    }
 }
 
 .psy-course__btn {

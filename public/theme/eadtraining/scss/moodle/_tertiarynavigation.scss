@@ -108,3 +108,10 @@
         display: none;
     }
 }
+
+// Phones: the page selector ("Enrolled users", "User report", "Questions"...) as a normal-size menu, not heading-size.
+@include media-breakpoint-down(sm) {
+    .tertiary-navigation .tertiary-navigation-selector .dropdown-toggle {
+        font-size: 1.05rem;
+    }
+}

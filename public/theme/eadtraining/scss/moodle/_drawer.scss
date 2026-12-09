@@ -106,6 +106,7 @@ $right-drawer-width: 320px;
         right: 0;
         height: calc(100% - #{$navbar-height});
         width: $right-drawer-width;
+        max-width: 100vw;
         box-shadow: -2px 2px 4px $drawer-shadow-color;
         padding: 0;
         visibility: visible;
@@ -152,6 +153,7 @@ $right-drawer-width: 320px;
     }
     position: fixed;
     height: 100vh;
+    height: 100dvh; // Mobile browsers: excludes the address bar.
     top: 0;
     &.not-initialized {
         display: none;
@@ -161,7 +163,7 @@ $right-drawer-width: 320px;
     &.drawer-right {
         @include transition(right 0.2s ease, top 0.2s ease, bottom 0.2s ease, visibility 0.2s ease, transform 0.5s ease);
         width: $drawer-right-width;
-        max-width: $drawer-right-width;
+        max-width: min(#{$drawer-right-width}, 100vw);
         right: calc(-#{$drawer-right-width} + -10px);
         visibility: hidden;
         @include box-shadow($box-shadow-drawer-right);
@@ -177,7 +179,7 @@ $right-drawer-width: 320px;
     &.drawer-left {
         @include transition(left 0.2s ease, top 0.2s ease, bottom 0.2s ease, visibility 0.2s ease);
         width: $drawer-left-width;
-        max-width: $drawer-left-width;
+        max-width: min(#{$drawer-left-width}, 100vw);
         left: calc(-#{$drawer-left-width} + -10px);
         visibility: hidden;
         @include box-shadow($box-shadow-drawer-left);

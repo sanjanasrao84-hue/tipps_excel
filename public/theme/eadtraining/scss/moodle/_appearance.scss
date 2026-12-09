@@ -453,6 +453,7 @@ html[data-bs-theme="dark"][data-ui-contrast="high"] {
 
 .gd-continue__actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 16px;
 }
