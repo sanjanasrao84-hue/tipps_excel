@@ -256,6 +256,9 @@ $warning-outline: #a6670e;
 // Course pages: progress bar, activity cards, course index, activity pages, course lists, forms (after appearance).
 @import "moodle/courseux";
 
+// Quiz overview and Questions pages for those who manage a quiz (after courseux).
+@import "moodle/quiz";
+
 // Navbar on every page: no overlaps on small screens, targets, focus, current tab (after courseux).
 @import "moodle/navbarux";
 

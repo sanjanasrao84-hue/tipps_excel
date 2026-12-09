@@ -1,0 +1,78 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_eadtraining/quiz_edit_empty
+
+    Questions page of an empty quiz (theme_eadtraining\output\mod_quiz\edit_renderer::empty_state()): a tile per
+    enabled question type, opening its editor; From question bank and Random question open core's dialogues (their
+    data-action inside a .menu, as in core's Add menu).
+
+    Example context (json):
+    {
+        "tiles": [{"name": "Multiple choice", "url": "#", "icon": ""}],
+        "moretiles": [],
+        "hasmoretiles": false,
+        "bankurl": "#",
+        "bankheader": "Add from the question bank at the end",
+        "canrandom": true,
+        "randomurl": "#",
+        "randomheader": "Add a random question at the end",
+        "importurl": "#"
+    }
+}}
+<section class="gd-card tq-addfirst" data-region="quiz-add-first" aria-labelledby="tq-addfirst-title">
+    <div class="gd-card__head">
+        <h3 class="tq-card-title" id="tq-addfirst-title">{{#str}}quizaddfirst, theme_eadtraining{{/str}}</h3>
+    </div>
+    <p class="gd-card__desc">{{#str}}quizaddfirstinfo, theme_eadtraining{{/str}}</p>
+    <ul class="tq-tiles">
+        {{#tiles}}
+            <li><a class="tq-tile" href="{{url}}" data-region="qtype-tile">{{{icon}}}<span>{{name}}</span></a></li>
+        {{/tiles}}
+        <li class="menu">
+            <a class="tq-tile tq-tile--alt" href="{{bankurl}}" data-action="questionbank" data-addonpage="0"
+               data-header="{{bankheader}}" data-region="quiz-from-bank">
+                <i class="fa fa-database tq-tile__icon" aria-hidden="true"></i><span>{{#str}}quizfrombank, theme_eadtraining{{/str}}</span>
+            </a>
+        </li>
+        {{#canrandom}}
+            <li class="menu">
+                <a class="tq-tile tq-tile--alt" href="{{randomurl}}" data-action="addarandomquestion" data-addonpage="0"
+                   data-header="{{randomheader}}">
+                    <i class="fa fa-shuffle tq-tile__icon" aria-hidden="true"></i><span>{{#str}}quizrandom, theme_eadtraining{{/str}}</span>
+                </a>
+            </li>
+        {{/canrandom}}
+    </ul>
+    {{#hasmoretiles}}
+        <details class="tq-more">
+            <summary>{{#str}}quizmoretypes, theme_eadtraining{{/str}}</summary>
+            <ul class="tq-tiles">
+                {{#moretiles}}
+                    <li><a class="tq-tile" href="{{url}}" data-region="qtype-tile">{{{icon}}}<span>{{name}}</span></a></li>
+                {{/moretiles}}
+            </ul>
+        </details>
+    {{/hasmoretiles}}
+    <div class="tq-addfirst__links">
+        <span class="tq-link tq-link--disabled" aria-disabled="true" title="{{#str}}quizaddsectionneedsquestion, theme_eadtraining{{/str}}">
+            <i class="fa fa-heading" aria-hidden="true"></i>{{#str}}quizaddsection, theme_eadtraining{{/str}}
+            <span class="visually-hidden">({{#str}}quizaddsectionneedsquestion, theme_eadtraining{{/str}})</span>
+        </span>
+        <a class="tq-link" href="{{importurl}}"><i class="fa fa-file-import" aria-hidden="true"></i>{{#str}}quizimport, theme_eadtraining{{/str}}</a>
+    </div>
+</section>

@@ -118,11 +118,12 @@ class get_stats extends external_api {
         ]));
         return new external_single_structure([
             'active' => new external_value(PARAM_BOOL, 'Shown first'),
-            'continue' => new external_single_structure($item + [
-                'fresh' => new external_value(PARAM_BOOL, 'Nothing opened yet: the first course to start'),
+            'continues' => new external_multiple_structure(new external_single_structure($item + [
+                'fresh' => new external_value(PARAM_BOOL, 'Course not opened yet: start it'),
                 'hasprogress' => new external_value(PARAM_BOOL, 'Whether course progress is tracked'),
                 'progress' => new external_value(PARAM_INT, 'Course progress, percent'),
-            ], 'Continue where you left off', VALUE_OPTIONAL),
+            ]), 'Continue where you left off: one per course'),
+            'hascontinues' => new external_value(PARAM_BOOL, 'Any course to continue'),
             'recent' => new external_multiple_structure(new external_single_structure($item)),
             'hasrecent' => new external_value(PARAM_BOOL, 'Anything opened'),
             'stats' => new external_single_structure([

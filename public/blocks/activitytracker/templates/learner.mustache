@@ -23,9 +23,10 @@
     Example context (json):
     {
         "uniqid": "bat1",
-        "continue": {"fresh": false, "isactivity": true, "name": "Week 1 quiz", "modname": "Quiz", "iconurl": "",
+        "hascontinues": true,
+        "continues": [{"fresh": false, "isactivity": true, "name": "Week 1 quiz", "modname": "Quiz", "iconurl": "",
             "image": "", "coursename": "Psychology 101", "url": "#", "isodate": "2026-12-08T10:00:00+00:00",
-            "date": "8/12/26, 10:00", "hasprogress": true, "progress": 40},
+            "date": "8/12/26, 10:00", "hasprogress": true, "progress": 40}],
         "recent": [],
         "hasrecent": false,
         "stats": {"weektime": "2 h 5 min", "completed": 12, "completedweek": 3, "streak": 4, "beststreak": 9,
@@ -37,40 +38,47 @@
     }
 }}
 <div class="bat-learner">
-    {{#continue}}
-    <article class="bat-card bat-continue">
-        <div class="bat-continue__cover" aria-hidden="true">
-            <img src="{{{image}}}" alt="" loading="lazy" decoding="async">
-            {{#isactivity}}{{#iconurl}}<span class="bat-continue__badge"><img class="icon" src="{{iconurl}}" alt=""></span>{{/iconurl}}{{/isactivity}}
-        </div>
-        <div class="bat-continue__body">
-            <p class="bat-eyebrow">
-                {{#fresh}}{{#str}} continue_fresh, block_activitytracker {{/str}}{{/fresh}}
-                {{^fresh}}{{#str}} continue_label, block_activitytracker {{/str}}{{/fresh}}
-            </p>
-            <h3 class="bat-continue__title">{{{name}}}</h3>
-            <p class="bat-continue__meta">
-                {{#isactivity}}<span class="bat-pill">{{modname}}</span> <span>{{{coursename}}}</span>{{/isactivity}}
-                {{#isodate}}<span class="bat-continue__when">· {{#str}} continue_lastopened, block_activitytracker {{/str}} <time datetime="{{isodate}}" title="{{date}}" data-bat-relative>{{date}}</time></span>{{/isodate}}
-            </p>
-            {{#hasprogress}}
-            <div class="bat-bar" role="progressbar" aria-valuenow="{{progress}}" aria-valuemin="0" aria-valuemax="100"
-                 aria-label="{{#str}} progress, block_activitytracker, {{progress}} {{/str}}">
-                <span class="bat-bar__fill" style="width: {{progress}}%"></span>
+    {{#hascontinues}}
+    <section class="bat-continues" data-region="continue-courses" aria-labelledby="{{uniqid}}-continue">
+        <h3 class="bat-continues__head" id="{{uniqid}}-continue">{{#str}} continue_label, block_activitytracker {{/str}}</h3>
+        <div class="bat-continues__list">
+        {{#continues}}
+        <article class="bat-card bat-continue" data-region="continue-card">
+            <div class="bat-continue__cover" aria-hidden="true">
+                <img src="{{{image}}}" alt="" loading="lazy" decoding="async">
+                {{#isactivity}}{{#iconurl}}<span class="bat-continue__badge"><img class="icon" src="{{iconurl}}" alt=""></span>{{/iconurl}}{{/isactivity}}
             </div>
-            <p class="bat-continue__progress">{{#str}} progress, block_activitytracker, {{progress}} {{/str}}</p>
-            {{/hasprogress}}
+            <div class="bat-continue__body">
+                <p class="bat-eyebrow">
+                    {{#fresh}}{{#str}} continue_fresh, block_activitytracker {{/str}}{{/fresh}}
+                    {{^fresh}}{{{coursename}}}{{/fresh}}
+                </p>
+                <h4 class="bat-continue__title">{{{name}}}</h4>
+                <p class="bat-continue__meta">
+                    {{#isactivity}}<span class="bat-pill">{{modname}}</span>{{/isactivity}}
+                    {{#isodate}}<span class="bat-continue__when">{{#str}} continue_lastopened, block_activitytracker {{/str}} <time datetime="{{isodate}}" title="{{date}}" data-bat-relative>{{date}}</time></span>{{/isodate}}
+                </p>
+                {{#hasprogress}}
+                <div class="bat-bar" role="progressbar" aria-valuenow="{{progress}}" aria-valuemin="0" aria-valuemax="100"
+                     aria-label="{{#str}} progress, block_activitytracker, {{progress}} {{/str}}">
+                    <span class="bat-bar__fill" style="width: {{progress}}%"></span>
+                </div>
+                <p class="bat-continue__progress">{{#str}} progress, block_activitytracker, {{progress}} {{/str}}</p>
+                {{/hasprogress}}
+            </div>
+            <div class="bat-continue__action">
+                <a href="{{url}}" class="btn btn-primary bat-continue__btn" data-region="continue-resume">
+                    {{#fresh}}{{#str}} continue_start, block_activitytracker {{/str}}{{/fresh}}
+                    {{^fresh}}{{#str}} continue_resume, block_activitytracker {{/str}}{{/fresh}}
+                    <span class="visually-hidden">: {{{name}}}</span>
+                    <i class="fa fa-arrow-right ms-1" aria-hidden="true"></i>
+                </a>
+            </div>
+        </article>
+        {{/continues}}
         </div>
-        <div class="bat-continue__action">
-            <a href="{{url}}" class="btn btn-primary bat-continue__btn">
-                {{#fresh}}{{#str}} continue_start, block_activitytracker {{/str}}{{/fresh}}
-                {{^fresh}}{{#str}} continue_resume, block_activitytracker {{/str}}{{/fresh}}
-                <span class="visually-hidden">: {{{name}}}</span>
-                <i class="fa fa-arrow-right ms-1" aria-hidden="true"></i>
-            </a>
-        </div>
-    </article>
-    {{/continue}}
+    </section>
+    {{/hascontinues}}
 
     <section class="bat-section bat-recent" aria-labelledby="{{uniqid}}-recent">
         <div class="bat-section__head">

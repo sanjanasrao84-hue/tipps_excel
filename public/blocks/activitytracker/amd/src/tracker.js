@@ -193,8 +193,8 @@ const openRecap = async(widget) => {
 
 /**
  * Puts the extra card (the slot, e.g. theme_eadtraining's Latest updates) in "My activity" right after "Continue
- * where you left off", or at its top when there is nothing to continue. Without "My activity" it stays after the
- * tracker. The element is moved, not copied, so its own JS keeps working.
+ * where you left off" (its cards, one per course), or at its top when there is nothing to continue. Without
+ * "My activity" it stays after the tracker. The element is moved, not copied, so its own JS keeps working.
  *
  * @param {HTMLElement} widget
  */
@@ -204,7 +204,7 @@ const placeSlot = (widget) => {
         return;
     }
     const learner = widget.querySelector('[data-region="bat-panel"][data-view="learner"] .bat-learner');
-    const continuecard = learner?.querySelector(':scope > .bat-continue');
+    const continuecard = learner?.querySelector(':scope > .bat-continues');
     if (continuecard) {
         continuecard.after(slot);
     } else if (learner) {

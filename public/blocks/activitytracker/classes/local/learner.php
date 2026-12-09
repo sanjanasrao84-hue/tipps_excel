@@ -38,6 +38,9 @@ class learner {
     /** @var int Items in "Recently accessed". */
     const RECENT = 8;
 
+    /** @var int Most "Continue where you left off" cards (one per course, most recently opened first). */
+    const CONTINUE_MAX = 4;
+
     /** @var int Items in "Top courses" (or top activities on a course page). */
     const TOP = 5;
 
@@ -97,8 +100,10 @@ class learner {
         $recent = $this->recent();
         $top = $this->courseid ? $this->top_activities($time) : $this->top_courses($time);
 
-        // No "continue" key at all when there is nothing to continue: the web service's structure makes it optional.
-        return array_filter(['continue' => $this->continue_card($recent)]) + [
+        $continue = $this->continue_cards();
+        return [
+            'continues' => $continue,
+            'hascontinues' => !empty($continue),
             'recent' => array_values(array_slice($recent, 0, self::RECENT)),
             'hasrecent' => !empty($recent),
             'stats' => [
@@ -319,38 +324,89 @@ class learner {
     }
 
     /**
-     * "Continue where you left off": the last opened activity, else the last opened course, else the first course.
+     * "Continue where you left off", one card per course (on a course page, that course only): the activity last
+     * opened in it, else the course itself, or "Start learning" for a course not opened yet. Most recently opened
+     * courses first, then the ones not opened yet; at most CONTINUE_MAX. Two queries, whatever the number of courses.
      *
-     * @param array $recent From recent().
-     * @return array|null
+     * @return array
      */
-    protected function continue_card(array $recent): ?array {
-        $item = null;
-        foreach ($recent as $candidate) {
-            if ($candidate['isactivity']) {
-                $item = $candidate;
-                break;
+    protected function continue_cards(): array {
+        global $DB;
+
+        $courseids = array_keys($this->courses);
+        if (!$courseids) {
+            return [];
+        }
+        $last = []; // Course id => [time, activity item or null].
+
+        // The latest opened activity of each course (the block's table holds one row per activity).
+        if ($DB->get_manager()->table_exists('block_recentlyaccesseditems')) {
+            [$coursesql, $params] = $DB->get_in_or_equal($courseids, SQL_PARAMS_NAMED, 'crs');
+            $params['userid'] = $this->user->id;
+            $records = $DB->get_recordset_select('block_recentlyaccesseditems', "userid = :userid AND courseid $coursesql",
+                $params, 'timeaccess DESC, id DESC', 'id, courseid, cmid, timeaccess');
+            foreach ($records as $record) {
+                $courseid = (int) $record->courseid;
+                if (isset($last[$courseid])) {
+                    continue;
+                }
+                try {
+                    $cm = get_fast_modinfo($courseid, $this->user->id)->get_cm($record->cmid);
+                } catch (\moodle_exception $e) {
+                    continue; // Deleted since.
+                }
+                if (!$cm->uservisible || !$cm->url) {
+                    continue;
+                }
+                $last[$courseid] = [(int) $record->timeaccess, [
+                    'name' => $cm->get_formatted_name(),
+                    // A lang_string object (or null): the web service needs plain text.
+                    'modname' => (string) ($cm->get_module_type_name() ?? get_string('modulename', $cm->modname)),
+                    'iconurl' => $cm->get_icon_url()->out(false),
+                    'url' => $cm->url->out(false),
+                ]];
+                if (count($last) === count($courseids)) {
+                    break;
+                }
+            }
+            $records->close();
+        }
+
+        // Courses opened, but none of their activities: the course page.
+        [$coursesql, $params] = $DB->get_in_or_equal($courseids, SQL_PARAMS_NAMED, 'crs');
+        $params['userid'] = $this->user->id;
+        foreach ($DB->get_records_select_menu('user_lastaccess', "userid = :userid AND courseid $coursesql", $params,
+                '', 'courseid, timeaccess') as $courseid => $time) {
+            if (!isset($last[$courseid])) {
+                $last[(int) $courseid] = [(int) $time, null];
             }
         }
-        $item = $item ?? ($recent[0] ?? null);
-        $fresh = !$item;
-        $course = $item ? $this->courses[$item['courseid']] : reset($this->courses);
-        if (!$course) {
-            return null;
+
+        // Most recently opened first, then the courses not opened yet in their usual order.
+        $order = array_keys($last);
+        usort($order, fn($a, $b) => $last[$b][0] <=> $last[$a][0]);
+        $order = array_merge($order, array_values(array_diff($courseids, $order)));
+
+        $cards = [];
+        foreach (array_slice($order, 0, self::CONTINUE_MAX) as $courseid) {
+            $course = $this->courses[$courseid];
+            [$time, $activity] = $last[$courseid] ?? [0, null];
+            $progress = $this->progress($course);
+            $cards[] = [
+                'fresh' => !$time,
+                'isactivity' => $activity !== null,
+                'courseid' => (int) $courseid,
+                'name' => $activity ? $activity['name'] : $this->course_name($course),
+                'modname' => $activity ? $activity['modname'] : get_string('course'),
+                'iconurl' => $activity ? $activity['iconurl'] : '',
+                'coursename' => $this->course_name($course),
+                'image' => $this->course_image($course),
+                'url' => $activity ? $activity['url'] : (new moodle_url('/course/view.php', ['id' => $courseid]))->out(false),
+                'hasprogress' => $progress !== null,
+                'progress' => $progress ?? 0,
+            ] + ($time ? $this->dates($time) : ['isodate' => '', 'date' => '']);
         }
-        $progress = $this->progress($course);
-        return [
-            'fresh' => $fresh,
-            'isactivity' => $item && $item['isactivity'],
-            'name' => $item ? $item['name'] : $this->course_name($course),
-            'modname' => $item ? $item['modname'] : get_string('course'),
-            'iconurl' => $item ? $item['iconurl'] : '',
-            'coursename' => $this->course_name($course),
-            'image' => $this->course_image($course),
-            'url' => $item ? $item['url'] : (new moodle_url('/course/view.php', ['id' => $course->id]))->out(false),
-            'hasprogress' => $progress !== null,
-            'progress' => $progress ?? 0,
-        ] + ($item ? $this->dates($item['time']) : ['isodate' => '', 'date' => '']);
+        return $cards;
     }
 
     /**

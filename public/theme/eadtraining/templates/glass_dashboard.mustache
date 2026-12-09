@@ -64,7 +64,7 @@
     {{#showfeeds}}
     <div class="gd-grid{{^feedsfull}} gd-grid--2{{/feedsfull}} gd-feeds">
     {{#showannouncements}}
-    <div class="gd-card gd-ann">
+    <div class="gd-card gd-ann" data-region="dashboard-announcements">
         <div class="gd-card__head">
             <h3><i class="fa fa-bullhorn gd-ann__icon" aria-hidden="true"></i>{{#str}}gd_announcements, theme_eadtraining{{/str}}</h3>
         </div>
@@ -74,7 +74,7 @@
 
     {{! Latest updates: inside the activity tracker, after "Continue where you left off", when it is shown. }}
     {{^updatesintracker}}{{#showupdates}}
-    <div class="gd-card gd-updates">
+    <div class="gd-card gd-updates" data-region="dashboard-latest-updates">
         <div class="gd-card__head">
             <h3><i class="fa fa-bolt gd-ann__icon" aria-hidden="true"></i>{{#str}}latestupdates, block_courseupdates{{/str}}</h3>
         </div>
@@ -167,7 +167,7 @@
     {{#learner}}
     {{! Students with the tracker: Announcements is the first card, full width (glass_dashboard::export_for_template()). }}
     {{#annfirst}}
-    <div class="gd-card gd-ann gd-ann--first">
+    <div class="gd-card gd-ann gd-ann--first" data-region="dashboard-announcements">
         <div class="gd-card__head">
             <h3><i class="fa fa-bullhorn gd-ann__icon" aria-hidden="true"></i>{{#str}}gd_announcements, theme_eadtraining{{/str}}</h3>
         </div>
@@ -272,7 +272,7 @@
     {{#showfeeds}}
     <div class="gd-grid{{^feedsfull}} gd-grid--2{{/feedsfull}} gd-feeds">
     {{^annfirst}}{{#showannouncements}}
-    <div class="gd-card gd-ann">
+    <div class="gd-card gd-ann" data-region="dashboard-announcements">
         <div class="gd-card__head">
             <h3><i class="fa fa-bullhorn gd-ann__icon" aria-hidden="true"></i>{{#str}}gd_announcements, theme_eadtraining{{/str}}</h3>
         </div>
@@ -282,7 +282,7 @@
 
     {{! Latest updates: inside the activity tracker, after "Continue where you left off", when it is shown. }}
     {{^updatesintracker}}{{#showupdates}}
-    <div class="gd-card gd-updates">
+    <div class="gd-card gd-updates" data-region="dashboard-latest-updates">
         <div class="gd-card__head">
             <h3><i class="fa fa-bolt gd-ann__icon" aria-hidden="true"></i>{{#str}}latestupdates, block_courseupdates{{/str}}</h3>
         </div>

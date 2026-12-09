@@ -78,6 +78,17 @@ class core_renderer extends \core_renderer {
     /** @var string|null The linear navigation, once rendered (linear_navigation()). */
     private ?string $linearnavigation = null;
 
+    /** @var bool Whether the page has its own header card with Previous / Next (quiz_header), set by the layout. */
+    private bool $ownactivityheader = false;
+
+    /**
+     * The page shows its own header card with Previous / Next (quiz_header): no linear navigation or "Up next" bar.
+     */
+    public function set_own_activity_header(): void {
+        $this->ownactivityheader = true;
+        $this->linearnavigation = '';
+    }
+
     /**
      * Core's linear course navigation (Previous / completion / Next) on activity pages, shown by the theme below the
      * page header instead of in core's sticky bar at the bottom of the screen (hidden in scss/moodle/_courseux.scss).
@@ -112,6 +123,9 @@ class core_renderer extends \core_renderer {
      */
     public function activity_navigation() {
         global $CFG, $USER;
+        if ($this->ownactivityheader) {
+            return '';
+        }
         $core = parent::activity_navigation();
         $page = $this->page;
         // With core's linear navigation, Previous / Next are already shown below the page header (linear_navigation()).

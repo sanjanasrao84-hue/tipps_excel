@@ -1,0 +1,886 @@
+// Quiz overview and Questions pages for those who manage a quiz (theme_eadtraining\output\quiz_header,
+// mod_quiz_renderer, mod_quiz\edit_renderer, amd/src/quiz_edit.js). Built from the glass tokens (_glass.scss), so the
+// colour themes, dark mode and high contrast (_appearance.scss) apply. Core's markup, ids and data attributes are kept;
+// only their look and layout change here.
+// ---------------------------------------------------------------------------
+
+// Shared pieces --------------------------------------------------------------
+.tq-card-title {
+    margin: 0;
+    color: var(--g-ink);
+    font-family: var(--g-head);
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.tq-muted {
+    margin: 0;
+    color: var(--g-muted);
+    font-size: .9rem;
+}
+
+// A button with an icon and a label; touch-friendly height.
+.tq-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    white-space: nowrap;
+
+    .icon {
+        margin: 0;
+    }
+}
+
+// Icon-only square button (Previous / Next).
+.tq-iconbtn {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+}
+
+// Arrows point the other way in right-to-left languages.
+.dir-rtl .tq-dir-icon {
+    transform: scaleX(-1);
+}
+
+.tq-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    color: var(--ui-link);
+    font-weight: 600;
+    font-size: .88rem;
+    text-decoration: none;
+
+    &:hover {
+        text-decoration: underline;
+    }
+
+    &--disabled {
+        color: var(--g-muted);
+        cursor: not-allowed;
+
+        &:hover {
+            text-decoration: none;
+        }
+    }
+}
+
+// Status pill: open (teal), not open yet (amber), closed / hidden (neutral).
+.badge.tq-status,
+.badge.tq-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: .76rem;
+}
+
+.badge.tq-tag {
+    color: var(--g-ink-2);
+    background: rgba(var(--g-teal-rgb), .08);
+    border: 1px solid var(--g-line);
+}
+
+.badge.tq-status {
+    &::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    &--open {
+        color: var(--g-teal-deep);
+        background: rgba(var(--g-teal-rgb), .14);
+    }
+
+    &--notopen {
+        color: #8a4b06;
+        background: rgba(245, 158, 11, .18);
+    }
+
+    &--closed,
+    &--hidden {
+        color: var(--g-ink-2);
+        background: var(--g-line);
+    }
+}
+
+html[data-bs-theme="dark"] .badge.tq-status--notopen {
+    color: #fbbf24;
+}
+
+// Header card ----------------------------------------------------------------
+.tq-header {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding: 14px 18px 10px;
+    background: var(--g-glass-strong);
+
+    .breadcrumb {
+        margin: 0;
+        padding: 0;
+    }
+}
+
+.tq-header__main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+}
+
+// The quiz icon on the theme's primary gradient tile (as the Dashboard's welcome mark).
+.tq-header__mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--g-r);
+    background: var(--g-grad-primary);
+    box-shadow: var(--g-glow);
+
+    img {
+        width: 24px;
+        height: 24px;
+        filter: brightness(0) invert(1);
+    }
+}
+
+.tq-header__titles {
+    display: grid;
+    gap: 4px;
+    flex: 1 1 260px;
+    min-width: 0;
+}
+
+#page-header .tq-header__title,
+.tq-header__title {
+    margin: 0;
+    overflow: hidden;
+    color: var(--g-ink);
+    font-family: var(--g-head);
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: -.025em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tq-header__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.tq-header__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-inline-start: auto;
+
+    .singlebutton,
+    form {
+        margin: 0;
+    }
+
+    .quizstartbuttondiv .btn,
+    .tq-header__preview .btn {
+        min-height: 44px;
+    }
+}
+
+.tq-header__pager {
+    display: inline-flex;
+    gap: 6px;
+}
+
+// The tabs sit inside the card: no second glass bar.
+.secondary-navigation.tq-header__tabs {
+    margin: 2px -8px 0;
+    padding: 4px 4px 0;
+    border: 0;
+    border-top: 1px solid var(--g-line);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+// The bottom "Previous / Next" bar of core is not needed: the header has them.
+body:has(.tq-header) .stickyfooter:has(.course-linear-navigation-footer-content) {
+    display: none;
+}
+
+// The header's Course index button replaces the layout's floating one (same drawer).
+body:has(.tq-header) .drawer-toggles .drawer-left-toggle {
+    display: none;
+}
+
+// Overview (view.php) ----------------------------------------------------------
+.tq-overview {
+    display: grid;
+    gap: 16px;
+
+    .gd-card {
+        padding: 18px 20px;
+    }
+
+    .gd-card__head {
+        align-items: center;
+        margin-bottom: 10px;
+    }
+}
+
+.tq-empty {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 20px;
+}
+
+.tq-empty__mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 52px;
+    height: 52px;
+    border-radius: var(--g-r);
+    color: var(--g-teal-deep);
+    background: var(--g-teal-tint);
+    font-size: 1.3rem;
+}
+
+.tq-empty__text {
+    display: grid;
+    gap: 4px;
+    flex: 1 1 260px;
+}
+
+.tq-empty__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tq-overview__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+
+    @include media-breakpoint-down(lg) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include media-breakpoint-down(sm) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.tq-checks,
+.tq-quick__list {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tq-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+    color: var(--g-ink-2);
+    font-size: .9rem;
+
+    &--done {
+        color: var(--g-ink);
+        font-weight: 600;
+    }
+}
+
+.tq-check__mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--g-line-strong);
+    border-radius: 50%;
+    color: #fff;
+    font-size: .7rem;
+
+    .tq-check--done & {
+        border-color: transparent;
+        background: var(--g-grad-primary);
+    }
+}
+
+.tq-facts {
+    display: grid;
+    gap: 0;
+    margin: 0;
+
+    > div {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 34px;
+        border-bottom: 1px solid var(--g-line);
+
+        &:last-child {
+            border-bottom: 0;
+        }
+    }
+
+    dt {
+        color: var(--g-muted);
+        font-size: .85rem;
+        font-weight: 600;
+    }
+
+    dd {
+        margin: 0;
+        color: var(--g-ink);
+        font-weight: 700;
+        text-align: end;
+    }
+}
+
+.tq-quick__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: var(--g-r);
+    color: var(--g-ink);
+    font-weight: 600;
+    text-decoration: none;
+
+    .fa {
+        width: 18px;
+        color: var(--g-teal-deep);
+        text-align: center;
+    }
+
+    &:hover,
+    &:focus-visible {
+        color: var(--g-ink);
+        background: var(--ui-link-hover-bg);
+        text-decoration: none;
+    }
+}
+
+// Core's attempt summary and override links, under the cards.
+.tq-overview__core .quizattemptcounts,
+.tq-overview__core .quizinfo {
+    margin: 0;
+    color: var(--g-ink-2);
+    font-size: .9rem;
+}
+
+// The overview no longer needs core's "Back to the course" button or the empty-quiz warning (both are in the cards).
+#page-mod-quiz-view:has(.tq-overview) {
+    .continuebutton {
+        display: none;
+    }
+}
+
+// Questions page (edit.php) ------------------------------------------------------
+#page-mod-quiz-edit {
+    // One toolbar row: figures, then the actions, then the maximum grade.
+    .mod_quiz-edit-top-controls {
+        margin-bottom: 14px;
+    }
+
+    .tq-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 16px;
+        padding: 10px 14px;
+        border: 1px solid var(--g-glass-border);
+        border-radius: var(--g-r-lg);
+        background: var(--g-glass);
+        box-shadow: var(--g-shadow-sm);
+    }
+
+    .tq-toolbar__stats {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 14px;
+        color: var(--g-ink-2);
+        font-size: .88rem;
+        font-weight: 600;
+
+        .statusbar {
+            display: inline;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            background: none;
+        }
+
+        .numberofquestions,
+        .mod_quiz_summarks {
+            color: var(--g-ink);
+            font-weight: 800;
+        }
+    }
+
+    .tq-toolbar__actions.btn-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+
+        > .btn,
+        > input.btn {
+            flex: none;
+            min-height: 44px;
+            margin: 0;
+            border-radius: var(--g-r) !important; /* stylelint-disable-line declaration-no-important */
+        }
+    }
+
+    .tq-toolbar__shuffle {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        margin: 0 8px 0 0;
+        padding-inline-start: 2.6em;
+        font-size: .88rem;
+        font-weight: 600;
+
+        .form-check-input {
+            margin-top: 0;
+        }
+    }
+
+    // Maximum grade at the end of the row.
+    .tq-toolbar .maxgrade {
+        margin: 0 0 0 auto;
+        margin-inline-start: auto;
+
+        label {
+            margin-inline-end: 6px;
+            color: var(--g-ink-2);
+            font-size: .88rem;
+            font-weight: 600;
+        }
+
+        .form-control {
+            width: 5.5em !important; /* stylelint-disable-line declaration-no-important */
+            min-height: 44px;
+        }
+
+        .btn {
+            min-height: 44px;
+        }
+    }
+
+    // While the toolbar's Shuffle switch is shown, the section heading's own checkbox is not needed.
+    .mod_quiz-edit-top-controls:has(.tq-toolbar__shuffle) ~ ul.slots li.section:first-child .instanceshufflequestions {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+    }
+
+    // Empty quiz: question type tiles.
+    .tq-addfirst {
+        margin-bottom: 14px;
+        padding: 18px 20px;
+    }
+
+    .tq-tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .tq-tile {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 56px;
+        padding: 10px 12px;
+        border: 1px solid var(--g-line-strong);
+        border-radius: var(--g-r);
+        color: var(--g-ink);
+        background: var(--ui-card-bg);
+        font-weight: 600;
+        font-size: .9rem;
+        line-height: 1.25;
+        text-decoration: none;
+        transition: border-color .18s ease, box-shadow .18s ease, transform .16s var(--g-ease);
+
+        &:hover,
+        &:focus-visible {
+            border-color: rgba(var(--g-teal-rgb), .55);
+            box-shadow: var(--g-shadow-sm);
+            transform: translateY(-1px);
+        }
+
+        &--alt {
+            border-style: dashed;
+            background: transparent;
+        }
+    }
+
+    .tq-tile__icon {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 34px;
+        height: 34px;
+        margin: 0;
+        padding: 7px;
+        border-radius: var(--g-r-sm);
+        color: var(--g-teal-deep);
+        background: var(--g-teal-tint);
+    }
+
+    i.tq-tile__icon {
+        padding: 0;
+    }
+
+    .tq-more {
+        margin-top: 10px;
+
+        summary {
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            color: var(--ui-link);
+            font-weight: 600;
+            font-size: .88rem;
+            cursor: pointer;
+        }
+
+        .tq-tiles {
+            margin-top: 4px;
+        }
+    }
+
+    .tq-addfirst__links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 20px;
+        margin-top: 8px;
+    }
+
+    // The empty quiz's own Add menu is replaced by the tiles.
+    .tq-addfirst ~ ul.slots .last-add-menu {
+        display: none;
+    }
+
+    // Question list: page groups and one-line question rows.
+    ul.slots li.section .content {
+        padding: 0;
+        background: transparent;
+    }
+
+    ul.slots li.section li.activity {
+        margin: 0;
+        padding: 0;
+        background: transparent;
+    }
+
+    // "PAGE 1" label above each page's questions, with the page's own Add menu at its end.
+    ul.slots li.section li.activity.page {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 14px 0 6px;
+
+        &:first-child {
+            margin-top: 0;
+        }
+
+        h4 {
+            margin: 0;
+            color: var(--g-muted);
+            font-size: .74rem;
+            font-weight: 800;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+        }
+
+        .add-menu-outer {
+            margin-inline-start: auto;
+            font-size: .85rem;
+        }
+    }
+
+    ul.slots li.section li.activity.slot {
+        margin: 0 0 6px;
+
+        > div:first-child {
+            position: relative;
+            min-height: 52px;
+            padding: 4px 8px 4px 40px;
+            border: 1px solid var(--g-glass-border);
+            border-radius: var(--g-r);
+            background: var(--ui-card-bg);
+            box-shadow: var(--g-shadow-sm);
+        }
+    }
+
+    // Drag handle, centred on the row's start.
+    .section .activity .editing_move {
+        position: absolute;
+        top: 50%;
+        left: 4px;
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 44px;
+        transform: translateY(-50%);
+        cursor: grab;
+    }
+
+    ul.slots li.section li.activity .mod-indent-outer {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        padding-left: 0;
+    }
+
+    .mod-indent {
+        display: none;
+    }
+
+    .slotnumber {
+        min-width: 1.6em;
+        color: var(--g-ink);
+        font-family: var(--g-head);
+        font-weight: 800;
+    }
+
+    ul.slots li.section li.activity .activityinstance {
+        flex: 1 1 auto;
+        flex-wrap: nowrap;
+        min-width: 0;
+
+        > div:first-child {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        a {
+            min-width: 0;
+            overflow: hidden;
+            color: var(--g-ink);
+            text-decoration: none;
+
+            &:hover {
+                color: var(--ui-link);
+                text-decoration: underline;
+            }
+        }
+    }
+
+    // Question text on one line, cut with an ellipsis.
+    ul.slots .activityinstance span.instancename {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    ul.slots li.activity div.activityinstance .questionname {
+        color: var(--g-ink);
+        font-weight: 700;
+    }
+
+    ul.slots li.activity div.activityinstance .questiontext {
+        color: var(--g-muted);
+    }
+
+    .badge.tq-qtype {
+        flex: none;
+        color: var(--g-teal-deep);
+        background: rgba(var(--g-teal-rgb), .1);
+        font-size: .72rem;
+    }
+
+    // The type icon is shown as the badge instead.
+    ul.slots .activityinstance img.activityicon {
+        display: none;
+    }
+
+    // Actions: icon buttons and the marks field.
+    ul.slots li.activity .actions {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 2px;
+    }
+
+    ul.slots li.section li.activity {
+        a.preview,
+        .tq-edit,
+        .editing_delete {
+            display: inline-grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            margin: 0;
+            border-radius: var(--g-r-sm);
+            color: var(--g-ink-2);
+
+            .icon {
+                margin: 0;
+            }
+
+            &:hover,
+            &:focus-visible {
+                color: var(--g-teal-deep);
+                background: var(--ui-link-hover-bg);
+            }
+        }
+
+        .editing_delete:hover,
+        .editing_delete:focus-visible {
+            color: #b42318;
+            background: rgba(202, 49, 32, .08);
+        }
+
+        // Marks look like an input; a click opens core's inline editor (quiz_edit.js).
+        .instancemaxmarkcontainer {
+            display: inline-flex;
+            align-items: center;
+            margin: 0 0 0 6px;
+            padding: 0;
+            background: transparent;
+        }
+
+        .instancemaxmark {
+            min-width: 4.2em;
+            min-height: 40px;
+            padding: 8px 10px;
+            border: 1px solid var(--g-line-strong);
+            border-radius: var(--g-r-sm);
+            color: var(--g-ink);
+            background: var(--bs-body-bg);
+            font-variant-numeric: tabular-nums;
+            font-weight: 700;
+            text-align: end;
+            cursor: text;
+
+            &:hover {
+                border-color: rgba(var(--g-teal-rgb), .55);
+            }
+
+            &:focus-visible {
+                outline: 0;
+                box-shadow: var(--ui-focus);
+            }
+        }
+
+        .editing_maxmark {
+            display: none;
+        }
+
+        .instancemaxmarkcontainer form input {
+            width: 5em;
+            min-height: 40px;
+            border-radius: var(--g-r-sm);
+        }
+    }
+
+    // The page split / join control between two rows.
+    ul.slots li.section li.activity .page_split_join_wrapper {
+        left: -6px;
+        bottom: -16px;
+        z-index: 1;
+    }
+
+    // "Add question to this page": a dashed full-width button at the end of each page (quiz_edit.js).
+    .tq-addpage {
+        margin-top: 6px;
+    }
+
+    .tq-addpage__btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        border: 1.5px dashed var(--g-line-strong);
+        border-radius: var(--g-r);
+        color: var(--ui-link);
+        font-weight: 600;
+        font-size: .88rem;
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible {
+            border-color: rgba(var(--g-teal-rgb), .6);
+            background: var(--ui-link-hover-bg);
+            text-decoration: none;
+        }
+    }
+}
+
+// Phones: rows wrap the actions under the name; the toolbar stacks.
+@include media-breakpoint-down(md) {
+    .tq-header__actions {
+        width: 100%;
+        margin-inline-start: 0;
+
+        .tq-btn__label {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+        }
+    }
+
+    .tq-header__preview,
+    .tq-header__actions > .d-inline-block:last-child {
+        margin-inline-start: auto;
+    }
+
+    #page-mod-quiz-edit {
+        .tq-toolbar .maxgrade {
+            margin-inline-start: 0;
+        }
+
+        ul.slots li.section li.activity .mod-indent-outer {
+            flex-wrap: wrap;
+        }
+
+        ul.slots li.section li.activity .activityinstance {
+            flex-basis: calc(100% - 3em);
+        }
+
+        ul.slots li.activity .actions {
+            margin-inline-start: auto;
+        }
+    }
+}

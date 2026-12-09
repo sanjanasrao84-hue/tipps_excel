@@ -162,6 +162,12 @@
                 <i class="fa fa-arrow-left me-1" aria-hidden="true"></i>{{#str}}back{{/str}}
             </a>
             {{/backurl}}
+            {{#quizheader}}
+                {{! A quiz's overview and Questions pages: header, Previous / Next and tabs in one card (quiz_header). }}
+                {{{quizheader}}}
+                {{{ output.course_content_header }}}
+            {{/quizheader}}
+            {{^quizheader}}
             {{{ output.full_header }}}
             {{! Activity pages: Previous / Next below the header card (core's linear navigation, not its bottom bar). }}
             {{{ output.linear_navigation }}}
@@ -171,6 +177,7 @@
                     {{> core/moremenu}}
                 </div>
             {{/secondarymoremenu}}
+            {{/quizheader}}
             <div id="page-content" class="pb-3 d-print-block">
                 <div id="region-main-box">
                     {{#hasregionmainsettingsmenu}}

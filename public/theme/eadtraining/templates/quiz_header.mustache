@@ -1,0 +1,93 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_eadtraining/quiz_header
+
+    Compact header card of a quiz's overview and Questions pages for those who manage it
+    (theme_eadtraining\output\quiz_header): breadcrumb, icon, title, Quiz tag, status, Course index (the theme's own
+    course index drawer, opened by core's drawer toggler attributes), Previous / Next, Preview quiz and the activity
+    tabs (core/moremenu, as the page's secondary navigation).
+
+    Example context (json):
+    {
+        "breadcrumb": "<nav aria-label=\"Navigation bar\"><ol class=\"breadcrumb\"><li class=\"breadcrumb-item\">Course</li></ol></nav>",
+        "iconurl": "https://example.com/quiz.svg",
+        "title": "Week 1 check-in",
+        "modname": "Quiz",
+        "statuskey": "open",
+        "status": "Open",
+        "hascourseindex": true,
+        "previous": {"url": "#", "label": "Previous: Reading"},
+        "next": {"url": "#", "label": "Next: Forum"},
+        "preview": "<button class=\"btn btn-primary\">Preview quiz</button>",
+        "tabs": false
+    }
+}}
+<header class="gd-card tq-header" data-region="quiz-header">
+    {{#breadcrumb}}
+        <div class="tq-header__crumbs d-print-none">{{{breadcrumb}}}</div>
+    {{/breadcrumb}}
+    <div class="tq-header__main">
+        <span class="tq-header__mark" aria-hidden="true"><img src="{{iconurl}}" alt=""></span>
+        <div class="tq-header__titles">
+            <h1 class="tq-header__title">{{title}}</h1>
+            <div class="tq-header__tags">
+                <span class="badge tq-tag">{{modname}}</span>
+                <span class="badge tq-status tq-status--{{statuskey}}">{{status}}</span>
+            </div>
+        </div>
+        <div class="tq-header__actions d-print-none">
+            {{#hascourseindex}}
+                <button type="button" class="btn btn-outline-secondary tq-btn" data-toggler="drawers" data-action="toggle"
+                        data-target="theme_eadtraining-drawers-courseindex" aria-controls="theme_eadtraining-drawers-courseindex">
+                    {{#pix}} t/index_drawer, moodle {{/pix}}<span class="tq-btn__label">{{#str}}quizcourseindex, theme_eadtraining{{/str}}</span>
+                </button>
+            {{/hascourseindex}}
+            <div class="tq-header__pager">
+                {{#previous}}
+                    <a class="btn btn-outline-secondary tq-iconbtn" href="{{url}}" title="{{label}}" aria-label="{{label}}">
+                        <i class="fa fa-chevron-left tq-dir-icon" aria-hidden="true"></i>
+                    </a>
+                {{/previous}}
+                {{^previous}}
+                    <span class="btn btn-outline-secondary tq-iconbtn disabled" aria-hidden="true"><i class="fa fa-chevron-left tq-dir-icon"></i></span>
+                {{/previous}}
+                {{#next}}
+                    <a class="btn btn-outline-secondary tq-iconbtn" href="{{url}}" title="{{label}}" aria-label="{{label}}">
+                        <i class="fa fa-chevron-right tq-dir-icon" aria-hidden="true"></i>
+                    </a>
+                {{/next}}
+                {{^next}}
+                    <span class="btn btn-outline-secondary tq-iconbtn disabled" aria-hidden="true"><i class="fa fa-chevron-right tq-dir-icon"></i></span>
+                {{/next}}
+            </div>
+            {{#preview}}
+                <div class="tq-header__preview">{{{preview}}}</div>
+            {{/preview}}
+            {{#previewdisabled}}
+                <span class="d-inline-block" tabindex="0" title="{{#str}}quizpreviewneedsquestions, theme_eadtraining{{/str}}">
+                    <button type="button" class="btn btn-primary tq-btn" disabled>{{#str}}previewquizstart, quiz{{/str}}</button>
+                </span>
+            {{/previewdisabled}}
+        </div>
+    </div>
+    {{#tabs}}
+        <div class="secondary-navigation tq-header__tabs d-print-none">
+            {{> core/moremenu}}
+        </div>
+    {{/tabs}}
+</header>

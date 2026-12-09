@@ -195,6 +195,23 @@
     outline-offset: 2px;
 }
 
+/* Continue where you left off: one card per course, each a full-width row. */
+.block-activitytracker .bat-continues__head {
+    margin: 0 0 10px;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.block-activitytracker .bat-continues__list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+}
+
+.block-activitytracker .bat-continues__list > .bat-continue {
+    margin: 0;
+}
+
 /* Continue where you left off */
 .block-activitytracker .bat-continue {
     display: grid;

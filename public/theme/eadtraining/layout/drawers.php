@@ -108,6 +108,17 @@ if (preg_match('~/admin/~', $adminpath) && !preg_match('~/admin/(search|index)\.
     $backurl = $backurl->out(false);
 }
 
+// A quiz's overview and Questions pages, for those who manage it: one compact header card with the title, status,
+// Course index, Previous / Next, Preview quiz and the tabs (theme_eadtraining\output\quiz_header). It replaces the
+// page header, the linear navigation and the separate tab bar, and the activity header shows no second title.
+$quizheader = '';
+// class_exists(): until caches are purged, Moodle's list of classes does not know this one yet.
+if (class_exists(\theme_eadtraining\output\quiz_header::class) && \theme_eadtraining\output\quiz_header::applies($PAGE)) {
+    $quizheader = \theme_eadtraining\output\quiz_header::render($PAGE, $OUTPUT, $secondarynavigation, (bool) $courseindex);
+    $OUTPUT->set_own_activity_header();
+    $PAGE->activityheader->set_title('');
+}
+
 $header = $PAGE->activityheader;
 $headercontent = $header->export_for_template($renderer);
 
@@ -131,6 +142,7 @@ $templatecontext = [
     "hasregionmainsettingsmenu" => !empty($regionmainsettingsmenu),
     "overflow" => $overflow,
     "headercontent" => $headercontent,
+    "quizheader" => $quizheader,
     "backurl" => $backurl,
     "addblockbutton" => $addblockbutton,
     "scorm_autoenter" => get_config("theme_eadtraining", "scorm_autoenter"),

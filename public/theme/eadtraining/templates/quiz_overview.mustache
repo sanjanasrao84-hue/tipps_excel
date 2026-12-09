@@ -1,0 +1,117 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_eadtraining/quiz_overview
+
+    Quiz overview for those who manage it (theme_eadtraining\output\mod_quiz_renderer::view_page()).
+
+    Example context (json):
+    {
+        "empty": true,
+        "addquestionurl": "#",
+        "frombankurl": "#tq-frombank",
+        "importurl": "#",
+        "checks": [{"label": "Quiz created", "done": true}, {"label": "Previewed", "done": false}],
+        "checksdone": "1 of 2 done",
+        "statuskey": "open",
+        "status": "Open",
+        "grademethod": "Highest grade",
+        "maxgrade": "10.00",
+        "questioncount": 0,
+        "totalmarks": "0.00",
+        "settingsurl": "#",
+        "resultsurl": "#",
+        "bankurl": "#",
+        "courseurl": "#",
+        "canviewreports": true,
+        "info": "",
+        "results": ""
+    }
+}}
+<div class="tq-overview" data-region="quiz-overview">
+    {{#empty}}
+        <section class="gd-card tq-empty" data-region="quiz-empty" aria-labelledby="tq-empty-title">
+            <span class="tq-empty__mark" aria-hidden="true"><i class="fa fa-list-check"></i></span>
+            <div class="tq-empty__text">
+                <h2 class="tq-card-title" id="tq-empty-title">{{#str}}quizempty, theme_eadtraining{{/str}}</h2>
+                <p class="tq-muted">{{#str}}quizemptyinfo, theme_eadtraining{{/str}}</p>
+            </div>
+            <div class="tq-empty__actions">
+                <a class="btn btn-primary tq-btn" href="{{addquestionurl}}" data-region="quiz-add-question">
+                    <i class="fa fa-plus" aria-hidden="true"></i>{{#str}}addquestion, quiz{{/str}}
+                </a>
+                <a class="btn btn-outline-secondary tq-btn" href="{{frombankurl}}">
+                    <i class="fa fa-database" aria-hidden="true"></i>{{#str}}quizfrombank, theme_eadtraining{{/str}}
+                </a>
+                <a class="btn btn-outline-secondary tq-btn" href="{{importurl}}">
+                    <i class="fa fa-file-import" aria-hidden="true"></i>{{#str}}quizimport, theme_eadtraining{{/str}}
+                </a>
+            </div>
+        </section>
+    {{/empty}}
+
+    <div class="tq-overview__grid">
+        <section class="gd-card tq-checklist" aria-labelledby="tq-checklist-title">
+            <div class="gd-card__head">
+                <h2 class="tq-card-title" id="tq-checklist-title">{{#str}}quizchecklist, theme_eadtraining{{/str}}</h2>
+                <span class="gd-card__meta">{{checksdone}}</span>
+            </div>
+            <ul class="tq-checks">
+                {{#checks}}
+                    <li class="tq-check{{#done}} tq-check--done{{/done}}">
+                        <span class="tq-check__mark" aria-hidden="true">{{#done}}<i class="fa fa-check"></i>{{/done}}</span>
+                        <span>{{label}}</span>
+                        <span class="visually-hidden">{{#done}}{{#str}}completed{{/str}}{{/done}}{{^done}}{{#str}}notcompleted, completion{{/str}}{{/done}}</span>
+                    </li>
+                {{/checks}}
+            </ul>
+        </section>
+
+        <section class="gd-card tq-glance" aria-labelledby="tq-glance-title">
+            <div class="gd-card__head">
+                <h2 class="tq-card-title" id="tq-glance-title">{{#str}}quizglance, theme_eadtraining{{/str}}</h2>
+                <a class="tq-link" href="{{settingsurl}}">{{#str}}editsettings{{/str}}</a>
+            </div>
+            <dl class="tq-facts">
+                <div><dt>{{#str}}quizglance_status, theme_eadtraining{{/str}}</dt>
+                    <dd><span class="badge tq-status tq-status--{{statuskey}}">{{status}}</span></dd></div>
+                <div><dt>{{#str}}grademethod, quiz{{/str}}</dt><dd>{{grademethod}}</dd></div>
+                <div><dt>{{#str}}maximumgrade{{/str}}</dt><dd class="gd-num">{{maxgrade}}</dd></div>
+                <div><dt>{{#str}}quizglance_questions, theme_eadtraining{{/str}}</dt><dd class="gd-num">{{questioncount}}</dd></div>
+                <div><dt>{{#str}}quizglance_totalmarks, theme_eadtraining{{/str}}</dt><dd class="gd-num">{{totalmarks}}</dd></div>
+            </dl>
+        </section>
+
+        <section class="gd-card tq-quick" aria-labelledby="tq-quick-title">
+            <div class="gd-card__head">
+                <h2 class="tq-card-title" id="tq-quick-title">{{#str}}quizquickactions, theme_eadtraining{{/str}}</h2>
+            </div>
+            <ul class="tq-quick__list">
+                {{#canviewreports}}
+                    <li><a class="tq-quick__item" href="{{resultsurl}}"><i class="fa fa-chart-column" aria-hidden="true"></i>{{#str}}quizviewresults, theme_eadtraining{{/str}}</a></li>
+                {{/canviewreports}}
+                <li><a class="tq-quick__item" href="{{bankurl}}"><i class="fa fa-database" aria-hidden="true"></i>{{#str}}questionbank, question{{/str}}</a></li>
+                <li><a class="tq-quick__item" href="{{courseurl}}"><i class="fa fa-arrow-left tq-dir-icon" aria-hidden="true"></i>{{#str}}backtocourse, quiz{{/str}}</a></li>
+            </ul>
+        </section>
+    </div>
+
+    {{#info}}
+        <div class="tq-overview__core">{{{info}}}</div>
+    {{/info}}
+    {{{results}}}
+</div>
