@@ -184,3 +184,178 @@
         transition: none;
     }
 }
+
+/*
+ * Dashboard card: unread, pinned and site announcements, the always-visible preview, and the empty state.
+ * Colours follow the theme (theme_eadtraining's --g-* variables, else Bootstrap's).
+ */
+
+/* Rows are collapsed: the arrow opens the description (excerpt and "Read the full announcement" link). */
+.bca-desc .bca-excerpt {
+    margin-top: .4rem;
+}
+
+.bca-readmore {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: .25rem;
+    font-size: .8125rem;
+    font-weight: 600;
+}
+
+/* Unread (forum read tracking): a dot, a badge and a stronger title. */
+.block-course-announcements .bca-item--unread {
+    box-shadow: inset 3px 0 0 var(--g-teal, var(--bs-primary, #0f6cbf));
+    padding-left: .75rem;
+}
+
+.block-course-announcements .bca-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--g-teal, var(--bs-primary, #0f6cbf));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--g-teal, var(--bs-primary, #0f6cbf)) 25%, transparent);
+}
+
+.block-course-announcements .bca-badge--unread {
+    background: var(--g-teal, var(--bs-primary, #0f6cbf));
+    color: #fff;
+}
+
+/* Unread titles are bold and dark; read ones normal weight and muted, so the two are easy to tell apart. */
+.block-course-announcements .bca-item--unread .bca-head > .bca-title {
+    color: var(--g-ink, var(--bs-emphasis-color, #000));
+    font-weight: 700;
+}
+
+.block-course-announcements .bca-item:not(.bca-item--unread) .bca-head > .bca-title {
+    color: var(--bs-body-color, #212529);
+    font-weight: 400;
+}
+
+/* Pinned: an amber accent and background, so it stands out from the rest. */
+.block-course-announcements .bca-item--pinned {
+    margin: .25rem 0;
+    padding: .8rem .9rem;
+    border: 1px solid color-mix(in srgb, var(--g-amber, #f59e0b) 45%, transparent);
+    border-radius: var(--g-r-sm, 10px);
+    background: color-mix(in srgb, var(--g-amber, #f59e0b) 9%, transparent);
+    box-shadow: inset 4px 0 0 var(--g-amber, #f59e0b);
+}
+
+.block-course-announcements .bca-item--pinned:first-child {
+    padding-top: .8rem;
+}
+
+.block-course-announcements .bca-item--pinned:last-child {
+    padding-bottom: .8rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--g-amber, #f59e0b) 45%, transparent);
+}
+
+.block-course-announcements .bca-badge--pinned {
+    display: inline-flex;
+    align-items: center;
+    background: var(--g-amber, #f59e0b);
+    color: #1d2125;
+}
+
+/* Site announcements: their own badge colour instead of a course. */
+.block-course-announcements .bca-course--site {
+    background: var(--g-grad-primary, var(--bs-primary, #0f6cbf));
+    color: #fff;
+}
+
+/* Empty state. */
+.block-course-announcements .bca-empty {
+    display: grid;
+    justify-items: center;
+    gap: .35rem;
+    padding: 1.25rem .5rem;
+    text-align: center;
+}
+
+.block-course-announcements .bca-empty__icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: .25rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--g-teal, var(--bs-primary, #0f6cbf)) 14%, transparent);
+    color: var(--g-teal, var(--bs-primary, #0f6cbf));
+    font-size: 1.25rem;
+}
+
+.block-course-announcements .bca-empty__title {
+    margin: 0;
+    font-weight: 700;
+    color: var(--bs-emphasis-color, #000);
+}
+
+.block-course-announcements .bca-empty__text {
+    max-width: 42ch;
+    margin: 0;
+}
+
+/*
+ * One line per announcement: title, course, author, time, tags, then the arrow at the end; the description opens
+ * below. Long titles are cut with an ellipsis (shown whole when opened); narrow screens wrap.
+ */
+.block-course-announcements .bca-item > .bca-head {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: .6rem;
+    min-width: 0;
+    font-size: .8125rem;
+    color: var(--bs-secondary-color, #6c757d);
+}
+
+.block-course-announcements .bca-head > * {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.block-course-announcements .bca-head > .bca-title {
+    flex: 0 1 auto;
+    min-width: 4rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: .9375rem;
+}
+
+.block-course-announcements .bca-item.is-open .bca-head > .bca-title {
+    white-space: normal;
+}
+
+.block-course-announcements .bca-head > .bca-toggle {
+    margin-left: auto;
+}
+
+.block-course-announcements .bca-head > .bca-dot {
+    flex: 0 0 9px;
+}
+
+@media (max-width: 767.98px) {
+    .block-course-announcements .bca-item > .bca-head {
+        flex-wrap: wrap;
+        row-gap: .3rem;
+    }
+
+    .block-course-announcements .bca-head > .bca-title {
+        flex: 1 1 calc(100% - 3rem);
+        white-space: normal;
+    }
+}
+
+/* Unread: all the row's text is bold (title, course, author, time and the description), not only the title. */
+.block-course-announcements .bca-item--unread .bca-head,
+.block-course-announcements .bca-item--unread .bca-head > *,
+.block-course-announcements .bca-item--unread .bca-excerpt {
+    font-weight: 700;
+}
+
+.block-course-announcements .bca-item--unread .bca-head > .bca-author,
+.block-course-announcements .bca-item--unread .bca-head > .bca-time {
+    color: var(--g-ink, var(--bs-emphasis-color, #000));
+}

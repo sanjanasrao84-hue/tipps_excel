@@ -1,0 +1,47 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template block_activitytracker/top_item
+
+    One course (with its progress ring) or activity (with its icon and completion) in the top list.
+
+    Example context (json):
+    {
+        "rank": 1,
+        "name": "Psychology 101",
+        "url": "#",
+        "timetext": "3 h 10 min",
+        "actions": 42,
+        "hasprogress": true,
+        "progress": 60,
+        "done": false,
+        "iconurl": ""
+    }
+}}
+<li class="bat-top__item">
+    <span class="bat-top__rank" aria-hidden="true">{{rank}}</span>
+    {{#hasprogress}}{{> block_activitytracker/ring }}{{/hasprogress}}
+    {{^hasprogress}}{{#iconurl}}<span class="bat-top__icon"><img class="icon" src="{{iconurl}}" alt=""></span>{{/iconurl}}{{/hasprogress}}
+    <span class="bat-top__body">
+        {{#url}}<a class="bat-top__name" href="{{url}}">{{{name}}}</a>{{/url}}
+        {{^url}}<span class="bat-top__name">{{{name}}}</span>{{/url}}
+        <span class="bat-top__meta">
+            {{timetext}} · {{#str}} top_actions, block_activitytracker, {{actions}} {{/str}}
+            {{#done}}<span class="bat-pill bat-pill--done"><i class="fa fa-check" aria-hidden="true"></i> {{#str}} top_done, block_activitytracker {{/str}}</span>{{/done}}
+        </span>
+    </span>
+</li>

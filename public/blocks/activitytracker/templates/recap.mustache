@@ -1,0 +1,66 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template block_activitytracker/recap
+
+    Body of the "View recap" modal: the learner's month.
+
+    Example context (json):
+    {
+        "month": "December 2026",
+        "timetext": "6 h 30 min",
+        "hours": "6.5",
+        "activedays": 9,
+        "completed": 14,
+        "coursescompleted": 1,
+        "streak": 4,
+        "beststreak": 9,
+        "hasbusiest": true,
+        "busiestday": "Tuesday",
+        "hastop": true,
+        "isactivities": false,
+        "top": [{"rank": 1, "name": "Psychology 101", "timetext": "3 h 10 min"}],
+        "hasactivity": true
+    }
+}}
+<div class="block-activitytracker bat-recapmodal">
+    {{#hasactivity}}
+    <div class="bat-recapmodal__hero">
+        <span class="bat-recapmodal__big">{{timetext}}</span>
+        <span class="bat-recapmodal__sub">{{month}}</span>
+    </div>
+    <dl class="bat-recapmodal__grid">
+        <div><dt>{{#str}} recap_activedays, block_activitytracker {{/str}}</dt><dd>{{activedays}}</dd></div>
+        <div><dt>{{#str}} recap_completed, block_activitytracker {{/str}}</dt><dd>{{completed}}</dd></div>
+        <div><dt>{{#str}} recap_coursescompleted, block_activitytracker {{/str}}</dt><dd>{{coursescompleted}}</dd></div>
+        <div><dt>{{#str}} recap_streak, block_activitytracker {{/str}}</dt><dd>{{streak}} <small>{{#str}} days, block_activitytracker {{/str}}</small></dd></div>
+        <div><dt>{{#str}} recap_beststreak, block_activitytracker {{/str}}</dt><dd>{{beststreak}} <small>{{#str}} days, block_activitytracker {{/str}}</small></dd></div>
+        {{#hasbusiest}}<div><dt>{{#str}} recap_busiest, block_activitytracker {{/str}}</dt><dd>{{busiestday}}</dd></div>{{/hasbusiest}}
+    </dl>
+    {{#hastop}}
+    <h4 class="bat-recapmodal__h">{{#str}} recap_toplist, block_activitytracker {{/str}}</h4>
+    <ol class="bat-recapmodal__top">
+        {{#top}}
+        <li><span class="bat-top__rank" aria-hidden="true">{{rank}}</span><span class="bat-recapmodal__name">{{{name}}}</span><span class="bat-meta">{{timetext}}</span></li>
+        {{/top}}
+    </ol>
+    {{/hastop}}
+    {{/hasactivity}}
+    {{^hasactivity}}
+    <p class="bat-muted-empty"><i class="fa fa-seedling" aria-hidden="true"></i> {{#str}} recap_empty, block_activitytracker {{/str}}</p>
+    {{/hasactivity}}
+</div>

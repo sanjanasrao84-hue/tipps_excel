@@ -1,0 +1,100 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template block_activitytracker/overview
+
+    "Overview": everyone's activity in the courses the user manages. The chart is drawn by the JS into
+    [data-region="bat-chart"].
+
+    Example context (json):
+    {
+        "uniqid": "bat1",
+        "courses": 12,
+        "enrolled": 240,
+        "activeweek": 96,
+        "activetoday": 31,
+        "activepercent": 40,
+        "completionsweek": 310,
+        "coursecompletionsmonth": 8,
+        "hasactivity": true,
+        "top": [{"rank": 1, "name": "Psychology 101", "url": "#", "users": 40, "share": 100}]
+    }
+}}
+<div class="bat-overview">
+    <div class="bat-stats bat-stats--4">
+        <div class="bat-card bat-stat bat-stat--time">
+            <span class="bat-stat__icon" aria-hidden="true"><i class="fa fa-bolt"></i></span>
+            <span class="bat-stat__label">{{#str}} overview_activeweek, block_activitytracker {{/str}}</span>
+            <strong class="bat-stat__value">{{activeweek}}</strong>
+            <span class="bat-stat__note">{{#str}} overview_activeshare, block_activitytracker, {{activepercent}} {{/str}}</span>
+        </div>
+        <div class="bat-card bat-stat bat-stat--streak">
+            <span class="bat-stat__icon" aria-hidden="true"><i class="fa fa-sun"></i></span>
+            <span class="bat-stat__label">{{#str}} overview_activetoday, block_activitytracker {{/str}}</span>
+            <strong class="bat-stat__value">{{activetoday}}</strong>
+        </div>
+        <div class="bat-card bat-stat bat-stat--done">
+            <span class="bat-stat__icon" aria-hidden="true"><i class="fa fa-circle-check"></i></span>
+            <span class="bat-stat__label">{{#str}} overview_completions, block_activitytracker {{/str}}</span>
+            <strong class="bat-stat__value">{{completionsweek}}</strong>
+            <span class="bat-stat__note">{{#str}} overview_coursecompletions, block_activitytracker {{/str}}: {{coursecompletionsmonth}}</span>
+        </div>
+        <div class="bat-card bat-stat bat-stat--plain">
+            <span class="bat-stat__icon" aria-hidden="true"><i class="fa fa-users"></i></span>
+            <span class="bat-stat__label">{{#str}} overview_enrolled, block_activitytracker {{/str}}</span>
+            <strong class="bat-stat__value">{{enrolled}}</strong>
+            <span class="bat-stat__note">{{#str}} overview_courses, block_activitytracker {{/str}}: {{courses}}</span>
+        </div>
+    </div>
+
+    <div class="bat-split">
+        <section class="bat-card bat-week" aria-labelledby="{{uniqid}}-ovchart">
+            <div class="bat-section__head">
+                <h3 id="{{uniqid}}-ovchart">{{#str}} overview_chart, block_activitytracker {{/str}}</h3>
+            </div>
+            {{#hasactivity}}
+            <div class="bat-chart" data-region="bat-chart" data-chart="overview"></div>
+            {{/hasactivity}}
+            {{^hasactivity}}
+            <p class="bat-muted-empty"><i class="fa fa-chart-column" aria-hidden="true"></i> {{#str}} overview_empty, block_activitytracker {{/str}}</p>
+            {{/hasactivity}}
+        </section>
+
+        <section class="bat-card bat-top" aria-labelledby="{{uniqid}}-ovtop">
+            <div class="bat-section__head">
+                <h3 id="{{uniqid}}-ovtop">{{#str}} overview_top, block_activitytracker {{/str}}</h3>
+            </div>
+            {{#top.0}}
+            <ol class="bat-top__list">
+                {{#top}}
+                <li class="bat-top__item">
+                    <span class="bat-top__rank" aria-hidden="true">{{rank}}</span>
+                    <span class="bat-top__body">
+                        <a class="bat-top__name" href="{{url}}">{{{name}}}</a>
+                        <span class="bat-bar bat-bar--thin" aria-hidden="true"><span class="bat-bar__fill" style="width: {{share}}%"></span></span>
+                        <span class="bat-top__meta">{{#str}} overview_users, block_activitytracker, {{users}} {{/str}}</span>
+                    </span>
+                </li>
+                {{/top}}
+            </ol>
+            {{/top.0}}
+            {{^top.0}}
+            <p class="bat-muted-empty"><i class="fa fa-ranking-star" aria-hidden="true"></i> {{#str}} overview_empty, block_activitytracker {{/str}}</p>
+            {{/top.0}}
+        </section>
+    </div>
+</div>

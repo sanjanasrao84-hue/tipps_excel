@@ -230,4 +230,59 @@ final class get_announcements_test extends \core_external\tests\externallib_test
         $this->assertSame(6, $result['total']);
         $this->assertSame($onecourse, $sixcourses);
     }
+
+    public function test_site_announcements_are_included(): void {
+        $gen = $this->getDataGenerator();
+        $siteforum = $gen->create_module('forum', ['course' => SITEID, 'type' => 'news']);
+        $this->add_announcement($siteforum, 'Site news', time() - MINSECS);
+
+        // An enrolled student gets their course's and the site's, newest first; the site one is labelled.
+        $this->setUser($gen->create_and_enrol($this->course1, 'student'));
+        $result = $this->call();
+        $this->assertSame(['Site news', 'Course one news'], $this->titles($result));
+        $this->assertTrue($result['announcements'][0]['issite']);
+        $this->assertSame(get_string('siteannouncement', 'block_course_announcements'),
+            $result['announcements'][0]['coursename']);
+        $this->assertFalse($result['announcements'][1]['issite']);
+
+        // Someone in no course gets only the site's.
+        $this->setUser($gen->create_user());
+        $this->assertSame(['Site news'], $this->titles($this->call()));
+    }
+
+    public function test_unread_until_opened(): void {
+        global $CFG, $DB;
+        require_once($CFG->dirroot . '/mod/forum/lib.php');
+        // Discussion views go to the standard log at once.
+        set_config('enabled_stores', 'logstore_standard', 'tool_log');
+        set_config('buffersize', 0, 'logstore_standard');
+        get_log_manager(true);
+
+        $gen = $this->getDataGenerator();
+        // Forum tracking off (Moodle's default): still unread until opened.
+        $student = $gen->create_and_enrol($this->course1, 'student', ['trackforums' => 0]);
+        $this->setUser($student);
+        $announcement = $this->call()['announcements'][0];
+        $this->assertTrue($announcement['unread']);
+
+        // Opening the discussion (discussion_viewed, as discuss.php logs it) makes it read.
+        $cm = get_coursemodule_from_instance('forum', $this->forum1->id);
+        \mod_forum\event\discussion_viewed::create([
+            'context' => \context_module::instance($cm->id),
+            'objectid' => $announcement['id'],
+        ])->trigger();
+        $this->assertFalse($this->call()['announcements'][0]['unread']);
+
+        // Or a forum read record (read tracking on).
+        $tracker = $gen->create_and_enrol($this->course1, 'student', ['trackforums' => 1]);
+        $this->setUser($tracker);
+        $this->assertTrue($this->call()['announcements'][0]['unread']);
+        $discussion = $DB->get_record('forum_discussions', ['id' => $announcement['id']]);
+        forum_tp_add_read_record($tracker->id, $discussion->firstpost);
+        $this->assertFalse($this->call()['announcements'][0]['unread']);
+
+        // The author's own announcements are never unread.
+        $this->setAdminUser();
+        $this->assertFalse($this->call()['announcements'][0]['unread']);
+    }
 }

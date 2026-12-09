@@ -62,7 +62,7 @@
     </div>
 
     {{#showfeeds}}
-    <div class="gd-grid gd-grid--2 gd-feeds">
+    <div class="gd-grid{{^feedsfull}} gd-grid--2{{/feedsfull}} gd-feeds">
     {{#showannouncements}}
     <div class="gd-card gd-ann">
         <div class="gd-card__head">
@@ -72,17 +72,20 @@
     </div>
     {{/showannouncements}}
 
-    {{#showupdates}}
+    {{! Latest updates: inside the activity tracker, after "Continue where you left off", when it is shown. }}
+    {{^updatesintracker}}{{#showupdates}}
     <div class="gd-card gd-updates">
         <div class="gd-card__head">
             <h3><i class="fa fa-bolt gd-ann__icon" aria-hidden="true"></i>{{#str}}latestupdates, block_courseupdates{{/str}}</h3>
         </div>
         {{{updateshtml}}}
     </div>
-    {{/showupdates}}
+    {{/showupdates}}{{/updatesintracker}}
     </div>
     {{/showfeeds}}
 
+    {{! "Courses you teach": switched off for now (glass_dashboard::SHOW_TEACH_LIST). }}
+    {{#showteachlist}}
     <div class="gd-card gd-teach">
         <div class="gd-card__head">
             <h3>{{#str}}gd_teach_title, theme_eadtraining{{/str}}</h3>
@@ -106,19 +109,72 @@
                         {{#hidden}}<span class="gd-teach__hidden">{{#str}}hiddenfromstudents{{/str}}</span>{{/hidden}}
                         <span><i class="fa fa-user-graduate" aria-hidden="true"></i> {{#str}}gd_teach_studentcount, theme_eadtraining, {{students}}{{/str}}</span>
                     </div>
+                    {{! What the teacher last viewed here (block_activitytracker\local\lastviewed): section, then content. }}
+                    {{#lastviewed}}
+                    <div class="bat-lastviewed">
+                        <span class="bat-lastviewed__label"><i class="fa fa-clock-rotate-left" aria-hidden="true"></i>{{#str}}lastviewed, block_activitytracker{{/str}}</span>
+                        <a class="bat-lastviewed__section" href="{{sectionurl}}">{{{sectionname}}}</a>
+                        {{#hasactivity}}
+                        <i class="fa fa-chevron-right bat-lastviewed__sep" aria-hidden="true"></i>
+                        <a class="bat-lastviewed__content" href="{{url}}">
+                            <img class="icon" src="{{iconurl}}" alt="">
+                            <span class="visually-hidden">{{modname}}: </span>{{{name}}}
+                        </a>
+                        {{/hasactivity}}
+                        <span class="bat-lastviewed__when">{{date}}</span>
+                    </div>
+                    {{/lastviewed}}
+                    {{! Its students this week (block_activitytracker\local\teacher::for_courses()). Counts only. }}
+                    {{#studentstats}}
+                    <div class="bat-teachstats">
+                        <div class="bat-teachstats__head">
+                            <span class="bat-teachstats__title"><i class="fa fa-chart-line" aria-hidden="true"></i>{{#str}}students_title, block_activitytracker{{/str}}</span>
+                            <span class="bat-teachstats__share">{{#students}}{{#str}}students_activeshare, block_activitytracker, {{activepercent}}{{/str}}{{/students}}{{^students}}{{#str}}students_none, block_activitytracker{{/str}}{{/students}}</span>
+                        </div>
+                        {{#students}}
+                        <span class="bat-teachstats__bar" role="progressbar" aria-valuenow="{{activepercent}}" aria-valuemin="0" aria-valuemax="100"
+                              aria-label="{{#str}}students_activeshare, block_activitytracker, {{activepercent}}{{/str}}">
+                            <span style="width: {{activepercent}}%"></span>
+                        </span>
+                        <dl class="bat-teachstats__figures">
+                            <div><dt>{{#str}}students_active, block_activitytracker{{/str}}</dt><dd>{{active}}</dd></div>
+                            <div class="{{#inactive}}is-warn{{/inactive}}"><dt>{{#str}}students_inactive, block_activitytracker, {{inactivedays}}{{/str}}</dt><dd>{{inactive}}</dd></div>
+                            <div><dt>{{#str}}students_completions, block_activitytracker{{/str}}</dt><dd>{{completions}}</dd></div>
+                            <div><dt>{{#str}}students_coursecompleted, block_activitytracker{{/str}}</dt><dd>{{coursecompleted}}</dd></div>
+                        </dl>
+                        {{/students}}
+                    </div>
+                    {{/studentstats}}
                 </div>
                 <div class="gd-teach__actions">
                     <a class="btn btn-sm btn-primary" href="{{url}}">{{#str}}gd_teach_open, theme_eadtraining{{/str}}</a>
                     <a class="btn btn-sm btn-outline-secondary" href="{{participantsurl}}">{{#str}}participants{{/str}}</a>
                     <a class="btn btn-sm btn-outline-secondary" href="{{gradesurl}}">{{#str}}grades{{/str}}</a>
+                    {{#studentstats.hasprogressurl}}
+                    <a class="btn btn-sm btn-outline-secondary" href="{{studentstats.progressurl}}">{{#str}}students_report, block_activitytracker{{/str}}</a>
+                    {{/studentstats.hasprogressurl}}
                 </div>
             </li>
             {{/courses}}
         </ul>
     </div>
+    {{/showteachlist}}
+
+    {{! The activity tracker (block_activitytracker): own activity, students' activity and overview tabs. }}
+    {{#trackerhtml}}<div class="gd-tracker">{{{trackerhtml}}}</div>{{/trackerhtml}}
     {{/teacher}}
 
     {{#learner}}
+    {{! Students with the tracker: Announcements is the first card, full width (glass_dashboard::export_for_template()). }}
+    {{#annfirst}}
+    <div class="gd-card gd-ann gd-ann--first">
+        <div class="gd-card__head">
+            <h3><i class="fa fa-bullhorn gd-ann__icon" aria-hidden="true"></i>{{#str}}gd_announcements, theme_eadtraining{{/str}}</h3>
+        </div>
+        {{{announcementshtml}}}
+    </div>
+    {{/annfirst}}
+    {{^trackeronly}}
     <div class="gd-hero gd-card">
         <div class="gd-hero__intro">
             <span class="gd-hero__mark" aria-hidden="true"><i class="fa fa-graduation-cap"></i></span>
@@ -154,7 +210,12 @@
         </div>
         {{/celebrate}}
     </div>
+    {{/trackeronly}}
 
+    {{! The activity tracker (block_activitytracker), with its own "Continue where you left off": shown instead of the
+        overview's continue card when installed. }}
+    {{#trackerhtml}}<div class="gd-tracker">{{{trackerhtml}}}</div>{{/trackerhtml}}
+    {{^trackerhtml}}
     {{! "Continue where you left off": the last opened activity or course (glass_dashboard::continue_card()). }}
     {{#continue}}
     <div class="gd-card gd-continue">
@@ -206,29 +267,33 @@
         <a href="{{browseurl}}" class="btn btn-primary">{{#str}}gd_browsecourses, theme_eadtraining{{/str}}</a>
     </div>
     {{/continue}}
+    {{/trackerhtml}}
 
     {{#showfeeds}}
-    <div class="gd-grid gd-grid--2 gd-feeds">
-    {{#showannouncements}}
+    <div class="gd-grid{{^feedsfull}} gd-grid--2{{/feedsfull}} gd-feeds">
+    {{^annfirst}}{{#showannouncements}}
     <div class="gd-card gd-ann">
         <div class="gd-card__head">
             <h3><i class="fa fa-bullhorn gd-ann__icon" aria-hidden="true"></i>{{#str}}gd_announcements, theme_eadtraining{{/str}}</h3>
         </div>
         {{{announcementshtml}}}
     </div>
-    {{/showannouncements}}
+    {{/showannouncements}}{{/annfirst}}
 
-    {{#showupdates}}
+    {{! Latest updates: inside the activity tracker, after "Continue where you left off", when it is shown. }}
+    {{^updatesintracker}}{{#showupdates}}
     <div class="gd-card gd-updates">
         <div class="gd-card__head">
             <h3><i class="fa fa-bolt gd-ann__icon" aria-hidden="true"></i>{{#str}}latestupdates, block_courseupdates{{/str}}</h3>
         </div>
         {{{updateshtml}}}
     </div>
-    {{/showupdates}}
+    {{/showupdates}}{{/updatesintracker}}
     </div>
     {{/showfeeds}}
 
+    {{! Students with the tracker see only it and the feeds (glass_dashboard::export_for_template()). }}
+    {{^trackeronly}}
     <div class="gd-grid gd-grid--2">
         <div class="gd-card">
             <div class="gd-card__head">
@@ -322,6 +387,7 @@
             {{/recent.0}}
         </div>
     </div>
+    {{/trackeronly}}
     {{/learner}}
 
 </section>

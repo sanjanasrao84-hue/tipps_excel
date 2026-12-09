@@ -119,7 +119,23 @@ php -r '$s=json_decode(file_get_contents("lib/plugins.json"),true)["standard"];$
   user is enrolled in (all courses for site admins), in `classes/local/announcements.php`. The AJAX web service
   `block_course_announcements_get_announcements` serves them, and `output/widget` + `amd/src/announcements.js` show them.
   `all.php` is the "View all" page. `theme_eadtraining` embeds the widget in its glass Dashboard overview
-  (`output/glass_dashboard.php`) when the plugin is installed; other themes can add it as a block.
+  (`output/glass_dashboard.php`) when the plugin is installed; other themes can add it as a block. It also lists the
+  site announcements (front page news forum, "Site" badge), flags unread ones from forum read tracking
+  (`forum_read`, two fixed queries per page) and highlights pinned ones. For students who see the Activity tracker it
+  is the first, full-width card of the Dashboard (`annfirst`).
+- **Activity tracker.** `block_activitytracker` shows the session user's stats, in tabs by role (`classes/local/tracker.php`,
+  scopes in `scope.php`): My activity (`learner.php`: continue, recently accessed, time this week, completions,
+  streaks, Mon–Sun chart, top courses, monthly recap modal) in their enrolled courses; My students (`teacher.php`,
+  counts only) in courses they teach (Teacher-archetype role + active enrolment + `:viewstudents`); Overview
+  (`overview.php`) where they have `:viewoverview` (Managers). Time spent is estimated from `logstore_standard_log`
+  (`sessions.php`: new session after 30 minutes idle, +1 minute for a session's last entry). Data comes from the
+  web service `block_activitytracker_get_stats` (application cache `stats`, 5 min TTL) and is rendered by
+  `amd/src/tracker.js` (charts through core Chart API in JS). On a course page it covers that course only. Colours
+  follow the theme (`--g-*` / `--bs-*` variables, no settings). `theme_eadtraining` embeds it on the glass Dashboard
+  in place of its own "Continue where you left off" card, so it need not be added there as a block. Students (no
+  `moodle/course:create`) see only the tracker and the feeds there. On the Dashboard the tracker has no My students
+  tab: "Courses you teach" shows each course's student figures (`teacher::for_courses()`) and what the teacher last
+  viewed in it (`lastviewed.php`: section + activity, linked). My students stays on course pages.
 
 Follow standard Moodle plugin conventions:
 - `version.php`: bump it on every DB or capability change.

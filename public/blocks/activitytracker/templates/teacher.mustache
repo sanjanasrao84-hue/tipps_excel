@@ -1,0 +1,90 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template block_activitytracker/teacher
+
+    "My students": this week's activity of the students in each course the teacher teaches. Counts only.
+
+    Example context (json):
+    {
+        "uniqid": "bat1",
+        "hascourses": true,
+        "inactivedays": 7,
+        "totals": {"students": 30, "active": 18, "inactive": 6, "completions": 41, "activepercent": 60},
+        "courses": [{"name": "Psychology 101", "url": "#", "participantsurl": "#", "progressurl": "#",
+            "hasprogressurl": true, "students": 30, "active": 18, "inactive": 6, "completions": 41,
+            "coursecompleted": 2, "activepercent": 60}]
+    }
+}}
+<div class="bat-teacher">
+    {{#totals}}
+    <div class="bat-stats">
+        <div class="bat-card bat-stat bat-stat--time">
+            <span class="bat-stat__icon" aria-hidden="true"><i class="fa fa-user-graduate"></i></span>
+            <span class="bat-stat__label">{{#str}} students_total, block_activitytracker {{/str}}</span>
+            <strong class="bat-stat__value">{{students}}</strong>
+        </div>
+        <div class="bat-card bat-stat bat-stat--done">
+            <span class="bat-stat__icon" aria-hidden="true"><i class="fa fa-bolt"></i></span>
+            <span class="bat-stat__label">{{#str}} students_active, block_activitytracker {{/str}}</span>
+            <strong class="bat-stat__value">{{active}}</strong>
+            <span class="bat-stat__note">{{#str}} students_activeshare, block_activitytracker, {{activepercent}} {{/str}}</span>
+        </div>
+        <div class="bat-card bat-stat bat-stat--streak">
+            <span class="bat-stat__icon" aria-hidden="true"><i class="fa fa-circle-check"></i></span>
+            <span class="bat-stat__label">{{#str}} students_completions, block_activitytracker {{/str}}</span>
+            <strong class="bat-stat__value">{{completions}}</strong>
+        </div>
+    </div>
+    {{/totals}}
+
+    <section class="bat-section" aria-labelledby="{{uniqid}}-students">
+        <h3 class="bat-section__title" id="{{uniqid}}-students">{{#str}} students_title, block_activitytracker {{/str}}</h3>
+        {{#hascourses}}
+        <ul class="bat-courses">
+            {{#courses}}
+            <li class="bat-card bat-course">
+                <div class="bat-course__head">
+                    <a class="bat-course__name" href="{{url}}">{{{name}}}</a>
+                    <span class="bat-meta">{{#students}}{{#str}} students_activeshare, block_activitytracker, {{activepercent}} {{/str}}{{/students}}{{^students}}{{#str}} students_none, block_activitytracker {{/str}}{{/students}}</span>
+                </div>
+                <div class="bat-bar" role="progressbar" aria-valuenow="{{activepercent}}" aria-valuemin="0" aria-valuemax="100"
+                     aria-label="{{#str}} students_activeshare, block_activitytracker, {{activepercent}} {{/str}}">
+                    <span class="bat-bar__fill" style="width: {{activepercent}}%"></span>
+                </div>
+                <dl class="bat-course__figures">
+                    <div><dt>{{#str}} students_total, block_activitytracker {{/str}}</dt><dd>{{students}}</dd></div>
+                    <div><dt>{{#str}} students_active, block_activitytracker {{/str}}</dt><dd>{{active}}</dd></div>
+                    <div class="{{#inactive}}is-warn{{/inactive}}"><dt>{{#str}} students_inactive, block_activitytracker, {{inactivedays}} {{/str}}</dt><dd>{{inactive}}</dd></div>
+                    <div><dt>{{#str}} students_completions, block_activitytracker {{/str}}</dt><dd>{{completions}}</dd></div>
+                    <div><dt>{{#str}} students_coursecompleted, block_activitytracker {{/str}}</dt><dd>{{coursecompleted}}</dd></div>
+                </dl>
+                <div class="bat-course__links">
+                    <a class="btn btn-sm btn-outline-secondary" href="{{participantsurl}}"><i class="fa fa-users me-1" aria-hidden="true"></i>{{#str}} students_participants, block_activitytracker {{/str}}</a>
+                    {{#hasprogressurl}}
+                    <a class="btn btn-sm btn-outline-secondary" href="{{progressurl}}"><i class="fa fa-list-check me-1" aria-hidden="true"></i>{{#str}} students_report, block_activitytracker {{/str}}</a>
+                    {{/hasprogressurl}}
+                </div>
+            </li>
+            {{/courses}}
+        </ul>
+        {{/hascourses}}
+        {{^hascourses}}
+        <p class="bat-muted-empty"><i class="fa fa-user-plus" aria-hidden="true"></i> {{#str}} students_empty, block_activitytracker {{/str}}</p>
+        {{/hascourses}}
+    </section>
+</div>

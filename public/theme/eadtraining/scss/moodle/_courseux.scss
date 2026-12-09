@@ -307,6 +307,11 @@ $cux-target: 44px; // Smallest click/touch target (WCAG 2.5.5).
     .activity-description:empty {
         display: none;
     }
+
+    // No dates, description or completion conditions: core still prints the (blank) box, an empty bar on the page.
+    [data-region="activity-information"]:not(:has(.activity-details > *)) {
+        display: none;
+    }
 }
 
 .activity-navigation {
@@ -323,7 +328,7 @@ $cux-target: 44px; // Smallest click/touch target (WCAG 2.5.5).
         padding: .5rem 1rem;
         border: 1px solid var(--g-line-strong);
         border-radius: 999px;
-        background: var(--ui-card-bg);
+        background: transparent;
         color: var(--ui-link);
         font-weight: 600;
         text-decoration: none;
@@ -341,7 +346,22 @@ $cux-target: 44px; // Smallest click/touch target (WCAG 2.5.5).
         min-height: $cux-target;
     }
 
-    // Phones: previous, the "Jump to" menu and next, one per row.
+    // Only the previous and next buttons, at the two ends: the "Jump to" menu (middle column) is left out.
+    > .row {
+        justify-content: space-between;
+
+        > [class*="col-"] {
+            flex: 0 1 auto;
+            width: auto;
+            max-width: 50%;
+        }
+
+        > [class*="col-"]:nth-child(2) {
+            display: none;
+        }
+    }
+
+    // Phones: previous and next, one per row.
     @include media-breakpoint-down(sm) {
         .row > [class*="col-"] {
             flex: 0 0 100%;
@@ -354,6 +374,93 @@ $cux-target: 44px; // Smallest click/touch target (WCAG 2.5.5).
         #next-activity-link {
             width: 100%;
             justify-content: center;
+        }
+    }
+}
+
+// "Up next" bar (templates/up_next.mustache): previous and next as plain outlined buttons, no filled background.
+.activity-navigation.up-next .up-next__btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: $cux-target;
+    max-width: 100%;
+    padding: .5rem 1rem;
+    border: 1px solid var(--g-line-strong);
+    border-radius: 999px;
+    background: transparent;
+    box-shadow: none;
+    color: var(--ui-link);
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &:hover,
+    &:focus-visible {
+        border-color: rgba(var(--g-teal-rgb), .45);
+        background: transparent;
+        color: var(--g-teal);
+    }
+}
+
+// The main action (next activity, or "Mark as done & next"): the same plain button, with a teal outline.
+.activity-navigation.up-next .up-next__btn--main {
+    border-color: rgba(var(--g-teal-rgb), .55);
+    color: var(--g-teal);
+}
+
+// Course section page (course/section.php): no card behind the previous / next section links. The content panel's
+// card moves onto the section itself, and the links are plain outlined buttons; the "Jump to" menu is left out.
+body.single-section-page #page.drawers #region-main div[role="main"] {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+}
+
+.single-section-page .single-section > .section-list {
+    padding: var(--ui-panel-pad);
+    border: 1px solid var(--g-glass-border);
+    border-radius: var(--g-r-xl);
+    background: var(--ui-panel-bg);
+    -webkit-backdrop-filter: var(--g-blur);
+    backdrop-filter: var(--g-blur);
+    box-shadow: var(--g-shadow);
+}
+
+.single-section .section-navigation {
+    align-items: center;
+    gap: .75rem;
+    margin: var(--ui-gap) 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+
+    > div:not(.prevsection):not(.nextsection) {
+        display: none;
+    }
+
+    .prevsection a,
+    .nextsection a {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        min-height: $cux-target;
+        padding: .5rem 1rem;
+        border: 1px solid var(--g-line-strong);
+        border-radius: 999px;
+        background: transparent;
+        color: var(--ui-link);
+        font-weight: 600;
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible {
+            border-color: rgba(var(--g-teal-rgb), .45);
+            color: var(--g-teal);
         }
     }
 }
@@ -630,7 +737,23 @@ body.path-mod .activity-header:not(:empty) {
     }
 }
 
-body.hasstickyfooter:has(.course-linear-navigation-footer-content) #page-content {
+// Activity pages: the linear navigation (Previous / completion / Next) sits below the page header card
+// (core_renderer::linear_navigation(), templates/drawers.mustache), with no bar behind it; core's sticky bar at the
+// bottom of the screen is hidden when the page has it there.
+.theme-linear-nav {
+    margin: 0 0 var(--ui-gap);
+
+    .course-linear-navigation-footer-content {
+        padding-left: 0 !important; /* stylelint-disable-line declaration-no-important */ // .px-2 .px-sm-0
+        padding-right: 0 !important; /* stylelint-disable-line declaration-no-important */
+    }
+}
+
+body:has(.theme-linear-nav) .stickyfooter:has(.course-linear-navigation-footer-content) {
+    display: none;
+}
+
+body.hasstickyfooter:has(.stickyfooter .course-linear-navigation-footer-content):not(:has(.theme-linear-nav)) #page-content {
     padding-bottom: calc(var(--sticky-footer-total-height, 4rem) + 1.5rem) !important; /* stylelint-disable-line declaration-no-important */
 }
 

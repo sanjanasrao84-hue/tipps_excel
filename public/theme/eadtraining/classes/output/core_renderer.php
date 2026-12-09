@@ -75,6 +75,32 @@ class core_renderer extends \core_renderer {
         return $this->render_from_template("core/navbar", $newnav);
     }
 
+    /** @var string|null The linear navigation, once rendered (linear_navigation()). */
+    private ?string $linearnavigation = null;
+
+    /**
+     * Core's linear course navigation (Previous / completion / Next) on activity pages, shown by the theme below the
+     * page header instead of in core's sticky bar at the bottom of the screen (hidden in scss/moodle/_courseux.scss).
+     * Same rules as core (core_courseformat\hook_listener::add_course_navigation_sticky_footer()). Empty when core
+     * would not show it.
+     *
+     * @return string
+     */
+    public function linear_navigation(): string {
+        if ($this->linearnavigation === null) {
+            $this->linearnavigation = '';
+            $settings = '\core_courseformat\local\linearnavigationsettings';
+            $content = '\core_courseformat\output\local\linearnavigation\footer_content';
+            if (class_exists($settings) && class_exists($content) && $settings::show_navigation_footer($this->page)) {
+                $this->linearnavigation = \html_writer::tag('nav', $this->render(new $content($this->page->cm)), [
+                    'class' => 'theme-linear-nav d-print-none',
+                    'aria-label' => get_string('activitynavigation', 'course'),
+                ]);
+            }
+        }
+        return $this->linearnavigation;
+    }
+
     /**
      * "Up next" bar at the bottom of an activity page. Core shows no previous / next links when the course index is
      * used (as here), so learners went back to the course page after every activity. This links to the next activity
@@ -88,6 +114,10 @@ class core_renderer extends \core_renderer {
         global $CFG, $USER;
         $core = parent::activity_navigation();
         $page = $this->page;
+        // With core's linear navigation, Previous / Next are already shown below the page header (linear_navigation()).
+        if ($this->linear_navigation() !== '') {
+            return $core;
+        }
         if ($core !== '' || $page->pagelayout !== 'incourse' || $page->context->contextlevel != CONTEXT_MODULE
                 || !preg_match('/^mod-[a-z0-9_]+-view$/', $page->pagetype) || !isloggedin() || isguestuser()
                 || $page->cm->is_stealth()) {
@@ -95,16 +125,20 @@ class core_renderer extends \core_renderer {
         }
         $cm = $page->cm;
 
-        // The next activity, as core's activity navigation picks it.
-        $next = null;
+        // The previous and next activities, as core's activity navigation picks them.
+        $previous = $next = null;
         $passed = false;
         foreach (get_fast_modinfo($cm->course)->get_cms() as $mod) {
             if ($mod->id == $cm->id) {
                 $passed = true;
                 continue;
             }
-            if ($passed && $mod->uservisible && !$mod->is_stealth() && !empty($mod->url)
-                    && $mod->is_of_type_that_can_display()) {
+            if (!$mod->uservisible || $mod->is_stealth() || empty($mod->url) || !$mod->is_of_type_that_can_display()) {
+                continue;
+            }
+            if (!$passed) {
+                $previous = $mod;
+            } else {
                 $next = $mod;
                 break;
             }
@@ -118,6 +152,10 @@ class core_renderer extends \core_renderer {
                 : get_string('upnext_course', 'theme_eadtraining'),
             'hasnext' => (bool) $next,
         ];
+        if ($previous) {
+            $data['previousurl'] = (new moodle_url($previous->url, ['forceview' => 1]))->out(false);
+            $data['previouslabel'] = get_string('upnext_previous', 'theme_eadtraining', $previous->get_formatted_name());
+        }
 
         // Completed by hand and not done yet: one button marks it and moves on.
         require_once($CFG->libdir . '/completionlib.php');

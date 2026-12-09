@@ -17,34 +17,42 @@
 {{!
     @template theme_eadtraining/up_next
 
-    "Up next" bar at the bottom of an activity page (core_renderer::activity_navigation()).
+    "Up next" bar at the bottom of an activity page (core_renderer::activity_navigation()): the previous activity on
+    the left, the next one (or "Mark as done & next") on the right. Plain outlined buttons, no filled background.
 
     Example context (json):
     {
         "nexturl": "#",
         "nextlabel": "Next: Quiz 1",
         "hasnext": true,
+        "previousurl": "#",
+        "previouslabel": "Previous: Reading 1",
         "markdone": {"action": "#", "cmid": 5, "state": 1, "sesskey": "abc", "backto": "#", "label": "Mark as done & next"}
     }
 }}
-<nav class="activity-navigation d-print-none d-flex flex-wrap align-items-center justify-content-end gap-2 mt-5 mb-1"
+<nav class="activity-navigation up-next d-print-none d-flex flex-wrap align-items-center justify-content-end gap-2 mt-5 mb-1"
      aria-label="{{#str}}activitynavigation, course{{/str}}">
+    {{#previousurl}}
+    <a class="btn up-next__btn me-auto" href="{{previousurl}}">
+        <i class="fa fa-arrow-left me-1" aria-hidden="true"></i> {{previouslabel}}
+    </a>
+    {{/previousurl}}
     {{#markdone}}
     <form method="post" action="{{action}}" class="m-0">
         <input type="hidden" name="id" value="{{cmid}}">
         <input type="hidden" name="completionstate" value="{{state}}">
         <input type="hidden" name="sesskey" value="{{sesskey}}">
         <input type="hidden" name="backto" value="{{backto}}">
-        <button type="submit" class="btn btn-primary">
+        <button type="submit" class="btn up-next__btn up-next__btn--main">
             <i class="fa fa-check me-1" aria-hidden="true"></i>{{label}}
         </button>
     </form>
-    <a class="btn btn-outline-secondary" href="{{nexturl}}">
+    <a class="btn up-next__btn" href="{{nexturl}}">
         {{nextlabel}} <i class="fa fa-arrow-right ms-1" aria-hidden="true"></i>
     </a>
     {{/markdone}}
     {{^markdone}}
-    <a class="btn {{#hasnext}}btn-primary{{/hasnext}}{{^hasnext}}btn-outline-secondary{{/hasnext}}" href="{{nexturl}}">
+    <a class="btn up-next__btn{{#hasnext}} up-next__btn--main{{/hasnext}}" href="{{nexturl}}">
         {{nextlabel}} <i class="fa fa-arrow-right ms-1" aria-hidden="true"></i>
     </a>
     {{/markdone}}

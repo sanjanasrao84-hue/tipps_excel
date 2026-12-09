@@ -1,0 +1,1127 @@
+/**
+ * Activity tracker.
+ *
+ * Colours follow the theme: theme_eadtraining's glass variables (--g-*, set per colour theme and for dark mode),
+ * else Bootstrap's (--bs-*), so the block matches whatever palette the user picked. Nothing to configure.
+ */
+.block-activitytracker {
+    --bat-accent: var(--g-teal, var(--bs-primary, #0f6cbf));
+    --bat-accent-2: var(--g-blue, var(--bs-info, #3b82f6));
+    --bat-warm: var(--g-amber, var(--bs-warning, #f59e0b));
+    --bat-chart: var(--g-chart-1, var(--bat-accent));
+    --bat-grad: var(--g-grad-primary, linear-gradient(135deg, var(--bat-accent), var(--bat-accent-2)));
+    --bat-card: var(--g-glass, var(--bs-body-bg, #fff));
+    --bat-card-strong: var(--g-glass-strong, var(--bs-tertiary-bg, #f8f9fa));
+    --bat-border: var(--g-glass-border, var(--bs-border-color, #dee2e6));
+    --bat-line: var(--g-line, var(--bs-border-color, #dee2e6));
+    --bat-ink: var(--g-ink, var(--bs-body-color, #1d2125));
+    --bat-muted: var(--g-muted, var(--bs-secondary-color, #6a737b));
+    --bat-shadow: var(--g-shadow-sm, 0 2px 10px rgba(15, 23, 42, .06));
+    --bat-shadow-hover: var(--g-shadow, 0 10px 28px rgba(15, 23, 42, .12));
+    --bat-radius: var(--g-r-lg, 18px);
+    --bat-radius-sm: var(--g-r-sm, 10px);
+    --bat-ease: var(--g-ease, cubic-bezier(.2, .7, .2, 1));
+    min-width: 0;
+    max-width: 100%;
+    color: var(--bat-ink);
+}
+
+/*
+ * Fit the screen. Grid and flex items do not shrink below their content by default, so the "Recently accessed" row
+ * (up to 8 cards side by side) would widen the tracker, and the Dashboard grid around it (theme_eadtraining's .gd),
+ * past the screen instead of scrolling inside itself. Every level may shrink, and long names wrap.
+ */
+.gd-tracker,
+.block-activitytracker [data-region="bat-content"],
+.block-activitytracker .bat-panel,
+.block-activitytracker .bat-section,
+.block-activitytracker .bat-continue__body,
+.block-activitytracker .bat-week,
+.block-activitytracker .bat-top,
+.block-activitytracker .bat-slot {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.block-activitytracker .bat-learner,
+.block-activitytracker .bat-teacher,
+.block-activitytracker .bat-overview {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.block-activitytracker .bat-continue__title,
+.block-activitytracker .bat-course__name,
+.block-activitytracker .bat-recap__figures dd,
+.block-activitytracker .bat-stat__value {
+    overflow-wrap: anywhere;
+}
+
+.block-activitytracker .bat-chart canvas {
+    max-width: 100%;
+}
+
+/* Cards */
+.block-activitytracker .bat-card {
+    position: relative;
+    min-width: 0;
+    padding: 18px 20px;
+    border: 1px solid var(--bat-border);
+    border-radius: var(--bat-radius);
+    background: var(--bat-card);
+    -webkit-backdrop-filter: var(--g-blur, none);
+    backdrop-filter: var(--g-blur, none);
+    box-shadow: var(--bat-shadow);
+    transition: transform .25s var(--bat-ease), box-shadow .25s var(--bat-ease);
+}
+
+.block-activitytracker a.bat-card:hover,
+.block-activitytracker .bat-stat:hover,
+.block-activitytracker .bat-course:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--bat-shadow-hover);
+}
+
+.block-activitytracker a.bat-card {
+    color: inherit;
+    text-decoration: none;
+}
+
+.block-activitytracker a.bat-card:focus-visible {
+    outline: 3px solid var(--bat-accent);
+    outline-offset: 2px;
+}
+
+.block-activitytracker h3 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.bat-learner,
+.bat-teacher,
+.bat-overview {
+    display: grid;
+    gap: 18px;
+}
+
+.block-activitytracker .bat-section__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.block-activitytracker .bat-section__title {
+    margin-bottom: 12px;
+}
+
+.block-activitytracker .bat-eyebrow {
+    margin: 0 0 4px;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--bat-accent);
+}
+
+.block-activitytracker .bat-meta {
+    font-size: .85rem;
+    color: var(--bat-muted);
+}
+
+.block-activitytracker .bat-muted-empty {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 18px;
+    border: 1px dashed var(--bat-line);
+    border-radius: var(--bat-radius-sm);
+    color: var(--bat-muted);
+}
+
+.block-activitytracker .bat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 600;
+    background: color-mix(in srgb, var(--bat-accent) 14%, transparent);
+    color: var(--bat-accent);
+}
+
+.block-activitytracker .bat-pill--done {
+    background: color-mix(in srgb, var(--bs-success, #198754) 15%, transparent);
+    color: var(--bs-success, #198754);
+}
+
+/* Tabs */
+.block-activitytracker .bat-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 16px;
+    padding: 4px;
+    border: 1px solid var(--bat-border);
+    border-radius: 999px;
+    background: var(--bat-card);
+}
+
+.block-activitytracker .bat-tab {
+    padding: 6px 16px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--bat-muted);
+    font-weight: 600;
+    transition: background-color .2s, color .2s;
+}
+
+.block-activitytracker .bat-tab:hover {
+    color: var(--bat-ink);
+}
+
+.block-activitytracker .bat-tab[aria-selected="true"] {
+    background: var(--bat-grad);
+    color: #fff;
+    box-shadow: var(--bat-shadow);
+}
+
+.block-activitytracker .bat-tab:focus-visible {
+    outline: 3px solid var(--bat-accent);
+    outline-offset: 2px;
+}
+
+/* Continue where you left off */
+.block-activitytracker .bat-continue {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 20px;
+    overflow: hidden;
+}
+
+.block-activitytracker .bat-continue::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 5px;
+    background: var(--bat-grad);
+}
+
+.block-activitytracker .bat-continue__cover {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--bat-radius-sm);
+    overflow: hidden;
+    background: var(--bat-grad);
+}
+
+.block-activitytracker .bat-continue__cover > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .4s var(--bat-ease);
+}
+
+.block-activitytracker .bat-continue:hover .bat-continue__cover > img {
+    transform: scale(1.05);
+}
+
+.block-activitytracker .bat-continue__badge {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--bs-body-bg, #fff);
+    box-shadow: var(--bat-shadow);
+}
+
+.block-activitytracker .bat-continue__badge .icon {
+    margin: 0;
+}
+
+.block-activitytracker .bat-continue__title {
+    margin: 0 0 6px;
+    font-size: 1.3rem;
+    line-height: 1.25;
+}
+
+.block-activitytracker .bat-continue__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 12px;
+    color: var(--bat-muted);
+    font-size: .9rem;
+}
+
+.block-activitytracker .bat-continue__progress {
+    margin: 6px 0 0;
+    font-size: .8rem;
+    color: var(--bat-muted);
+}
+
+.block-activitytracker .bat-continue__btn {
+    white-space: nowrap;
+    border: 0;
+    border-radius: 999px;
+    padding: .55rem 1.3rem;
+    background: var(--bat-grad);
+    box-shadow: var(--bat-shadow);
+    transition: transform .2s var(--bat-ease), box-shadow .2s var(--bat-ease);
+}
+
+.block-activitytracker .bat-continue__btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--bat-shadow-hover);
+}
+
+/* Progress bar */
+.block-activitytracker .bat-bar {
+    display: block;
+    height: 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--bat-muted) 18%, transparent);
+    overflow: hidden;
+}
+
+.block-activitytracker .bat-bar--thin {
+    height: 5px;
+    margin: 4px 0;
+}
+
+.block-activitytracker .bat-bar__fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--bat-grad);
+    transition: width .6s var(--bat-ease);
+}
+
+/* Progress ring */
+.block-activitytracker .bat-ring {
+    position: relative;
+    flex: 0 0 auto;
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+}
+
+.block-activitytracker .bat-ring svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.block-activitytracker .bat-ring__track,
+.block-activitytracker .bat-ring__value {
+    fill: none;
+    stroke-width: 3.5;
+}
+
+.block-activitytracker .bat-ring__track {
+    stroke: color-mix(in srgb, var(--bat-muted) 20%, transparent);
+}
+
+.block-activitytracker .bat-ring__value {
+    stroke: var(--bat-accent);
+    stroke-linecap: round;
+    stroke-dasharray: var(--bat-ring, 0) 100;
+    transition: stroke-dasharray .6s var(--bat-ease);
+}
+
+.block-activitytracker .bat-ring__text {
+    position: absolute;
+    font-size: .68rem;
+    font-weight: 700;
+}
+
+/* Recently accessed */
+.block-activitytracker .bat-scrollbtns {
+    display: flex;
+    gap: 6px;
+}
+
+.block-activitytracker .bat-iconbtn {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--bat-border);
+    border-radius: 50%;
+    background: var(--bat-card);
+    color: var(--bat-ink);
+    transition: background-color .2s, transform .2s;
+}
+
+.block-activitytracker .bat-iconbtn:hover {
+    transform: scale(1.08);
+    background: var(--bat-card-strong);
+}
+
+.block-activitytracker .bat-recent__row {
+    display: flex;
+    gap: 14px;
+    margin: 0;
+    padding: 4px 2px 12px;
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+}
+
+.block-activitytracker .bat-recent__item {
+    flex: 0 0 200px;
+    scroll-snap-align: start;
+}
+
+.block-activitytracker .bat-recent__card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    height: 100%;
+    padding: 14px;
+}
+
+.block-activitytracker .bat-recent__icon,
+.block-activitytracker .bat-top__icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--bat-accent) 12%, transparent);
+}
+
+.block-activitytracker .bat-recent__icon .icon,
+.block-activitytracker .bat-top__icon .icon {
+    margin: 0;
+}
+
+.block-activitytracker .bat-recent__thumb {
+    display: block;
+    height: 64px;
+    border-radius: var(--bat-radius-sm);
+    background-size: cover;
+    background-position: center;
+}
+
+.block-activitytracker .bat-recent__name {
+    font-weight: 700;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.block-activitytracker .bat-recent__course,
+.block-activitytracker .bat-recent__when {
+    font-size: .8rem;
+    color: var(--bat-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.block-activitytracker .bat-recent__when {
+    margin-top: auto;
+}
+
+/* Stats */
+.block-activitytracker .bat-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.block-activitytracker .bat-stats--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.block-activitytracker .bat-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow: hidden;
+}
+
+.block-activitytracker .bat-stat::after {
+    content: "";
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: var(--bat-stat-tint, var(--bat-accent));
+    opacity: .1;
+}
+
+.block-activitytracker .bat-stat--time {
+    --bat-stat-tint: var(--bat-accent);
+}
+
+.block-activitytracker .bat-stat--done {
+    --bat-stat-tint: var(--bat-accent-2);
+}
+
+.block-activitytracker .bat-stat--streak {
+    --bat-stat-tint: var(--bat-warm);
+}
+
+.block-activitytracker .bat-stat--plain {
+    --bat-stat-tint: var(--bat-muted);
+}
+
+.block-activitytracker .bat-stat__icon {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    margin-bottom: 6px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--bat-stat-tint) 16%, transparent);
+    color: var(--bat-stat-tint);
+}
+
+.block-activitytracker .bat-stat__label {
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--bat-muted);
+}
+
+.block-activitytracker .bat-stat__value {
+    font-size: 1.7rem;
+    font-weight: 800;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+.block-activitytracker .bat-stat__value small {
+    font-size: .85rem;
+    font-weight: 600;
+    color: var(--bat-muted);
+}
+
+.block-activitytracker .bat-stat__note {
+    font-size: .78rem;
+    color: var(--bat-muted);
+}
+
+.block-activitytracker .bat-stat--streak.is-hot .bat-stat__icon i {
+    animation: bat-flicker 1.6s ease-in-out infinite;
+}
+
+@keyframes bat-flicker {
+    0%,
+    100% {
+        transform: scale(1) rotate(0deg);
+    }
+    50% {
+        transform: scale(1.15) rotate(-6deg);
+    }
+}
+
+/* Weekly chart and top list, side by side */
+.block-activitytracker .bat-split {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 18px;
+}
+
+.block-activitytracker .bat-chart {
+    position: relative;
+    min-height: 200px;
+}
+
+.block-activitytracker .bat-toggle {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--bat-muted) 12%, transparent);
+}
+
+.block-activitytracker .bat-toggle__btn {
+    padding: 3px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--bat-muted);
+    font-size: .78rem;
+    font-weight: 600;
+}
+
+.block-activitytracker .bat-toggle__btn[aria-pressed="true"] {
+    background: var(--bat-card-strong);
+    color: var(--bat-ink);
+    box-shadow: var(--bat-shadow);
+}
+
+.block-activitytracker .bat-top__list {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.block-activitytracker .bat-top__item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px;
+    border-radius: var(--bat-radius-sm);
+    transition: background-color .2s;
+}
+
+.block-activitytracker .bat-top__item:hover {
+    background: color-mix(in srgb, var(--bat-accent) 7%, transparent);
+}
+
+.block-activitytracker .bat-top__rank {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    font-size: .78rem;
+    font-weight: 800;
+    background: color-mix(in srgb, var(--bat-muted) 14%, transparent);
+}
+
+.block-activitytracker .bat-top__item:first-child .bat-top__rank {
+    background: var(--bat-grad);
+    color: #fff;
+}
+
+.block-activitytracker .bat-top__body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.block-activitytracker .bat-top__name {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.block-activitytracker .bat-top__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: .8rem;
+    color: var(--bat-muted);
+}
+
+/* Monthly recap */
+.block-activitytracker .bat-recap {
+    border: 0;
+    background: var(--bat-grad);
+    color: #fff;
+    overflow: hidden;
+}
+
+.block-activitytracker .bat-recap::after {
+    content: "";
+    position: absolute;
+    right: -60px;
+    bottom: -90px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .12);
+    pointer-events: none;
+}
+
+/* White text on the gradient: the theme colours headings and lists itself, so each is set here (not the button). */
+.block-activitytracker .bat-recap h3,
+.block-activitytracker .bat-recap dl,
+.block-activitytracker .bat-recap dt,
+.block-activitytracker .bat-recap dd,
+.block-activitytracker .bat-recap dd small,
+.block-activitytracker .bat-recap dd a,
+.block-activitytracker .bat-recap p,
+.block-activitytracker .bat-recap .bat-eyebrow {
+    color: #fff;
+}
+
+.block-activitytracker .bat-recap dt,
+.block-activitytracker .bat-recap .bat-eyebrow,
+.block-activitytracker .bat-recap dd small {
+    opacity: .9;
+}
+
+.block-activitytracker .bat-recap__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.block-activitytracker .bat-recap__head h3 {
+    font-size: 1.3rem;
+}
+
+.block-activitytracker .bat-recap__btn {
+    position: relative;
+    z-index: 1;
+    border-radius: 999px;
+    background: #fff;
+    color: #1d2125;
+    font-weight: 600;
+    transition: transform .2s var(--bat-ease);
+}
+
+.block-activitytracker .bat-recap__btn:hover {
+    transform: translateY(-2px);
+    background: #fff;
+    color: #1d2125;
+}
+
+.block-activitytracker .bat-recap__figures,
+.block-activitytracker .bat-course__figures,
+.bat-recapmodal__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+    margin: 0;
+}
+
+.block-activitytracker .bat-recap__figures dt {
+    font-size: .78rem;
+    font-weight: 600;
+    opacity: .85;
+}
+
+.block-activitytracker .bat-recap__figures dd {
+    margin: 0;
+    font-size: 1.45rem;
+    font-weight: 800;
+}
+
+.block-activitytracker .bat-recap__figures .bat-recap__topfig dd {
+    font-size: 1rem;
+    line-height: 1.3;
+}
+
+.block-activitytracker .bat-recap__empty {
+    margin: 0;
+    opacity: .9;
+}
+
+/* My students */
+.block-activitytracker .bat-courses {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.block-activitytracker .bat-course {
+    display: grid;
+    gap: 12px;
+}
+
+.block-activitytracker .bat-course__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.block-activitytracker .bat-course__name {
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.block-activitytracker .bat-course__figures dt {
+    font-size: .75rem;
+    font-weight: 600;
+    color: var(--bat-muted);
+}
+
+.block-activitytracker .bat-course__figures dd {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+
+.block-activitytracker .bat-course__figures .is-warn dd {
+    color: var(--bat-warm);
+}
+
+.block-activitytracker .bat-course__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Empty state, loading, error */
+.block-activitytracker .bat-empty {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 32px 20px;
+    text-align: center;
+}
+
+.block-activitytracker .bat-empty p {
+    max-width: 46ch;
+    margin: 0;
+    color: var(--bat-muted);
+}
+
+.block-activitytracker .bat-empty__icon {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--bat-grad);
+    color: #fff;
+    font-size: 1.4rem;
+}
+
+.block-activitytracker .bat-loading {
+    display: grid;
+    gap: 14px;
+}
+
+.block-activitytracker .bat-skeleton {
+    border-radius: var(--bat-radius);
+    background:
+        linear-gradient(
+            90deg,
+            color-mix(in srgb, var(--bat-muted) 10%, transparent) 25%,
+            color-mix(in srgb, var(--bat-muted) 20%, transparent) 50%,
+            color-mix(in srgb, var(--bat-muted) 10%, transparent) 75%
+        );
+    background-size: 200% 100%;
+    animation: bat-shimmer 1.4s linear infinite;
+}
+
+.block-activitytracker .bat-skeleton--hero {
+    height: 140px;
+}
+
+.block-activitytracker .bat-skeleton--stat {
+    height: 120px;
+}
+
+@keyframes bat-shimmer {
+    from {
+        background-position: 200% 0;
+    }
+    to {
+        background-position: -200% 0;
+    }
+}
+
+.block-activitytracker .bat-error {
+    padding: 18px;
+    text-align: center;
+}
+
+/* "Last viewed" under each course in theme_eadtraining's "Courses you teach" (outside the widget). */
+.bat-lastviewed {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    margin-top: 8px;
+    padding: 6px 10px;
+    border-radius: var(--g-r-sm, 10px);
+    background: color-mix(in srgb, var(--g-teal, var(--bs-primary, #0f6cbf)) 8%, transparent);
+    font-size: .82rem;
+}
+
+.bat-lastviewed__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    color: var(--g-teal, var(--bs-primary, #0f6cbf));
+}
+
+.bat-lastviewed__section,
+.bat-lastviewed__content {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.bat-lastviewed__section:hover,
+.bat-lastviewed__content:hover {
+    text-decoration: underline;
+}
+
+.bat-lastviewed__content .icon {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+}
+
+.bat-lastviewed__sep {
+    font-size: .65rem;
+    color: var(--g-muted, var(--bs-secondary-color, #6a737b));
+}
+
+.bat-lastviewed__when {
+    margin-left: auto;
+    color: var(--g-muted, var(--bs-secondary-color, #6a737b));
+}
+
+/* Students this week, under each course in theme_eadtraining's "Courses you teach" (outside the widget). */
+.bat-teachstats {
+    display: grid;
+    gap: 6px;
+    margin-top: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--g-line, var(--bs-border-color, #dee2e6));
+    border-radius: var(--g-r-sm, 10px);
+    font-size: .8rem;
+}
+
+.bat-teachstats__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 10px;
+}
+
+.bat-teachstats__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+}
+
+.bat-teachstats__share {
+    color: var(--g-muted, var(--bs-secondary-color, #6a737b));
+}
+
+.bat-teachstats__bar {
+    display: block;
+    height: 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--g-muted, #6a737b) 18%, transparent);
+    overflow: hidden;
+}
+
+.bat-teachstats__bar > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--g-grad-primary, linear-gradient(90deg, var(--bs-primary, #0f6cbf), var(--bs-info, #3b82f6)));
+}
+
+.bat-teachstats__figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 6px 12px;
+    margin: 0;
+}
+
+.bat-teachstats__figures dt {
+    font-weight: 500;
+    color: var(--g-muted, var(--bs-secondary-color, #6a737b));
+}
+
+.bat-teachstats__figures dd {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 800;
+}
+
+.bat-teachstats__figures .is-warn dd {
+    color: var(--g-amber, var(--bs-warning, #f59e0b));
+}
+
+/* Recap modal (rendered outside the widget, in a Moodle modal) */
+.bat-recapmodal__hero {
+    display: grid;
+    justify-items: center;
+    padding: 22px;
+    margin-bottom: 18px;
+    border-radius: var(--g-r-lg, 18px);
+    background: var(--g-grad-primary, linear-gradient(135deg, var(--bs-primary, #0f6cbf), var(--bs-info, #3b82f6)));
+    color: #fff;
+}
+
+.bat-recapmodal__big {
+    font-size: 2.2rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.bat-recapmodal__sub {
+    opacity: .9;
+}
+
+.bat-recapmodal__grid > div {
+    padding: 12px;
+    border-radius: var(--g-r-sm, 10px);
+    background: color-mix(in srgb, var(--g-muted, var(--bs-secondary-color, #6a737b)) 10%, transparent);
+}
+
+.bat-recapmodal__grid dt {
+    font-size: .78rem;
+    font-weight: 600;
+    color: var(--g-muted, var(--bs-secondary-color, #6a737b));
+}
+
+.bat-recapmodal__grid dd {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 800;
+}
+
+.bat-recapmodal__h {
+    margin: 20px 0 10px;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.bat-recapmodal__top {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.bat-recapmodal__top li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.bat-recapmodal__name {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: 600;
+}
+
+/* Narrow: a side column, a course page's block region, phones */
+@media (max-width: 991.98px) {
+    .block-activitytracker .bat-split {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .block-activitytracker .bat-stats--4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767.98px) {
+    .block-activitytracker .bat-continue {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .block-activitytracker .bat-continue__cover {
+        aspect-ratio: 16 / 7;
+    }
+
+    .block-activitytracker .bat-stats {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .block-activitytracker .bat-stats--4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .block-activitytracker .bat-recent__item {
+        flex-basis: 165px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .block-activitytracker .bat-card {
+        padding: 14px;
+    }
+
+    .block-activitytracker .bat-learner,
+    .block-activitytracker .bat-teacher,
+    .block-activitytracker .bat-overview,
+    .block-activitytracker .bat-split {
+        gap: 12px;
+    }
+
+    .block-activitytracker .bat-continue__title {
+        font-size: 1.1rem;
+    }
+
+    .block-activitytracker .bat-continue__btn {
+        width: 100%;
+    }
+
+    .block-activitytracker .bat-tabs {
+        display: flex;
+        width: 100%;
+    }
+
+    .block-activitytracker .bat-tab {
+        flex: 1 1 auto;
+        padding: 6px 10px;
+    }
+
+    .block-activitytracker .bat-section__head,
+    .block-activitytracker .bat-recap__head {
+        flex-wrap: wrap;
+    }
+
+    .block-activitytracker .bat-stats--4 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .block-activitytracker .bat-stat__value {
+        font-size: 1.45rem;
+    }
+}
+
+/* In a side column the cards stack whatever the screen width. */
+.block-region:not(#block-region-content) .block-activitytracker .bat-split,
+.block-region:not(#block-region-content) .block-activitytracker .bat-stats,
+.block-region:not(#block-region-content) .block-activitytracker .bat-continue {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* Reduce motion: the OS setting, or theme_eadtraining's own. !important: it must win over every animated rule. */
+/* stylelint-disable declaration-no-important */
+@media (prefers-reduced-motion: reduce) {
+    .block-activitytracker *,
+    .block-activitytracker *::before,
+    .block-activitytracker *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+html[data-ui-motion="reduce"] .block-activitytracker * {
+    animation: none !important;
+    transition: none !important;
+}
+/* stylelint-enable declaration-no-important */

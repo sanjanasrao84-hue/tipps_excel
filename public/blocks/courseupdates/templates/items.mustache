@@ -50,17 +50,16 @@
             <li class="bcu-item bcu-type-{{type}}{{#unread}} bcu-item--unread{{/unread}}" data-key="{{key}}">
                 <span class="bcu-icon" aria-hidden="true"><i class="fa {{icon}}"></i>{{#unread}}<span class="bcu-dot"></span>{{/unread}}</span>
                 <div class="bcu-body">
-                    <div class="bcu-top">
+                    {{! One line: title, course, by name, time, type and New tags; the arrow opens the description. }}
+                    <div class="bcu-row">
+                        <a class="bcu-title" href="{{url}}">{{#unread}}<span class="visually-hidden">{{#str}} unread, block_courseupdates {{/str}}: </span>{{/unread}}{{{title}}}</a>
+                        {{#showcourse}}<a class="bcu-course" href="{{courseurl}}">{{{coursename}}}</a>{{/showcourse}}
+                        {{#hasactor}}<span class="bcu-actor">{{#str}} by, block_courseupdates, {{actorname}} {{/str}}</span>{{/hasactor}}
+                        <time class="bcu-time" datetime="{{isodate}}" title="{{date}}" data-bcu-relative>{{relative}}</time>
                         <span class="bcu-type">{{typelabel}}</span>
                         {{#isnew}}<span class="bcu-new">{{#str}} new, block_courseupdates {{/str}}</span>{{/isnew}}
-                        {{#showcourse}}<a class="bcu-course" href="{{courseurl}}">{{{coursename}}}</a>{{/showcourse}}
                     </div>
-                    <a class="bcu-title" href="{{url}}">{{#unread}}<span class="visually-hidden">{{#str}} unread, block_courseupdates {{/str}}: </span>{{/unread}}{{{title}}}</a>
                     {{#description}}<div class="bcu-details"><div><p class="bcu-desc">{{{description}}}</p></div></div>{{/description}}
-                    <div class="bcu-meta">
-                        {{#hasactor}}<span class="bcu-actor">{{actorname}}</span><span aria-hidden="true">·</span>{{/hasactor}}
-                        <time datetime="{{isodate}}" title="{{date}}" data-bcu-relative>{{relative}}</time>
-                    </div>
                 </div>
                 {{#description}}
                     <button type="button" class="bcu-toggle" data-action="bcu-toggle" aria-expanded="false"

@@ -1,0 +1,77 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template block_activitytracker/content
+
+    The tracker's views (the web service's data, plus the widget's uniqid): tabs when there is more than one,
+    then one panel per view, or the empty state.
+
+    Example context (json):
+    {
+        "uniqid": "bat1",
+        "hasany": false,
+        "incourse": false,
+        "canbrowse": true,
+        "browseurl": "#",
+        "showtabs": false,
+        "tabs": []
+    }
+}}
+{{#hasany}}
+    {{#showtabs}}
+    <div class="bat-tabs" role="tablist">
+        {{#tabs}}
+        <button type="button" class="bat-tab" role="tab" id="{{uniqid}}-tab-{{key}}" aria-controls="{{uniqid}}-panel-{{key}}"
+                aria-selected="{{#active}}true{{/active}}{{^active}}false{{/active}}" tabindex="{{#active}}0{{/active}}{{^active}}-1{{/active}}"
+                data-action="bat-tab" data-view="{{key}}">{{label}}</button>
+        {{/tabs}}
+    </div>
+    {{/showtabs}}
+
+    {{#learner}}
+    <section class="bat-panel" id="{{uniqid}}-panel-learner" data-region="bat-panel" data-view="learner"
+             {{#showtabs}}role="tabpanel" aria-labelledby="{{uniqid}}-tab-learner"{{/showtabs}}{{^active}} hidden{{/active}}>
+        {{> block_activitytracker/learner }}
+    </section>
+    {{/learner}}
+
+    {{#teacher}}
+    <section class="bat-panel" id="{{uniqid}}-panel-teacher" data-region="bat-panel" data-view="teacher"
+             {{#showtabs}}role="tabpanel" aria-labelledby="{{uniqid}}-tab-teacher"{{/showtabs}}{{^active}} hidden{{/active}}>
+        {{> block_activitytracker/teacher }}
+    </section>
+    {{/teacher}}
+
+    {{#overview}}
+    <section class="bat-panel" id="{{uniqid}}-panel-overview" data-region="bat-panel" data-view="overview"
+             {{#showtabs}}role="tabpanel" aria-labelledby="{{uniqid}}-tab-overview"{{/showtabs}}{{^active}} hidden{{/active}}>
+        {{> block_activitytracker/overview }}
+    </section>
+    {{/overview}}
+{{/hasany}}
+{{^hasany}}
+    <div class="bat-card bat-empty">
+        <span class="bat-empty__icon" aria-hidden="true"><i class="fa fa-seedling"></i></span>
+        <p>
+            {{#incourse}}{{#str}} empty_course, block_activitytracker {{/str}}{{/incourse}}
+            {{^incourse}}{{#str}} empty_none, block_activitytracker {{/str}}{{/incourse}}
+        </p>
+        {{#canbrowse}}
+        <a href="{{browseurl}}" class="btn btn-primary">{{#str}} browsecourses, block_activitytracker {{/str}}</a>
+        {{/canbrowse}}
+    </div>
+{{/hasany}}

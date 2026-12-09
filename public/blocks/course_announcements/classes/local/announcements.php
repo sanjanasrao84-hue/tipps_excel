@@ -88,19 +88,74 @@ class announcements {
         }
         $rows = $DB->get_records_sql(
             "SELECT d.id AS discussionid, d.name, d.pinned, d.timestart, p.id AS postid, p.message, p.messageformat,
-                    p.created, p.userid, u.deleted AS userdeleted, $namefields, c.id AS courseid, c.fullname AS coursename,
-                    $sorttime AS sorttime, $ctxfields
+                    p.created, p.modified, p.userid, u.deleted AS userdeleted, $namefields, c.id AS courseid,
+                    c.fullname AS coursename, f.id AS forumid, $sorttime AS sorttime, $ctxfields
                $from
            ORDER BY sorttime DESC, d.id DESC",
             $params, $offset, $limit);
 
+        $unread = self::unread_posts($rows);
         $items = [];
         foreach ($rows as $row) {
             $cmid = (int) $row->ctxinstance;
             context_helper::preload_from_record($row); // Removes the ctx* fields from $row.
-            $items[] = self::export($row, $cmid);
+            $items[] = self::export($row, $cmid, isset($unread[$row->postid]));
         }
         return ['items' => $items, 'total' => $total];
+    }
+
+    /**
+     * Which of the announcements are unread: the user has not opened them yet. Opened means a "discussion viewed"
+     * entry of theirs in the standard log (whatever their forum tracking preference: with tracking off, which is
+     * Moodle's default, mod_forum records no reads) or a forum read record (forum read tracking). Their own posts,
+     * and posts older than the site's "Read tracking: days old" setting (as in mod_forum), count as read.
+     * At most two queries, whatever the number of announcements.
+     *
+     * @param \stdClass[] $rows The page of announcements (before context_helper::preload_from_record()).
+     * @return array Post id => true for the unread ones.
+     */
+    private static function unread_posts(array $rows): array {
+        global $CFG, $DB, $USER;
+
+        if (!$rows || !isloggedin() || isguestuser()) {
+            return [];
+        }
+        $cutoff = time() - ((int) ($CFG->forum_oldpostdays ?? 14)) * DAYSECS;
+        $candidates = []; // Discussion id => post id.
+        $cmids = [];
+        foreach ($rows as $row) {
+            if ((int) $row->userid !== (int) $USER->id && (int) $row->modified >= $cutoff) {
+                $candidates[(int) $row->discussionid] = (int) $row->postid;
+                $cmids[(int) $row->ctxinstance] = true;
+            }
+        }
+        if (!$candidates) {
+            return [];
+        }
+
+        // Opened, by the log (the user-module index: userid, contextlevel, contextinstanceid, crud).
+        $stores = explode(',', (string) get_config('tool_log', 'enabled_stores'));
+        if (in_array('logstore_standard', $stores)) {
+            [$cmsql, $params] = $DB->get_in_or_equal(array_keys($cmids), SQL_PARAMS_NAMED, 'lc');
+            [$dsql, $dparams] = $DB->get_in_or_equal(array_keys($candidates), SQL_PARAMS_NAMED, 'ld');
+            $viewed = $DB->get_fieldset_sql(
+                "SELECT DISTINCT objectid
+                   FROM {logstore_standard_log}
+                  WHERE userid = :userid AND contextlevel = :ctxlevel AND contextinstanceid $cmsql AND crud = 'r'
+                        AND eventname = :eventname AND objectid $dsql",
+                $params + $dparams + ['userid' => $USER->id, 'ctxlevel' => CONTEXT_MODULE,
+                    'eventname' => '\mod_forum\event\discussion_viewed']);
+            $candidates = array_diff_key($candidates, array_flip(array_map('intval', $viewed)));
+        }
+        if (!$candidates) {
+            return [];
+        }
+
+        // Opened, by forum read tracking (when the user has it on).
+        [$insql, $params] = $DB->get_in_or_equal(array_values($candidates), SQL_PARAMS_NAMED, 'rp');
+        $read = $DB->get_fieldset_select('forum_read', 'postid', "userid = :userid AND postid $insql",
+            $params + ['userid' => $USER->id]);
+        return array_flip(array_diff(array_values($candidates), array_map('intval', $read)));
     }
 
     /**
@@ -115,8 +170,8 @@ class announcements {
         $timed = !empty($CFG->forum_enabletimedposts);
 
         if (is_siteadmin()) {
-            // Admins: every course, every group, every timed post.
-            return ["f.type = 'news' AND f.course <> :siteid", ['siteid' => SITEID]];
+            // Admins: every course and the site announcements, every group, every timed post.
+            return ["f.type = 'news'", []];
         }
 
         $courses = enrol_get_my_courses(['id']);
@@ -127,10 +182,10 @@ class announcements {
         if (class_exists($teaching) && ($taught = $teaching::course_ids((int) $USER->id))) {
             $courses = array_intersect_key($courses, array_flip($taught));
         }
-        if (!$courses) {
-            return null;
-        }
-        [$insql, $params] = $DB->get_in_or_equal(array_keys($courses), SQL_PARAMS_NAMED);
+        // Plus the site announcements (the front page's news forum), for everyone who may read them: the checks
+        // below (visibility, mod/forum:viewdiscussion in that forum) apply to it as to any course's.
+        $courseids = array_merge(array_keys($courses), [SITEID]);
+        [$insql, $params] = $DB->get_in_or_equal($courseids, SQL_PARAMS_NAMED);
         $forums = $DB->get_records_select('forum', "type = 'news' AND course $insql", $params, '', 'id, course');
 
         $open = [];          // Forums where the user sees every discussion.
@@ -193,9 +248,10 @@ class announcements {
      *
      * @param \stdClass $row
      * @param int $cmid Course module of the forum.
+     * @param bool $unread Not opened yet (forum read tracking).
      * @return array
      */
-    private static function export(\stdClass $row, int $cmid): array {
+    private static function export(\stdClass $row, int $cmid, bool $unread): array {
         $context = context_module::instance($cmid);
         $message = file_rewrite_pluginfile_urls($row->message, 'pluginfile.php', $context->id, 'mod_forum', 'post', $row->postid);
         $message = format_text($message, $row->messageformat, ['context' => $context]);
@@ -206,14 +262,19 @@ class announcements {
         foreach (\core_user\fields::get_name_fields() as $field) {
             $user->$field = $row->$field ?? '';
         }
+        $issite = (int) $row->courseid === SITEID;
         return [
             'id' => (int) $row->discussionid,
             'title' => format_string($row->name, true, ['context' => $context]),
             'message' => $message,
             'excerpt' => shorten_text($text, self::EXCERPT_LENGTH),
             'courseid' => (int) $row->courseid,
-            'coursename' => format_string($row->coursename, true, ['context' => $context]),
-            'courseurl' => (new moodle_url('/course/view.php', ['id' => $row->courseid]))->out(false),
+            // Site announcements are labelled as such, and link to the front page.
+            'issite' => $issite,
+            'coursename' => $issite ? get_string('siteannouncement', 'block_course_announcements')
+                : format_string($row->coursename, true, ['context' => $context]),
+            'courseurl' => $issite ? (new moodle_url('/', ['redirect' => 0]))->out(false)
+                : (new moodle_url('/course/view.php', ['id' => $row->courseid]))->out(false),
             'author' => $row->userdeleted ? get_string('deleteduser', 'mod_forum') : fullname($user),
             'timecreated' => $time,
             'date' => userdate($time, get_string('strftimedatetimeshort', 'core_langconfig')),
@@ -221,6 +282,7 @@ class announcements {
             'url' => (new moodle_url('/mod/forum/discuss.php', ['d' => $row->discussionid]))->out(false),
             'pinned' => !empty($row->pinned),
             'isnew' => $time > time() - self::NEW_PERIOD,
+            'unread' => $unread,
         ];
     }
 }

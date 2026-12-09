@@ -649,3 +649,4 @@ $string['upnext_course'] = 'Back to course';
 $string['upnext_done'] = 'Mark as done & next';
 $string['upnext_doneonly'] = 'Mark as done';
 $string['upnext_next'] = 'Next: {$a}';
+$string['upnext_previous'] = 'Previous: {$a}';

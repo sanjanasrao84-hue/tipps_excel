@@ -32,6 +32,12 @@ use templatable;
  */
 class glass_dashboard implements renderable, templatable {
 
+    /**
+     * @var bool Whether teachers see the "Courses you teach" list (with each course's last viewed content and student
+     *     figures). Switched off for the time being: set to true to bring it back.
+     */
+    const SHOW_TEACH_LIST = false;
+
     /** @var int Days shown in the activity chart. */
     const ACTIVITY_DAYS = 14;
 
@@ -65,16 +71,30 @@ class glass_dashboard implements renderable, templatable {
             $data['createcourseurl'] = (new \moodle_url('/course/edit.php',
                 ['category' => $CFG->defaultrequestcategory, 'returnto' => 'topcat']))->out(false);
         }
+        // Latest updates first: with the activity tracker it goes inside it, after "Continue where you left off".
+        $data += $this->updates($output);
+        $data += $this->tracker($output, $data['updateshtml'] ?? '');
+        $data['updatesintracker'] = !empty($data['trackerhtml']) && !empty($data['showupdates']);
         // Someone who teaches sees the courses they teach, not a learner overview (see local\teaching).
         if (\theme_eadtraining\local\teaching::is_teacher((int) $this->user->id)) {
             $data['teacher'] = $this->teacher_overview($output);
+        } else if (!empty($data['trackerhtml']) && empty($data['createcourseurl'])) {
+            // Students: the activity tracker replaces the whole learner overview (greeting, progress, charts,
+            // recent completions); only the tracker and the feeds are shown. Faculty and admins keep the overview,
+            // with its "Add a new course" button.
+            $data['learner'] = ['trackeronly' => true];
         } else {
             $data['learner'] = $this->learner_overview($output);
         }
         $data += $this->announcements($output);
-        $data += $this->updates($output);
-        // Announcements and Latest updates sit side by side (one grid), when either is shown.
-        $data['showfeeds'] = !empty($data['showannouncements']) || !empty($data['showupdates']);
+        // The feeds row: Announcements, and Latest updates unless it is in the tracker. Side by side when both are
+        // there, else full width.
+        $updatesinrow = !empty($data['showupdates']) && !$data['updatesintracker'];
+        // Students with the tracker: Announcements is the first card of the Dashboard instead.
+        $data['annfirst'] = !empty($data['learner']['trackeronly']) && !empty($data['showannouncements']);
+        $annsinrow = !empty($data['showannouncements']) && !$data['annfirst'];
+        $data['showfeeds'] = $annsinrow || $updatesinrow;
+        $data['feedsfull'] = !($annsinrow && $updatesinrow);
         return $data;
     }
 
@@ -93,6 +113,17 @@ class glass_dashboard implements renderable, templatable {
             'id, fullname, shortname, visible, summary, summaryformat, category');
         $studentroles = array_keys(get_archetype_roles('student'));
         $rolenames = role_fix_names(get_all_roles(), null, ROLENAME_ALIAS, true);
+        // The section and content the teacher last viewed in each course, from block_activitytracker.
+        // And its students' activity this week (the tracker's "My students" figures), where the teacher may see it.
+        // Not computed while the list is switched off.
+        $tracker = self::SHOW_TEACH_LIST && class_exists('\block_activitytracker\local\lastviewed')
+            && get_config('block_activitytracker', 'version');
+        $lastviewed = $tracker
+            ? \block_activitytracker\local\lastviewed::for_courses((int) $this->user->id, array_keys($records))
+            : [];
+        $studentstats = $tracker
+            ? \block_activitytracker\local\teacher::for_courses((int) $this->user->id, array_keys($records))
+            : [];
 
         $courses = [];
         $totalstudents = 0;
@@ -114,13 +145,36 @@ class glass_dashboard implements renderable, templatable {
                 'roles' => implode(', ', array_filter($myroles)),
                 'students' => $students,
                 'hidden' => !$course->visible,
+                'lastviewed' => $lastviewed[$course->id] ?? null,
+                'studentstats' => $studentstats[$course->id] ?? null,
             ];
         }
         return [
             'coursecount' => count($courses),
             'studentcount' => $totalstudents,
             'courses' => $courses,
+            'showteachlist' => self::SHOW_TEACH_LIST,
         ];
+    }
+
+    /**
+     * The activity tracker of block_activitytracker (it loads the user's stats through its web service, for the
+     * courses they are enrolled in, teach or manage). It has its own "Continue where you left off", so the
+     * overview's is left out when it is shown. Nothing when that plugin is not installed.
+     *
+     * @param renderer_base $output
+     * @param string $updateshtml The Latest updates widget: the tracker shows it as a card after "Continue where
+     *     you left off".
+     * @return array
+     */
+    protected function tracker(renderer_base $output, string $updateshtml = ''): array {
+        $widget = '\block_activitytracker\output\widget';
+        if (!class_exists($widget) || !get_config('block_activitytracker', 'version')) {
+            return [];
+        }
+        $aftercontinue = $updateshtml === '' ? ''
+            : $output->render_from_template('theme_eadtraining/gd_updates_card', ['updateshtml' => $updateshtml]);
+        return ['trackerhtml' => $widget::render($output, 0, $aftercontinue)];
     }
 
     /** @var int Announcements shown on the Dashboard; the rest are on the "View all" page. */

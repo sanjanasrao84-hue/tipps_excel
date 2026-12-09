@@ -99,6 +99,8 @@ class get_announcements extends external_api {
                 'url' => new external_value(PARAM_URL, 'Full announcement URL'),
                 'pinned' => new external_value(PARAM_BOOL, 'Pinned'),
                 'isnew' => new external_value(PARAM_BOOL, 'Posted in the last 48 hours'),
+                'unread' => new external_value(PARAM_BOOL, 'Not opened yet (forum read tracking)'),
+                'issite' => new external_value(PARAM_BOOL, 'A site announcement (front page), not a course one'),
             ])),
             'total' => new external_value(PARAM_INT, 'Number of announcements the user can see'),
             'hasmore' => new external_value(PARAM_BOOL, 'More after this page'),

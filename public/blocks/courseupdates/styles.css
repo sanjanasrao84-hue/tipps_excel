@@ -436,3 +436,102 @@
     line-height: .85rem;
     text-align: center;
 }
+
+/*
+ * One line per update: title, course, by name, time, type and New tags, then the arrow; the description opens
+ * below. Long titles are cut with an ellipsis (shown whole when opened); narrow screens wrap.
+ */
+.block-courseupdates .bcu-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: .6rem;
+    min-width: 0;
+    min-height: 2.5rem;
+    color: var(--bcu-muted);
+    font-size: .8rem;
+}
+
+.block-courseupdates .bcu-row > * {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.block-courseupdates .bcu-row > .bcu-title {
+    flex: 0 1 auto;
+    min-width: 4rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: .9375rem;
+    overflow-wrap: normal;
+}
+
+.block-courseupdates .bcu-row > .bcu-course {
+    max-width: 14rem;
+    font-size: .75rem;
+}
+
+.block-courseupdates .bcu-row > .bcu-type,
+.block-courseupdates .bcu-row > .bcu-new {
+    font-size: .7rem;
+}
+
+.block-courseupdates .bcu-item.is-open .bcu-row > .bcu-title {
+    white-space: normal;
+}
+
+.block-courseupdates .bcu-item > .bcu-toggle {
+    align-self: center;
+}
+
+.block-courseupdates .bcu-item.is-open > .bcu-toggle {
+    align-self: flex-start;
+    margin-top: .375rem;
+}
+
+@media (max-width: 767.98px) {
+    .block-courseupdates .bcu-row {
+        flex-wrap: wrap;
+        row-gap: .3rem;
+    }
+
+    .block-courseupdates .bcu-row > .bcu-title {
+        flex: 1 1 100%;
+        white-space: normal;
+    }
+}
+
+/* "View all updates": a divider and a left-aligned link, like the Announcements card ("Load more" stays centred). */
+.block-courseupdates:not(.bcu--full) .bcu-footer {
+    margin-top: .9rem;
+    padding-top: .75rem;
+    border-top: 1px solid var(--bcu-line);
+    text-align: start;
+}
+
+/* Unread titles are bold and dark; read ones normal weight and muted, so the two are easy to tell apart. */
+.block-courseupdates .bcu-item--unread .bcu-row > .bcu-title {
+    color: var(--bcu-ink);
+    font-weight: 700;
+}
+
+.block-courseupdates .bcu-item:not(.bcu-item--unread) .bcu-row > .bcu-title {
+    color: var(--bs-body-color, #212529);
+    font-weight: 400;
+}
+
+.block-courseupdates .bcu-item:not(.bcu-item--unread):hover .bcu-row > .bcu-title {
+    color: var(--bcu-accent);
+}
+
+/* Unread: all the row's text is bold (title, course, author, time and the description), not only the title. */
+.block-courseupdates .bcu-item--unread .bcu-row,
+.block-courseupdates .bcu-item--unread .bcu-row > *,
+.block-courseupdates .bcu-item--unread .bcu-desc {
+    font-weight: 700;
+}
+
+.block-courseupdates .bcu-item--unread .bcu-row > .bcu-actor,
+.block-courseupdates .bcu-item--unread .bcu-row > .bcu-time {
+    color: var(--bcu-ink);
+}
