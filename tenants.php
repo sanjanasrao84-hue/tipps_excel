@@ -9,6 +9,7 @@
 //   php tenants.php seed <slug> [XS|S|M] [userpass]  fill a tenant with generated test courses/users (test tenants only)
 //   php tenants.php syncdesign [slug]                the main site's look and landing page on every tenant (or one),
 //                                                    listing each tenant's own courses
+//   php tenants.php colortheme <slug|main> [key]     set a site's colour theme (sitecolours.php); no key lists them
 //   php tenants.php list
 //   php tenants.php each <cli script> [args...]   run a Moodle CLI script for the main site and every tenant, e.g.
 //       php tenants.php each admin/cli/cron.php --keep-alive=0
@@ -67,7 +68,7 @@ function sync_design(array $slugs): array {
     $failed = [];
     foreach ($slugs as $slug) {
         echo "== $slug\n";
-        if (run_for($slug, [__DIR__ . '/sitesettings.php', 'import', "--dir=$dir"]) !== 0
+        if (run_for($slug, [__DIR__ . '/sitesettings.php', 'import', "--dir=$dir", '--keepcolours']) !== 0
                 || run_for($slug, [__DIR__ . '/landingcourses.php']) !== 0) {
             $failed[] = $slug;
         }
@@ -251,6 +252,17 @@ if ($cmd === 'list') {
     }
     echo "Done: " . implode(', ', $slugs) . " now have the main site's landing page, listing their own courses.\n";
 
+} else if ($cmd === 'colortheme' && isset($argv[2])) {
+    // php tenants.php colortheme <slug|main> [key]: set (or, without a key, list) a site's colour theme.
+    $slug = $argv[2] === 'main' ? '' : $argv[2];
+    if ($slug !== '' && (!preg_match('/^[a-z0-9]{1,30}$/', $slug) || !is_dir("$tenantsroot/$slug"))) {
+        fail("No tenant '$slug'.");
+    }
+    $args = isset($argv[3]) ? [$argv[3]] : ['--list'];
+    if (run_for($slug, [__DIR__ . '/sitecolours.php', ...$args]) !== 0) {
+        fail('Could not set the colour theme.');
+    }
+
 } else if ($cmd === 'each' && isset($argv[2])) {
     $failed = [];
     foreach (['', ...tenants($tenantsroot)] as $slug) {
@@ -268,5 +280,5 @@ if ($cmd === 'list') {
 } else {
     fail('Usage: php tenants.php create <slug> <adminpass> [full name] | delete <slug> | deactivate <slug> | ' .
         'activate <slug> | resetpassword <slug> <newpassword> [username] | seed <slug> [XS|S|M] [userpass] | ' .
-        'syncdesign [slug] | list | each <cli script> [args...]');
+        'syncdesign [slug] | colortheme <slug|main> [key] | list | each <cli script> [args...]');
 }

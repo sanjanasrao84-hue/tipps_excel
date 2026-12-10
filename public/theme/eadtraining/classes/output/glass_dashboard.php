@@ -64,6 +64,13 @@ class glass_dashboard implements renderable, templatable {
         $data = [
             'firstname' => format_string($this->user->firstname),
             'greeting' => $this->greeting(),
+            // All three, so the page can pick by the clock of the user's own device (the template's JS): the Moodle
+            // timezone is often the server's (XAMPP: Europe/Berlin), which said "Good morning" in an Indian afternoon.
+            'greetings' => [
+                'morning' => get_string('gd_morning', 'theme_eadtraining', format_string($this->user->firstname)),
+                'afternoon' => get_string('gd_afternoon', 'theme_eadtraining', format_string($this->user->firstname)),
+                'evening' => get_string('gd_evening', 'theme_eadtraining', format_string($this->user->firstname)),
+            ],
         ];
         // Faculty (Course creator) get "Add a new course" on the Dashboard instead of hunting for it in the
         // Courses page's "More" menu. Same link core uses there (course/classes/output/category_action_bar.php).
@@ -286,7 +293,8 @@ class glass_dashboard implements renderable, templatable {
     const PREF_CELEBRATED = 'theme_eadtraining_celebrated';
 
     /**
-     * "Good morning, Sam", by the hour in the user's timezone.
+     * "Good morning, Sam", by the hour in the user's Moodle timezone. Only shown until the page's JS replaces it with
+     * the greeting for the hour on the user's own device (templates/glass_dashboard.mustache).
      *
      * @return string
      */

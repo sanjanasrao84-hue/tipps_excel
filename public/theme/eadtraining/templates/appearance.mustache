@@ -60,6 +60,7 @@
         {{#hascolours}}
         <fieldset class="ui-appearance__group">
             <legend>{{#str}}appearance_colour, theme_eadtraining{{/str}}</legend>
+            {{#sitecolour}}<p class="ui-appearance__note">{{#str}}appearance_colour_siteadmin, theme_eadtraining{{/str}}</p>{{/sitecolour}}
             <div class="ui-appearance__colours">
                 {{#colours}}
                 <input type="radio" class="btn-check" name="ui-colour" id="ui-colour-{{value}}{{^value}}site{{/value}}" value="{{value}}" autocomplete="off"{{#checked}} checked{{/checked}}>

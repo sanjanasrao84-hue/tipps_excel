@@ -252,6 +252,20 @@ class appearance {
     }
 
     /**
+     * The colour theme ticked in the panel: the user's own; for a site administrator with none, the site's (theirs
+     * is the site's colour theme), when it is one of the choices.
+     *
+     * @return string a key of palettes::USER_CHOICES, or '' for "Site default"
+     */
+    protected static function current_colour(): string {
+        $mine = palettes::user_key();
+        if ($mine === null && palettes::can_set_site() && in_array(palettes::active_key(), palettes::USER_CHOICES, true)) {
+            return palettes::active_key();
+        }
+        return $mine ?? '';
+    }
+
+    /**
      * Context for theme_eadtraining/appearance (the panel), with the user's current choices checked.
      *
      * @return array
@@ -273,7 +287,7 @@ class appearance {
         // Colour themes: the same choices as on the profile page (palettes::USER_CHOICES), plus the site's.
         $colours = [];
         if (palettes::users_can_choose()) {
-            $mine = palettes::user_key() ?? '';
+            $mine = self::current_colour();
             $all = palettes::all();
             $colours[] = [
                 'value' => '',
@@ -299,6 +313,7 @@ class appearance {
             'modes' => $modes,
             'hascolours' => !empty($colours),
             'colours' => $colours,
+            'sitecolour' => palettes::can_set_site(),
             'fontsizes' => [
                 $option('small', $e['fontsize'], 'appearance_size_small'),
                 $option('medium', $e['fontsize'], 'appearance_size_medium'),
@@ -322,7 +337,10 @@ class appearance {
         $e = self::effective();
         return [
             'mode' => $e['mode'],
-            'colour' => palettes::user_key() ?? '',
+            'colour' => self::current_colour(),
+            // A site administrator's colour choice sets the whole site's colour theme (sitecolortheme.php).
+            'sitecolour' => palettes::can_set_site(),
+            'sitecoloururl' => (new \moodle_url('/theme/eadtraining/sitecolortheme.php'))->out(false),
             'fontsize' => $e['fontsize'],
             'density' => $e['density'],
             'motion' => $e['motion'],

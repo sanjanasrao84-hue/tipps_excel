@@ -202,7 +202,14 @@ function theme_eadtraining_compile_pages($pages, $lang, $editing) {
     }
 
     $return->js = array_values($return->js);
-    $return->css = array_values($return->css);
+    // The section stylesheets are plain files served without cache headers: browsers kept old copies after they
+    // changed. A version from the file's modification time makes them load the new one at once. Added here, after
+    // the cached copies of the sections, so a cached section never keeps an old version.
+    global $CFG;
+    $return->css = array_values(array_map(function (string $url) use ($CFG): string {
+        $path = $CFG->dirroot . parse_url($url, PHP_URL_PATH);
+        return strpos($url, '?') === false && is_file($path) ? $url . '?v=' . filemtime($path) : $url;
+    }, $return->css));
 
     return $return;
 }

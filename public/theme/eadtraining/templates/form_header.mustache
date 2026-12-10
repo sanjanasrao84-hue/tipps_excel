@@ -1,0 +1,78 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_eadtraining/form_header
+
+    Compact header card of the page that adds an activity or edits its settings (course/modedit.php,
+    theme_eadtraining\output\form_header). Same parts and classes as theme_eadtraining/quiz_header: breadcrumb, icon tile,
+    title, tags, actions (Course index, View activity, Back to course) and the page's tabs. Saving is done in core's sticky
+    save bar at the bottom of the page.
+
+    Example context (json):
+    {
+        "breadcrumb": "<nav aria-label=\"Navigation bar\"><ol class=\"breadcrumb\"><li class=\"breadcrumb-item\">Course</li></ol></nav>",
+        "iconurl": "https://example.com/quiz.svg",
+        "title": "Adding a new Quiz",
+        "modname": "Quiz",
+        "section": "Topic 1",
+        "state": "New",
+        "statekey": "new",
+        "hidden": false,
+        "hascourseindex": true,
+        "viewurl": null,
+        "backurl": "#",
+        "tabs": false
+    }
+}}
+<header class="gd-card tq-header tq-header--form" data-region="form-header">
+    {{#breadcrumb}}
+        <div class="tq-header__crumbs d-print-none">{{{breadcrumb}}}</div>
+    {{/breadcrumb}}
+    <div class="tq-header__main">
+        <span class="tq-header__mark" aria-hidden="true"><img src="{{iconurl}}" alt=""></span>
+        <div class="tq-header__titles">
+            <h1 class="tq-header__title">{{title}}</h1>
+            <div class="tq-header__tags">
+                <span class="badge tq-tag">{{modname}}</span>
+                <span class="badge tq-tag tq-tag--muted"><i class="fa fa-layer-group me-1" aria-hidden="true"></i>{{section}}</span>
+                <span class="badge tq-status tq-status--{{statekey}}">{{state}}</span>
+                {{#hidden}}<span class="badge tq-status tq-status--hidden">{{#str}}hiddenfromstudents{{/str}}</span>{{/hidden}}
+            </div>
+        </div>
+        <div class="tq-header__actions d-print-none">
+            {{#hascourseindex}}
+                <button type="button" class="btn btn-outline-secondary tq-btn" data-toggler="drawers" data-action="toggle"
+                        data-target="theme_eadtraining-drawers-courseindex" aria-controls="theme_eadtraining-drawers-courseindex">
+                    {{#pix}} t/index_drawer, moodle {{/pix}}<span class="tq-btn__label">{{#str}}quizcourseindex, theme_eadtraining{{/str}}</span>
+                </button>
+            {{/hascourseindex}}
+            {{#viewurl}}
+                <a class="btn btn-outline-secondary tq-btn" href="{{viewurl}}">
+                    <i class="fa fa-eye" aria-hidden="true"></i><span class="tq-btn__label">{{#str}}formheader_view, theme_eadtraining{{/str}}</span>
+                </a>
+            {{/viewurl}}
+            <a class="btn btn-outline-secondary tq-btn" href="{{backurl}}">
+                <i class="fa fa-arrow-left tq-dir-icon" aria-hidden="true"></i><span class="tq-btn__label">{{#str}}formheader_back, theme_eadtraining{{/str}}</span>
+            </a>
+        </div>
+    </div>
+    {{#tabs}}
+        <div class="secondary-navigation tq-header__tabs d-print-none">
+            {{> core/moremenu}}
+        </div>
+    {{/tabs}}
+</header>

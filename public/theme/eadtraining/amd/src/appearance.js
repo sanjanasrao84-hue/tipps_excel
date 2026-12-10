@@ -116,10 +116,33 @@ export const init = (cfg) => {
         applyMode(radio.value);
         persist(PREF + 'mode', radio.value);
     }));
+    // A site administrator's colour is the whole site's colour theme (landing and login page included):
+    // sitecolortheme.php saves it for the site and clears their own choice. "Site default" stays a personal reset.
+    const saveSiteColour = (key) => {
+        const body = new URLSearchParams({colortheme: key, sesskey: M.cfg.sesskey});
+        return fetch(cfg.sitecoloururl, {method: 'POST', body, credentials: 'same-origin'})
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error(response.statusText);
+                }
+                return response.json();
+            })
+            .then((result) => {
+                if (result.error) {
+                    throw new Error(result.error);
+                }
+                return announce('appearance_sitesaved');
+            })
+            .catch(Notification.exception);
+    };
     radios('colour').forEach((radio) => radio.addEventListener('change', () => {
         state.colour = radio.value;
         applyColour(radio.value);
-        persist(PREF + 'colortheme', radio.value || null);
+        if (cfg.sitecolour && radio.value) {
+            saveSiteColour(radio.value);
+        } else {
+            persist(PREF + 'colortheme', radio.value || null);
+        }
     }));
     radios('fontsize').forEach((radio) => radio.addEventListener('change', () => {
         state.fontsize = radio.value;

@@ -40,12 +40,14 @@ See `TENANTS.md` for the full operator guide.
                                                             # Bundle / All access plans, each a pair of roles
   # create/delete accept --dbadmin=<user> [--dbadminpass=..] (or $dbadminuser in config-local.php) when the
   # Moodle DB account may not CREATE DATABASE (XAMPP: use root).
+  php tenants.php colortheme <slug|main> [key]              # set a site's colour theme (sitecolours.php); no key lists
   php tenants.php list | delete <slug>
   php tenants.php each <cli script> [args]                  # run for main site + every tenant
   ```
 - Every tenant has the main site's landing page design, listing only its own courses (its database holds only its
   own). `tenants.php syncdesign` (also run by `create`) exports the main site with `sitesettings.php export --dir=<tmp>`,
-  imports it on each tenant and runs `landingcourses.php` there. On import, courses picked in landing page sections
+  imports it on each tenant (`--keepcolours`: a tenant whose admin has picked a colour theme keeps it; a new
+  tenant starts with the main site's) and runs `landingcourses.php` there. On import, courses picked in landing page sections
   and course links are matched by short name (`courses.json` of the export); courses the tenant lacks are left out,
   and links to the source site's address are rewritten. `landingcourses.php` adds an automatic "All courses"
   section when the page has none. Rerun `syncdesign` after changing the main site's landing page.
@@ -76,7 +78,7 @@ php -r '$s=json_decode(file_get_contents("lib/plugins.json"),true)["standard"];$
   - `theme_eadtraining` is a standalone theme (`parents = []`, its own renderers). It is not a Boost
     child. Some of its hook callbacks (`db/hooks.php`) run whatever theme is active.
     Colour themes (`classes/local/palettes.php`): the admin picks the site's (`colortheme.php`, compiled into the CSS);
-    users may pick their own from `palettes::USER_CHOICES` (5) in the Colour theme section of their profile page
+    users may pick their own from `palettes::USER_CHOICES` (6 soft, light ones) in the Colour theme section of their profile page
     (`output/core_user/myprofile_renderer.php`, which also lays out the profile as a section menu and one panel;
     saved by `mycolortheme.php`, preference `theme_eadtraining_colortheme`, setting `usercolortheme`). Every palette is compiled as `html[data-colortheme="key"]` CSS variables in `_glass.scss`, and
     `hook_callbacks::before_html_attributes` sets the attribute. Colours used at compile time (`$primary` in SCSS)

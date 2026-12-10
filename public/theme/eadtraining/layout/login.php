@@ -78,7 +78,8 @@ if ($loginthemename === "teal-glass") {
     }
     $templatecontext["hastlcourses"] = !empty($templatecontext["tlcourses"]);
 
-    // Same colours as the pages after login: the selected colour theme (palettes) as CSS variables.
+    // Same colours as the pages after login and the front page: the colour theme the admin picked (palettes), as CSS
+    // variables.
     $palettevars = [];
     foreach (\theme_eadtraining\local\palettes::active() as $name => $value) {
         if (is_string($value) && preg_match('/^#[A-Fa-f0-9]{3,8}$/', $value)) {

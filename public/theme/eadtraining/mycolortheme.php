@@ -43,6 +43,12 @@ require_sesskey();
 if ($apply === "site") {
     unset_user_preference(palettes::USERPREF);
     $message = get_string("mycolortheme_site_applied", "theme_eadtraining");
+} else if (in_array($apply, palettes::USER_CHOICES, true) && isset(palettes::all()[$apply]) && palettes::can_set_site()) {
+    // A site administrator sets the colour theme of the whole site (landing and login page included); they then
+    // see it as everyone does, so no personal choice of theirs is kept.
+    palettes::apply_site($apply);
+    unset_user_preference(palettes::USERPREF);
+    $message = get_string("colortheme_applied", "theme_eadtraining", get_string("colortheme_{$apply}", "theme_eadtraining"));
 } else if (in_array($apply, palettes::USER_CHOICES, true) && isset(palettes::all()[$apply])) {
     set_user_preference(palettes::USERPREF, $apply);
     $message = get_string("mycolortheme_applied", "theme_eadtraining", get_string("colortheme_{$apply}", "theme_eadtraining"));

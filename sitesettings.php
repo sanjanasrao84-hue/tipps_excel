@@ -17,18 +17,21 @@
 // Not copied: courses, users, payments and other data, and users' own colour theme choice.
 //
 // import overwrites these settings on the target site and replaces its homepage sections and theme pages.
+// import --keepcolours (used by tenants.php syncdesign) keeps the target site's own colour theme when its admin has
+// picked one: the site colour theme, the primary colour and whether users may pick their own (SITESETTINGS_COLOURS).
 
 define('CLI_SCRIPT', true);
 
 require(__DIR__ . '/config.php');
 require_once($CFG->libdir . '/clilib.php');
 
-[$options, $unrecognised] = cli_get_params(['help' => false, 'dir' => ''], ['h' => 'help']);
+[$options, $unrecognised] = cli_get_params(['help' => false, 'dir' => '', 'keepcolours' => false], ['h' => 'help']);
 $action = $unrecognised[0] ?? '';
 if ($options['help'] || !in_array($action, ['export', 'import'], true) || count($unrecognised) > 1) {
     echo "Copies the site's look and home page settings through git.\n" .
         "Usage: php sitesettings.php export|import [--dir=<folder>]   (TENANT=<slug> for a tenant)\n" .
-        "--dir: folder to write to / read from instead of sitesettings/ (tenants.php syncdesign uses a temporary one).\n";
+        "--dir: folder to write to / read from instead of sitesettings/ (tenants.php syncdesign uses a temporary one).\n" .
+        "--keepcolours (import): keep this site's own colour theme if its admin has picked one.\n";
     exit($options['help'] ? 0 : 1);
 }
 
@@ -48,6 +51,9 @@ const SITESETTINGS_CORE = [
 const SITESETTINGS_PLUGINS = ['theme_eadtraining', 'theme_boost'];
 // Tables copied in full, with their ids (banner images are stored under the banner id).
 const SITESETTINGS_TABLES = ['theme_eadtraining_banners', 'theme_eadtraining_pages'];
+// The colour theme settings (theme_eadtraining/colortheme.php): import --keepcolours leaves them as they are on a site
+// whose admin has picked a colour theme, so each tenant keeps its own colours.
+const SITESETTINGS_COLOURS = ['theme_eadtraining' => ['colortheme', 'usercolortheme'], 'theme_boost' => ['brandcolor']];
 // Uploaded files in the system context: component => file areas (null = all of the component's areas).
 const SITESETTINGS_FILES = ['theme_eadtraining' => null, 'core_admin' => ['logo', 'logocompact', 'favicon']];
 
@@ -283,6 +289,10 @@ function sitesettings_import(): void {
         cli_error("Theme '{$theme}' is not in this code base: git pull first.");
     }
 
+    // --keepcolours: a site whose admin has picked a colour theme keeps it (a new site takes the source's).
+    $keepcolours = !empty($GLOBALS['options']['keepcolours'])
+        && (string) get_config('theme_eadtraining', 'colortheme') !== '';
+
     $transaction = $DB->start_delegated_transaction();
 
     foreach ($settings['core'] ?? [] as $name => $value) {
@@ -290,6 +300,9 @@ function sitesettings_import(): void {
     }
     foreach ($settings['plugins'] ?? [] as $plugin => $config) {
         foreach ($config as $name => $value) {
+            if ($keepcolours && in_array($name, SITESETTINGS_COLOURS[$plugin] ?? [], true)) {
+                continue;
+            }
             set_config($name, $value, $plugin);
         }
     }
@@ -339,6 +352,6 @@ function sitesettings_import(): void {
 
     echo "Imported the settings, " . implode(', ', array_map(fn($t) => count($tables[$t] ?? []) . " $t", SITESETTINGS_TABLES)) .
         " and " . count($files) . " files. Caches purged.\n" .
-        "Site colour theme: " . ($settings['plugins']['theme_eadtraining']['colortheme'] ?? '(default)') .
-        ", theme: " . ($theme ?? '(unchanged)') . ".\n";
+        "Site colour theme: " . ((string) get_config('theme_eadtraining', 'colortheme') ?: '(default)') .
+        ($keepcolours ? " (this site's own, kept)" : '') . ", theme: " . ($theme ?? '(unchanged)') . ".\n";
 }

@@ -46,9 +46,134 @@ class palettes {
      * chart1 / chart2 (data), warm (donut remainder), glow1-3 (backdrop light), bgtop / bgbottom
      * (page canvas). Only colours differ between themes; the design is the same.
      *
+     * Every theme is lightened (light()): its primary and deep colours are made as light as white text on them still
+     * allows (4.5:1), so buttons, active items and the landing page use light colours rather than dark ones.
+     *
      * @return array[]
      */
     public static function all(): array {
+        static $all = null;
+        if ($all === null) {
+            $all = array_map([self::class, 'light'], self::raw());
+        }
+        return $all;
+    }
+
+    /** @var float Contrast of white text on the lightened primary colour (WCAG AA needs 4.5:1; a little to spare). */
+    const LIGHT_PRIMARY_CONTRAST = 4.6;
+
+    /** @var float Contrast of white text on the lightened deep colour (the dark end of gradients, links). */
+    const LIGHT_DEEP_CONTRAST = 6.0;
+
+    /**
+     * A theme with lighter primary and deep colours: each keeps its hue and saturation and gets the highest lightness
+     * at which white text on it still has the given contrast. A colour that is already lighter stays as it is.
+     *
+     * @param array $palette
+     * @return array
+     */
+    protected static function light(array $palette): array {
+        $palette['primary'] = self::lighten($palette['primary'], self::LIGHT_PRIMARY_CONTRAST);
+        $palette['deep'] = self::lighten($palette['deep'], self::LIGHT_DEEP_CONTRAST);
+        return $palette;
+    }
+
+    /**
+     * The lightest colour of the same hue and saturation that white text on it still reads on at $contrast.
+     *
+     * @param string $hex #rrggbb
+     * @param float $contrast
+     * @return string #rrggbb
+     */
+    public static function lighten(string $hex, float $contrast): string {
+        [$h, $s, $l] = self::hsl($hex);
+        if (self::contrast_with_white($hex) <= $contrast) {
+            return strtolower($hex);
+        }
+        // Binary search on lightness: the higher it is, the lower the contrast with white.
+        $low = $l;
+        $high = 1.0;
+        for ($i = 0; $i < 24; $i++) {
+            $mid = ($low + $high) / 2;
+            if (self::contrast_with_white(self::from_hsl($h, $s, $mid)) >= $contrast) {
+                $low = $mid;
+            } else {
+                $high = $mid;
+            }
+        }
+        return self::from_hsl($h, $s, $low);
+    }
+
+    /**
+     * WCAG contrast ratio of white on a colour.
+     *
+     * @param string $hex
+     * @return float
+     */
+    protected static function contrast_with_white(string $hex): float {
+        $lum = 0.0;
+        foreach ([0.2126, 0.7152, 0.0722] as $i => $weight) {
+            $c = hexdec(substr($hex, 1 + 2 * $i, 2)) / 255;
+            $lum += $weight * ($c <= 0.03928 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4);
+        }
+        return 1.05 / ($lum + 0.05);
+    }
+
+    /**
+     * #rrggbb to [hue 0-360, saturation 0-1, lightness 0-1].
+     *
+     * @param string $hex
+     * @return float[]
+     */
+    protected static function hsl(string $hex): array {
+        [$r, $g, $b] = array_map(fn($x) => hexdec($x) / 255, str_split(substr($hex, 1, 6), 2));
+        $max = max($r, $g, $b);
+        $min = min($r, $g, $b);
+        $l = ($max + $min) / 2;
+        $d = $max - $min;
+        if ($d == 0) {
+            return [0.0, 0.0, $l];
+        }
+        $s = $d / (1 - abs(2 * $l - 1));
+        if ($max == $r) {
+            $h = 60 * fmod(($g - $b) / $d + 6, 6);
+        } else if ($max == $g) {
+            $h = 60 * (($b - $r) / $d + 2);
+        } else {
+            $h = 60 * (($r - $g) / $d + 4);
+        }
+        return [$h, $s, $l];
+    }
+
+    /**
+     * Hue, saturation, lightness to #rrggbb.
+     *
+     * @param float $h
+     * @param float $s
+     * @param float $l
+     * @return string
+     */
+    protected static function from_hsl(float $h, float $s, float $l): string {
+        $c = (1 - abs(2 * $l - 1)) * $s;
+        $x = $c * (1 - abs(fmod($h / 60, 2) - 1));
+        $m = $l - $c / 2;
+        $rgb = match (true) {
+            $h < 60 => [$c, $x, 0],
+            $h < 120 => [$x, $c, 0],
+            $h < 180 => [0, $c, $x],
+            $h < 240 => [0, $x, $c],
+            $h < 300 => [$x, 0, $c],
+            default => [$c, 0, $x],
+        };
+        return '#' . implode('', array_map(fn($v) => sprintf('%02x', (int) round(($v + $m) * 255)), $rgb));
+    }
+
+    /**
+     * The colour themes as designed, before light().
+     *
+     * @return array[]
+     */
+    protected static function raw(): array {
         return [
             // octet.design "Learning Management" palette: #fbfcfe, #e2e6ee, #eeac5c, #c08cee, #1572fe, #292940.
             // Primary is deepened from the palette's #1572fe so white text on it still passes 4.5:1.
@@ -215,6 +340,49 @@ class palettes {
                 'glow1' => '#cbd5e1', 'glow2' => '#99f6e4', 'glow3' => '#c7d2fe',
                 'bgtop' => '#f1f3f5', 'bgbottom' => '#eceff3',
             ],
+            // Soft, light combinations offered to users in Appearance (USER_CHOICES): pastel swatches and backgrounds,
+            // each with a primary deep enough for white text (at least 5.7:1). Warm and purple hues only: no green or
+            // blue shades.
+            'lavender' => [
+                'swatches' => ['#9b72d6', '#d4c3f2', '#f4b6cc', '#5a3390'],
+                'primary' => '#7544b5', 'deep' => '#5a3390', 'bright' => '#9b72d6', 'aqua' => '#d4c3f2',
+                'accent2' => '#e88aab', 'highlight' => '#5a3390',
+                'chart1' => '#9b72d6', 'chart2' => '#e88aab', 'warm' => '#f6c58f',
+                'glow1' => '#d4c3f2', 'glow2' => '#f8c8da', 'glow3' => '#fde2c0',
+                'bgtop' => '#f9f5fe', 'bgbottom' => '#fdf4f8',
+            ],
+            'blush' => [
+                'swatches' => ['#d4688f', '#f6c6d5', '#c7b5ef', '#7e2f4a'],
+                'primary' => '#a3415f', 'deep' => '#7e2f4a', 'bright' => '#d4688f', 'aqua' => '#f2b8cb',
+                'accent2' => '#9b7fd4', 'highlight' => '#7a3f9e',
+                'chart1' => '#d4688f', 'chart2' => '#9b7fd4', 'warm' => '#f0b37e',
+                'glow1' => '#f2b8cb', 'glow2' => '#d6c8f2', 'glow3' => '#fbe0c4',
+                'bgtop' => '#fdf4f7', 'bgbottom' => '#f8f4fd',
+            ],
+            'peach' => [
+                'swatches' => ['#e8845a', '#f9cdb5', '#f3c77a', '#83391b'],
+                'primary' => '#a84a24', 'deep' => '#83391b', 'bright' => '#e8845a', 'aqua' => '#f7bfa3',
+                'accent2' => '#d99a2b', 'highlight' => '#83391b',
+                'chart1' => '#e8845a', 'chart2' => '#d99a2b', 'warm' => '#f3c77a',
+                'glow1' => '#f7bfa3', 'glow2' => '#fbdca6', 'glow3' => '#f6c6d0',
+                'bgtop' => '#fdf6f1', 'bgbottom' => '#fdf2ee',
+            ],
+            'sand' => [
+                'swatches' => ['#c49a4a', '#efe0bd', '#d9967a', '#5c461c'],
+                'primary' => '#7d5f26', 'deep' => '#5c461c', 'bright' => '#c49a4a', 'aqua' => '#e9d6a9',
+                'accent2' => '#c47a5a', 'highlight' => '#7a4a2f',
+                'chart1' => '#c49a4a', 'chart2' => '#c47a5a', 'warm' => '#e0b25c',
+                'glow1' => '#efe0bd', 'glow2' => '#f2c9b5', 'glow3' => '#e9d6a9',
+                'bgtop' => '#fcf9f2', 'bgbottom' => '#f9f4eb',
+            ],
+            'mauve' => [
+                'swatches' => ['#b97aa4', '#e6c6dc', '#e8a87c', '#6a3659'],
+                'primary' => '#8a4a75', 'deep' => '#6a3659', 'bright' => '#b97aa4', 'aqua' => '#e6c6dc',
+                'accent2' => '#e8a87c', 'highlight' => '#6a3659',
+                'chart1' => '#b97aa4', 'chart2' => '#e8a87c', 'warm' => '#f2c98a',
+                'glow1' => '#e6c6dc', 'glow2' => '#f6d3bd', 'glow3' => '#f9e4c4',
+                'bgtop' => '#fcf5f9', 'bgbottom' => '#fdf6f0',
+            ],
         ];
     }
 
@@ -225,7 +393,34 @@ class palettes {
     const USERCHOICE = 'usercolortheme';
 
     /** @var string[] The colour themes users can pick from (on their profile page), in the order shown. */
-    const USER_CHOICES = ['learningmanagement', 'clinical', 'midnight', 'forest', 'sunset', 'rose'];
+    const USER_CHOICES = ['orchid', 'lavender', 'blush', 'peach', 'sand', 'mauve'];
+
+    /**
+     * Whether this user sets the site's colour theme (a site administrator: moodle/site:config). For them the
+     * Appearance panel and the profile's Colour theme section change the whole site, landing and login page
+     * included, not only their own view.
+     *
+     * @return bool
+     */
+    public static function can_set_site(): bool {
+        return isloggedin() && !isguestuser() && has_capability('moodle/site:config', \context_system::instance());
+    }
+
+    /**
+     * Makes a colour theme the site's (as colortheme.php): the theme, the "Primary interface color" in step with
+     * it, and a new stylesheet for everyone. Each tenant has its own settings, so this changes this site only.
+     *
+     * @param string $key a key of all()
+     */
+    public static function apply_site(string $key): void {
+        $all = self::all();
+        if (!isset($all[$key])) {
+            throw new \moodle_exception('invalidparameter', 'debug');
+        }
+        set_config(self::CONFIG, $key, 'theme_eadtraining');
+        set_config('brandcolor', $all[$key]['primary'], 'theme_boost');
+        theme_reset_all_caches();
+    }
 
     /**
      * Whether users may pick their own colour theme (Appearance > Themes > EAD Training > Colour theme).
@@ -265,14 +460,17 @@ class palettes {
 
     /**
      * The selected theme's colours. The "Primary interface color" setting (theme_boost | brandcolor), when set,
-     * is its primary colour.
+     * is its primary colour; unless it is the theme's own dark primary from before light() (colortheme.php used to
+     * store that), which would bring the dark colour back.
      *
      * @return array
      */
     public static function active(): array {
-        $palette = self::all()[self::active_key()];
+        $key = self::active_key();
+        $palette = self::all()[$key];
         $brand = (string) get_config('theme_boost', 'brandcolor');
-        if (preg_match('/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/', $brand)) {
+        if (preg_match('/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/', $brand)
+                && strcasecmp($brand, self::raw()[$key]['primary']) !== 0) {
             $palette['primary'] = $brand;
         }
         return $palette;

@@ -36,11 +36,8 @@ if ($apply !== "" && confirm_sesskey()) {
     if (!isset($all[$apply])) {
         throw new moodle_exception("invalidparameter", "debug");
     }
-    set_config(palettes::CONFIG, $apply, "theme_eadtraining");
-    // Keep the theme's "Primary interface color" setting in step with the chosen colours.
-    set_config("brandcolor", $all[$apply]["primary"], "theme_boost");
-    // The stylesheet is compiled with the theme's colours, so rebuild it for everyone.
-    theme_reset_all_caches();
+    // The theme, the "Primary interface color" in step with it, and a new stylesheet for everyone.
+    palettes::apply_site($apply);
     redirect(
         new moodle_url("/theme/eadtraining/colortheme.php"),
         get_string("colortheme_applied", "theme_eadtraining", get_string("colortheme_{$apply}", "theme_eadtraining")),

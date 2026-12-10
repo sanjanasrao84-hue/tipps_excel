@@ -68,6 +68,14 @@ if (!$courseindex) {
     $courseindexopen = false;
 }
 
+// Adding an activity or editing its settings (course/modedit.php): one compact header card (form_header, below).
+// class_exists(): until caches are purged, Moodle's list of classes does not know this one yet.
+$formheader = class_exists(\theme_eadtraining\output\form_header::class)
+    && \theme_eadtraining\output\form_header::applies($PAGE);
+if ($formheader) {
+    $extraclasses[] = \theme_eadtraining\output\form_header::BODYCLASS;
+}
+
 $bodyattributes = $OUTPUT->body_attributes($extraclasses);
 $forceblockdraweropen = $OUTPUT->firstview_fakeblocks();
 
@@ -117,6 +125,9 @@ if (class_exists(\theme_eadtraining\output\quiz_header::class) && \theme_eadtrai
     $quizheader = \theme_eadtraining\output\quiz_header::render($PAGE, $OUTPUT, $secondarynavigation, (bool) $courseindex);
     $OUTPUT->set_own_activity_header();
     $PAGE->activityheader->set_title('');
+} else if ($formheader) {
+    // Same slot as the quiz header: it replaces the page header, the linear navigation and the tab bar.
+    $quizheader = \theme_eadtraining\output\form_header::render($PAGE, $OUTPUT, $secondarynavigation, (bool) $courseindex);
 }
 
 $header = $PAGE->activityheader;

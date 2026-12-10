@@ -24,6 +24,7 @@
     {
         "firstname": "Sam",
         "greeting": "Good morning, Sam",
+        "greetings": {"morning": "Good morning, Sam", "afternoon": "Good afternoon, Sam", "evening": "Good evening, Sam"},
         "learner": {
             "continue": {"url": "#", "coursename": "Course", "activity": {"name": "Quiz", "modname": "Quiz", "iconurl": "#"},
                 "image": "#", "fresh": false, "hasprogress": true, "progress": 40},
@@ -45,7 +46,7 @@
         <div class="gd-hero__intro">
             <span class="gd-hero__mark" aria-hidden="true"><i class="fa fa-chalkboard-user"></i></span>
             <div>
-                <h2 class="gd-hero__title">{{greeting}}</h2>
+                <h2 class="gd-hero__title" data-region="gd-greeting" data-morning="{{greetings.morning}}" data-afternoon="{{greetings.afternoon}}" data-evening="{{greetings.evening}}">{{greeting}}</h2>
                 <p class="gd-hero__subtitle">{{#str}}gd_teach_subtitle, theme_eadtraining{{/str}}</p>
             </div>
         </div>
@@ -170,7 +171,7 @@
         <div class="gd-hero__intro">
             <span class="gd-hero__mark" aria-hidden="true"><i class="fa fa-graduation-cap"></i></span>
             <div>
-                <h2 class="gd-hero__title">{{greeting}}</h2>
+                <h2 class="gd-hero__title" data-region="gd-greeting" data-morning="{{greetings.morning}}" data-afternoon="{{greetings.afternoon}}" data-evening="{{greetings.evening}}">{{greeting}}</h2>
                 <p class="gd-hero__subtitle">{{#str}}gd_subtitle, theme_eadtraining{{/str}}</p>
             </div>
         </div>
@@ -393,3 +394,14 @@
     {{/learner}}
 
 </section>
+{{#js}}
+// The greeting by the clock of the user's own device (before 12: morning, before 18: afternoon, else evening): the
+// server only knows the Moodle timezone, which is often the server's and not the user's.
+document.querySelectorAll('[data-region="gd-greeting"]').forEach(function(heading) {
+    var hour = new Date().getHours();
+    var text = heading.getAttribute(hour < 12 ? 'data-morning' : (hour < 18 ? 'data-afternoon' : 'data-evening'));
+    if (text) {
+        heading.textContent = text;
+    }
+});
+{{/js}}

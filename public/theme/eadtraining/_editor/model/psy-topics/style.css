@@ -2,7 +2,7 @@
 .psy-topic { padding: 26px 24px; border: 1px solid var(--psy-line); border-radius: var(--psy-radius); background: #fff; transition: border-color .2s ease, box-shadow .2s ease; }
 .psy-topic:hover { border-color: transparent; box-shadow: var(--psy-shadow); }
 .psy-topic__icon { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin-bottom: 18px; border-radius: 14px; }
-.psy-topic--sky .psy-topic__icon { background: var(--psy-sky-50); color: #1f7fb6; }
+.psy-topic--sky .psy-topic__icon { background: var(--psy-sky-50); color: color-mix(in srgb, var(--g-blue) 60%, var(--g-ink)); }
 .psy-topic--teal .psy-topic__icon { background: var(--psy-teal-50); color: var(--psy-teal-700); }
 .psy-topic--lavender .psy-topic__icon { background: var(--psy-lavender-50); color: var(--psy-lavender-600); }
 .psy-topic h3 { margin: 0 0 8px; font-size: 1.05rem; font-weight: 700; line-height: 1.35; }

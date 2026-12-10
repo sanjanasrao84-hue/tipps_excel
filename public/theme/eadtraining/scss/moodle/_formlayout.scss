@@ -433,6 +433,32 @@ body:has(#region-main form.mform > fieldset.collapsible) #sticky-footer {
     }
 }
 
+// Add an activity / edit its settings (course/modedit.php): the compact header card (theme_eadtraining\output\form_header,
+// templates/form_header.mustache) uses the quiz header's parts (scss/moodle/_quiz.scss, .tq-header); these are its extras.
+.badge.tq-tag--muted {
+    color: var(--g-muted);
+    background: transparent;
+}
+
+.badge.tq-status--new {
+    color: var(--g-teal-deep);
+    background: rgba(var(--g-teal-rgb), .14);
+}
+
+.badge.tq-status--editing {
+    color: var(--g-ink-2);
+    background: rgba(var(--g-blue-rgb), .16);
+}
+
+.tq-header--form .tq-header__actions .btn {
+    min-height: 44px;
+}
+
+// The card's title replaces core's own "Adding a new ..." / "Edit settings" heading above the form.
+body.theme-form-header #region-main [role="main"] > h2.main:first-of-type {
+    display: none;
+}
+
 // Date fields on every form: the calendar picker theme_eadtraining/date_picker puts in place of core's dropdowns.
 // The field is styled here; the popup itself is the browser's own (only its colour scheme can be set).
 .ce-date {

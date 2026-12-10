@@ -45,16 +45,17 @@
     --psy-muted: #6b7785;
     --psy-line: #e3e9ef;
     --psy-surface: #f6f9fb;
-    --psy-sky-50: #eef7fc;
-    --psy-sky-100: #dceff9;
-    --psy-sky-500: #3b9fd6;
-    --psy-teal-50: #e8f6f5;
-    --psy-teal-100: #cdeceb;
-    --psy-teal-600: #0f7c80;
-    --psy-teal-700: #0b6468;
-    --psy-lavender-50: #f3f0fc;
-    --psy-lavender-100: #e6e0f8;
-    --psy-lavender-600: #6f5fb8;
+    /* Colours of the site's colour theme (classes/local/palettes.php, --g-* tokens), so the homepage follows it. */
+    --psy-sky-50: color-mix(in srgb, var(--g-blue) 9%, #fff);
+    --psy-sky-100: color-mix(in srgb, var(--g-blue) 18%, #fff);
+    --psy-sky-500: var(--g-teal-bright);
+    --psy-teal-50: color-mix(in srgb, var(--g-teal) 8%, #fff);
+    --psy-teal-100: color-mix(in srgb, var(--g-teal) 18%, #fff);
+    --psy-teal-600: var(--g-teal);
+    --psy-teal-700: var(--g-teal-deep);
+    --psy-lavender-50: color-mix(in srgb, var(--g-highlight) 8%, #fff);
+    --psy-lavender-100: color-mix(in srgb, var(--g-highlight) 16%, #fff);
+    --psy-lavender-600: var(--g-highlight);
     --psy-radius: 20px;
     --psy-shadow: 0 1px 2px rgba(31, 41, 51, .04), 0 12px 32px rgba(31, 41, 51, .06);
     position: relative;
@@ -74,7 +75,7 @@
 .psy-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 12px 24px; border: 1.5px solid transparent; border-radius: 12px; font-size: 1rem; font-weight: 600; line-height: 1.2; text-decoration: none; transition: background-color .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease, transform .2s ease; }
 .psy-btn:hover, .psy-btn:focus { text-decoration: none; transform: translateY(-1px); }
 .psy-btn:focus-visible { outline: 3px solid var(--psy-sky-500); outline-offset: 3px; }
-.psy-btn--primary { background: var(--psy-teal-600); color: #fff; box-shadow: 0 10px 24px rgba(15, 124, 128, .22); }
+.psy-btn--primary { background: var(--psy-teal-600); color: #fff; box-shadow: 0 10px 24px rgba(var(--g-teal-rgb), .22); }
 .psy-btn--primary:hover, .psy-btn--primary:focus { background: var(--psy-teal-700); color: #fff; }
 .psy-btn--secondary { background: #fff; border-color: var(--psy-line); color: var(--psy-ink); }
 .psy-btn--secondary:hover, .psy-btn--secondary:focus { border-color: var(--psy-teal-600); color: var(--psy-teal-700); }
