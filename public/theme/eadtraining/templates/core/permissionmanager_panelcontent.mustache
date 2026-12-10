@@ -1,0 +1,46 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template core/permissionmanager_panelcontent
+
+    The role picker of the Permissions page ("Allow role" / "Prohibit role"). Theme override: instead of telling
+    roles apart by colour only, a role that can be picked shows "+", one that already has it (disabled) shows a tick.
+    core/permissionmanager reads only the buttons' data-role-id inside .role_buttons.
+
+    Example context (json):
+    { "message": "Allow role for capability Add a new forum",
+      "roles": [{"roleid": 1, "rolename": "Manager", "disabled": "disabled"},
+                {"roleid": 3, "rolename": "Teacher", "disabled": ""}]}
+}}
+<div class="popup_content eadt-rolepicker">
+    {{#message}}<p class="eadt-rolepicker-message">{{message}}</p>{{/message}}
+    <p class="eadt-rolepicker-hint">{{#str}}permrolepicker_hint, theme_eadtraining{{/str}}</p>
+    <div class="role_buttons">
+        {{#roles}}
+            <button type="button" class="btn eadt-rolepicker-role" data-role-id="{{roleid}}" {{disabled}}>
+                {{#disabled}}
+                    {{#pix}}i/checked, core{{/pix}}
+                    <span class="eadt-rolepicker-name">{{{rolename}}}</span>
+                {{/disabled}}
+                {{^disabled}}
+                    {{#pix}}t/add, core{{/pix}}
+                    <span class="eadt-rolepicker-name">{{{rolename}}}</span>
+                {{/disabled}}
+            </button>
+        {{/roles}}
+    </div>
+</div>

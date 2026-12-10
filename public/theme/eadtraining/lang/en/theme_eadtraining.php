@@ -337,6 +337,7 @@ $string['pageeditor_suggestion'] = 'Create this Moodle page with the theme visua
 $string['pageeditor_title'] = 'Theme visual editor';
 $string['pageeditor_use'] = 'Use theme editor';
 $string['pageeditor_view_page'] = 'View Moodle page';
+$string['permrolepicker_hint'] = 'Click a role marked + to add it. Roles with a tick already have this setting.';
 $string['pluginname'] = 'Ead Training';
 $string['preview'] = 'Block preview';
 $string['privacy:accessibilitylogpath'] = 'Accessibility usage log';

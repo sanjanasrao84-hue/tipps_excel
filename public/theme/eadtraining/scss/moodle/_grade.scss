@@ -90,27 +90,55 @@
         }
     }
 
+    // Edit / Delete / Publish (and the "Define new form" choices): compact buttons, icon next to the text,
+    // instead of core's 150px btn-lg tiles.
     .actions {
-        display: block;
-        text-align: center;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: .5rem;
         margin-bottom: 1em;
 
         .action {
-            display: inline-block;
-            position: relative;
-            vertical-align: top;
-            width: 150px;
-            text-align: center;
-            overflow: hidden;
-            margin: 0.5em;
-            padding: 1em;
-            border: 1px solid $grade-manage-action-border-color;
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            width: auto;
+            margin: 0;
+            padding: .4rem .9rem;
+            font-size: .875rem;
+            font-weight: 600;
+            line-height: 1.4;
+            border: 1px solid var(--bs-border-color);
+            border-radius: .6rem;
+            background: var(--bs-body-bg);
+            color: var(--bs-body-color);
+            text-decoration: none;
+            box-shadow: none;
+
+            .icon {
+                margin: 0;
+                width: 1rem;
+                height: 1rem;
+                font-size: 1rem;
+            }
 
             .action-text {
-                position: relative;
-                top: 0.4em;
-                font-size: 14px;
-                white-space: normal;
+                font-size: inherit;
+                white-space: nowrap;
+            }
+
+            &:hover,
+            &:focus-visible {
+                border-color: var(--bs-primary);
+                color: var(--bs-primary);
+                background: var(--bs-body-bg);
+            }
+
+            &[href*="deleteform="]:hover,
+            &[href*="deleteform="]:focus-visible {
+                border-color: var(--bs-danger);
+                color: var(--bs-danger);
             }
         }
     }
