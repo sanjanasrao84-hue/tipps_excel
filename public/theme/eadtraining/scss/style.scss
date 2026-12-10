@@ -256,6 +256,9 @@ $warning-outline: #a6670e;
 // Course pages: progress bar, activity cards, course index, activity pages, course lists, forms (after appearance).
 @import "moodle/courseux";
 
+// Course page: flat section list, weekly courses as a timeline (after courseux).
+@import "moodle/coursepage";
+
 // Quiz overview and Questions pages for those who manage a quiz (after courseux).
 @import "moodle/quiz";
 

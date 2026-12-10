@@ -1,0 +1,397 @@
+// Course page (course/view.php) as a course builder: each section one white card with a numbered badge (00, 01...),
+// the current section outlined, activities as rows. While editing: a grip on each row, Add content between
+// activities only on hover (touch screens keep it), the section's own Add content as a dashed bar, empty sections as a
+// drop zone and a Quick add panel on wide screens (amd/src/course_builder.js).
+// Styling only: Moodle's markup, collapse, drag and drop, menus and Add content are unchanged. After courseux.
+
+$cb-list: "#region-main .course-content [data-for='course_sectionlist']";
+$cb-sections: "#{$cb-list} > .course-section";
+$cb-line: #{"color-mix(in srgb, var(--bs-primary) 14%, var(--bs-border-color))"};
+$cb-tint: #{"color-mix(in srgb, var(--bs-primary) 6%, var(--bs-body-bg))"};
+
+#{$cb-list} {
+    counter-reset: cbsection -1;
+    padding: 0;
+}
+
+#{$cb-sections} {
+    counter-increment: cbsection;
+    margin: 0 0 1rem;
+
+    > .section-item {
+        padding: 0;
+        overflow: visible;
+        border: 1px solid $cb-line;
+        border-radius: 18px;
+        background: var(--bs-body-bg);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        box-shadow: none;
+    }
+
+    // Header: badge, title (badges right after it), then the ⋮ menu. The chevron goes back before the title.
+    .course-section-header[id^="course-section-header-"] {
+        align-items: center;
+        gap: .75rem;
+        margin: 0;
+        padding: .85rem 1rem .85rem 1.1rem;
+        border: 0;
+        border-radius: 18px 18px 0 0;
+        background: none;
+        box-shadow: none;
+
+        &::before {
+            content: counter(cbsection, decimal-leading-zero);
+            position: static;
+            flex: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: $cb-tint;
+            color: var(--bs-primary);
+            font-family: var(--g-head, inherit);
+            font-size: .95rem;
+            font-weight: 800;
+        }
+
+        > .d-flex.position-relative {
+            flex: 0 1 auto;
+            width: auto;
+            flex-direction: row;
+            justify-content: flex-start;
+            gap: .25rem;
+            min-width: 0;
+        }
+
+        .icons-collapse-expand {
+            margin-right: 0 !important; // stylelint-disable-line declaration-no-important
+        }
+
+        .sectionname,
+        .sectionname a {
+            font-size: 1.15rem;
+        }
+
+        .sectionbadges {
+            margin-right: auto;
+        }
+    }
+
+    .section-content-inner {
+        padding: .25rem 1rem 1rem;
+        border: 0;
+        border-top: 1px solid $cb-line;
+        background: none;
+    }
+
+    .summarytext {
+        padding: .75rem 0 0;
+    }
+
+    // Activities: rows.
+    .activity > .activity-item:not(.activityinline) {
+        margin: .5rem 0;
+        padding: .7rem .9rem;
+        border: 1px solid $cb-line;
+        border-radius: 14px;
+        box-shadow: none;
+    }
+}
+
+// The current section: outlined, its header tinted, its badge filled.
+#{$cb-sections}.current {
+    > .section-item {
+        border: 2px solid var(--bs-primary);
+        box-shadow: 0 8px 24px rgba(var(--g-teal-rgb), .12);
+
+        &::before {
+            content: none;
+        }
+    }
+
+    .course-section-header[id^="course-section-header-"] {
+        background: $cb-tint;
+
+        &::before {
+            background: var(--bs-primary);
+            color: var(--bs-white);
+        }
+    }
+}
+
+// Collapsed section: just its header.
+#{$cb-sections} .course-section-header:has(.icons-collapse-expand.collapsed) {
+    border-radius: 18px;
+}
+
+// ---------------------------------------------------------------------------
+// While editing.
+// ---------------------------------------------------------------------------
+.editing #{$cb-sections} {
+    // A grip on each row: the row is what Moodle drags.
+    .activity > .activity-item:not(.activityinline) {
+        position: relative;
+        padding-left: 2rem;
+
+        &::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: .7rem;
+            width: 8px;
+            height: 14px;
+            transform: translateY(-50%);
+            background: radial-gradient(circle, var(--bs-secondary-color) 1.2px, transparent 1.6px) 0 0 / 4px 4.7px;
+            opacity: .55;
+        }
+
+        &:hover::before {
+            opacity: 1;
+        }
+    }
+
+    // Add content between activities: only on hover or focus where there is a mouse.
+    .activity .divider {
+        min-height: .75rem;
+        margin: -.25rem 0;
+
+        hr {
+            margin-block: .3rem;
+        }
+    }
+
+    // The section's own Add content: a dashed bar across the section.
+    .divider.always-visible {
+        margin: .75rem 0 0 !important; // stylelint-disable-line declaration-no-important
+
+        hr {
+            display: none;
+        }
+
+        .divider-content {
+            position: static;
+            width: 100%;
+            padding: 0 !important; // stylelint-disable-line declaration-no-important
+            background: none;
+        }
+
+        .btn.add-content {
+            width: 100%;
+            min-height: 44px;
+            border: 1.5px dashed $cb-line;
+            border-radius: 14px;
+            background: transparent;
+            color: var(--bs-primary);
+
+            &:hover,
+            &:focus {
+                border-color: var(--bs-primary);
+                background: $cb-tint;
+                color: var(--bs-primary);
+            }
+        }
+    }
+
+    // An empty section: the drop zone replaces the bar.
+    .cb-empty ~ .divider.always-visible {
+        display: none !important; // stylelint-disable-line declaration-no-important
+    }
+}
+
+@media (hover: hover) {
+    .editing #{$cb-sections} .activity .divider:not(:hover):not(:focus-within) .divider-content {
+        opacity: 0;
+    }
+}
+
+// The chosen section for Quick add.
+.editing #{$cb-sections}.cb-target:not(.current) > .section-item {
+    border-color: color-mix(in srgb, var(--bs-primary) 45%, transparent);
+}
+
+.cb-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .6rem;
+    margin-top: .75rem;
+    padding: 1.4rem 1rem;
+    border: 1.5px dashed $cb-line;
+    border-radius: 14px;
+    background: $cb-tint;
+    text-align: center;
+
+    &__title {
+        font-weight: 700;
+    }
+
+    &__hint {
+        color: var(--bs-secondary-color);
+        font-size: .875rem;
+    }
+
+    &__types {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: .5rem;
+    }
+
+    &__type {
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+        padding: 0 .95rem;
+        border: 1px solid $cb-line;
+        border-radius: 999px;
+        background: var(--bs-body-bg);
+        color: var(--bs-body-color);
+        font-size: .875rem;
+        font-weight: 600;
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--bs-primary);
+            color: var(--bs-primary);
+        }
+    }
+
+    &__more {
+        border-color: var(--bs-primary);
+        background: var(--bs-primary);
+        color: var(--bs-white);
+
+        &:hover,
+        &:focus-visible {
+            color: var(--bs-white);
+        }
+    }
+}
+
+// "Add week" / "Add section" at the end: a dashed bar too.
+.editing #region-main .course-content .changenumsections .add-section,
+.editing #region-main .course-content .btn.add-section {
+    width: 100%;
+    min-height: 52px;
+    border: 1.5px dashed $cb-line;
+    border-radius: 18px;
+    font-weight: 700;
+}
+
+// ---------------------------------------------------------------------------
+// Quick add panel (wide screens).
+// ---------------------------------------------------------------------------
+.cb-quick {
+    display: none;
+}
+
+@include media-breakpoint-up(xl) {
+    #region-main .cb-split {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 17.5rem;
+        column-gap: 1.25rem;
+
+        > * {
+            grid-column: 1;
+        }
+
+        > .cb-quick {
+            display: flex;
+            flex-direction: column;
+            gap: .85rem;
+            position: sticky;
+            top: calc(var(--topbar-offset, 0px) + 1rem);
+            grid-column: 2;
+            grid-row: 1 / span 50;
+            align-self: start;
+            padding: 1.1rem;
+            border: 1px solid $cb-line;
+            border-radius: 18px;
+            background: var(--bs-body-bg);
+        }
+    }
+}
+
+.cb-quick {
+    &__label {
+        color: var(--bs-secondary-color);
+        font-size: .75rem;
+        font-weight: 700;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+
+    &__to {
+        margin-top: -.6rem;
+        font-family: var(--g-head, inherit);
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .6rem;
+    }
+
+    &__tile {
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+        min-height: 68px;
+        padding: .7rem;
+        border: 1px solid $cb-line;
+        border-radius: 14px;
+        background: var(--bs-body-bg);
+        color: var(--bs-body-color);
+        font-size: .8125rem;
+        font-weight: 600;
+        line-height: 1.25;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+
+        &::before {
+            content: "";
+            position: absolute;
+            top: .7rem;
+            left: .7rem;
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            background: var(--cb-type, $cb-tint);
+        }
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--bs-primary);
+            color: var(--bs-primary);
+        }
+    }
+
+    &__all.btn {
+        min-height: 44px;
+        border-radius: 999px;
+        font-weight: 700;
+    }
+
+    &__tip {
+        margin: 0;
+        padding-top: .75rem;
+        border-top: 1px solid $cb-line;
+        color: var(--bs-secondary-color);
+        font-size: .8125rem;
+        line-height: 1.5;
+    }
+}
+
+// A colour per type, as on the mockup.
+.cb-type--page { --cb-type: #e3f1ff; }
+.cb-type--quiz { --cb-type: #fde8ee; }
+.cb-type--assign { --cb-type: #fff1dc; }
+.cb-type--forum { --cb-type: #ece8fb; }
+.cb-type--resource { --cb-type: #e2f5ec; }
+.cb-type--url { --cb-type: #e6f4f6; }

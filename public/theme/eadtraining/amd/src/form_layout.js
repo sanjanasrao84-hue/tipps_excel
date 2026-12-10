@@ -153,7 +153,35 @@ const buildNavigator = (form, sections, icons, strings) => {
     nav.setAttribute('aria-label', strings.formnav_sections);
     const card = el('div', 'ce-nav-card');
     const list = el('ol', 'ce-nav-list');
-    card.append(list);
+    // Arrows to scroll the row both ways, shown only when there is more that way.
+    const arrow = (cls, label, glyph, dir) => {
+        const b = el('button', `ce-nav-arrow ${cls}`, glyph);
+        b.type = 'button';
+        b.setAttribute('aria-label', label);
+        b.hidden = true;
+        b.addEventListener('click', () => list.scrollBy({left: dir * list.clientWidth * 0.7, behavior: 'smooth'}));
+        return b;
+    };
+    const prev = arrow('ce-nav-arrow--prev', strings.previous, '‹', -1);
+    const next = arrow('ce-nav-arrow--next', strings.next, '›', 1);
+    const arrows = () => {
+        prev.hidden = list.scrollLeft <= 2;
+        next.hidden = list.scrollLeft + list.clientWidth >= list.scrollWidth - 2;
+    };
+    list.addEventListener('scroll', arrows, {passive: true});
+    card.append(prev, list, next);
+    // Back to the previous page (the browser's Back; Moodle still warns about unsaved changes). Only with somewhere to go.
+    // A text link above the page title (else above the bar).
+    if (window.history.length > 1) {
+        const back = el('a', 'ce-back');
+        back.href = document.referrer || '#';
+        back.append(el('span', 'ce-back-arrow', '←'), el('span', '', strings.back));
+        back.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.history.back();
+        });
+        (form.closest('[role="main"]')?.querySelector('h2') || form).before(back);
+    }
     nav.append(card);
 
     let active = null;
@@ -220,9 +248,11 @@ const buildNavigator = (form, sections, icons, strings) => {
                 width = list.clientWidth;
                 fit();
             }
+            arrows();
         }).observe(nav);
     }
     fit();
+    arrows();
     setNavHeight();
 
     let ticking = false;
@@ -315,8 +345,9 @@ export const enhance = async(form, {icons = ICONS, descriptions = {}} = {}) => {
     const keys = ['formnav_sections', 'formnav_required', 'formnav_optional', 'formnav_hasissues'];
     let strings;
     try {
-        const list = await getStrings(keys.map((key) => ({key, component: 'theme_eadtraining'})));
-        strings = Object.fromEntries(keys.map((key, i) => [key, list[i]]));
+        const list = await getStrings([...keys.map((key) => ({key, component: 'theme_eadtraining'})),
+            {key: 'previous', component: 'core'}, {key: 'next', component: 'core'}, {key: 'back', component: 'core'}]);
+        strings = Object.fromEntries([...keys, 'previous', 'next', 'back'].map((key, i) => [key, list[i]]));
     } catch (e) {
         return null; // Leave the form as it is rather than half done.
     }

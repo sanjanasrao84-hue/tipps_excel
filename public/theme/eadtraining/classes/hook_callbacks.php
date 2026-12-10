@@ -41,6 +41,11 @@ use moodle_url;
  * @package theme_eadtraining
  */
 class hook_callbacks {
+
+    /** @var string[] Date and time limit fields of activity settings asked as their own question (whenq_* strings). */
+    private const WHEN_FIELDS = ['timeopen', 'timeclose', 'timelimit', 'allowsubmissionsfromdate', 'duedate', 'cutoffdate',
+        'gradingduedate'];
+
     /** @var int */
     private static $hasicons;
 
@@ -310,7 +315,14 @@ class hook_callbacks {
                 'preferredbehaviour' => $describe(['deferredfeedback', 'interactive', 'immediatefeedback', 'adaptive',
                     'adaptivenopenalty', 'deferredcbm', 'immediatecbm']),
                 'overduehandling' => $describe(['autosubmit', 'graceperiod', 'autoabandon']),
-            ], get_string('selectall'), get_string('activitysidepanel', 'theme_eadtraining')]);
+            ], get_string('selectall'), get_string('activitysidepanel', 'theme_eadtraining'), [
+                // Dates and time limits with an "Enable" box, asked as questions (No / Yes).
+                'questions' => array_combine(self::WHEN_FIELDS, array_map(
+                    fn($f) => get_string('whenq_' . $f, 'theme_eadtraining'), self::WHEN_FIELDS)),
+                'any' => get_string('whenq_any', 'theme_eadtraining'),
+                'yes' => get_string('yes'),
+                'no' => get_string('no'),
+            ]]);
         }
     }
 
@@ -326,6 +338,23 @@ class hook_callbacks {
 
         if ($PAGE->user_is_editing()) {
             $PAGE->requires->js_call_amd('theme_eadtraining/chooser_oneclick', 'init');
+        }
+
+        // Course page while editing: course builder (empty section shortcuts, Quick add panel).
+        if (str_starts_with($PAGE->pagetype, 'course-view-') && $PAGE->user_is_editing()) {
+            $names = get_module_types_names();
+            $types = [];
+            foreach (['page', 'quiz', 'assign', 'resource', 'forum', 'url'] as $mod) {
+                if (isset($names[$mod])) {
+                    $types[] = ['mod' => $mod, 'name' => (string) $names[$mod]];
+                }
+            }
+            $strings = [];
+            foreach (['emptytitle', 'emptyhint', 'more', 'quickadd', 'to', 'all', 'tip'] as $key) {
+                $strings[$key] = get_string('cb_' . $key, 'theme_eadtraining');
+            }
+            $PAGE->requires->js_call_amd('theme_eadtraining/course_builder', 'init',
+                [['courseid' => (int) $PAGE->course->id, 'types' => $types, 'strings' => $strings]]);
         }
     }
 

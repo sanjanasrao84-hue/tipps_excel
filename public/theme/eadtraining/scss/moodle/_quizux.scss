@@ -907,3 +907,51 @@ input[type="checkbox"].tq-switch {
         outline-offset: 2px;
     }
 }
+
+// Dates and time limits with an "Enable" box, as questions (quiz_settings.js whenQuestions): one row per question,
+// No / Yes on the right, the date or duration under it after Yes. One per row, lines between them.
+#region-main form.mform .fitem.tq-ask {
+    grid-column: 1 / -1 !important; // stylelint-disable-line declaration-no-important
+    margin: 0;
+    padding: .85rem 0;
+    border-bottom: 1px solid var(--bs-border-color);
+
+    > .col-form-label {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: .5rem 1rem;
+        width: 100%;
+        max-width: 100%;
+        flex: 0 0 100%;
+        margin: 0;
+        padding: 0;
+    }
+
+    .tq-ask__q {
+        flex: 1 1 16rem;
+        color: var(--bs-body-color);
+        font-size: 1rem;
+        font-weight: 600;
+    }
+
+    .tq-ask__seg {
+        flex: none;
+        min-width: 9rem;
+    }
+
+    > .felement {
+        width: 100%;
+        max-width: 100%;
+        flex: 0 0 100%;
+        margin-top: .75rem;
+        padding: .75rem 1rem;
+        border-radius: 12px;
+        background: color-mix(in srgb, var(--bs-primary) 5%, var(--bs-body-bg));
+    }
+
+    &.is-off > .felement {
+        display: none !important; // stylelint-disable-line declaration-no-important
+    }
+}

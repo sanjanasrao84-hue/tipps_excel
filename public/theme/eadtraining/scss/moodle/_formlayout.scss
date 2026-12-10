@@ -20,10 +20,51 @@ $ce-dates: "date_time_selector", "date_selector";
     top: var(--topbar-offset, var(--navbar-height, 60px));
     transition: top .25s ease;
     z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
     margin: 0 0 1.25rem;
     padding: .5rem 0;
-    background: var(--bs-body-bg);
+    // Solid, in the colour of the content panel (its see-through white over the page colour), so nothing scrolling
+    // under the bar or the strip above it shows through, and it matches the panel instead of a grey band.
+    background: linear-gradient(var(--ui-card-bg, #fff), var(--ui-card-bg, #fff)), var(--g-pearl, var(--bs-body-bg));
     font-size: .875rem;
+
+    > .ce-nav-card {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+}
+
+// Back to the previous page (form_layout.js): a quiet text link above the page title.
+.ce-back {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 32px;
+    margin-bottom: .35rem;
+    padding: 0 .75rem 0 .5rem;
+    border-radius: 999px;
+    color: var(--bs-secondary-color);
+    font-size: .875rem;
+    font-weight: 600;
+    text-decoration: none !important; // stylelint-disable-line declaration-no-important
+
+    &:hover,
+    &:focus-visible {
+        background: color-mix(in srgb, var(--bs-primary) 8%, transparent);
+        color: var(--bs-primary);
+    }
+}
+
+.ce-back-arrow {
+    font-size: 1.1rem;
+    line-height: 1;
+    transition: transform .15s ease;
+
+    .ce-back:hover & {
+        transform: translateX(-3px);
+    }
 }
 
 // The strip between the top of the screen and the bar (behind the see-through top bar and its floating buttons): filled
@@ -33,11 +74,12 @@ $ce-dates: "date_time_selector", "date_selector";
 body:not(#page-course-edit) .ce-nav.is-stuck::before {
     content: "";
     position: absolute;
-    left: 0;
-    right: 0;
+    // Across the content panel's padding too, so page content does not show at its sides.
+    left: calc(-1 * var(--ui-panel-pad, 0px));
+    right: calc(-1 * var(--ui-panel-pad, 0px));
     bottom: 100%;
     height: var(--topbar-offset, 0px);
-    background: var(--bs-body-bg);
+    background: inherit;
     pointer-events: none;
 }
 
@@ -47,6 +89,48 @@ body:not(#page-course-edit) .ce-nav.is-stuck::before {
     border-radius: $ce-radius;
     padding: .4rem;
     box-shadow: 0 1px 3px rgba(0, 0, 0, .04);
+    // Previous / next arrows either side of the row (form_layout.js), shown only when it can scroll that way.
+    display: flex;
+    align-items: center;
+    gap: .3rem;
+
+    > .ce-nav-list {
+        flex: 1 1 auto;
+        min-width: 0;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+}
+
+.ce-nav-arrow {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 999px;
+    background: var(--bs-body-bg);
+    color: var(--bs-primary);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--bs-primary);
+        background: var(--bs-primary);
+        color: var(--bs-white);
+    }
+
+    &[hidden] {
+        display: none;
+    }
 }
 
 .ce-nav-list {
