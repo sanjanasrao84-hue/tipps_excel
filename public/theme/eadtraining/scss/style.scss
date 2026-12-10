@@ -259,6 +259,9 @@ $warning-outline: #a6670e;
 // Quiz overview and Questions pages for those who manage a quiz (after courseux).
 @import "moodle/quiz";
 
+// Quiz settings form and the student's quiz pages (attempt, summary, review), after quiz.
+@import "moodle/quizux";
+
 // Navbar on every page: no overlaps on small screens, targets, focus, current tab (after courseux).
 @import "moodle/navbarux";
 

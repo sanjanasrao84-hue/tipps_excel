@@ -166,6 +166,7 @@ class hook_callbacks {
         self::contentbank_unlisted();
         self::participants_filter_change($hook);
         self::settings_forms();
+        self::activity_chooser();
 
         if ($COURSE->id == $SITE->id) {
             return;
@@ -221,6 +222,18 @@ class hook_callbacks {
         $PAGE->requires->js_call_amd('theme_eadtraining/dropdown_boundary', 'init');
         // Every form's date fields as one calendar picker (theme_eadtraining/date_picker).
         $PAGE->requires->js_call_amd('theme_eadtraining/date_picker', 'init');
+        // Text editors: a short grey hint while empty (theme_eadtraining/editor_placeholder). By the text area's name,
+        // first match wins; the last one is for any other editor.
+        $hints = [];
+        foreach ([
+            'questiontext' => '^questiontext\[', 'generalfeedback' => '^generalfeedback\[', 'answer' => '^answer\[',
+            'feedback' => '^feedback\[', 'correctfeedback' => '^correctfeedback\[',
+            'partiallycorrectfeedback' => '^partiallycorrectfeedback\[', 'incorrectfeedback' => '^incorrectfeedback\[',
+            'hint' => '^hint\[', 'intro' => '^introeditor\[', 'any' => '',
+        ] as $key => $pattern) {
+            $hints[] = [$pattern, get_string('editorhint_' . $key, 'theme_eadtraining')];
+        }
+        $PAGE->requires->js_call_amd('theme_eadtraining/editor_placeholder', 'init', [$hints]);
         // Progressive web app: service worker and "Install app" (theme_eadtraining/pwa).
         // Logged-out visitors (landing, login, signup) have no menu: they get a floating "Install app" button.
         $PAGE->requires->strings_for_js(['pwa_install', 'pwa_installbar', 'pwa_ready', 'pwa_ios'], 'theme_eadtraining');
@@ -275,6 +288,44 @@ class hook_callbacks {
             $PAGE->requires->js_call_amd('theme_eadtraining/course_edit', 'init');
         } else {
             $PAGE->requires->js_call_amd('theme_eadtraining/form_layout', 'init');
+        }
+        // Question editor (every question type): laid out like the question the student sees, settings in a side panel.
+        if (str_starts_with($PAGE->pagetype, 'question-type-')) {
+            $PAGE->requires->js_call_amd('theme_eadtraining/question_edit', 'init', [[
+                'correct' => get_string('qgrade_correct', 'theme_eadtraining'),
+                'wrong' => get_string('qgrade_wrong', 'theme_eadtraining'),
+                'other' => get_string('qgrade_other', 'theme_eadtraining'),
+                'addfeedback' => get_string('qaddfeedback', 'theme_eadtraining'),
+                'addgeneralfeedback' => get_string('qaddgeneralfeedback', 'theme_eadtraining'),
+                'markcorrect' => get_string('qmarkcorrect', 'theme_eadtraining'),
+                'settings' => get_string('qsettings', 'theme_eadtraining'),
+            ]]);
+        }
+        // Activity settings (every activity): short dropdowns as buttons, described choices as cards; the quiz's review
+        // options as one table.
+        if (preg_match('/^mod-[a-z0-9_]+-mod$/', $PAGE->pagetype)) {
+            $describe = fn(array $values) => array_combine($values,
+                array_map(fn($v) => get_string('quizchoice_' . $v, 'theme_eadtraining'), $values));
+            $PAGE->requires->js_call_amd('theme_eadtraining/quiz_settings', 'init', [[
+                'preferredbehaviour' => $describe(['deferredfeedback', 'interactive', 'immediatefeedback', 'adaptive',
+                    'adaptivenopenalty', 'deferredcbm', 'immediatecbm']),
+                'overduehandling' => $describe(['autosubmit', 'graceperiod', 'autoabandon']),
+            ], get_string('selectall'), get_string('activitysidepanel', 'theme_eadtraining')]);
+        }
+    }
+
+    /**
+     * Activity chooser ("Add an activity or resource", only while editing): one click on an activity adds it
+     * (theme_eadtraining/chooser_oneclick). It opens on the "All" tab through the template override
+     * templates/core_courseformat/local/activitychooser/modchoosercontainer.mustache.
+     *
+     * @return void
+     */
+    private static function activity_chooser(): void {
+        global $PAGE;
+
+        if ($PAGE->user_is_editing()) {
+            $PAGE->requires->js_call_amd('theme_eadtraining/chooser_oneclick', 'init');
         }
     }
 

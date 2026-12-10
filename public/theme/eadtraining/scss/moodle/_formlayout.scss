@@ -26,6 +26,21 @@ $ce-dates: "date_time_selector", "date_selector";
     font-size: .875rem;
 }
 
+// The strip between the top of the screen and the bar (behind the see-through top bar and its floating buttons): filled
+// with the bar's background while the bar is pinned there (.is-stuck, form_layout.js), so the page does not show
+// through it while scrolling. Not on the course settings page,
+// where the chips sit inside another sticky bar (moodle/_navbarux.scss).
+body:not(#page-course-edit) .ce-nav.is-stuck::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: var(--topbar-offset, 0px);
+    background: var(--bs-body-bg);
+    pointer-events: none;
+}
+
 .ce-nav-card {
     background: var(--bs-body-bg);
     border: 1px solid var(--bs-border-color);

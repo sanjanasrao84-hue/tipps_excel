@@ -539,3 +539,10 @@ textarea[data-auto-rows] {
         max-width: 100%;
     }
 }
+
+// Text editors (TinyMCE) on every page: no element path ("p", "h3 > strong"...) and no "Build with TinyMCE" link in
+// the status bar; the word count and the resize handle stay.
+.tox .tox-statusbar__path,
+.tox .tox-statusbar__branding {
+    display: none !important; /* stylelint-disable-line declaration-no-important */
+}

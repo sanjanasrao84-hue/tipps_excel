@@ -1,0 +1,909 @@
+// Quiz settings form and the student's quiz pages (attempt, summary, review). Presentation only: core's markup and
+// fields are unchanged (the settings buttons/cards/table come from theme_eadtraining/quiz_settings, which keeps core's
+// dropdowns and checkboxes as what is submitted).
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Activity settings (course/modedit.php, every activity; the review table is the quiz's).
+
+// Fewer fields per row than other settings forms: activity labels are long. Rows with buttons or cards (and the
+// review table) take the whole width.
+body[id^="page-mod-"][id$="-mod"] #region-main form.mform > fieldset > .fcontainer {
+    @include media-breakpoint-up(xl) {
+        &.show,
+        &.collapsing {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+
+            // Short fields (the list of _formlayout.scss) two per row; wide ones keep the whole row.
+            @each $type in $ce-compact {
+                > .fitem:has(> .felement[data-fieldtype="#{$type}"]) {
+                    grid-column: auto / span 1;
+                }
+            }
+        }
+    }
+
+    &.show > .fitem.tq-choice-row,
+    &.collapsing > .fitem.tq-choice-row,
+    &.show > .tq-review-wrap,
+    &.collapsing > .tq-review-wrap {
+        grid-column: 1 / -1;
+    }
+
+    > .fitem {
+        margin-bottom: 1.25rem;
+    }
+}
+
+// The radios of the buttons and cards: kept for keyboard and screen readers, drawn by their label.
+.tq-choice__input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+// Short choices: one row of buttons.
+.tq-seg {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+    padding: .25rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: .8rem;
+    background: var(--bs-tertiary-bg);
+    max-width: 100%;
+}
+
+.tq-seg__item {
+    position: relative;
+    margin: 0;
+    padding: .45rem 1rem;
+    min-height: 2.25rem;
+    display: inline-flex;
+    align-items: center;
+    border-radius: .6rem;
+    font-weight: 500;
+    color: var(--bs-secondary-color);
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
+
+    &:hover {
+        color: var(--bs-body-color);
+        background: rgba(var(--bs-primary-rgb), .06);
+    }
+
+    // The chosen one: filled, so it stands out from the rest at a glance.
+    &:has(> .tq-choice__input:checked) {
+        background: var(--bs-primary);
+        color: #fff;
+        font-weight: 600;
+        box-shadow: 0 2px 6px rgba(var(--bs-primary-rgb), .35);
+    }
+}
+
+// Long or described choices: cards.
+.tq-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: .6rem;
+}
+
+.tq-card {
+    position: relative;
+    margin: 0;
+    padding: .75rem 1rem .75rem 2.6rem;
+    border: 1.5px solid var(--bs-border-color);
+    border-radius: .85rem;
+    background: var(--bs-body-bg);
+    cursor: pointer;
+    transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
+
+    // The radio mark.
+    &::before {
+        content: "";
+        position: absolute;
+        left: 1rem;
+        top: .95rem;
+        width: 1rem;
+        height: 1rem;
+        border: 2px solid var(--bs-border-color);
+        border-radius: 50%;
+        background: var(--bs-body-bg);
+        transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    &:hover {
+        border-color: rgba(var(--bs-primary-rgb), .45);
+    }
+
+    &:has(> .tq-choice__input:checked) {
+        border-color: var(--bs-primary);
+        background: rgba(var(--bs-primary-rgb), .06);
+
+        &::before {
+            border-color: var(--bs-primary);
+            box-shadow: inset 0 0 0 3px var(--bs-body-bg);
+            background: var(--bs-primary);
+        }
+    }
+
+    .tq-choice__title {
+        display: block;
+        font-weight: 600;
+        line-height: 1.35;
+    }
+
+    .tq-choice__desc {
+        display: block;
+        margin-top: .2rem;
+        font-size: .85rem;
+        line-height: 1.4;
+        color: var(--bs-secondary-color);
+    }
+}
+
+.tq-seg__item:has(> .tq-choice__input:focus-visible),
+.tq-card:has(> .tq-choice__input:focus-visible) {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 2px;
+}
+
+.tq-seg__item:has(> .tq-choice__input:disabled),
+.tq-card:has(> .tq-choice__input:disabled) {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+// Review options: one table, rows = what students see, columns = when.
+.tq-review-wrap {
+    overflow-x: auto;
+    margin-bottom: 1.25rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: .85rem;
+}
+
+.tq-review {
+    width: 100%;
+    min-width: 36rem;
+    border-collapse: separate;
+    border-spacing: 0;
+
+    th,
+    td {
+        padding: .55rem .75rem;
+        border-bottom: 1px solid var(--bs-border-color);
+        vertical-align: middle;
+    }
+
+    tbody tr:last-child > * {
+        border-bottom: 0;
+    }
+
+    thead th {
+        background: var(--bs-tertiary-bg);
+        font-size: .85rem;
+        font-weight: 600;
+        text-align: center;
+        line-height: 1.3;
+    }
+
+    thead td {
+        background: var(--bs-tertiary-bg);
+    }
+
+    tbody th {
+        font-weight: 500;
+        white-space: nowrap;
+        // The first column stays in view when the table scrolls sideways (phones).
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        background: var(--bs-body-bg);
+
+        .btn-link {
+            padding: 0 0 0 .25rem;
+            vertical-align: baseline;
+        }
+    }
+
+    tbody tr:hover > * {
+        background: rgba(var(--bs-primary-rgb), .04);
+    }
+
+    tbody th:has(+ td) {
+        background-clip: padding-box;
+    }
+
+    td {
+        text-align: center;
+    }
+
+    td input[type="checkbox"] {
+        width: 1.25rem;
+        height: 1.25rem;
+        margin: 0;
+        cursor: pointer;
+        accent-color: var(--bs-primary);
+
+        &:disabled {
+            cursor: not-allowed;
+            opacity: .35;
+        }
+    }
+}
+
+.tq-review__all {
+    display: block;
+    margin: .15rem auto 0;
+    padding: 0;
+    font-size: .78rem;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Taking a quiz, and the same questions on the review page: the question number, state, marks and flag as one bar
+// above the question instead of a box beside it.
+
+.path-mod-quiz .que {
+    flex-direction: column;
+    gap: .75rem;
+    margin-bottom: 2rem;
+
+    .info {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .35rem 1.25rem;
+        min-width: 0;
+        padding: .6rem 1rem;
+        background: var(--bs-tertiary-bg);
+        border: 1px solid var(--bs-border-color);
+        border-radius: .9rem;
+
+        > div {
+            margin: 0;
+            font-size: .875rem;
+            color: var(--bs-secondary-color);
+        }
+
+        h3.no {
+            font-size: .95rem;
+            color: var(--bs-body-color);
+        }
+
+        span.qno {
+            font-size: 1.05rem;
+        }
+
+        .questionflag {
+            margin-left: auto;
+        }
+    }
+
+    .content {
+        margin: 0;
+    }
+
+    .formulation {
+        color: var(--bs-body-color);
+        background: var(--bs-body-bg);
+        border: 1px solid var(--bs-border-color);
+        border-radius: 1rem;
+        padding: 1.25rem 1.5rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, .04);
+    }
+
+    .qtext {
+        font-size: 1.05rem;
+        margin-bottom: 1rem;
+    }
+
+    // Answer choices (multiple choice, true/false): one card each; a click anywhere on the answer text picks it
+    // (core's own label behaviour, the label made as big as the card).
+    .answer:has(> div > input[type="radio"], > div > input[type="checkbox"]) {
+        display: flex;
+        flex-direction: column;
+        gap: .6rem;
+
+        > div {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            column-gap: .75rem;
+            margin: 0;
+            padding: 0 0 0 1rem;
+            border: 1.5px solid var(--bs-border-color);
+            border-radius: .85rem;
+            background: var(--bs-body-bg);
+            transition: border-color .15s ease, background-color .15s ease;
+
+            > input[type="radio"],
+            > input[type="checkbox"] {
+                flex: 0 0 auto;
+                width: 1.2rem;
+                height: 1.2rem;
+                margin: 0;
+                accent-color: var(--bs-primary);
+                cursor: pointer;
+            }
+
+            > [data-region="answer-label"],
+            > label {
+                flex: 1 1 0;
+                min-width: 0;
+                margin: 0;
+                padding: .85rem 1rem .85rem 0;
+                cursor: pointer;
+            }
+
+            .answernumber {
+                font-weight: 600;
+                color: var(--bs-secondary-color);
+                margin-right: .35rem;
+            }
+
+            // Feedback shown under the answer on review.
+            > .specificfeedback {
+                flex: 1 0 100%;
+                padding: 0 1rem .75rem 2rem;
+                font-size: .9rem;
+            }
+
+            &:has(> input:not(:disabled)):hover {
+                border-color: rgba(var(--bs-primary-rgb), .5);
+                background: rgba(var(--bs-primary-rgb), .03);
+            }
+
+            &:has(> input:checked) {
+                border-color: var(--bs-primary);
+                background: rgba(var(--bs-primary-rgb), .07);
+            }
+
+            &:has(> input:focus-visible) {
+                outline: 2px solid var(--bs-primary);
+                outline-offset: 2px;
+            }
+
+            &.correct {
+                border-color: var(--bs-success);
+                background: rgba(var(--bs-success-rgb), .08);
+            }
+
+            &.partiallycorrect {
+                border-color: var(--bs-warning);
+                background: rgba(var(--bs-warning-rgb), .1);
+            }
+
+            &.incorrect {
+                border-color: var(--bs-danger);
+                background: rgba(var(--bs-danger-rgb), .07);
+            }
+
+            &:has(> input:disabled) > [data-region="answer-label"],
+            &:has(> input:disabled) > label {
+                cursor: default;
+            }
+        }
+    }
+}
+
+// Previous / Next page: kept in view at the bottom of the screen while answering.
+#page-mod-quiz-attempt #responseform .submitbtns {
+    position: sticky;
+    bottom: .75rem;
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .5rem;
+    margin-top: 1.5rem;
+    padding: .65rem .75rem;
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 1rem;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .1);
+
+    .btn {
+        min-width: 8rem;
+        border-radius: .65rem;
+        font-weight: 600;
+    }
+
+    // "Next page" (or "Finish attempt ...") always on the right, even on the first page.
+    .mod_quiz-next-nav {
+        margin-left: auto;
+    }
+}
+
+// The countdown: a pill.
+#quiz-timer-wrapper #quiz-timer {
+    border-radius: 2rem;
+    padding: .35rem 1rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    background: var(--bs-body-bg);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .1);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Summary of attempt and review: tables as cards.
+
+#page-mod-quiz-summary .quizsummaryofattempt,
+#page-mod-quiz-review .quizreviewsummary {
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 1rem;
+    overflow: hidden;
+    background: var(--bs-body-bg);
+
+    th,
+    td {
+        padding: .7rem 1rem;
+        border: 0;
+        border-bottom: 1px solid var(--bs-border-color);
+        vertical-align: middle;
+    }
+
+    tr:last-child > * {
+        border-bottom: 0;
+    }
+}
+
+#page-mod-quiz-summary .quizsummaryofattempt {
+    width: 100%;
+
+    thead th {
+        background: var(--bs-tertiary-bg);
+        font-size: .85rem;
+        font-weight: 600;
+    }
+}
+
+// Review: the summary (started, completed, time taken, marks, grade...) as a row of tiles.
+#page-mod-quiz-review .quizreviewsummary {
+    @include media-breakpoint-up(md) {
+        display: block;
+        border: 0;
+        background: none;
+        overflow: visible;
+
+        tbody {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+            gap: .75rem;
+        }
+
+        tr {
+            display: flex;
+            flex-direction: column;
+            padding: .8rem 1rem;
+            border: 1px solid var(--bs-border-color);
+            border-radius: .9rem;
+            background: var(--bs-body-bg);
+        }
+
+        th,
+        td {
+            display: block;
+            width: auto;
+            padding: 0;
+            border: 0;
+            background: none;
+            text-align: left;
+        }
+
+        th {
+            font-size: .8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .03em;
+            color: var(--bs-secondary-color);
+        }
+
+        td {
+            margin-top: .2rem;
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+    }
+}
+
+// Summary: the "Submit all and finish" button stands out.
+#page-mod-quiz-summary .submitbtns .btn-primary,
+#page-mod-quiz-summary #frm-finishattempt .btn-primary {
+    padding: .65rem 1.75rem;
+    border-radius: .75rem;
+    font-weight: 600;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Question editor (question/bank/editquestion/question.php, body.path-question-type), laid out like the question the
+// student sees (theme_eadtraining/question_edit): the short settings in a side panel, each answer choice as a row
+// headed by its number, a tick for the correct answer and the grade buttons; editors without their toolbar until used.
+
+// Screen reader only (core's "Choice 1" labels; the theme forces .visually-hidden labels visible on these pages).
+.tq-sr {
+    position: absolute !important; /* stylelint-disable-line declaration-no-important */
+    width: 1px !important; /* stylelint-disable-line declaration-no-important */
+    height: 1px !important; /* stylelint-disable-line declaration-no-important */
+    overflow: hidden !important; /* stylelint-disable-line declaration-no-important */
+    clip: rect(0, 0, 0, 0) !important; /* stylelint-disable-line declaration-no-important */
+    padding: 0 !important; /* stylelint-disable-line declaration-no-important */
+    white-space: nowrap;
+}
+
+body.path-question-type #region-main form.mform {
+    // Rows folded away until asked for (empty feedback, the full grade list).
+    .fitem.tq-folded {
+        display: none !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    // Answer choices: one bordered block per choice (its answer, grade list and feedback rows).
+    > fieldset > .fcontainer > .fitem.tq-ans {
+        grid-column: 1 / -1 !important; /* stylelint-disable-line declaration-no-important */
+        // Core's rows carry .mb-3 (margin-bottom with !important): the rows of one choice must touch.
+        margin: 0 !important; /* stylelint-disable-line declaration-no-important */
+        padding: .4rem 1rem;
+        border: 1.5px solid var(--bs-border-color);
+        border-top-width: 0;
+        border-bottom-width: 0;
+        background: var(--bs-body-bg);
+        transition: border-color .15s ease, background-color .15s ease;
+
+        &.tq-ans--first {
+            margin-top: .75rem !important; /* stylelint-disable-line declaration-no-important */
+            padding-top: .75rem;
+            border-top-width: 1.5px;
+            border-radius: .9rem .9rem 0 0;
+        }
+
+        &.tq-ans--end {
+            margin-bottom: .25rem !important; /* stylelint-disable-line declaration-no-important */
+            padding-bottom: .75rem;
+            border-bottom-width: 1.5px;
+            border-radius: 0 0 .9rem .9rem;
+        }
+
+        &.tq-ans--first.tq-ans--end {
+            border-radius: .9rem;
+        }
+
+        &.is-correct {
+            border-color: rgba(var(--bs-success-rgb), .7);
+            background: rgba(var(--bs-success-rgb), .04);
+        }
+
+        &.is-partial {
+            border-color: rgba(var(--bs-warning-rgb), .8);
+            background: rgba(var(--bs-warning-rgb), .05);
+        }
+
+        &.is-negative {
+            border-color: rgba(var(--bs-danger-rgb), .55);
+        }
+
+        > .tq-addlink {
+            flex: 0 0 100%;
+            margin-top: .35rem;
+        }
+    }
+
+    // The choice's head: tick, number, name, grade buttons.
+    .tq-ans__head {
+        flex: 0 0 100%;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .5rem .65rem;
+        margin-bottom: .5rem;
+    }
+
+    .tq-ans__num {
+        min-width: 1.6rem;
+        font-weight: 700;
+        font-size: 1.05rem;
+    }
+
+    .tq-ans__title {
+        font-size: .85rem;
+        color: var(--bs-secondary-color);
+        margin-right: auto;
+    }
+
+    // Grade row (core's list), shown for "Other grade".
+    .fitem.tq-ans .felement[data-fieldtype="select"],
+    .fitem.tq-ans .felement[data-fieldtype="group"] {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .5rem .75rem;
+
+        select.form-select {
+            width: auto;
+            min-width: 10rem;
+        }
+    }
+
+    // Text editors: rounded, framed, highlighted while typing.
+    .tox.tox-tinymce {
+        border: 1px solid var(--bs-border-color);
+        border-radius: .75rem;
+        transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .tox.tox-tinymce:focus-within {
+        border-color: var(--bs-primary);
+        box-shadow: 0 0 0 .2rem rgba(var(--bs-primary-rgb), .15);
+    }
+
+    // Choices and feedback: a plain box until clicked, then the full editor with its toolbar.
+    .fitem.tq-ans .tox.tox-tinymce:not(:focus-within) {
+        .tox-editor-header,
+        .tox-statusbar {
+            max-height: 0;
+            overflow: hidden;
+            padding: 0;
+            border: 0;
+            box-shadow: none;
+        }
+    }
+
+    // "Blanks for 3 more choices", "Add another hint".
+    input[type="submit"][name="addanswers"],
+    input[type="submit"][name="addhint"] {
+        border-radius: .65rem;
+        font-weight: 600;
+    }
+
+    .tq-addholder {
+        grid-column: 1 / -1;
+        margin: -.25rem 0 1rem;
+    }
+}
+
+// The question's own name above its text: larger, like a title.
+body.path-question-type #region-main form.mform #id_name {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+// The tick for "correct answer": a circle like the student's, filled green when the choice is worth 100%.
+.tq-tick {
+    flex: 0 0 auto;
+    width: 1.6rem;
+    height: 1.6rem;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--bs-border-color);
+    border-radius: 50%;
+    background: var(--bs-body-bg);
+    transition: border-color .15s ease, background-color .15s ease;
+
+    &::after {
+        content: "";
+        width: .55rem;
+        height: .3rem;
+        margin-top: -.12rem;
+        border: solid transparent;
+        border-width: 0 0 2px 2px;
+        transform: rotate(-45deg);
+    }
+
+    &:hover {
+        border-color: var(--bs-success);
+
+        &::after {
+            border-color: rgba(var(--bs-success-rgb), .5);
+        }
+    }
+
+    &[aria-pressed="true"] {
+        border-color: var(--bs-success);
+        background: var(--bs-success);
+
+        &::after {
+            border-color: #fff;
+        }
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--bs-primary);
+        outline-offset: 2px;
+    }
+}
+
+.tq-grade {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: .2rem;
+    padding: .2rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: .75rem;
+    background: var(--bs-tertiary-bg);
+}
+
+.tq-grade__btn {
+    padding: .3rem .8rem;
+    border: 0;
+    border-radius: .55rem;
+    background: none;
+    font-size: .85rem;
+    font-weight: 500;
+    color: var(--bs-secondary-color);
+    transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
+
+    &:hover {
+        color: var(--bs-body-color);
+        background: rgba(var(--bs-primary-rgb), .06);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--bs-primary);
+        outline-offset: 2px;
+    }
+
+    // The chosen grade: filled (green for Correct, grey for Wrong, the theme colour for Other).
+    &[aria-pressed="true"] {
+        color: #fff;
+        font-weight: 600;
+        background: var(--bs-primary);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, .15);
+    }
+
+    &--correct[aria-pressed="true"] {
+        background: var(--bs-success);
+    }
+
+    &--wrong[aria-pressed="true"] {
+        background: var(--bs-secondary);
+    }
+}
+
+.tq-addlink {
+    padding: 0;
+    font-weight: 600;
+    text-align: left;
+    text-decoration: none;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+// The side panel (question editor, activity settings): beside the first section's fields on wide screens, above them
+// on smaller ones; the sections after it use the whole width. !important: the settings form grid (_formlayout.scss)
+// is more specific.
+#region-main form.mform > fieldset > .fcontainer.tq-has-side {
+    @include media-breakpoint-up(xl) {
+        &.show,
+        &.collapsing {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 19rem !important; /* stylelint-disable-line declaration-no-important */
+            column-gap: 1.5rem;
+            align-items: start;
+
+            > * {
+                grid-column: 1 !important; /* stylelint-disable-line declaration-no-important */
+            }
+
+            > .tq-qside {
+                grid-column: 2 !important; /* stylelint-disable-line declaration-no-important */
+                grid-row: 1 / span 12;
+            }
+        }
+    }
+}
+
+.tq-qside {
+    margin-bottom: 1.25rem;
+    padding: 1rem 1.1rem .25rem;
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 1rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .04);
+
+    .tq-qside__title {
+        margin: 0 0 .85rem;
+        font-size: .8rem;
+        font-weight: 700;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        color: var(--bs-secondary-color);
+    }
+
+    // One field per row, label above.
+    > .fitem {
+        margin: 0 0 .9rem;
+
+        > .col-md-3,
+        > .col-md-9 {
+            flex: 0 0 100%;
+            max-width: 100%;
+            padding: 0;
+        }
+
+        > .col-form-label {
+            padding: 0 0 .3rem;
+            font-size: .85rem;
+            font-weight: 600;
+        }
+
+        .form-select,
+        .form-control {
+            width: 100%;
+            max-width: none;
+        }
+    }
+
+    .tq-seg {
+        display: flex;
+    }
+
+    .tq-seg__item {
+        flex: 1 1 auto;
+        justify-content: center;
+        padding: .35rem .6rem;
+        font-size: .85rem;
+    }
+
+    #id_defaultmark {
+        max-width: 6rem;
+    }
+}
+
+// On / off switch (the question editor's "Shuffle the choices?" box), drawn here: the theme's checkbox styles would
+// otherwise turn Bootstrap's switch into a plain circle.
+// Its row: the switch, then its text (Bootstrap floats a checkbox into a narrower gap, which made the switch cover the
+// first letter).
+.form-check:has(> input.tq-switch) {
+    display: flex;
+    align-items: center;
+    padding-left: 0;
+}
+
+input[type="checkbox"].tq-switch {
+    appearance: none;
+    position: relative;
+    float: none;
+    flex: 0 0 auto;
+    width: 2.6rem;
+    height: 1.45rem;
+    margin: 0 .6rem 0 0;
+    border: 0;
+    border-radius: 2rem;
+    background: var(--bs-secondary-bg, #dee2e6) none !important; /* stylelint-disable-line declaration-no-important */
+    cursor: pointer;
+    transition: background-color .15s ease;
+
+    &::before {
+        content: "";
+        position: absolute;
+        top: .15rem;
+        left: .15rem;
+        width: 1.15rem;
+        height: 1.15rem;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+        transition: transform .15s ease;
+    }
+
+    &:checked {
+        background-color: var(--bs-primary) !important; /* stylelint-disable-line declaration-no-important */
+
+        &::before {
+            transform: translateX(1.15rem);
+        }
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--bs-primary);
+        outline-offset: 2px;
+    }
+}

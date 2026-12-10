@@ -240,6 +240,8 @@ const buildNavigator = (form, sections, icons, strings) => {
             current = sections[sections.length - 1];
         }
         setActive(current.link);
+        // Pinned under the top bar (not where it sits in the page): the strip above it is filled (_formlayout.scss).
+        nav.classList.toggle('is-stuck', nav.getBoundingClientRect().top <= (parseFloat(getComputedStyle(nav).top) || 0) + 1);
     };
     window.addEventListener('scroll', () => {
         if (!ticking) {
@@ -319,7 +321,8 @@ export const enhance = async(form, {icons = ICONS, descriptions = {}} = {}) => {
         return null; // Leave the form as it is rather than half done.
     }
 
-    const sections = fieldsets.map((fs) => {
+    // Sections hidden meanwhile (theme_eadtraining/quiz_settings moves fields into a side panel) get no chip.
+    const sections = fieldsets.filter((fs) => !fs.classList.contains('d-none')).map((fs) => {
         const id = fs.id.replace(/^id_/, '');
         const required = Array.from(fs.querySelectorAll('.fitem'))
             .filter((fi) => fi.querySelector(':scope > .col-form-label .form-label-addon .text-danger'))
