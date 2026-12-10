@@ -55,10 +55,12 @@ $mc-radius: 1rem;
             border: 1px solid var(--bs-border-color);
             border-radius: $mc-radius;
             box-shadow: 0 1px 3px rgba(0, 0, 0, .04);
-            overflow: hidden;
+            // No overflow: hidden here or on the lists: it would clip the rows' "..." action menus.
+            // The rounded corners are given to the header and the first / last rows instead.
         }
 
         .card-header {
+            border-radius: calc(#{$mc-radius} - 1px) calc(#{$mc-radius} - 1px) 0 0;
             display: flex;
             align-items: center;
             gap: .5rem;
@@ -124,7 +126,22 @@ $mc-radius: 1rem;
             margin: 0;
             border: 1px solid var(--bs-border-color);
             border-radius: .75rem;
-            overflow: hidden;
+
+            > .listitem:first-child {
+                border-top-left-radius: calc(.75rem - 1px);
+                border-top-right-radius: calc(.75rem - 1px);
+            }
+
+            > .listitem:last-child {
+                border-bottom-left-radius: calc(.75rem - 1px);
+                border-bottom-right-radius: calc(.75rem - 1px);
+            }
+        }
+
+        // An open "..." menu stays above the rows below it.
+        .listitem:has(.dropdown-menu.show) {
+            position: relative;
+            z-index: 3;
         }
 
         .listitem {

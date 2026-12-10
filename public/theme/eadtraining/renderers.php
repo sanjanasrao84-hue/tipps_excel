@@ -29,6 +29,30 @@ use core_course\management\helper;
  */
 class theme_eadtraining_core_course_management_renderer extends core_course_management_renderer {
     /**
+     * Renders the category listing.
+     *
+     * Also preloads the "Hide category?" warnings with the category name and course count in bold: core's
+     * management JS reads them from M.str before asking the server, so no core string has to change.
+     *
+     * @param core_course_category|null $category The currently selected category if there is one.
+     * @return string
+     */
+    public function category_listing(?core_course_category $category = null) {
+        $strings = [];
+        foreach (['hidecategorymany', 'hidecategoryone'] as $identifier) {
+            $strings[$identifier] = str_replace(
+                ['{$a->category}', '{$a->coursecount}'],
+                ['<strong>{$a->category}</strong>', '<strong>{$a->coursecount}</strong>'],
+                get_string($identifier)
+            );
+        }
+        $this->page->requires->js_init_code(
+            'M.str.core = M.str.core || {}; Object.assign(M.str.core, ' . json_encode($strings) . ');'
+        );
+        return parent::category_listing($category);
+    }
+
+    /**
      * Renders the category bulk actions.
      *
      * @param core_course_category|null $category The currently selected category if there is one.
@@ -124,6 +148,9 @@ JS
             "data-visible" => $category->visible ? "1" : "0",
             "role" => "treeitem",
             "aria-expanded" => $isexpanded ? "true" : "false",
+            // Read by core's management JS for the "Hide category?" confirmation.
+            "data-course-count" => $category->get_courses_count(['recursive' => 1]),
+            "data-category-name" => $category->get_formatted_name(),
         ];
 
         $text = $category->get_formatted_name();
