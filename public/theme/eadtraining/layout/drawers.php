@@ -177,8 +177,9 @@ if (optional_param("embed-frame-top", 0, PARAM_INT)) {
 
     $templatecontext["editing"] = $PAGE->user_is_editing();
 
-    // Dashboard only: other pages use the mydashboard layout too (Messages, Private files...).
-    if ($PAGE->pagetype === "my-index" && isloggedin() && !isguestuser()) {
+    // Dashboard only: other pages use the mydashboard layout too (Messages, Private files...), and "My courses"
+    // (my/courses.php, layout mycourses) has the Dashboard's page type, my-index.
+    if ($PAGE->pagetype === "my-index" && $PAGE->pagelayout === "mydashboard" && isloggedin() && !isguestuser()) {
         $templatecontext["glassdashboard"] = (new \theme_eadtraining\output\glass_dashboard($USER))
             ->export_for_template($OUTPUT);
     }

@@ -90,8 +90,10 @@ class glass_dashboard implements renderable, templatable {
         // The feeds row: Announcements, and Latest updates unless it is in the tracker. Side by side when both are
         // there, else full width.
         $updatesinrow = !empty($data['showupdates']) && !$data['updatesintracker'];
-        // Students with the tracker: Announcements is the first card of the Dashboard instead.
-        $data['annfirst'] = !empty($data['learner']['trackeronly']) && !empty($data['showannouncements']);
+        // Learners (students, faculty, admins): Announcements comes before the activity tracker and every statistic,
+        // full width: first card for students (they have no greeting card), right after the greeting for the others.
+        // Whatever the role and whether block_activitytracker is installed, so every site shows the same order.
+        $data['annfirst'] = !empty($data['learner']) && !empty($data['showannouncements']);
         $annsinrow = !empty($data['showannouncements']) && !$data['annfirst'];
         $data['showfeeds'] = $annsinrow || $updatesinrow;
         $data['feedsfull'] = !($annsinrow && $updatesinrow);

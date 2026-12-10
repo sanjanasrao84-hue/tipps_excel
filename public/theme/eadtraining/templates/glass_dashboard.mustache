@@ -165,15 +165,6 @@
     {{/teacher}}
 
     {{#learner}}
-    {{! Students with the tracker: Announcements is the first card, full width (glass_dashboard::export_for_template()). }}
-    {{#annfirst}}
-    <div class="gd-card gd-ann gd-ann--first" data-region="dashboard-announcements">
-        <div class="gd-card__head">
-            <h3><i class="fa fa-bullhorn gd-ann__icon" aria-hidden="true"></i>{{#str}}gd_announcements, theme_eadtraining{{/str}}</h3>
-        </div>
-        {{{announcementshtml}}}
-    </div>
-    {{/annfirst}}
     {{^trackeronly}}
     <div class="gd-hero gd-card">
         <div class="gd-hero__intro">
@@ -211,6 +202,17 @@
         {{/celebrate}}
     </div>
     {{/trackeronly}}
+
+    {{! Announcements before the tracker and the statistics, full width: the first card for students (no greeting
+        card), right after the greeting for faculty and admins (glass_dashboard::export_for_template()). }}
+    {{#annfirst}}
+    <div class="gd-card gd-ann gd-ann--first" data-region="dashboard-announcements">
+        <div class="gd-card__head">
+            <h3><i class="fa fa-bullhorn gd-ann__icon" aria-hidden="true"></i>{{#str}}gd_announcements, theme_eadtraining{{/str}}</h3>
+        </div>
+        {{{announcementshtml}}}
+    </div>
+    {{/annfirst}}
 
     {{! The activity tracker (block_activitytracker), with its own "Continue where you left off": shown instead of the
         overview's continue card when installed. }}

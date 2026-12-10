@@ -190,6 +190,21 @@ class navbar implements \renderable {
             }
         }
 
+        // The Site administration home is admin/search.php, a hidden admin page named "Search": core adds it to the
+        // path, giving "Site administration > Search". There it names the open tab instead ("General" when the page
+        // loads; amd/src/admin_tab_breadcrumb.js follows the tabs, which switch in the page); after a search it reads
+        // "Search results".
+        if ($adminpath && preg_match('~/admin/search\.php$~', $this->page->url->get_path())) {
+            $searchnode = $this->get_item('search');
+            if ($searchnode && trim((string) $this->page->url->get_param('query')) !== '') {
+                $searchnode->text = get_string('searchresults', 'admin');
+            } else if ($searchnode) {
+                $searchnode->text = get_string('general');
+                $searchnode->add_attribute('data-region', 'admintab-breadcrumb');
+                $this->page->requires->js_call_amd('theme_eadtraining/admin_tab_breadcrumb', 'init');
+            }
+        }
+
         // Set the designated one path for courses.
         $mycoursesnode = $this->get_item('mycourses');
         if (!is_null($mycoursesnode)) {

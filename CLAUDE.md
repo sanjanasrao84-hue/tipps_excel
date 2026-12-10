@@ -121,8 +121,9 @@ php -r '$s=json_decode(file_get_contents("lib/plugins.json"),true)["standard"];$
   `all.php` is the "View all" page. `theme_eadtraining` embeds the widget in its glass Dashboard overview
   (`output/glass_dashboard.php`) when the plugin is installed; other themes can add it as a block. It also lists the
   site announcements (front page news forum, "Site" badge), flags unread ones from forum read tracking
-  (`forum_read`, two fixed queries per page) and highlights pinned ones. For students who see the Activity tracker it
-  is the first, full-width card of the Dashboard (`annfirst`).
+  (`forum_read`, two fixed queries per page) and highlights pinned ones. For every learner (not the teacher
+  view) it is a full-width card before the Activity tracker and all statistics (`annfirst`): the first card for
+  students, right after the greeting card for faculty and admins, whatever the role or installed plugins.
 - **Activity tracker.** `block_activitytracker` shows the session user's stats, in tabs by role (`classes/local/tracker.php`,
   scopes in `scope.php`): My activity (`learner.php`: continue, recently accessed, time this week, completions,
   streaks, Mon–Sun chart, top courses, monthly recap modal) in their enrolled courses; My students (`teacher.php`,

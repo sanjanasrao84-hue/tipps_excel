@@ -123,6 +123,131 @@ const arrangeFields = (form) => {
     }
 };
 
+/** The top bar's floating buttons, which reach lower than the bar itself. */
+const TOP_BUTTONS = '.navbar.fixed-top .usernavigation, .navbar.fixed-top .navbar-icons-only__toggler, ' +
+    '.navbar.fixed-top .glass-sidebar-open';
+
+/**
+ * Keeps a bar fixed right under the top bar once the page scrolls past it.
+ *
+ * Fixed, not sticky: sticky stops working as soon as a parent of the bar clips its overflow or ends. A marker stays
+ * where the bar is in the page; once the marker scrolls up to the bar's place, the bar is fixed there
+ * (.ce-nav-pinned) and the marker takes its height, so the form does not jump.
+ *
+ * No overlap: the bar stops below the top bar and below any of its floating buttons (icon group, menu buttons)
+ * above it, keeps to the width of the page column (so it never runs under the side bar or the drawers), and leaves
+ * room at its ends for the round drawer buttons at the screen edges. Measured again on scroll, resize, and when a
+ * drawer or the top bar changes.
+ *
+ * @param {HTMLElement} bar
+ */
+const pinBar = (bar) => {
+    const marker = document.createElement('div');
+    marker.className = 'ce-nav-marker';
+    marker.setAttribute('aria-hidden', 'true');
+    bar.before(marker);
+    bar.style.zIndex = '1020'; // Above the page content, below the top bar (1030), dropdowns and dialogs.
+
+    const visible = (r) => r.width > 0 && r.height > 0 && r.top < window.innerHeight / 3;
+
+    /**
+     * Where the bar's top goes when fixed: below the top bar and the floating buttons over the column.
+     *
+     * @param {DOMRect} col The page column (the marker).
+     * @returns {number}
+     */
+    const topFor = (col) => {
+        let bottom = 0;
+        const navbar = document.querySelector('.navbar.fixed-top');
+        if (navbar) {
+            const r = navbar.getBoundingClientRect();
+            // A top bar slid away (navbar-hidden) is above the screen: nothing to keep clear of.
+            bottom = Math.max(bottom, r.bottom);
+        }
+        document.querySelectorAll(TOP_BUTTONS).forEach((node) => {
+            const r = node.getBoundingClientRect();
+            if (visible(r) && r.left < col.right && r.right > col.left) {
+                bottom = Math.max(bottom, r.bottom);
+            }
+        });
+        return Math.max(Math.round(bottom), 0) + 8;
+    };
+
+    const unpin = () => {
+        bar.classList.remove('ce-nav-pinned');
+        ['position', 'top', 'left', 'width', 'marginLeft', 'marginRight'].forEach((p) => {
+            bar.style[p] = '';
+        });
+        marker.style.height = '';
+    };
+
+    const place = () => {
+        const col = marker.getBoundingClientRect();
+        const top = topFor(col);
+        if (col.top > top) {
+            if (bar.classList.contains('ce-nav-pinned')) {
+                unpin();
+            }
+            return;
+        }
+        if (!bar.classList.contains('ce-nav-pinned')) {
+            // The bar's own height and its vertical margins, which leave the page flow with it.
+            const cs = window.getComputedStyle(bar);
+            const outer = bar.offsetHeight + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+            marker.style.height = `${outer}px`;
+            bar.classList.add('ce-nav-pinned');
+            bar.style.position = 'fixed';
+            bar.style.marginLeft = '0';
+            bar.style.marginRight = '0';
+        }
+        // Room for the round drawer buttons at the column's edges, where they cross the bar.
+        let left = col.left;
+        let right = col.right;
+        const height = bar.offsetHeight;
+        document.querySelectorAll('.drawer-toggles .drawer-toggler').forEach((node) => {
+            const r = node.getBoundingClientRect();
+            if (!visible(r) || r.bottom <= top || r.top >= top + height) {
+                return;
+            }
+            if (r.left < right && r.left > left + (right - left) / 2) {
+                right = r.left - 8;
+            } else if (r.right > left && r.right < left + (right - left) / 2) {
+                left = r.right + 8;
+            }
+        });
+        bar.style.top = `${top}px`;
+        bar.style.left = `${left}px`;
+        bar.style.width = `${Math.max(right - left, 0)}px`;
+    };
+
+    let pending = false;
+    const schedule = () => {
+        if (!pending) {
+            pending = true;
+            window.requestAnimationFrame(() => {
+                pending = false;
+                place();
+            });
+        }
+    };
+    // Capturing: scroll does not bubble, and the page may scroll in an inner box rather than the window.
+    document.addEventListener('scroll', schedule, {passive: true, capture: true});
+    window.addEventListener('resize', schedule, {passive: true});
+    const watch = (node) => node && new MutationObserver(schedule).observe(node, {attributes: true,
+        attributeFilter: ['class', 'style']});
+    watch(document.getElementById('page'));
+    watch(document.querySelector('.navbar.fixed-top'));
+    if (window.ResizeObserver) {
+        const ro = new ResizeObserver(schedule);
+        ro.observe(marker);
+        const pill = document.querySelector('.navbar.fixed-top .usernavigation');
+        if (pill) {
+            ro.observe(pill);
+        }
+    }
+    place();
+};
+
 /**
  * Initialise the page.
  */
@@ -161,68 +286,16 @@ export const init = async() => {
     const refresh = layout ? layout.refresh : () => null;
 
     // New course: the section chips take the place of the tabs bar above the page (its only tab there is the
-    // category's "More", hidden by _navbarux.scss), which then stays fixed under the top bar while scrolling.
-    // An existing course keeps its own tabs (Participants, Grades...) there, so its chips stay above the form.
+    // category's "More", hidden by _navbarux.scss). An existing course keeps its own tabs (Participants, Grades...)
+    // there, so its chips stay above the form. Either way the bar holding the chips stays fixed under the top bar.
     const tabsbar = document.querySelector('#page .secondary-navigation');
     const chips = form.parentElement.querySelector(':scope > .ce-nav');
     if (isnew && tabsbar && chips) {
         tabsbar.classList.add('ce-nav-host');
         tabsbar.replaceChildren(chips);
-
-        // Keep the bar clear of the floating buttons once it sticks: it stops just below the top bar's buttons (icon
-        // group, menu buttons), and leaves room at its ends for the round drawer buttons at the screen edges.
-        // Measured again when the window or a drawer changes.
-        const topbuttons = '.navbar.fixed-top .usernavigation, .navbar.fixed-top .navbar-icons-only__toggler, ' +
-            '.navbar.fixed-top .glass-sidebar-open';
-        const visible = (r) => r.width > 0 && r.height > 0 && r.top < window.innerHeight / 3;
-        const place = () => {
-            tabsbar.style.marginLeft = '';
-            tabsbar.style.marginRight = '';
-            const bar = tabsbar.getBoundingClientRect();
-            let bottom = 0;
-            document.querySelectorAll(topbuttons).forEach((node) => {
-                const r = node.getBoundingClientRect();
-                if (visible(r) && r.left < bar.right && r.right > bar.left) {
-                    bottom = Math.max(bottom, r.bottom);
-                }
-            });
-            const top = Math.round(bottom) + 8;
-            tabsbar.style.top = `${top}px`;
-            const stuck = {top, bottom: top + bar.height};
-            document.querySelectorAll('.drawer-toggles .drawer-toggler').forEach((node) => {
-                const r = node.getBoundingClientRect();
-                if (!visible(r) || r.bottom <= stuck.top || r.top >= stuck.bottom) {
-                    return;
-                }
-                if (r.left < bar.right && r.left > bar.left + bar.width / 2) {
-                    tabsbar.style.marginRight = `${Math.ceil(bar.right - r.left) + 8}px`;
-                } else if (r.right > bar.left && r.right < bar.left + bar.width / 2) {
-                    tabsbar.style.marginLeft = `${Math.ceil(r.right - bar.left) + 8}px`;
-                }
-            });
-        };
-        let pending = false;
-        const schedule = () => {
-            if (!pending) {
-                pending = true;
-                window.requestAnimationFrame(() => {
-                    pending = false;
-                    place();
-                });
-            }
-        };
-        window.addEventListener('resize', schedule, {passive: true});
-        const page = document.getElementById('page');
-        if (page) {
-            new MutationObserver(schedule).observe(page, {attributes: true, attributeFilter: ['class']});
-        }
-        if (window.ResizeObserver) {
-            const pill = document.querySelector('.navbar.fixed-top .usernavigation');
-            if (pill) {
-                new ResizeObserver(schedule).observe(pill);
-            }
-        }
-        place();
+        pinBar(tabsbar);
+    } else if (chips) {
+        pinBar(chips);
     }
 
     // Short name suggestion (new courses only, and only until the user types one).
