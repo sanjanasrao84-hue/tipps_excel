@@ -372,11 +372,15 @@
     padding: 0 1.25rem .75rem;
 }
 
-/* Two columns of updates on wide course pages. */
-@media (min-width: 1200px) {
+/* Two columns of updates when the card itself is wide (side panels may take much of a wide screen). */
+.bcu-course-section [data-region="bcu-content"] {
+    container-type: inline-size;
+}
+
+@container (min-width: 768px) {
     .bcu-course-section .bcu-list {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         column-gap: 2rem;
     }
 
@@ -439,8 +443,13 @@
 
 /*
  * One line per update: title, course, by name, time, type and New tags, then the arrow; the description opens
- * below. Long titles are cut with an ellipsis (shown whole when opened); narrow screens wrap.
+ * below. Long titles are cut with an ellipsis (shown whole when opened); narrow items (small screens, two columns,
+ * side blocks) wrap, so the row never runs out of its card.
  */
+.block-courseupdates .bcu-item {
+    container-type: inline-size;
+}
+
 .block-courseupdates .bcu-row {
     display: flex;
     flex-wrap: nowrap;
@@ -467,8 +476,17 @@
 }
 
 .block-courseupdates .bcu-row > .bcu-course {
+    flex-shrink: 1;
+    min-width: 4rem;
     max-width: 14rem;
     font-size: .75rem;
+}
+
+.block-courseupdates .bcu-row > .bcu-actor {
+    flex-shrink: 1;
+    min-width: 4rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .block-courseupdates .bcu-row > .bcu-type,
@@ -489,7 +507,7 @@
     margin-top: .375rem;
 }
 
-@media (max-width: 767.98px) {
+@container (max-width: 639.98px) {
     .block-courseupdates .bcu-row {
         flex-wrap: wrap;
         row-gap: .3rem;
