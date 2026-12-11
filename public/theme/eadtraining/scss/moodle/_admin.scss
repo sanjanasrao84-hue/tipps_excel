@@ -895,3 +895,51 @@
         }
     }
 }
+
+// Allow role assignments / overrides / switches / view (admin/roles/allow.php): one column per role, so the table ran
+// off the page. Headers wrap and cells are tighter; with more roles than fit, the table scrolls in its own box with
+// the role names on the left kept in sight.
+#page-admin-roles-allow #page #region-main {
+    .table-responsive {
+        max-width: 100%;
+        margin-bottom: 1rem;
+        overflow-x: auto;
+    }
+
+    .generaltable {
+        margin-bottom: 0;
+        // Not hidden: the first column would then stick to the table instead of the scroll box.
+        overflow: visible;
+
+        th,
+        td {
+            min-width: 5rem;
+            padding: .5rem;
+            text-align: center !important; // stylelint-disable-line declaration-no-important
+            vertical-align: middle;
+        }
+
+        thead th {
+            font-size: .72rem;
+            letter-spacing: 0;
+            line-height: 1.3;
+            text-transform: none;
+            white-space: normal;
+            vertical-align: bottom;
+        }
+
+        .c0 {
+            position: sticky;
+            left: 0;
+            z-index: 1;
+            min-width: 8rem;
+            text-align: left !important; // stylelint-disable-line declaration-no-important
+            font-weight: 600;
+            background: var(--bs-body-bg);
+        }
+
+        tbody tr:hover > .c0 {
+            background: var(--bs-tertiary-bg);
+        }
+    }
+}
