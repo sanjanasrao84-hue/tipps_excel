@@ -52,6 +52,9 @@ if ($hassiteconfig) {
     $ADMIN->prune("ai");
 }
 
+// Likewise "AI reports" under Reports. Outside the check above: Managers can see that one without site:config.
+$ADMIN->prune("aireports");
+
 if ($ADMIN->fulltree) {
     $settings = new theme_boost_admin_settingspage_tabs(
         "themesettingeadtraining",
