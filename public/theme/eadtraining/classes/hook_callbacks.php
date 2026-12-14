@@ -170,6 +170,7 @@ class hook_callbacks {
         self::mod_page_editor_integration($hook);
         self::contentbank_unlisted();
         self::participants_filter_change($hook);
+        self::back_link();
         self::settings_forms();
         self::activity_chooser();
 
@@ -280,6 +281,37 @@ class hook_callbacks {
     }
 
     /**
+     * "Back" link at the top of every page (theme_eadtraining/back_link), except the home, Dashboard, My courses and
+     * login pages, the layouts without the site's navigation (popups, secure exams, SCORM player...) and a running
+     * quiz attempt.
+     *
+     * @return void
+     */
+    private static function back_link(): void {
+        global $PAGE;
+
+        $layouts = ['base', 'standard', 'course', 'coursecategory', 'incourse', 'admin', 'mypublic', 'report'];
+        if (!in_array($PAGE->pagelayout, $layouts) || $PAGE->pagetype === 'mod-quiz-attempt') {
+            return;
+        }
+        // One level up, for when there is no previous page: the activity, its course, else the Dashboard.
+        $parents = [];
+        if ($PAGE->cm && $PAGE->cm->url) {
+            $parents[] = $PAGE->cm->url;
+        }
+        if ($PAGE->course->id != SITEID) {
+            $parents[] = new \moodle_url('/course/view.php', ['id' => $PAGE->course->id]);
+        }
+        $parents[] = new \moodle_url(isloggedin() && !isguestuser() ? '/my/' : '/');
+        foreach ($parents as $parent) {
+            if (!$PAGE->has_set_url() || !$parent->compare($PAGE->url, URL_MATCH_PARAMS)) {
+                break;
+            }
+        }
+        $PAGE->requires->js_call_amd('theme_eadtraining/back_link', 'init', [get_string('back'), $parent->out(false)]);
+    }
+
+    /**
      * Settings forms (any form in the main region with collapsible sections): section chips, Required/Optional badges
      * (theme_eadtraining/form_layout, styles in scss/moodle/_formlayout.scss). The course settings form
      * (course/edit.php) gets theme_eadtraining/course_edit instead, which does the same plus its own extras.
@@ -293,6 +325,15 @@ class hook_callbacks {
             $PAGE->requires->js_call_amd('theme_eadtraining/course_edit', 'init');
         } else {
             $PAGE->requires->js_call_amd('theme_eadtraining/form_layout', 'init');
+        }
+        // Grader report: a message when there is no one to grade.
+        if ($PAGE->pagetype === 'grade-report-grader-index') {
+            $PAGE->requires->js_call_amd('theme_eadtraining/grader_report', 'init', [[
+                'title' => get_string('graderempty', 'theme_eadtraining'),
+                'hint' => get_string('graderempty_hint', 'theme_eadtraining'),
+                'link' => get_string('participants'),
+                'url' => (new \moodle_url('/user/index.php', ['id' => $PAGE->course->id]))->out(false),
+            ]]);
         }
         // Question editor (every question type): laid out like the question the student sees, settings in a side panel.
         if (str_starts_with($PAGE->pagetype, 'question-type-')) {
@@ -340,8 +381,9 @@ class hook_callbacks {
             $PAGE->requires->js_call_amd('theme_eadtraining/chooser_oneclick', 'init');
         }
 
-        // Course page while editing: course builder (empty section shortcuts, Quick add panel).
-        if (str_starts_with($PAGE->pagetype, 'course-view-') && $PAGE->user_is_editing()) {
+        // Course page while editing, and a section's own page: course builder (empty sections, Quick add panel).
+        if (str_starts_with($PAGE->pagetype, 'course-view-')
+                && ($PAGE->user_is_editing() || str_starts_with($PAGE->pagetype, 'course-view-section-'))) {
             $names = get_module_types_names();
             $types = [];
             foreach (['page', 'quiz', 'assign', 'resource', 'forum', 'url'] as $mod) {

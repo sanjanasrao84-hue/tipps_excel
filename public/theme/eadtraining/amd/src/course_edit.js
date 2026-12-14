@@ -287,15 +287,14 @@ export const init = async() => {
 
     // New course: the section chips take the place of the tabs bar above the page (its only tab there is the
     // category's "More", hidden by _navbarux.scss). An existing course keeps its own tabs (Participants, Grades...)
-    // there, so its chips stay above the form. Either way the bar holding the chips stays fixed under the top bar.
+    // there, so its chips stay above the form, sticky as on every other form (_formlayout.scss). Not pinBar(): the
+    // glass panel around the form (backdrop-filter) is what "fixed" would be measured from, not the window.
     const tabsbar = document.querySelector('#page .secondary-navigation');
     const chips = form.parentElement.querySelector(':scope > .ce-nav');
     if (isnew && tabsbar && chips) {
         tabsbar.classList.add('ce-nav-host');
         tabsbar.replaceChildren(chips);
         pinBar(tabsbar);
-    } else if (chips) {
-        pinBar(chips);
     }
 
     // Short name suggestion (new courses only, and only until the user types one).

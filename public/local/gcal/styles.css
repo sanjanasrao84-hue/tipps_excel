@@ -381,7 +381,7 @@ section.block_gcal_calendar.card {
     width: 28px;
     padding: 0;
     background: var(--lgc-teal);
-    color: #fff;
+    color: #fff !important; /* Over the theme's link colour, which is the same as the background. */
 }
 
 .lgc-calendar .fc-daygrid-day.lgc-selected {

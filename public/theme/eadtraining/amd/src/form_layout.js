@@ -153,7 +153,8 @@ const buildNavigator = (form, sections, icons, strings) => {
     nav.setAttribute('aria-label', strings.formnav_sections);
     const card = el('div', 'ce-nav-card');
     const list = el('ol', 'ce-nav-list');
-    // Arrows to scroll the row both ways, shown only when there is more that way.
+    // Arrows to scroll the row both ways: shown when the row does not fit (see fit()), greyed at its ends. They keep
+    // their place there, so the chips do not shift sideways while the row scrolls.
     const arrow = (cls, label, glyph, dir) => {
         const b = el('button', `ce-nav-arrow ${cls}`, glyph);
         b.type = 'button';
@@ -165,23 +166,11 @@ const buildNavigator = (form, sections, icons, strings) => {
     const prev = arrow('ce-nav-arrow--prev', strings.previous, '‹', -1);
     const next = arrow('ce-nav-arrow--next', strings.next, '›', 1);
     const arrows = () => {
-        prev.hidden = list.scrollLeft <= 2;
-        next.hidden = list.scrollLeft + list.clientWidth >= list.scrollWidth - 2;
+        prev.disabled = list.scrollLeft <= 2;
+        next.disabled = list.scrollLeft + list.clientWidth >= list.scrollWidth - 2;
     };
     list.addEventListener('scroll', arrows, {passive: true});
     card.append(prev, list, next);
-    // Back to the previous page (the browser's Back; Moodle still warns about unsaved changes). Only with somewhere to go.
-    // A text link above the page title (else above the bar).
-    if (window.history.length > 1) {
-        const back = el('a', 'ce-back');
-        back.href = document.referrer || '#';
-        back.append(el('span', 'ce-back-arrow', '←'), el('span', '', strings.back));
-        back.addEventListener('click', (e) => {
-            e.preventDefault();
-            window.history.back();
-        });
-        (form.closest('[role="main"]')?.querySelector('h2') || form).before(back);
-    }
     nav.append(card);
 
     let active = null;
@@ -196,11 +185,36 @@ const buildNavigator = (form, sections, icons, strings) => {
         active = link;
         link.classList.add('active');
         link.setAttribute('aria-current', 'true');
-        // Keep the active chip in view when the row scrolls sideways.
+        // Keep the active chip in the middle of the row when it scrolls sideways.
         if (list.scrollWidth > list.clientWidth) {
-            list.scrollTo({left: link.parentElement.offsetLeft - 16, behavior: 'smooth'});
+            const chip = link.getBoundingClientRect();
+            const row = list.getBoundingClientRect();
+            list.scrollTo({left: list.scrollLeft + chip.left - row.left - (row.width - chip.width) / 2, behavior: 'smooth'});
         }
     };
+
+    // After a click on a chip the page scrolls past other sections: keep the clicked chip until it stops.
+    let jumping = 0;
+    let target = null;
+    const jump = () => {
+        clearTimeout(jumping);
+        jumping = setTimeout(() => {
+            jumping = 0;
+            // The top bar slid away or came back on the way, so the section may have stopped too low or under the row.
+            const gap = target ? target.getBoundingClientRect().top - nav.getBoundingClientRect().bottom : 0;
+            if (gap < 0 || gap > 50) {
+                jump();
+                target.scrollIntoView({behavior: 'smooth', block: 'start'});
+            }
+            target = null;
+        }, 300);
+    };
+    // The user scrolls on: let go of the clicked section.
+    ['wheel', 'touchmove', 'keydown'].forEach((type) => window.addEventListener(type, () => {
+        clearTimeout(jumping);
+        jumping = 0;
+        target = null;
+    }, {passive: true}));
 
     sections.forEach((s) => {
         const li = el('li');
@@ -219,11 +233,18 @@ const buildNavigator = (form, sections, icons, strings) => {
 
         link.addEventListener('click', (e) => {
             e.preventDefault();
+            const go = () => {
+                jump();
+                target = s.fs;
+                s.fs.scrollIntoView({behavior: 'smooth', block: 'start'});
+            };
             const toggle = s.fs.querySelector(':scope > legend + div a.fheader.collapsed');
             if (toggle) {
+                // Near the end of the page there is only room to scroll that far once the section is open.
+                s.fs.addEventListener('shown.bs.collapse', go, {once: true});
                 toggle.click();
             }
-            s.fs.scrollIntoView({behavior: 'smooth', block: 'start'});
+            go();
             setActive(link);
         });
     });
@@ -234,8 +255,12 @@ const buildNavigator = (form, sections, icons, strings) => {
     // let the row scroll. Measured at full size, again whenever the row changes width.
     const fit = () => {
         list.classList.remove('ce-nav-shrink');
+        prev.hidden = next.hidden = true;
         const over = list.scrollWidth - list.clientWidth;
-        list.classList.toggle('ce-nav-shrink', over > 0 && over <= list.clientWidth * 0.12);
+        const shrink = over > 0 && over <= list.clientWidth * 0.12;
+        list.classList.toggle('ce-nav-shrink', shrink);
+        prev.hidden = next.hidden = list.scrollWidth <= list.clientWidth;
+        arrows();
     };
 
     // Jumping to a section stops below the sticky row.
@@ -244,36 +269,42 @@ const buildNavigator = (form, sections, icons, strings) => {
     if (window.ResizeObserver) {
         new ResizeObserver(() => {
             setNavHeight();
-            if (list.clientWidth !== width) {
-                width = list.clientWidth;
+            if (nav.clientWidth !== width) {
+                width = nav.clientWidth;
                 fit();
             }
-            arrows();
         }).observe(nav);
     }
+    // A chip goes when its section does (quiz_settings).
+    new MutationObserver(fit).observe(list, {childList: true});
     fit();
-    arrows();
     setNavHeight();
 
     let ticking = false;
     const spy = () => {
         ticking = false;
-        const line = window.innerHeight * 0.3;
-        let current = sections[0];
-        for (const s of sections) {
-            if (s.fs.getBoundingClientRect().top <= line) {
-                current = s;
+        if (!jumping) {
+            // The section just below the bar. Over the last screen of the page that line moves down to its bottom, so
+            // the last sections, which cannot reach the bar, get their turn too.
+            const bar = nav.getBoundingClientRect().bottom + 24;
+            const view = window.innerHeight;
+            const max = document.documentElement.scrollHeight - view;
+            const range = Math.min(view, max);
+            const line = range > 0 ? bar + (view - bar) * Math.max(0, 1 - (max - window.scrollY) / range) : bar;
+            // Not the sections hidden since (quiz_settings): they have no chip any more.
+            const shown = sections.filter((s) => s.link.isConnected && s.fs.offsetParent);
+            const current = shown.filter((s) => s.fs.getBoundingClientRect().top <= line).pop() || shown[0];
+            if (current) {
+                setActive(current.link);
             }
         }
-        // At the very bottom, the last short sections never reach the line.
-        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
-            current = sections[sections.length - 1];
-        }
-        setActive(current.link);
         // Pinned under the top bar (not where it sits in the page): the strip above it is filled (_formlayout.scss).
         nav.classList.toggle('is-stuck', nav.getBoundingClientRect().top <= (parseFloat(getComputedStyle(nav).top) || 0) + 1);
     };
     window.addEventListener('scroll', () => {
+        if (jumping) {
+            jump();
+        }
         if (!ticking) {
             ticking = true;
             window.requestAnimationFrame(spy);
@@ -346,8 +377,8 @@ export const enhance = async(form, {icons = ICONS, descriptions = {}} = {}) => {
     let strings;
     try {
         const list = await getStrings([...keys.map((key) => ({key, component: 'theme_eadtraining'})),
-            {key: 'previous', component: 'core'}, {key: 'next', component: 'core'}, {key: 'back', component: 'core'}]);
-        strings = Object.fromEntries([...keys, 'previous', 'next', 'back'].map((key, i) => [key, list[i]]));
+            {key: 'previous', component: 'core'}, {key: 'next', component: 'core'}]);
+        strings = Object.fromEntries([...keys, 'previous', 'next'].map((key, i) => [key, list[i]]));
     } catch (e) {
         return null; // Leave the form as it is rather than half done.
     }

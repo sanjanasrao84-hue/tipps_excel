@@ -1,0 +1,297 @@
+// Grader report (grade/report/grader/index.php): one full-width table in a rounded frame, quiet headers, centred grades,
+// the course total tinted, "..." buttons faint until needed, a toolbar without dividers, and a message when there is no
+// one to grade (amd/src/grader_report.js). Styling only: sorting, filtering, collapsing, editing and saving are core's.
+// Cells are opaque, as the student column stays in place over the others when the table scrolls sideways.
+
+$gr-cell: linear-gradient(var(--ui-card-bg), var(--ui-card-bg)), var(--bs-body-bg);
+$gr-tint: #{"color-mix(in srgb, var(--bs-primary) 7%, var(--bs-body-bg))"};
+$gr-tint-strong: #{"color-mix(in srgb, var(--bs-primary) 11%, var(--bs-body-bg))"};
+
+.path-grade-report-grader #page.drawers #region-main .gradeparent {
+    border: 1px solid var(--g-line-strong);
+    border-radius: var(--g-r-lg);
+    background: $gr-cell;
+
+    table.gradereport-grader-table {
+        width: 100%;
+        height: auto;
+        margin: 0;
+        // Core keeps 6em free on the right for the last column's menu, which now opens over the page instead
+        // (amd/src/dropdown_boundary.js).
+        padding: 0;
+        border: 0;
+        // Hidden on every other table for its round corners (_glass.scss), which kept the student column from staying
+        // in place; here the frame around the table rounds them.
+        overflow: visible;
+
+        tr > .cell,
+        tr > th,
+        tr > td {
+            padding: .7rem 1rem;
+            border: 0;
+            border-bottom: 1px solid var(--g-line);
+            background: $gr-cell;
+            vertical-align: middle;
+        }
+
+        tr.lastrow > * {
+            border-bottom: 0;
+        }
+
+        // Header rows: names, then categories and the blank corner, on one quiet band.
+        tr:not(.userrow) > .topleft,
+        tr:not(.userrow) > .category,
+        tr:not(.userrow) > .filler,
+        tr:not(.userrow) > .fillerfirst,
+        tr:not(.userrow) > .fillerlast,
+        tr.heading:not(.range) > * {
+            background: var(--bs-body-bg);
+            color: var(--g-ink-2);
+            font-size: .8125rem;
+            font-weight: 700;
+        }
+
+        tr.heading:not(.range) > * {
+            border-bottom-color: var(--g-line-strong);
+        }
+
+        tr:not(.userrow) > .topleft {
+            border-bottom-color: transparent;
+        }
+
+        // The sort arrow: a clear target beside the name.
+        .arrow_link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            margin: 0 .15rem;
+            padding: 0 !important; // stylelint-disable-line declaration-no-important
+            border-radius: 6px;
+            background: $gr-tint-strong;
+            color: var(--bs-primary);
+            vertical-align: middle;
+
+            .sorticon {
+                margin: 0;
+            }
+        }
+
+        // Students: taller rows, the name as the strong part, e-mail and other details quieter.
+        tr.userrow {
+            > th.user {
+                color: var(--g-ink);
+                font-weight: 600;
+
+                .username {
+                    color: inherit;
+                    font-weight: 600;
+                    text-decoration: none;
+
+                    &:hover,
+                    &:focus-visible {
+                        color: var(--bs-primary);
+                        text-decoration: underline;
+                    }
+                }
+            }
+
+            > .userfield {
+                color: var(--g-muted);
+                font-size: .875rem;
+            }
+
+            > td .header {
+                padding-top: 0;
+            }
+
+            > .userfield div {
+                padding-top: 0;
+            }
+
+            &:hover > * {
+                background: $gr-tint;
+            }
+        }
+
+        // Grades: centred under their (also centred) column names, digits lined up.
+        .highlightable [data-collapse="content"] > .flex-grow-1,
+        .gradecell [data-collapse="content"] > .d-flex > .flex-grow-1 {
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gradecell,
+        .grade_type_value,
+        .grade_type_value div,
+        .range,
+        .avg td {
+            font-variant-numeric: tabular-nums;
+            text-align: center;
+        }
+
+        th.range {
+            text-align: left;
+        }
+
+        .gradecell [data-collapse="content"] > .d-flex {
+            align-items: center;
+        }
+
+        // Core pushes numbers to the right with auto margins.
+        .gradecell.grade_type_value div {
+            margin-left: 0;
+        }
+
+        // No menu in these cells: as much room on the right as it takes in the others, so the figures line up.
+        tr.avg > td,
+        tr.groupavg > td,
+        tr.range > td {
+            padding-right: calc(1rem + 40px);
+            text-align: center;
+        }
+
+        .gradevalue {
+            color: var(--g-ink);
+        }
+
+        .grade_icons {
+            margin-inline: auto;
+        }
+
+        // Averages and ranges: a soft summary band.
+        tr.avg > *,
+        tr.groupavg > *,
+        tr.range > * {
+            background: var(--bs-body-bg);
+            color: var(--g-ink-2);
+            font-weight: 600;
+        }
+
+        // Course total: the column the eye should find first.
+        tr.heading:not(.range) > .courseitem,
+        .gradecell.course {
+            background: $gr-tint;
+            font-weight: 700;
+
+            .gradevalue {
+                font-weight: 700;
+            }
+        }
+
+        tr.userrow:hover > .gradecell.course {
+            background: $gr-tint-strong;
+        }
+
+        // A grade changed by hand or not yet saved keeps its own colour.
+        td.ajaxoverridden,
+        td.overridden {
+            background: #fff3d6;
+
+            .gradevalue {
+                color: #5c4300;
+            }
+        }
+
+        // Entering grades.
+        input[name^="grade"],
+        select[name^="grade"] {
+            min-height: 38px;
+            border: 1px solid var(--g-line-strong);
+            border-radius: var(--g-r-sm);
+            background-color: var(--bs-body-bg);
+            color: var(--bs-body-color);
+
+            &:focus {
+                border-color: var(--bs-primary);
+                box-shadow: var(--ui-focus);
+            }
+        }
+
+        input[name^="grade"] {
+            width: 88px;
+            margin: 0;
+            padding: .35rem .5rem;
+            text-align: center;
+        }
+    }
+
+    // "..." on every column, name and grade: there, but quiet until the pointer or the keyboard gets near.
+    @media (hover: hover) {
+        .cellmenubtn {
+            opacity: .4;
+            transition: opacity var(--ui-dur) ease;
+        }
+
+        .cell:hover .cellmenubtn,
+        .cellmenubtn:focus-visible,
+        .cellmenubtn[aria-expanded="true"] {
+            opacity: 1;
+        }
+    }
+}
+
+// No one to grade (grader_report.js): said in the table, with the way to the participants.
+.gr-empty {
+    position: sticky;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .4rem;
+    padding: 2.75rem 1.25rem;
+    text-align: center;
+
+    &__title {
+        margin: 0;
+        color: var(--g-ink);
+        font-family: var(--g-head);
+        font-size: 1.15rem;
+        font-weight: 700;
+    }
+
+    &__hint {
+        max-width: 46ch;
+        margin: 0 0 .6rem;
+        color: var(--g-muted);
+    }
+}
+
+// Toolbar: one row, no divider lines, a search box wide enough for a name.
+.path-grade-report-grader .tertiary-navigation.full-width-bottom-border {
+    margin-bottom: 1.25rem;
+    border-bottom: 0;
+
+    > .d-flex {
+        align-items: center;
+        gap: .75rem;
+    }
+
+    .navitem-divider {
+        display: none;
+    }
+
+    .navitem:not(:last-child),
+    .navitem {
+        margin: 0;
+    }
+
+    .navitem.ms-auto {
+        margin-left: auto;
+    }
+
+    .navitem:has(.usersearchwidget) {
+        flex: 1 1 16rem;
+        max-width: 26rem;
+    }
+
+    .usersearchwidget,
+    .usersearchwidget .simplesearchform {
+        width: 100%;
+    }
+
+    .usersearchwidget .form-control {
+        min-height: 42px;
+    }
+}

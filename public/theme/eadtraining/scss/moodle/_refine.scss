@@ -309,7 +309,7 @@ body:not(.homemode-editor):not(.pagelayout-mydashboard):not(.pagelayout-mycourse
 // Links: brand colour, no heavy underline, a soft background on hover.
 // Inside running text they keep a thin underline, so they stay recognisable without colour (accessibility).
 // ---------------------------------------------------------------------------
-#page.drawers #region-main a:not(.btn):not(.dropdown-item):not(.nav-link):not(.list-group-item):not(.aalink.stretched-link) {
+#page.drawers #region-main a:not(.btn):not(.dropdown-item):not(.nav-link):not(.list-group-item, .tl-action):not(.aalink.stretched-link) {
     border-radius: 6px;
     color: var(--ui-link);
     text-decoration: none;
@@ -644,6 +644,12 @@ $ui-text-buttons: ".btn-primary, .btn-secondary, .btn-light, .btn-dark, .btn-inf
         :has(.dropdown-toggle[aria-expanded="true"]), :has(.form-autocomplete-suggestions:not([aria-hidden="true"]))) {
     position: relative;
     z-index: 20;
+}
+
+// The tab bar (Course, Settings, ...) is lifted for its own "More" menu: step back while a menu in the page below is
+// open, or it covers the part of that menu that opens upwards over it.
+#page:has(#region-main .dropdown-menu.show) .secondary-navigation {
+    z-index: auto;
 }
 
 // Page titles (activity and course pages) wrap onto a second line instead of being cut off with "...".

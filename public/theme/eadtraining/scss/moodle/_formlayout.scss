@@ -5,8 +5,8 @@
 // collapsible sections and are left alone.
 
 $ce-radius: 1rem;
-// --topbar-offset: what the top bar covers right now (0 while it is slid away), set by templates/navbar.mustache.
-$ce-sticky-top: calc(var(--topbar-offset, var(--navbar-height, 60px)) + var(--ce-nav-h, 0px) + 1rem);
+// A section jumped to stops under the row of chips. The top bar is already in html's scroll-padding-top (_navbarux.scss).
+$ce-sticky-top: calc(var(--ce-nav-h, 0px) + 1rem);
 $ce-form: "#region-main form.mform:has(> fieldset.collapsible)";
 
 // Fields that share a row (they fill their cell so the edges line up). Anything else takes the whole row.
@@ -38,7 +38,8 @@ $ce-dates: "date_time_selector", "date_selector";
 
 // Back to the previous page (form_layout.js): a quiet text link above the page title.
 .ce-back {
-    display: inline-flex;
+    display: flex;
+    width: fit-content;
     align-items: center;
     gap: .4rem;
     min-height: 32px;
@@ -57,6 +58,17 @@ $ce-dates: "date_time_selector", "date_selector";
     }
 }
 
+// Messages fill the panel's height: the link takes its share of it.
+#page-message-index #region-main:has(> .ce-back) {
+    display: flex;
+    flex-direction: column;
+
+    > div[role="main"] {
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+}
+
 .ce-back-arrow {
     font-size: 1.1rem;
     line-height: 1;
@@ -69,9 +81,9 @@ $ce-dates: "date_time_selector", "date_selector";
 
 // The strip between the top of the screen and the bar (behind the see-through top bar and its floating buttons): filled
 // with the bar's background while the bar is pinned there (.is-stuck, form_layout.js), so the page does not show
-// through it while scrolling. Not on the course settings page,
+// through it while scrolling. Not on the new course page,
 // where the chips sit inside another sticky bar (moodle/_navbarux.scss).
-body:not(#page-course-edit) .ce-nav.is-stuck::before {
+:not(.ce-nav-host) > .ce-nav.is-stuck::before {
     content: "";
     position: absolute;
     // Across the content panel's padding too, so page content does not show at its sides.
@@ -89,7 +101,7 @@ body:not(#page-course-edit) .ce-nav.is-stuck::before {
     border-radius: $ce-radius;
     padding: .4rem;
     box-shadow: 0 1px 3px rgba(0, 0, 0, .04);
-    // Previous / next arrows either side of the row (form_layout.js), shown only when it can scroll that way.
+    // Previous / next arrows either side of the row (form_layout.js), shown when the row does not fit.
     display: flex;
     align-items: center;
     gap: .3rem;
@@ -126,6 +138,14 @@ body:not(#page-course-edit) .ce-nav.is-stuck::before {
         border-color: var(--bs-primary);
         background: var(--bs-primary);
         color: var(--bs-white);
+    }
+
+    &:disabled {
+        border-color: var(--bs-border-color);
+        background: transparent;
+        color: var(--bs-secondary-color);
+        opacity: .4;
+        cursor: default;
     }
 
     &[hidden] {

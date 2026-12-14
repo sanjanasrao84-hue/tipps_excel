@@ -78,6 +78,15 @@ define([
     const addDays = (date, days) => new Date(utcDay(date) + days * DAYSECS * 1000).toISOString().slice(0, 10);
 
     /**
+     * End of an event without a length (a deadline). FullCalendar draws those an hour long, which runs into the next
+     * day from 23:00 on: such an event ends at midnight instead.
+     *
+     * @param {String} start Wall-clock start (YYYY-MM-DDTHH:MM:SS)
+     * @returns {String|null} Null for FullCalendar's own length
+     */
+    const deadlineEnd = (start) => (start.slice(11, 13) === '23' ? addDays(start.slice(0, 10), 1) + 'T00:00:00' : null);
+
+    /**
      * First and last day (YYYY-MM-DD) of an event in the user's time zone.
      *
      * @param {Object} event
@@ -213,7 +222,7 @@ define([
                     end: event.end > event.start
                         ? (event.allday ? wallClock(event.end, config.timezone).slice(0, 10)
                             : wallClock(event.end, config.timezone))
-                        : null,
+                        : deadlineEnd(wallClock(event.start, config.timezone)),
                     allDay: event.allday,
                     classNames: ['lgc-event', `lgc-event--${event.source}`, event.deadline ? 'lgc-event--deadline' : ''],
                     extendedProps: event,
@@ -538,6 +547,11 @@ define([
                 eventDidMount: (info) => {
                     info.el.style.setProperty('--lgc-c', info.event.extendedProps.color);
                     info.el.title = `${info.event.title} · ${describeWhen(info.event.extendedProps, config)}`;
+                    // The midnight of deadlineEnd() is not a real end time: show the deadline's own time only.
+                    const time = info.el.querySelector('.fc-event-time, .fc-list-event-time');
+                    if (time?.firstChild && !info.event.allDay && info.event.extendedProps.end <= info.event.extendedProps.start) {
+                        time.firstChild.data = time.textContent.split(' - ')[0];
+                    }
                 },
                 datesSet: () => {
                     if (calendar) {

@@ -118,16 +118,23 @@ const load = async widget => {
 };
 
 /**
- * Opens or closes an announcement's details (the excerpt).
+ * Opens or closes an announcement's details (the excerpt): a click anywhere on its row, the title included. The title
+ * stays a link for the keyboard and for opening in a new tab; the course and "Read the full announcement" always do.
  *
  * @param {Event} e
  */
 const toggleDetails = e => {
-    const button = e.target.closest('[data-action="bca-toggle"]');
-    if (!button) {
+    const item = e.target.closest('[data-region="bca-item"]');
+    const button = item?.querySelector('[data-action="bca-toggle"]');
+    if (!button || e.target.closest('.bca-desc, .bca-course')) {
         return;
     }
-    const item = button.closest('[data-region="bca-item"]');
+    if (e.target.closest('.bca-title')) {
+        if (!e.detail || e.ctrlKey || e.metaKey || e.shiftKey) {
+            return;
+        }
+        e.preventDefault();
+    }
     const open = !item.classList.contains('is-open');
     item.classList.toggle('is-open', open);
     button.setAttribute('aria-expanded', open ? 'true' : 'false');

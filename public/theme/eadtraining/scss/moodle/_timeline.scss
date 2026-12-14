@@ -409,7 +409,7 @@ $tl-ease: 160ms cubic-bezier(.2, .7, .2, 1);
         padding: 0 14px;
         border: 0;
         border-radius: 10px;
-        background: $tl-teal;
+        background: var(--g-teal, #{$tl-teal});
         color: #fff;
         font-size: .82rem;
         font-weight: 600;
@@ -419,8 +419,8 @@ $tl-ease: 160ms cubic-bezier(.2, .7, .2, 1);
 
         &:hover,
         &:focus {
-            background: $tl-teal-dark;
-            box-shadow: 0 4px 12px rgba($tl-teal, .3);
+            background: var(--g-teal-deep, #{$tl-teal-dark});
+            box-shadow: 0 4px 12px rgba(16, 24, 40, .2);
             color: #fff;
         }
     }

@@ -4,7 +4,8 @@
 // drop zone and a Quick add panel on wide screens (amd/src/course_builder.js).
 // Styling only: Moodle's markup, collapse, drag and drop, menus and Add content are unchanged. After courseux.
 
-$cb-list: "#region-main .course-content [data-for='course_sectionlist']";
+// The second one: a section's own page (course/section.php), whose only section is in a list of its own.
+$cb-list: "#region-main .course-content :is([data-for='course_sectionlist'], .single-section > .section-list)";
 $cb-sections: "#{$cb-list} > .course-section";
 $cb-line: #{"color-mix(in srgb, var(--bs-primary) 14%, var(--bs-border-color))"};
 $cb-tint: #{"color-mix(in srgb, var(--bs-primary) 6%, var(--bs-body-bg))"};
@@ -78,6 +79,16 @@ $cb-tint: #{"color-mix(in srgb, var(--bs-primary) 6%, var(--bs-body-bg))"};
         .sectionbadges {
             margin-right: auto;
         }
+    }
+
+    // The theme's section template has no .section-content-inner: the padding goes on the content itself.
+    > .section-item > .content:not(:has(> .section-content-inner)) {
+        padding: 0 1rem 1rem;
+    }
+
+    // Nothing written about the section: no gap where it would be.
+    > .section-item > .content > [data-for="sectioninfo"]:not(:has(*)) {
+        display: none;
     }
 
     .section-content-inner {
@@ -207,8 +218,29 @@ $cb-tint: #{"color-mix(in srgb, var(--bs-primary) 6%, var(--bs-body-bg))"};
     }
 }
 
+// A section's own page: its title is the page's, so the card starts with the content. The panel moves from the list to
+// the section's card, and the previous / next links show once, below it.
+.single-section-page #region-main .single-section {
+    > .section-list {
+        padding: 0;
+        border: 0;
+        background: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        box-shadow: none;
+    }
+
+    > .section-list > .course-section > .section-item {
+        padding-top: 1rem;
+    }
+
+    > .section-navigation:not(.mdl-bottom) {
+        display: none !important; // stylelint-disable-line declaration-no-important
+    }
+}
+
 // The chosen section for Quick add.
-.editing #{$cb-sections}.cb-target:not(.current) > .section-item {
+body:not(.single-section-page).editing #{$cb-sections}.cb-target:not(.current) > .section-item {
     border-color: color-mix(in srgb, var(--bs-primary) 45%, transparent);
 }
 
@@ -223,6 +255,14 @@ $cb-tint: #{"color-mix(in srgb, var(--bs-primary) 6%, var(--bs-body-bg))"};
     border-radius: 14px;
     background: $cb-tint;
     text-align: center;
+
+    // Out of editing.
+    &--note {
+        margin: 0;
+        padding-block: 2.5rem;
+        color: var(--bs-secondary-color);
+        font-weight: 600;
+    }
 
     &__title {
         font-weight: 700;

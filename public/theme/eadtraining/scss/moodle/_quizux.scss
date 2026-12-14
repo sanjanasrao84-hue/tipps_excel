@@ -796,6 +796,43 @@ body.path-question-type #region-main form.mform #id_name {
                 grid-column: 2 !important; /* stylelint-disable-line declaration-no-important */
                 grid-row: 1 / span 12;
             }
+
+            // Activity settings: the description (second field, or third after e.g. a URL) fills the height left beside
+            // the panel. The editor can still be dragged taller.
+            &:has(> .tq-qside + .fitem + #fitem_id_introeditor) {
+                grid-template-rows: auto 1fr;
+            }
+
+            &:has(> .tq-qside + .fitem + .fitem + #fitem_id_introeditor) {
+                grid-template-rows: auto auto 1fr;
+            }
+
+            > #fitem_id_introeditor {
+                align-self: stretch;
+                flex-direction: column;
+                flex-wrap: nowrap;
+
+                > .col-form-label {
+                    flex: 0 0 auto;
+                }
+
+                > .felement {
+                    flex: 1 1 auto;
+                    flex-flow: column nowrap !important; /* stylelint-disable-line declaration-no-important */
+
+                    > div:first-child,
+                    > div:first-child > div:has(> .tox-tinymce) {
+                        display: flex;
+                        flex: 1 1 auto;
+                        flex-direction: column;
+                        width: 100%;
+                    }
+
+                    .tox-tinymce {
+                        flex: 1 0 auto;
+                    }
+                }
+            }
         }
     }
 }

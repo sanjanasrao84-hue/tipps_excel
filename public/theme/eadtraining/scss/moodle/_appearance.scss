@@ -122,7 +122,7 @@ html[data-bs-theme="dark"] {
         --gd-track: rgba(255, 255, 255, .1);
     }
 
-    a:not(.btn):not(.nav-link):not(.dropdown-item) {
+    a:not(.btn, .tl-action):not(.nav-link):not(.dropdown-item) {
         color: var(--g-aqua);
 
         &:hover {

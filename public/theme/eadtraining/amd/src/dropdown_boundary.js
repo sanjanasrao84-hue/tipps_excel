@@ -24,6 +24,9 @@
  * A capturing listener runs before Bootstrap's own (bubbling) data-api click handler constructs the dropdown
  * instance, so this applies even to a toggle added to the page after load (e.g. a freshly rendered table row).
  *
+ * The gradebook table scrolls sideways in its own box (_refine.scss), which cut its menus off and gave the box a
+ * vertical scrollbar while one was open: there the menu is placed on the window (position: fixed), outside the box.
+ *
  * @module     theme_eadtraining/dropdown_boundary
  * @copyright  2026
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -35,5 +38,10 @@ export const init = () => {
         if (toggle && !toggle.hasAttribute('data-bs-boundary')) {
             toggle.setAttribute('data-bs-boundary', 'viewport');
         }
+    }, true);
+    // On the window, not the document: Bootstrap listens on the document in the capture phase too, often first.
+    window.addEventListener('click', (e) => {
+        e.target.closest?.('.gradeparent [data-bs-toggle="dropdown"]')
+            ?.setAttribute('data-bs-popper-config', '{"strategy":"fixed"}');
     }, true);
 };

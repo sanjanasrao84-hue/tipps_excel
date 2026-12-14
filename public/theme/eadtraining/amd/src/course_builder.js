@@ -19,6 +19,7 @@
  * - a Quick add panel (wide screens) adds to the chosen section; clicking in a section chooses it.
  * Every button is a shortcut to what Moodle already does: the type buttons go to the standard add form
  * (course/modedit.php?add=..), "More" / "All activities and resources" click the section's own Add content button.
+ * A section's own page (course/section.php) gets the same for its one section; out of editing, an empty one says so.
  *
  * @module     theme_eadtraining/course_builder
  * @copyright  2026 EAD Training
@@ -39,14 +40,28 @@ const addButton = (li) => [...li.querySelectorAll(
  * @param {Object} cfg courseid, types [{mod, name}], strings: emptytitle, emptyhint, more, quickadd, to, all, tip.
  */
 export const init = (cfg) => {
-    const list = document.querySelector('#region-main [data-for="course_sectionlist"]');
-    if (!list || !document.body.classList.contains('editing')) {
+    // A section's own page has its section in a second list, and the usual one empty.
+    const single = document.querySelector('#region-main .single-section > .section-list');
+    const list = single || document.querySelector('#region-main [data-for="course_sectionlist"]');
+    if (!list?.querySelector(':scope > li.course-section')) {
         return;
     }
     const str = cfg.strings;
+    if (!document.body.classList.contains('editing')) {
+        if (single && !single.querySelector('li.activity, .summarytext, .availabilityinfo')) {
+            const note = document.createElement('div');
+            note.className = 'cb-empty cb-empty--note';
+            note.textContent = str.emptytitle;
+            single.querySelector('.section-item > .content').append(note);
+        }
+        return;
+    }
+    // Back to the page the visitor came from afterwards, as Moodle's own Add content does.
+    const returns = (li) => Object.entries(JSON.parse(li.dataset.returnoptions || '{}'))
+        .map(([key, value]) => `&returnoptions[${key}]=${encodeURIComponent(value)}`).join('');
     const addurl = (mod, li) => `${M.cfg.wwwroot}/course/modedit.php?add=${encodeURIComponent(mod)}` +
-        `&course=${cfg.courseid}&section=${li.dataset.number}&return=0`;
-    const name = (li) => li.querySelector('.sectionname')?.textContent.trim() || '';
+        `&course=${cfg.courseid}&section=${li.dataset.number}&return=0${returns(li)}`;
+    const name = (li) => li.querySelector('.sectionname')?.textContent.trim() || li.dataset.sectionname || '';
     const link = (cls, text, href) => {
         const a = document.createElement('a');
         a.className = cls;
@@ -101,7 +116,7 @@ export const init = (cfg) => {
         const tip = document.createElement('p');
         tip.className = 'cb-quick__tip';
         tip.textContent = str.tip;
-        aside.replaceChildren(label, to, grid, all, tip);
+        aside.replaceChildren(label, to, grid, all, ...(single ? [] : [tip]));
     };
 
     // Empty sections: a drop zone with shortcuts.

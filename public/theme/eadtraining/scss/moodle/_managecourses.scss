@@ -214,16 +214,6 @@ $mc-radius: 1rem;
                 gap: .35rem;
             }
 
-            .drag-handle {
-                color: var(--bs-secondary-color);
-                opacity: .5;
-                cursor: grab;
-
-                .icon {
-                    margin: 0;
-                }
-            }
-
             .custom-control {
                 margin: 0 !important; // stylelint-disable-line declaration-no-important
             }

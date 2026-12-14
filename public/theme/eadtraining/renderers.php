@@ -60,6 +60,7 @@ class theme_eadtraining_core_course_management_renderer extends core_course_mana
      */
     public function category_bulk_actions(?core_course_category $category = null) {
         $this->sync_bulk_action_buttons();
+        $this->page->requires->js_call_amd('theme_eadtraining/category_sort', 'init');
         return parent::category_bulk_actions($category);
     }
 

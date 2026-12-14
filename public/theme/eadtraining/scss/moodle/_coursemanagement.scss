@@ -272,14 +272,10 @@
     }
 }
 
+// The drag handle is left out (it looked like an "add" button): courses are moved with the row's arrows, or with the
+// checkboxes and "Move selected courses to". It stays in the markup, as core's JS expects it.
 #course-category-listings #course-listing .listitem .drag-handle {
     display: none;
-}
-
-.jsenabled #course-category-listings #course-listing .listitem .drag-handle {
-    display: inline-block;
-    margin: 0 6px 0 0;
-    cursor: pointer;
 }
 
 /** Management header styling **/

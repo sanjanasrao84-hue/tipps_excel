@@ -125,7 +125,15 @@
     }
 }
 
-/* Details (the excerpt): closed, opened by the chevron button or keyboard focus. */
+/* Details (the excerpt): closed, opened by a click anywhere on the row or keyboard focus. */
+.bca-item:has(.bca-toggle) {
+    cursor: pointer;
+}
+
+.bca-item .bca-desc {
+    cursor: auto;
+}
+
 .block-course-announcements .bca-head {
     display: flex;
     align-items: flex-start;
