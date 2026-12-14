@@ -730,6 +730,16 @@ html[data-sidebar-auto="course"] {
     white-space: nowrap;
 }
 
+// "You are logged in as ..." (Log in as) under the real user's name.
+.glass-sidebar__meta {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--bs-secondary-color);
+    font-size: .75rem;
+    font-weight: 500;
+}
+
 // Top bar: transparent over the canvas; the theme's scroll script fades the glass layer in.
 .navbar.fixed-top {
     background: transparent !important;

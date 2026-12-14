@@ -553,3 +553,11 @@
 .block-courseupdates .bcu-item--unread .bcu-row > .bcu-time {
     color: var(--bcu-ink);
 }
+
+/* Touch screens: a bigger target for the show-details arrow (28px is hard to tap). */
+@media (pointer: coarse) {
+    .block-courseupdates .bcu-toggle {
+        min-width: 36px;
+        min-height: 36px;
+    }
+}

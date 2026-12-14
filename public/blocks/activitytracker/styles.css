@@ -1142,3 +1142,10 @@ html[data-ui-motion="reduce"] .block-activitytracker * {
     transition: none !important;
 }
 /* stylelint-enable declaration-no-important */
+
+/* Touch screens: taller "By time / By activity" buttons (26px is hard to tap). */
+@media (pointer: coarse) {
+    .block-activitytracker .bat-toggle__btn {
+        min-height: 34px;
+    }
+}

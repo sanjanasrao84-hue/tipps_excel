@@ -367,3 +367,11 @@
 .block-course-announcements .bca-item--unread .bca-head > .bca-time {
     color: var(--g-ink, var(--bs-emphasis-color, #000));
 }
+
+/* Touch screens: a bigger target for the show-details arrow (28px is hard to tap). */
+@media (pointer: coarse) {
+    .bca-toggle {
+        min-width: 36px;
+        min-height: 36px;
+    }
+}

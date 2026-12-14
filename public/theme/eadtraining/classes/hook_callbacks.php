@@ -43,6 +43,10 @@ use moodle_url;
 class hook_callbacks {
 
     /** @var string[] Date and time limit fields of activity settings asked as their own question (whenq_* strings). */
+    /** @var string[] Strings of the quiz's Grade and Layout sections (theme_eadtraining/quiz_settings), quizgl_<key>. */
+    private const QUIZ_GL = ['more', 'other', 'pages0', 'pages1', 'pagesn', 'outof', 'overmax', 'passat', 'nopass',
+        'unlimited', 'one', 'n', 'navigation'];
+
     private const WHEN_FIELDS = ['timeopen', 'timeclose', 'timelimit', 'allowsubmissionsfromdate', 'duedate', 'cutoffdate',
         'gradingduedate'];
 
@@ -356,14 +360,21 @@ class hook_callbacks {
                 'preferredbehaviour' => $describe(['deferredfeedback', 'interactive', 'immediatefeedback', 'adaptive',
                     'adaptivenopenalty', 'deferredcbm', 'immediatecbm']),
                 'overduehandling' => $describe(['autosubmit', 'graceperiod', 'autoabandon']),
-            ], get_string('selectall'), get_string('activitysidepanel', 'theme_eadtraining'), [
+            ] + ($PAGE->pagetype === 'mod-quiz-mod' ? [
+                // The quiz's grading method (QUIZ_GRADEHIGHEST...) and navigation as cards. Quiz only: SCORM's
+                // grademethod has other values.
+                'grademethod' => array_combine(['1', '2', '3', '4'], array_map(fn($v) => get_string('quizchoice_' . $v,
+                    'theme_eadtraining'), ['gradehighest', 'gradeaverage', 'attemptfirst', 'attemptlast'])),
+                'navmethod' => $describe(['free', 'sequential']),
+            ] : []), get_string('selectall'), get_string('activitysidepanel', 'theme_eadtraining'), [
                 // Dates and time limits with an "Enable" box, asked as questions (No / Yes).
                 'questions' => array_combine(self::WHEN_FIELDS, array_map(
                     fn($f) => get_string('whenq_' . $f, 'theme_eadtraining'), self::WHEN_FIELDS)),
                 'any' => get_string('whenq_any', 'theme_eadtraining'),
                 'yes' => get_string('yes'),
                 'no' => get_string('no'),
-            ]]);
+            ], array_combine(self::QUIZ_GL, array_map(fn($k) => get_string('quizgl_' . $k, 'theme_eadtraining'),
+                self::QUIZ_GL))]);
         }
     }
 

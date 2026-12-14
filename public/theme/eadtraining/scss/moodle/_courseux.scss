@@ -775,3 +775,22 @@ html[data-bs-theme="dark"] .course-linear-navigation-footer-content > .course-li
         color: #fff;
     }
 }
+
+// Small screens: Previous / Done / Next did not fit a 360px phone and widened the page. Tighter, and wrapping if still
+// too wide.
+@include media-breakpoint-down(sm) {
+    .course-linear-navigation-footer-content {
+        flex-wrap: wrap;
+        gap: 8px;
+
+        > .d-flex {
+            gap: .5rem !important; /* stylelint-disable-line declaration-no-important */ // .gap-4
+        }
+
+        .course-linear-navigation-link {
+            min-height: 38px;
+            padding: 0 .85rem;
+            font-size: .9rem;
+        }
+    }
+}

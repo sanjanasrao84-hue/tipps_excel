@@ -705,3 +705,23 @@ $message-day-color: color-contrast($message-app-bg) !default;
         }
     }
 }
+
+// Phones: the messages page kept its two columns (list 4/12, conversation 8/12), which squeezed the list to a strip
+// beside an empty panel. One column at a time instead: the list, or the open conversation (its back arrow returns).
+@include media-breakpoint-down(sm) {
+    #page-message-index .message-app.main > .container-fluid > .row {
+        $open: '> .col-8 > [data-region="body-container"] > :not(.hidden)';
+
+        > .col-4,
+        > .col-8 {
+            flex: 0 0 100%;
+            width: 100%;
+            max-width: 100%;
+        }
+
+        &:has(#{$open}) > .col-4,
+        &:not(:has(#{$open})) > .col-8 {
+            display: none !important; /* stylelint-disable-line declaration-no-important */ // .d-flex
+        }
+    }
+}

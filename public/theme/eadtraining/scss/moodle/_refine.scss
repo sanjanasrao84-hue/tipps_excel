@@ -270,8 +270,29 @@ body:not(.homemode-editor):not(.pagelayout-mydashboard):not(.pagelayout-mycourse
         margin: 0 !important; /* stylelint-disable-line declaration-no-important */
     }
 
+    // Phones: one compact row (Notifications, Messages, Profile, ...): smaller picture, icon-only buttons (the title
+    // stays for screen readers), instead of a tall card with the button on its own line.
     @include media-breakpoint-down(sm) {
-        flex-wrap: wrap !important; /* stylelint-disable-line declaration-no-important */
+        gap: 10px;
+        --ui-avatar: 40px;
+
+        .page-header-headings {
+            flex: 1 1 0;
+        }
+
+        .header-button-group .btn:has(.icon) {
+            padding: 0 10px;
+
+            .header-button-title {
+                @include visually-hidden();
+            }
+        }
+    }
+}
+
+@include media-breakpoint-down(sm) {
+    #page-header:has(.page-context-header) {
+        padding: 10px 12px;
     }
 }
 
@@ -493,6 +514,15 @@ body:not(.homemode-editor):not(.pagelayout-mydashboard):not(.pagelayout-mycourse
     }
 }
 
+// Every other wide table (Participants, the Users list at tablet widths...) scrolls in its box too, except while a
+// menu in it is open or a role is being edited (its auto-complete list): then the box stops clipping so the list is not
+// cut off, and goes back when it closes.
+#page.drawers #region-main .table-responsive:not(:has(.inplaceeditingon, .dropdown-menu.show)) {
+    @include media-breakpoint-up(lg) {
+        overflow-x: auto;
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Side bar: smooth hover on its links.
 // ---------------------------------------------------------------------------
@@ -688,4 +718,96 @@ $ui-text-buttons: ".btn-primary, .btn-secondary, .btn-light, .btn-dark, .btn-inf
 .tertiary-navigation .d-flex {
     flex-wrap: wrap;
     row-gap: .5rem;
+}
+
+// Small screens: strips that scroll sideways (tabs, section chips, breadcrumb, carousels) scroll by swiping; no scrollbar under
+// them. Tables keep theirs, as their hint that there is more to the side.
+@include media-breakpoint-down(sm) {
+    [role="tablist"],
+    :has(> [role="tablist"]),
+    .nav-tabs,
+    .ce-nav-list,
+    .breadcrumb,
+    .secondary-navigation .more-nav,
+    .pf-nav,
+    .block-activitytracker .bat-recent__row {
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+}
+
+// Responsive audit (320-430px phones): shared fixes for rows that widened the page.
+@include media-breakpoint-down(md) {
+    // Breadcrumbs outside the page header (the quiz header card) scroll in place, as #page-navbar's do.
+    .breadcrumb:not(:empty) {
+        overflow-x: auto;
+    }
+
+    .tq-header > * {
+        min-width: 0;
+    }
+}
+
+@include media-breakpoint-down(sm) {
+    // Page tabs (Course administration: Course / Users / Reports ...): wrap; the bundled bootstrap keeps .nav on one line.
+    .nav-tabs:not(.more-nav),
+    .nav-pills {
+        flex-wrap: wrap;
+    }
+
+    // Page selector dropdown (Course completion, Gradebook, Reports ...): no wider than the screen.
+    .tertiary-navigation .navitem,
+    .tertiary-navigation .tertiary-navigation-selector,
+    .tertiary-navigation .select-menu,
+    .tertiary-navigation .select-menu > .dropdown-toggle {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .tertiary-navigation .select-menu > .dropdown-toggle {
+        text-overflow: ellipsis;
+    }
+
+    .secondary-navigation.tq-header__tabs {
+        margin-inline: 0;
+    }
+
+    // Tables not wrapped in a scroll box (competencies, learning plans ...) scroll on their own.
+    #region-main table.generaltable:not(.table-responsive table):not(.no-overflow table) {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    // Dropdowns and fields with long options (admin settings, Course management's category menu ...): no wider than
+    // their box.
+    #region-main select,
+    #region-main .form-select,
+    #region-main input.form-control,
+    #region-main .defaultsnext,
+    #region-main .urlselect,
+    #region-main .urlselect form,
+    #region-main [id^="form-password-eye"],
+    #region-main [id^="form-password-eye"] > .d-flex {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    // Password with its show/hide button (Add a new user): the field shrinks, the button stays beside it.
+    #region-main [id^="form-password-eye"] input {
+        flex: 1 1 auto;
+        width: auto;
+    }
+}
+
+// Touch screens: small controls that are hard to tap (Filter by name, gradebook setup's edit icons).
+@media (pointer: coarse) {
+    .initialswidget.btn,
+    #page-grade-edit-tree-index #region-main .btn-icon {
+        min-width: 36px;
+        min-height: 36px;
+    }
 }

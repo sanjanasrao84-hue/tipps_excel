@@ -287,3 +287,14 @@ html {
         }
     }
 }
+
+// "You are logged in as ..." (Log in as): white suits the classic coloured top bar (_navbar.scss), not the light floating
+// icon group, where it could not be read.
+.navbar.fixed-top.navbar-icons-only #usernavigation .usermenu #user-menu-toggle .viewingas {
+    color: var(--bs-body-color);
+
+    // Phones: no room for the sentence in the icon group; the two avatars (real user + this user) still show it.
+    @include media-breakpoint-down(sm) {
+        display: none !important; /* stylelint-disable-line declaration-no-important */ // .d-flex
+    }
+}

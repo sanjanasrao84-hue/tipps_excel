@@ -298,7 +298,187 @@ const whenQuestions = (form, when) => {
     });
 };
 
-export const init = (descriptions, tickall, heading, when) => {
+/**
+ * Buttons (or picture cards) for the common values of a long dropdown, and "More…" for the rest: the dropdown itself
+ * shows then. The dropdown stays what is submitted; the buttons only set it and fire its change event.
+ *
+ * @param {HTMLSelectElement} select
+ * @param {Array[]} items [value, caption] of each button, in order (values the dropdown lacks are skipped).
+ * @param {String} more Caption of the last button.
+ * @param {Function|null} picture Builds a picture for a value (picture cards), or null for plain buttons.
+ */
+const quick = (select, items, more, picture = null) => {
+    const fitem = select.closest('.fitem');
+    const label = fitem?.querySelector(':scope > .col-form-label label, :scope > .col-form-label .col-form-label');
+    const group = document.createElement('div');
+    group.className = picture ? 'tq-pages' : 'tq-seg';
+    group.setAttribute('role', 'radiogroup');
+    if (label) {
+        label.id = label.id || `${select.id}_label`;
+        group.setAttribute('aria-labelledby', label.id);
+    }
+    const values = [...select.options].map((o) => o.value);
+    const make = (value, caption) => {
+        const item = document.createElement('label');
+        item.className = picture ? 'tq-pages__item' : 'tq-seg__item';
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = `tq_quick_${select.id}`;
+        radio.value = value;
+        radio.className = 'tq-choice__input';
+        radio.setAttribute('form', 'tq-none');
+        item.append(radio);
+        if (picture) {
+            item.append(picture(value));
+        }
+        const title = document.createElement('span');
+        title.className = 'tq-choice__title';
+        title.textContent = caption;
+        item.append(title);
+        group.append(item);
+        return radio;
+    };
+    const radios = items.filter(([value]) => values.includes(String(value)))
+        .map(([value, caption]) => make(String(value), caption));
+    const other = make('', more);
+    // "More…" chosen: the dropdown shows until one of the buttons' values is picked again.
+    let opened = false;
+    const sync = () => {
+        const known = opened ? null : radios.find((r) => r.value === select.value);
+        radios.forEach((r) => {
+            r.checked = r === known;
+            r.disabled = select.disabled;
+        });
+        other.checked = !known;
+        other.disabled = select.disabled;
+        select.classList.toggle('d-none', !!known);
+    };
+    radios.forEach((r) => r.addEventListener('change', () => {
+        opened = false;
+        select.value = r.value;
+        fire(select);
+    }));
+    other.addEventListener('change', () => {
+        opened = true;
+        sync();
+    });
+    select.addEventListener('change', () => {
+        opened = !radios.some((r) => r.value === select.value);
+        sync();
+    });
+    new MutationObserver(sync).observe(select, {attributes: true, attributeFilter: ['disabled']});
+    select.before(group);
+    select.classList.add('tq-quick__select');
+    fitem?.classList.add('tq-choice-row');
+    sync();
+};
+
+/**
+ * The quiz's Grade and Layout sections: attempts and "New page" as buttons and picture cards (with "More…" for the
+ * rest), the grade to pass with its maximum and a warning above it, "Repaginate now" as a switch, and a one-line
+ * summary of each section in its header, so it reads at a glance even while the section is closed.
+ *
+ * @param {HTMLFormElement} form
+ * @param {Object} s Strings (theme_eadtraining quizgl_*).
+ */
+const gradeLayout = (form, s) => {
+    const attempts = form.querySelector('select[name="attempts"]');
+    const qpp = form.querySelector('select[name="questionsperpage"]');
+    if (!attempts || !qpp) {
+        return;
+    }
+    const pass = form.querySelector('input[name="gradepass"]');
+    const max = form.querySelector('input[name="grade"]');
+    const method = form.querySelector('select[name="grademethod"]');
+    const nav = form.querySelector('select[name="navmethod"]');
+    const num = (value) => parseFloat(String(value ?? '').replace(',', '.'));
+    const show = (value) => (isNaN(value) ? '' : String(Math.round(value * 100) / 100));
+    const text = (select) => select?.selectedOptions[0]?.textContent.trim() ?? '';
+
+    const unlimited = attempts.querySelector('option[value="0"]')?.textContent.trim() || s.unlimited;
+    quick(attempts, [['0', unlimited], ['1', '1'], ['2', '2'], ['3', '3'], ['5', '5']], s.more);
+
+    // A page outline with one line per question (six for "all on one page").
+    const picture = (value) => {
+        const pic = document.createElement('span');
+        pic.className = 'tq-pages__pic';
+        pic.setAttribute('aria-hidden', 'true');
+        const lines = value === '' ? 0 : (value === '0' ? 6 : Number(value));
+        for (let i = 0; i < lines; i++) {
+            pic.append(document.createElement('i'));
+        }
+        if (value === '') {
+            pic.classList.add('tq-pages__pic--more');
+        }
+        return pic;
+    };
+    quick(qpp, [['0', s.pages0], ['1', s.pages1], ['2', s.pagesn.replace('{$a}', 2)], ['5', s.pagesn.replace('{$a}', 5)]],
+        s.other, picture);
+    form.querySelector('#id_repaginatenow')?.closest('.form-check')?.classList.add('form-switch', 'tq-repaginate');
+
+    // Grade to pass: "out of 10", and a warning when it is above the maximum (nobody could pass).
+    let warn = null;
+    let outof = null;
+    if (pass && max) {
+        pass.setAttribute('inputmode', 'decimal');
+        outof = document.createElement('span');
+        outof.className = 'tq-outof';
+        warn = document.createElement('div');
+        warn.className = 'tq-overmax';
+        warn.id = `${pass.id}_overmax`;
+        warn.setAttribute('role', 'status');
+        pass.after(outof, warn);
+        pass.setAttribute('aria-describedby', `${pass.getAttribute('aria-describedby') || ''} ${warn.id}`.trim());
+        pass.closest('.felement')?.classList.add('tq-passrow');
+    }
+
+    // One line per section in its header.
+    const summary = (select) => {
+        const header = select.closest('fieldset.collapsible')?.querySelector(':scope > legend + div');
+        if (!header) {
+            return null;
+        }
+        const line = document.createElement('p');
+        line.className = 'tq-sum';
+        line.setAttribute('aria-live', 'polite');
+        header.after(line);
+        return line;
+    };
+    const gradesum = summary(attempts);
+    const layoutsum = summary(qpp);
+
+    const update = () => {
+        const p = num(pass?.value);
+        const m = num(max?.value);
+        if (outof) {
+            outof.textContent = isNaN(m) ? '' : s.outof.replace('{$a}', show(m));
+            const over = p > m;
+            warn.textContent = over ? s.overmax.replace('{$a}', show(m)) : '';
+            // Not twice: after a save Moodle shows its own message for it (the field is marked is-invalid).
+            warn.hidden = !over || pass.classList.contains('is-invalid');
+        }
+        if (gradesum) {
+            const parts = [p > 0 ? s.passat.replace('{$a->pass}', show(p)).replace('{$a->max}', show(m)) : s.nopass];
+            const a = attempts.value;
+            parts.push(a === '0' ? s.unlimited : (a === '1' ? s.one : s.n.replace('{$a}', a)));
+            if (method && attempts.value !== '1') {
+                parts.push(text(method));
+            }
+            gradesum.textContent = parts.join(' · ');
+        }
+        if (layoutsum) {
+            // In the cards' words ("1 per page"), the dropdown's ("Every 3 questions") for the other values.
+            const card = form.querySelector('.tq-pages__item:has(> input:checked:not([value=""])) .tq-choice__title');
+            const pages = card ? card.textContent : text(qpp);
+            layoutsum.textContent = [pages, nav ? s.navigation.replace('{$a}', text(nav)) : ''].filter(Boolean).join(' · ');
+        }
+    };
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+    update();
+};
+
+export const init = (descriptions, tickall, heading, when, gl) => {
     const form = document.querySelector(FORM);
     if (!form || form.dataset.tqSettings) {
         return;
@@ -310,6 +490,9 @@ export const init = (descriptions, tickall, heading, when) => {
     reviewTable(form, tickall);
     if (when) {
         whenQuestions(form, when);
+    }
+    if (gl) {
+        gradeLayout(form, gl);
     }
     // Visibility, ID number, groups, language, tags... beside the name and description.
     sidePanel(form, ['visible', 'cmidnumber', 'groupmode', 'groupingid', 'lang', 'downloadcontent', 'showdescription',
