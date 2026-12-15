@@ -245,8 +245,11 @@ $coursecard-shadow: var(--g-shadow) !default;
     gap: 8px;
     margin-top: auto;
 
-    // Phones: compact one-line buttons ("Continue learning", "Grades") instead of tall two-line ones.
+    // Phones: compact one-line buttons ("Continue learning", "Grades") instead of tall two-line ones. When the card is
+    // too narrow for both (small phones, a card in a column), "Grades" goes under rather than being cut off.
     @include media-breakpoint-down(sm) {
+        flex-wrap: wrap;
+
         .psy-course__btn {
             min-height: 40px;
             padding: 8px 12px;
@@ -259,7 +262,7 @@ $coursecard-shadow: var(--g-shadow) !default;
         }
 
         .psy-course__btn:not(.psy-course__btn--primary) {
-            flex: 0 0 auto;
+            flex: 1 0 auto;
             width: auto;
         }
     }

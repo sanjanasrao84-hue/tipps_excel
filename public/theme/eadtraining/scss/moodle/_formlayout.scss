@@ -17,7 +17,8 @@ $ce-dates: "date_time_selector", "date_selector";
 .ce-nav {
     position: sticky;
     // Right under the top bar, sliding up and down with it (same timing as .navbar.fixed-top).
-    top: var(--topbar-offset, var(--navbar-height, 60px));
+    // --ce-top: with a see-through top bar, only its buttons above the row (form_layout.js).
+    top: var(--ce-top, var(--topbar-offset, var(--navbar-height, 60px)));
     transition: top .25s ease;
     z-index: 4;
     display: flex;
@@ -90,7 +91,7 @@ $ce-dates: "date_time_selector", "date_selector";
     left: calc(-1 * var(--ui-panel-pad, 0px));
     right: calc(-1 * var(--ui-panel-pad, 0px));
     bottom: 100%;
-    height: var(--topbar-offset, 0px);
+    height: var(--ce-top, var(--topbar-offset, 0px));
     background: inherit;
     pointer-events: none;
 }
@@ -154,8 +155,9 @@ $ce-dates: "date_time_selector", "date_selector";
 }
 
 .ce-nav-list {
-    // Always one line. The chips keep their full names and the line scrolls sideways when they do not fit; when they
-    // nearly fit (form_layout.js adds .ce-nav-shrink), they shrink a little instead, long names ending in "…".
+    // Always one line, names always in full. When they do not fit, the chips get tighter (form_layout.js adds
+    // .ce-nav-shrink); if that is still not enough, the line scrolls sideways with the arrows.
+    // ponytail: no "…": squeezing every chip cut every name ("Gene…"), which read as broken.
     display: flex;
     flex-wrap: nowrap;
     gap: .3rem;
@@ -169,9 +171,17 @@ $ce-dates: "date_time_selector", "date_selector";
         flex: 0 0 auto;
     }
 
-    &.ce-nav-shrink > li {
-        flex-shrink: 1;
-        min-width: 4rem;
+    &.ce-nav-shrink {
+        gap: .2rem;
+        font-size: .85rem;
+
+        .ce-nav-link {
+            padding: .25rem .45rem;
+        }
+
+        .ce-nav-icon {
+            display: none;
+        }
     }
 }
 
@@ -627,6 +637,31 @@ html[data-bs-theme="dark"] .ce-date {
         .form-select,
         .custom-select {
             font-size: 16px;
+        }
+    }
+}
+
+// Phones: the nested boxes (page panel, form, section card) each kept their own side padding and left the fields about
+// 60% of the screen. Less of it, smaller save buttons, so the form gets the width.
+@include media-breakpoint-down(sm) {
+    #{$ce-form} {
+        padding-left: 0;
+        padding-right: 0;
+
+        > fieldset {
+            padding: .85rem .85rem .35rem;
+            margin-bottom: .85rem;
+        }
+    }
+
+    body:has(#region-main form.mform > fieldset.collapsible) #sticky-footer {
+        .d-flex {
+            gap: .4rem;
+        }
+
+        .btn {
+            padding: .4rem .75rem;
+            font-size: .875rem;
         }
     }
 }

@@ -252,6 +252,9 @@ class announcements {
      * @return array
      */
     private static function export(\stdClass $row, int $cmid, bool $unread): array {
+        global $CFG;
+        // file_rewrite_pluginfile_urls(): not loaded on every page ("View all" crashed without it).
+        require_once($CFG->libdir . '/filelib.php');
         $context = context_module::instance($cmid);
         $message = file_rewrite_pluginfile_urls($row->message, 'pluginfile.php', $context->id, 'mod_forum', 'post', $row->postid);
         $message = format_text($message, $row->messageformat, ['context' => $context]);

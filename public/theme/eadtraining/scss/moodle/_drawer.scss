@@ -256,6 +256,11 @@ $right-drawer-width: 320px;
         text-overflow: ellipsis;
         margin-right: 16px;
     }
+
+    // Outside a course the progress bar is empty: it took the room and cut the site name to "pw…" in the phone menu.
+    .course-progressbar-wrapper:not(:has(*)) {
+        display: none;
+    }
 }
 .drawer.scrolled .drawerheader {
     box-shadow: 0 8px 11px -7px $drawer-shadow-color;

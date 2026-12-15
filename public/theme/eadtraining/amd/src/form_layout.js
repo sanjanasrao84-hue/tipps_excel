@@ -251,24 +251,57 @@ const buildNavigator = (form, sections, icons, strings) => {
 
     form.parentElement.insertBefore(nav, form);
 
-    // Shrink the chips only when they nearly fit (a few "…" are fine); with many sections keep the full names and
-    // let the row scroll. Measured at full size, again whenever the row changes width.
+    // Tighter chips when they do not fit at full size (names stay whole), arrows when even that is not enough.
+    // Measured at full size, again whenever the row changes width.
     const fit = () => {
         list.classList.remove('ce-nav-shrink');
         prev.hidden = next.hidden = true;
-        const over = list.scrollWidth - list.clientWidth;
-        const shrink = over > 0 && over <= list.clientWidth * 0.12;
-        list.classList.toggle('ce-nav-shrink', shrink);
+        list.classList.toggle('ce-nav-shrink', list.scrollWidth > list.clientWidth);
         prev.hidden = next.hidden = list.scrollWidth <= list.clientWidth;
         arrows();
     };
 
     // Jumping to a section stops below the sticky row.
     const setNavHeight = () => form.style.setProperty('--ce-nav-h', `${nav.offsetHeight}px`);
+
+    // Where the row sticks. A see-through top bar (navbar-icons-only) covers only its floating buttons: keep clear of
+    // the ones above the row, not of all of them (the menu button at the far left made an empty strip over the form).
+    // Any other top bar covers the whole width: --topbar-offset (templates/navbar.mustache) stays in charge.
+    const topbar = document.querySelector('.navbar.fixed-top.navbar-icons-only');
+    const setTop = () => {
+        if (!topbar) {
+            return;
+        }
+        const row = nav.getBoundingClientRect();
+        // Not pinned (theme setting top_scroll_fix off): the bar scrolls away with the page, its buttons with it.
+        const shift = getComputedStyle(topbar).position === 'fixed' ? 0 : topbar.getBoundingClientRect().top;
+        let bottom = 0;
+        if (!topbar.classList.contains('navbar-hidden')) {
+            topbar.querySelectorAll('.usernavigation, .navbar-icons-only__toggler, .glass-sidebar-open').forEach((b) => {
+                const r = b.getBoundingClientRect();
+                if (r.width && r.left < row.right && r.right > row.left) {
+                    // From the layout (offsetTop), so the bar's slide animation does not change it.
+                    let y = b.offsetHeight;
+                    for (let n = b; n && n !== topbar; n = n.offsetParent) {
+                        y += n.offsetTop;
+                    }
+                    bottom = Math.max(bottom, y + shift + 8);
+                }
+            });
+        }
+        nav.style.setProperty('--ce-top', `${Math.max(Math.ceil(bottom), 0)}px`);
+    };
+    if (topbar) {
+        new MutationObserver(setTop).observe(topbar, {attributes: true, attributeFilter: ['class']});
+        window.addEventListener('resize', setTop, {passive: true});
+        setTop();
+    }
+
     let width = 0;
     if (window.ResizeObserver) {
         new ResizeObserver(() => {
             setNavHeight();
+            setTop();
             if (nav.clientWidth !== width) {
                 width = nav.clientWidth;
                 fit();
@@ -298,6 +331,7 @@ const buildNavigator = (form, sections, icons, strings) => {
                 setActive(current.link);
             }
         }
+        setTop();
         // Pinned under the top bar (not where it sits in the page): the strip above it is filled (_formlayout.scss).
         nav.classList.toggle('is-stuck', nav.getBoundingClientRect().top <= (parseFloat(getComputedStyle(nav).top) || 0) + 1);
     };
@@ -401,9 +435,20 @@ export const enhance = async(form, {icons = ICONS, descriptions = {}} = {}) => {
     const refresh = trackStatus(form, sections, strings);
 
     // A page that came back with errors: bring the first one into view.
+    // The editors and other parts above it load afterwards and push it down: keep it in view while they do, for a few
+    // seconds or until the user scrolls, types or clicks.
     const firstError = form.querySelector(INVALID);
     if (firstError) {
-        (firstError.closest('.fitem') || firstError).scrollIntoView({block: 'center'});
+        const target = firstError.closest('.fitem') || firstError;
+        target.scrollIntoView({block: 'center'});
+        if (window.ResizeObserver) {
+            const ro = new ResizeObserver(() => target.scrollIntoView({block: 'center'}));
+            ro.observe(form);
+            const stop = () => ro.disconnect();
+            setTimeout(stop, 3000);
+            ['wheel', 'touchmove', 'keydown', 'mousedown'].forEach((type) => window.addEventListener(type, stop,
+                {once: true, passive: true}));
+        }
     }
 
     return {refresh};

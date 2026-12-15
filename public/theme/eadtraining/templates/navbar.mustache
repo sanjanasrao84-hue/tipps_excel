@@ -141,7 +141,7 @@
         {{^unauthenticateduser}}
             <a class="glass-sidebar__user" href="{{#profilepopup}}{{profileurl}}{{/profilepopup}}{{^profilepopup}}{{config.wwwroot}}/user/profile.php{{/profilepopup}}">
                 {{#avatardata}}<span class="glass-sidebar__avatar {{classes}}">{{{content}}}</span>{{/avatardata}}
-                <span class="glass-sidebar__username">{{userfullname}}</span>
+                <span class="glass-sidebar__username">{{userfullname}}{{#metadata}}<small class="glass-sidebar__meta {{classes}}">{{{content}}}</small>{{/metadata}}</span>
             </a>
         {{/unauthenticateduser}}
     {{/usermenu}}
