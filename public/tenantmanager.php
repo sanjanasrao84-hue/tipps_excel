@@ -2,12 +2,23 @@
 // Super admin tenant control panel. Deliberately independent of every Moodle site's own login/database,
 // so "super admin" is a real separate credential, not just a regular admin account on one particular site,
 // and this keeps working even if a tenant's own database is broken.
+$root = realpath(__DIR__ . '/..');
+
+// Started by tm_start_job() as "php tenantmanager.php --tm-job=<id> <job folder>": run that job, nothing else.
+if (PHP_SAPI === 'cli') {
+    if (preg_match('/^--tm-job=([a-f0-9]{16})$/', $argv[1] ?? '', $m) && is_dir($argv[2] ?? '')) {
+        set_time_limit(0);
+        tm_job_main($argv[2], $m[1]);
+    }
+    exit;
+}
+
 session_name('tm_session');
 session_start();
 
-$root = realpath(__DIR__ . '/..');
 $CFG = new stdClass(); // config-local.php assigns $CFG->dbtype etc.; those values are unused here.
 require("$root/config-local.php");
+$phpbinary = $phpbinary ?? null; // Optional in config-local.php: found automatically when not set.
 
 function tm_csrf(): string {
     if (empty($_SESSION['tm_csrf'])) {
@@ -20,16 +31,128 @@ function tm_check_csrf(): bool {
     return isset($_POST['csrf']) && hash_equals($_SESSION['tm_csrf'] ?? '', (string)$_POST['csrf']);
 }
 
-function tm_run(string $root, string $phpbinary, array $args): array {
-    $php = $phpbinary ?: PHP_BINARY;
-    $cmd = implode(' ', array_map('escapeshellarg', [$php, "$root/tenants.php", ...$args]));
+/**
+ * The command-line PHP that runs tenants.php: $phpbinary from config-local.php, else found next to this PHP.
+ * Under Apache PHP_BINARY is empty or the web server itself, and on Windows PHP_BINDIR is a build-time path
+ * (C:\php), so the folder of the loaded php.ini is tried too: XAMPP keeps php.exe there.
+ */
+function tm_php_binary(?string $configured): string {
+    if ($configured !== null && $configured !== '') {
+        return $configured;
+    }
+    $exe = PHP_OS_FAMILY === 'Windows' ? 'php.exe' : 'php';
+    $candidates = [];
+    if (PHP_SAPI === 'cli' || preg_match('/^php(\d[\d.]*)?(\.exe)?$/i', basename(PHP_BINARY))) {
+        $candidates[] = PHP_BINARY;
+    }
+    if ($ini = php_ini_loaded_file()) {
+        $candidates[] = dirname($ini) . DIRECTORY_SEPARATOR . $exe;
+    }
+    $candidates[] = PHP_BINDIR . DIRECTORY_SEPARATOR . $exe;
+    foreach ($candidates as $candidate) {
+        if ($candidate !== '' && is_file($candidate)) {
+            return $candidate;
+        }
+    }
+    return 'php'; // Last resort: whatever is on the PATH.
+}
+
+/**
+ * The command for tenants.php, as a list: proc_open() then quotes each argument itself, with no shell in between.
+ * (escapeshellarg() on Windows turns %, ! and " into spaces: a password "Pass!2026" would become "Pass 2026".)
+ */
+function tm_command(string $root, ?string $phpbinary, array $args): array {
+    return [tm_php_binary($phpbinary), "$root/tenants.php", ...array_map('strval', $args)];
+}
+
+function tm_null_device(): string {
+    return PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null';
+}
+
+function tm_run(string $root, ?string $phpbinary, array $args): array {
     $outfile = tempnam(sys_get_temp_dir(), 'tm_');
-    $descriptors = [0 => ['file', 'NUL', 'r'], 1 => ['file', $outfile, 'w'], 2 => ['file', $outfile, 'a']];
-    $proc = proc_open($cmd, $descriptors, $pipes, $root);
-    $rc = proc_close($proc);
+    $descriptors = [0 => ['file', tm_null_device(), 'r'], 1 => ['file', $outfile, 'w'], 2 => ['file', $outfile, 'a']];
+    $proc = proc_open(tm_command($root, $phpbinary, $args), $descriptors, $pipes, $root);
+    $rc = $proc ? proc_close($proc) : -1;
     $out = trim((string)file_get_contents($outfile));
     @unlink($outfile);
     return [$rc === 0, $out];
+}
+
+/**
+ * Long commands (create installs a whole Moodle database: minutes) run in the background, so the request does not
+ * hit max_execution_time or the web server's timeout and other tabs stay usable. Output goes to <id>.log, the exit
+ * code to <id>.rc when done; <id>.json describes the job.
+ */
+function tm_jobdir(string $root): string {
+    $dir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'tipps_tm_jobs_' . substr(md5($root), 0, 8);
+    if (!is_dir($dir)) {
+        mkdir($dir, 0700, true);
+    }
+    return $dir;
+}
+
+function tm_start_job(string $root, ?string $phpbinary, array $args, string $label, string $slug): string {
+    $id = bin2hex(random_bytes(8));
+    $base = tm_jobdir($root) . DIRECTORY_SEPARATOR . $id;
+    file_put_contents("$base.json", json_encode(['label' => $label, 'slug' => $slug, 'started' => time()]));
+    // The command holds a password: the runner reads this file and deletes it at once.
+    file_put_contents("$base.cmd.json", json_encode(['cmd' => tm_command($root, $phpbinary, $args), 'cwd' => $root]));
+    // This file again, as a command-line runner (tm_job_main). Not waited for: proc_open() returns at once and
+    // the process keeps running after this request ends.
+    $null = tm_null_device();
+    $proc = proc_open([tm_php_binary($phpbinary), __FILE__, "--tm-job=$id", tm_jobdir($root)],
+        [0 => ['file', $null, 'r'], 1 => ['file', $null, 'w'], 2 => ['file', $null, 'w']],
+        $pipes, $root, null, ['create_process_group' => true]);
+    if (!$proc) {
+        file_put_contents("$base.log", 'Could not start the background job.');
+        file_put_contents("$base.rc", '1');
+        @unlink("$base.cmd.json");
+    }
+    return $id;
+}
+
+/**
+ * The background runner: runs a job's command, its output to <id>.log, then its exit code to <id>.rc.
+ * Given the job folder by the web request, so both agree on it whatever the CLI's temp folder is.
+ */
+function tm_job_main(string $jobdir, string $id): void {
+    $base = $jobdir . DIRECTORY_SEPARATOR . $id;
+    $spec = json_decode((string)@file_get_contents("$base.cmd.json"), true);
+    @unlink("$base.cmd.json");
+    if (empty($spec['cmd'])) {
+        file_put_contents("$base.rc", '1');
+        return;
+    }
+    $descriptors = [0 => ['file', tm_null_device(), 'r'], 1 => ['file', "$base.log", 'w'], 2 => ['file', "$base.log", 'a']];
+    $proc = proc_open($spec['cmd'], $descriptors, $pipes, $spec['cwd']);
+    file_put_contents("$base.rc", (string)($proc ? proc_close($proc) : 1));
+}
+
+/** The job's description, output and state (null: no such job). */
+function tm_job(string $root, string $id): ?array {
+    $base = tm_jobdir($root) . DIRECTORY_SEPARATOR . $id;
+    if (!preg_match('/^[a-f0-9]{16}$/', $id) || !is_file("$base.json")) {
+        return null;
+    }
+    $job = json_decode((string)file_get_contents("$base.json"), true) ?: [];
+    $job['log'] = is_file("$base.log") ? trim((string)file_get_contents("$base.log")) : '';
+    $rc = is_file("$base.rc") ? trim((string)file_get_contents("$base.rc")) : null;
+    $job['done'] = $rc !== null && $rc !== '';
+    $job['ok'] = $job['done'] && $rc === '0';
+    return $job;
+}
+
+/** A create still running for this slug, so a second click does not start another install of it. */
+function tm_running_job_for(string $root, string $slug): ?string {
+    foreach (glob(tm_jobdir($root) . DIRECTORY_SEPARATOR . '*.json') ?: [] as $file) {
+        $id = basename($file, '.json');
+        $job = tm_job($root, $id);
+        if ($job && !$job['done'] && ($job['slug'] ?? '') === $slug && time() - ($job['started'] ?? 0) < 3 * 3600) {
+            return $id;
+        }
+    }
+    return null;
 }
 
 function tm_list(string $tenantsroot): array {
@@ -100,12 +223,33 @@ $slug = preg_replace('/[^a-z0-9]/', '', strtolower($_POST['slug'] ?? ($_GET['slu
 
 if ($action && (($_SERVER['REQUEST_METHOD'] === 'GET' && in_array($action, ['activate', 'deactivate'], true))
         || ($_SERVER['REQUEST_METHOD'] === 'POST' && tm_check_csrf()))) {
+    // Create and design sync run in the background and show their progress on a job page.
+    if ($action === 'create' || $action === 'syncdesign') {
+        if ($action === 'create') {
+            if ($slug === '') {
+                $_SESSION['tm_notice'] = ['ok' => false, 'text' => 'Enter a slug.'];
+                header('Location: tenantmanager.php');
+                exit;
+            }
+            $job = tm_running_job_for($root, $slug);
+            if ($job === null) {
+                $pass = (string)($_POST['adminpass'] ?? '');
+                $name = trim((string)($_POST['fullname'] ?? '')) ?: $slug;
+                $job = tm_start_job($root, $phpbinary, ['create', $slug, $pass, $name], "Creating tenant \"$slug\"", $slug);
+            }
+        } else {
+            $label = $slug !== '' ? "Copying the main site's design to \"$slug\"" : "Copying the main site's design to every tenant";
+            $job = tm_start_job($root, $phpbinary, $slug !== '' ? ['syncdesign', $slug] : ['syncdesign'], $label, '');
+        }
+        header('Location: tenantmanager.php?job=' . $job);
+        exit;
+    }
+
+    // The rest run here: no time limit, and the session is released so other tabs do not wait for this one.
+    set_time_limit(0);
+    ignore_user_abort(true);
+    session_write_close();
     switch ($action) {
-        case 'create':
-            $pass = (string)($_POST['adminpass'] ?? '');
-            $name = trim((string)($_POST['fullname'] ?? '')) ?: $slug;
-            [$ok, $out] = tm_run($root, $phpbinary, ['create', $slug, $pass, $name]);
-            break;
         case 'delete':
             $confirm = strtolower(trim((string)($_POST['confirmslug'] ?? '')));
             if ($confirm !== $slug) {
@@ -121,10 +265,6 @@ if ($action && (($_SERVER['REQUEST_METHOD'] === 'GET' && in_array($action, ['act
         case 'deactivate':
             [$ok, $out] = tm_run($root, $phpbinary, ['deactivate', $slug]);
             break;
-        case 'syncdesign':
-            // The main site's look and landing page, listing the tenant's own courses (empty slug: every tenant).
-            [$ok, $out] = tm_run($root, $phpbinary, $slug !== '' ? ['syncdesign', $slug] : ['syncdesign']);
-            break;
         case 'resetpassword':
             $newpass = (string)($_POST['newpass'] ?? '');
             $username = trim((string)($_POST['username'] ?? '')) ?: 'admin';
@@ -139,7 +279,16 @@ if ($action && (($_SERVER['REQUEST_METHOD'] === 'GET' && in_array($action, ['act
             $ok = false;
             $out = 'Unknown action.';
     }
+    session_start(); // Released above; reopen to leave the result for the next page.
     $_SESSION['tm_notice'] = ['ok' => $ok, 'text' => $out];
+    header('Location: tenantmanager.php');
+    exit;
+}
+
+// A background job: its progress, refreshed every few seconds until it is done.
+$jobid = (string)($_GET['job'] ?? '');
+$job = $jobid !== '' ? tm_job($root, $jobid) : null;
+if ($jobid !== '' && !$job) {
     header('Location: tenantmanager.php');
     exit;
 }
@@ -151,6 +300,7 @@ $tenants = tm_list($tenantsroot);
 ?>
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>Tenant Manager</title>
+<?php if ($job && !$job['done']) : ?><meta http-equiv="refresh" content="4"><?php endif; ?>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
 body { font-family: system-ui, sans-serif; background: #f3effc; margin: 0; padding: 30px 20px; }
@@ -208,6 +358,12 @@ body { font-family: system-ui, sans-serif; background: #f3effc; margin: 0; paddi
     border: 1px solid #ece4fb; border-top: none; border-radius: 0 0 14px 14px; background: #fdfcff; }
 .tm-pwform input[type="password"], .tm-pwform input[type="text"] { flex: 1; max-width: 200px; padding: 8px 12px;
     border: 1px solid #d8cff2; border-radius: 8px; font-size: .9rem; }
+.tm-job__state { display: flex; align-items: center; gap: 10px; font-weight: 700; color: #2b1f4a; margin-bottom: 6px; }
+.tm-job__state--ok { color: #15803d; }
+.tm-job__state--err { color: #be123c; }
+.tm-job__meta { color: #6b6480; font-size: .85rem; margin-bottom: 14px; }
+.tm-job__log { max-height: 360px; overflow: auto; margin: 0 0 18px; padding: 14px 16px; border-radius: 10px;
+    background: #1e1b2e; color: #e9e4f7; font-size: .8rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
 </style></head><body>
 <div class="tm-wrap">
   <div class="tm-top"><a href="?logout=1">Log out</a></div>
@@ -220,6 +376,30 @@ body { font-family: system-ui, sans-serif; background: #f3effc; margin: 0; paddi
     <div class="tm-notice <?php echo $notice['ok'] ? 'tm-notice--ok' : 'tm-notice--err'; ?>"><?php echo h($notice['text']); ?></div>
   <?php endif; ?>
 
+  <?php if ($job) :
+      $elapsed = time() - (int)($job['started'] ?? time());
+      $elapsedtext = sprintf('%d min %02d s', intdiv($elapsed, 60), $elapsed % 60);
+  ?>
+  <div class="tm-card">
+    <div class="tm-card__title"><i class="fa fa-gears tm-icon"></i> <?php echo h($job['label'] ?? 'Job'); ?></div>
+    <div class="tm-card__body">
+      <?php if (!$job['done']) : ?>
+        <div class="tm-job__state"><i class="fa fa-spinner fa-spin"></i> Working&hellip;</div>
+        <div class="tm-job__meta">Running for <?php echo $elapsedtext; ?>. Creating a tenant usually takes 5&ndash;15 minutes.
+          This page updates by itself; you can leave it and come back, the job keeps running.</div>
+      <?php elseif ($job['ok']) : ?>
+        <div class="tm-job__state tm-job__state--ok"><i class="fa fa-circle-check"></i> Done</div>
+      <?php else : ?>
+        <div class="tm-job__state tm-job__state--err"><i class="fa fa-circle-xmark"></i> Failed: see the output below</div>
+      <?php endif; ?>
+      <pre class="tm-job__log"><?php echo h($job['log'] !== '' ? $job['log'] : 'Starting…'); ?></pre>
+      <?php if ($job['done']) : ?>
+        <div class="tm-actions"><a class="tm-btn tm-btn-primary" href="tenantmanager.php"><i class="fa fa-check"></i> Back to tenants</a></div>
+      <?php endif; ?>
+    </div>
+  </div>
+  <?php endif; ?>
+
   <div class="tm-card">
     <div class="tm-card__title"><i class="fa fa-building tm-icon"></i> Create a New Tenant</div>
     <div class="tm-card__body">
@@ -230,8 +410,12 @@ body { font-family: system-ui, sans-serif; background: #f3effc; margin: 0; paddi
           <div class="tm-field__icon"><i class="fa fa-globe"></i></div>
           <div class="tm-field__main">
             <label>Slug (Subdomain) <span class="req">*</span></label>
-            <input type="text" name="slug" required pattern="[a-z0-9]{1,30}" placeholder="admin">
-            <div class="tm-hint"><i class="fa fa-circle-info"></i> A unique subdomain for this tenant (e.g., admin, client1).</div>
+            <input type="text" name="slug" required maxlength="30" pattern="[A-Za-z0-9]{1,30}" placeholder="admin"
+                   autocapitalize="none" spellcheck="false"
+                   title="Letters and digits only, up to 30 (no spaces, hyphens or other symbols)"
+                   oninput="var p = this.selectionStart; this.value = this.value.toLowerCase(); this.setSelectionRange(p, p);">
+            <div class="tm-hint"><i class="fa fa-circle-info"></i> A unique subdomain for this tenant (e.g., admin, client1):
+              letters and digits only, up to 30. Capitals become lowercase, so CodingNinja is saved as codingninja.</div>
           </div>
         </div>
         <div class="tm-field">
