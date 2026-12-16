@@ -295,6 +295,16 @@ the calendar as category events. Managers can view the sync log.
   **tiny/vdocipher:upload**, given to Managers and Teachers). Uploads use the filter's API key and are tagged with
   the site's host name; a target folder and an extra tag can be set in **Site administration → Plugins → Text
   editors → TinyMCE editor → VdoCipher video upload**.
+- **Video provider (VdoCipher or Gumlet)**: if the super admin set it up in the tenant manager, these settings are locked here and
+  there is nothing to do. Otherwise: **Site administration → Plugins → Filters → Video hosting (Gumlet)**.
+  **Video provider** decides which one teachers add new videos with; VdoCipher is the default. Videos already in
+  courses keep playing with the provider they were added with, so keep its keys saved.
+- **Gumlet**: on the same page choose **Gumlet** and save, then enter the **API key**, the **Workspace ID** and the
+  **Signed URL secret** (switch **Signed URL** on in the Gumlet workspace's video protection settings). The top of the
+  page shows whether the connection works. Use a separate workspace for each site: teachers see every video in it.
+  **Watermark** shows the student's details over the video; **Organisation ID** and **DRM signing secret** are only
+  for DRM protected videos. If the page says the account was set up by the server administrator, there are no keys to
+  enter. Teachers need the capability **tiny/gumlet:upload**, given to Managers and Teachers.
 - **Custom certificate**: teachers add and design certificates in their courses; anyone can check one on the
   **Verify certificate** page.
 

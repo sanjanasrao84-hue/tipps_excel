@@ -19,7 +19,7 @@ See `TENANTS.md` for the full operator guide.
 - `config.php` is in git and holds only the tenant logic. It picks the database and dataroot from the subdomain:
   `<slug>.<basedomain>` → DB `tipps_<slug>` and dataroot `$tenantsroot/<slug>`. The bare `<basedomain>` →
   `$maindbname` / `$maindataroot`. A tenant counts as provisioned only if its dataroot directory exists.
-  Any other host gets a 404.
+  Any other host gets a 404. `siteerror.php` shows the message page for that, a deactivated tenant and no database.
 - Machine-specific values (`$basedomain`, `$urlpattern`, `$tenantsroot`, DB credentials, main DB/dataroot)
   live in the untracked `config-local.php`. Copy `config-local.example.php` to create it. Never commit
   `config-local.php`.
@@ -41,6 +41,9 @@ See `TENANTS.md` for the full operator guide.
   # create/delete accept --dbadmin=<user> [--dbadminpass=..] (or $dbadminuser in config-local.php) when the
   # Moodle DB account may not CREATE DATABASE (XAMPP: use root).
   php tenants.php colortheme <slug|main> [key]              # set a site's colour theme (sitecolours.php); no key lists
+  php tenants.php prepare                                   # run by the first create: hidden 'blanktenant' that create copies (newtenant.php
+                                                            # gives the copy its own name, password, keys); new secrets
+                                                            # a plugin stores at install must be reset there too
   php tenants.php list | delete <slug>
   php tenants.php each <cli script> [args]                  # run for main site + every tenant
   ```
@@ -113,6 +116,17 @@ php -r '$s=json_decode(file_get_contents("lib/plugins.json"),true)["standard"];$
   BeforeSetContent, back to the shortcode on GetContent; titles from `tiny_vdocipher_get_videos`), so saved content
   is always the plain shortcode. Local change to the filter: `_` allowed in shortcode attributes (`no_annotate`,
   `cc_language`); keep it when updating the filter from upstream. Capability `tiny/vdocipher:upload`. `report_orgreports` reads video sizes and bandwidth from the API.
+- **Gumlet (second video provider).** `filter_gumlet/provider` (`vdocipher` by default, or `gumlet`), a per-site setting on
+  the filter's settings page, decides which editor button teachers get (`tiny_vdocipher` or `tiny_gumlet`, checked in
+  their `plugininfo::is_enabled()`). Both filters always work, so videos already in courses keep playing.
+  `filter_gumlet` (ours) turns `[gumlet id="..."]` into a signed player; all API calls, credentials and signing are in
+  `classes/api.php`. Every lookup is checked against the configured workspace ID. Credentials are encrypted settings, or
+  come from `$gumlettenants` / `$gumletaccount` in `config-local.php` (set as `$CFG->filter_gumlet_shared` by `config.php`)
+  for tenants on a shared account. `tiny_gumlet` is modelled on `tiny_vdocipher`; the browser PUTs the file to a signed
+  link. The super admin sets a tenant's provider and keys in `public/tenantmanager.php` (asked once a
+  tenant is created, and the Edit video settings button): `tenants.php create --videofile` / `setvideo` move them to `<dataroot>/.video.json` and run
+  `videofilters.php`; `config.php` then forces `filter_gumlet/provider` and `filter_vdocipher/csk` and sets
+  `$CFG->filter_gumlet_shared`, so the tenant's admin cannot see or change them. No tables: the shortcode is the only link to a course. `report_orgreports` covers VdoCipher only.
 - **Signup roles.** `local_rolerequest` adds the "I am signing up as" profile field (Student / Faculty / Admin) to the
   signup form. Faculty and Admin only create a pending request (observer on `user_created`, self-signups only); site
   admins approve it on Users > Accounts > Role requests, which assigns the role mapped in its settings (defaults:

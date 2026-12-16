@@ -757,9 +757,9 @@ body.hasstickyfooter:has(.stickyfooter .course-linear-navigation-footer-content)
     padding-bottom: calc(var(--sticky-footer-total-height, 4rem) + 1.5rem) !important; /* stylelint-disable-line declaration-no-important */
 }
 
-// Pages with a video player (VdoCipher, Moodle media): no frosted glass. A blurred bar or panel over a playing video
+// Pages with a video player (VdoCipher, Gumlet, Moodle media): no frosted glass. A blurred bar or panel over a playing video
 // makes the browser blur it again for every frame, which makes playback stutter; the glass stays, without the blur.
-html:has(.vdocipher-player, iframe[src*="player.vdocipher.com"], video) {
+html:has(.vdocipher-player, .gumlet-player, iframe[src*="player.vdocipher.com"], video) {
     --g-blur: none;
 }
 

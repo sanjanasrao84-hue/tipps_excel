@@ -72,4 +72,5 @@ $string['watermark_desc'] = '(Optional) Watermark to be applied to the videos. F
           </p>
 ';
 
+$string['videounavailable'] = 'This video cannot be played at the moment. Try again in a few minutes; if it still does not play, tell your site administrator.';
 $string['videoonlyinactivity'] = 'This video can only be watched inside a course activity.';

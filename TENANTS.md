@@ -105,6 +105,32 @@ php tenants.php each admin/cli/purge_caches.php
 To run any Moodle CLI script for one tenant, set `TENANT` (PowerShell: `$env:TENANT="acme"`;
 cmd: `set TENANT=acme`; Linux: `TENANT=acme php ...`). Unset means the main site.
 
+## Fast tenant creation
+
+The first `create` (from the tenant manager or the command line) first makes a hidden, deactivated tenant `blanktenant`, which
+takes as long as a full installation; `php tenants.php prepare` does only that, ahead of time. Every `create` copies its database and files instead of installing Moodle, upgrades the copy if needed and
+gives it its own name, admin password, address and security keys (`newtenant.php`). If the copy fails, `create` does the full
+installation. `each admin/cli/upgrade.php` and `each admin/cli/purge_caches.php` include the blank tenant; other `each`
+scripts and `list` leave it out. To make it anew: `php tenants.php delete blanktenant`; the next `create` does it.
+
+## Video provider per tenant (VdoCipher or Gumlet)
+
+The super admin chooses it in the tenant manager (`tenantmanager.php`), which asks for it once the tenant is created
+(it can be skipped) and has an **Edit video settings** button for each tenant. The keys are entered there too. They are stored in `.video.json` in the tenant's data folder; `config.php`
+applies them over the site's own settings, so the tenant's admin cannot see or change them. The same from the command line:
+`php tenants.php setvideo <slug> <json file>`.
+
+For the main site, and tenants not set up there yet, the site's admin chooses it on the site: **Site administration → Plugins → Filters → Video hosting
+(Gumlet)**. The choice and the keys are stored in that tenant's database, so other tenants are not affected.
+
+To let several tenants use one Gumlet account, give each a workspace of its own in that account and list them in
+`config-local.php` (`$gumletaccount` and `$gumlettenants`, see `config-local.example.php`). Their admins then only
+choose the provider and never see the keys. These values win over anything entered on the tenant's settings page.
+Tenants in one account share Gumlet's limit of 1,000 API requests an hour.
+
+Gumlet keys entered on a site are encrypted with the key in its data folder (`secret/`): back up the database and the
+data folder together.
+
 ## Local testing
 
 Browsers resolve `*.localhost` to your own machine, so `http://<slug>.localhost/tipps_excel` works with

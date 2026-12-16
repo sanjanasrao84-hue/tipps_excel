@@ -48,8 +48,7 @@
                     <div class="mb-3">
                         <label class="form-label" for="{{elementid}}-{{uniqid}}-file">{{#str}} choosefile, tiny_vdocipher {{/str}}</label>
                         <input type="file" class="form-control" name="file" accept="video/*"
-                               id="{{elementid}}-{{uniqid}}-file" aria-describedby="{{elementid}}-{{uniqid}}-filehelp">
-                        <div class="form-text" id="{{elementid}}-{{uniqid}}-filehelp">{{#str}} choosefile_help, tiny_vdocipher {{/str}}</div>
+                               id="{{elementid}}-{{uniqid}}-file">
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="{{elementid}}-{{uniqid}}-title">{{#str}} title, tiny_vdocipher {{/str}}</label>
@@ -84,6 +83,10 @@
     {{/body}}
     {{$footer}}
         <button type="button" class="btn btn-secondary" data-action="cancel">{{#str}} cancel, moodle {{/str}}</button>
-        <button type="button" class="btn btn-primary" data-action="save">{{#str}} insert, tiny_vdocipher {{/str}}</button>
+        <button type="button" class="btn btn-primary" data-action="save">
+            {{! styles.css shows the one of the open tab. }}
+            <span class="tiny_vdocipher_upload">{{#str}} upload, tiny_vdocipher {{/str}}</span>
+            <span class="tiny_vdocipher_insert">{{#str}} insert, tiny_vdocipher {{/str}}</span>
+        </button>
     {{/footer}}
 {{/ core/modal }}

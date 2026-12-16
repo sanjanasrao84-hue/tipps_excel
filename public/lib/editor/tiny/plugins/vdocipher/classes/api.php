@@ -85,11 +85,11 @@ class api {
         if ($curl->get_errno() || $code < 200 || $code >= 300) {
             $data = json_decode((string)$response, true);
             $message = is_array($data) && !empty($data['message']) ? $data['message'] : ($curl->error ?: "HTTP $code");
-            throw new \moodle_exception('apierror', 'tiny_vdocipher', '', s($message));
+            throw new \moodle_exception('apierror', 'tiny_vdocipher', '', null, $message);
         }
         $data = json_decode((string)$response, true);
         if (!is_array($data)) {
-            throw new \moodle_exception('apierror', 'tiny_vdocipher', '', 'Invalid JSON');
+            throw new \moodle_exception('apierror', 'tiny_vdocipher', '', null, 'Invalid JSON');
         }
         return $data;
     }
@@ -170,7 +170,7 @@ class api {
         $payload = $data['clientPayload'] ?? null;
         $videoid = (string)($data['videoId'] ?? '');
         if (!is_array($payload) || empty($payload['uploadLink']) || !preg_match('/^[A-Za-z0-9]+$/', $videoid)) {
-            throw new \moodle_exception('apierror', 'tiny_vdocipher', '', 'Unexpected response');
+            throw new \moodle_exception('apierror', 'tiny_vdocipher', '', null, 'Unexpected response');
         }
         $fields = [];
         foreach (self::UPLOAD_FIELDS as $name) {

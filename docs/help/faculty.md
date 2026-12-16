@@ -11,7 +11,7 @@ appointments, grading and reports.
 6. [Post announcements](#6-post-announcements)
 7. [Live classes on Zoom](#7-live-classes-on-zoom)
 8. [Appointments (Scheduler)](#8-appointments-scheduler)
-9. [Protected videos (VdoCipher)](#9-protected-videos-vdocipher)
+9. [Protected videos](#9-protected-videos)
 10. [Certificates](#10-certificates)
 11. [Students, grading and progress](#11-students-grading-and-progress)
 12. [Calendar and Google Calendar](#12-calendar-and-google-calendar)
@@ -115,27 +115,24 @@ For office hours, viva slots or one-to-one sessions:
 3. Students book slots with **Book slot**. You see who booked which slot, can mark attendance and add notes.
 4. **Statistics** and **Export** give an overview and a download.
 
-## 9. Protected videos (VdoCipher)
+## 9. Protected videos
 
-**Upload from the editor.** In a Page, Label, Book or any text area, click the **VdoCipher video** button in the
-editor toolbar (also under **Insert → VdoCipher video**). On **Upload video**, choose the file, check the title and
-click **Insert**. The file goes straight from your browser to VdoCipher (up to 5 GB), and the video is inserted when
-the upload ends, so keep the window open until then. VdoCipher then needs a few minutes to process it before it
-plays. To add a video that is already in VdoCipher, open the **Existing video** tab: it lists the newest videos, and
-**Search by video name** finds one by its title. Click a video and **Insert**, or double-click it.
+**Upload a video.** Edit the text where students should see the video, for example the **Page content** of a Page, and click
+the video button at the start of the editor toolbar (**Upload or add a video**, also under **Insert**). On **Upload video**,
+choose the file, check the title and click **Upload**. Keep the window open until the upload reaches 100%; then you can save.
 
-In the editor the video shows as a dark card with its title (and "processing" until VdoCipher is done). The card
-cannot be typed into, so the video ID cannot be changed by accident: click it to select it, and press Delete to
-remove the video.
+**Use a video again.** On the **Existing video** tab, pick one from the list or find it with **Search by video name**, then click
+**Insert**.
 
-You can also type the shortcode yourself:
+**When students can watch.** The video has to be made ready after the upload. This usually takes a few minutes, and longer for a
+long video: upload it well before class. Only people in the course can watch.
 
-```
-[vdo id="your 32-character video id"]
-```
+In the editor the video shows as a dark card with its title. To remove it, click the card, then **Delete video**, and save. It goes from this page only: other pages that use the video keep it.
 
-Optional size: `[vdo id="..." width="800" height="450"]`. The video plays only inside course activities, for
-logged-in users. If you see **Plugin not configured**, ask the administrator to add the VdoCipher API key.
+Put videos in **Page content**, not in the description of a Page, Book, File, Folder or URL: Moodle often does not show that to
+students.
+
+If a video cannot be uploaded or played, the message says what to do. Tell your site administrator if it keeps happening.
 
 ## 10. Certificates
 
@@ -196,4 +193,4 @@ colours (Clinical Teal, Midnight Indigo, Forest Green, Sunset Amber, Rose Garden
 | Students' Dashboard shows no progress | Turn on completion tracking in the course settings and set completion conditions on the activities. |
 | Can't see my learner blocks on the Dashboard | They are hidden on the Teachers' Dashboard; turn on **Edit mode**. |
 | A student says they paid but has no access | UPI payments wait for administrator approval. Send the student to the administrator. |
-| Video shows **Plugin not configured** | The administrator needs to add the VdoCipher API key. |
+| A video "cannot be played at the moment" | Try again in a few minutes, then tell your site administrator. |

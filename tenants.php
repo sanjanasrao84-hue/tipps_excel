@@ -2,6 +2,10 @@
 // Tenant management for the multi-tenant setup in config.php.
 //
 //   php tenants.php create <slug> <adminpass> [site full name]
+//       --videofile=<json file>                      its video provider and keys (moved to the tenant; see setvideo)
+//   php tenants.php setvideo <slug> <json file>      set a tenant's video provider and keys, as tenantmanager.php does
+//   php tenants.php prepare                          makes the blank tenant that create copies; the first create does this
+//                                                    by itself (once; `each admin/cli/upgrade.php` keeps it current)
 //   php tenants.php delete <slug> [--yes]            drops the tenant's database and dataroot (asks to confirm)
 //   php tenants.php deactivate <slug>                blocks the tenant's site without touching its data
 //   php tenants.php activate <slug>                  un-blocks a deactivated tenant
@@ -22,13 +26,16 @@ putenv('PATH=' . dirname(PHP_BINARY) . PATH_SEPARATOR . getenv('PATH'));
 // New tenants get this theme instead of Moodle's installer default (Boost).
 define('DEFAULT_TENANT_THEME', 'eadtraining');
 
+// A hidden, deactivated tenant without courses or users that new tenants are copied from. Usable once it has a .ready file.
+define('BLANK_TENANT', 'blanktenant');
+
 define('CLI_SCRIPT', true);
 define('ABORT_AFTER_CONFIG', true);  // Only need the settings, not a DB connection.
 putenv('TENANT=');
 require(__DIR__ . '/config.php');
 
 function tenants(string $root): array {
-    return array_map('basename', glob("$root/*", GLOB_ONLYDIR) ?: []);
+    return array_values(array_diff(array_map('basename', glob("$root/*", GLOB_ONLYDIR) ?: []), [BLANK_TENANT]));
 }
 
 function fail(string $msg): never {
@@ -79,11 +86,86 @@ function sync_design(array $slugs): array {
     return $failed;
 }
 
+/**
+ * Sets a tenant's video provider and keys: moves the file to its dataroot, where config.php reads it, and switches the
+ * video filters on.
+ *
+ * @param string $slug
+ * @param string $file {"provider": "vdocipher"|"gumlet"|"", "csk": "", "gumlet": {"apikey": "", "workspaceid": "", ...}}
+ * @return bool
+ */
+function set_video(string $slug, string $file): bool {
+    global $tenantsroot;
+    if (!is_array(json_decode((string)@file_get_contents($file), true))) {
+        fwrite(STDERR, "Not a readable JSON file: $file\n");
+        return false;
+    }
+    @chmod($file, 0640);
+    return rename($file, "$tenantsroot/$slug/.video.json") && run_for($slug, [__DIR__ . '/videofilters.php']) === 0;
+}
+
+/**
+ * Fills a new tenant's empty database and data folder from the blank tenant, then makes it a site of its own.
+ *
+ * @param mysqli $db
+ * @param string $slug
+ * @param string $adminpass
+ * @param string $fullname
+ * @return bool false: it did not work, and the database and folder may be half filled
+ */
+function copy_blank_tenant(mysqli $db, string $slug, string $adminpass, string $fullname): bool {
+    global $CFG, $tenantsroot;
+    [$from, $to] = ['tipps_' . BLANK_TENANT, "tipps_$slug"];
+    // Who did what on the blank tenant, and anything that gives access to it, is not copied.
+    $structureonly = array_map(fn($table) => $CFG->prefix . $table, ['sessions', 'logstore_standard_log', 'task_log',
+        'config_log', 'external_tokens', 'user_private_key', 'oauth2_access_token']);
+    echo "Copying the blank tenant\n";
+    try {
+        $db->query("SET SESSION sql_mode = 'NO_AUTO_VALUE_ON_ZERO', foreign_key_checks = 0, unique_checks = 0");
+        $tables = array_column($db->query("SHOW FULL TABLES FROM `$from` WHERE Table_type = 'BASE TABLE'")->fetch_all(), 0);
+        foreach ($tables as $table) {
+            $db->query("CREATE TABLE `$to`.`$table` LIKE `$from`.`$table`");
+        }
+        $db->begin_transaction();
+        foreach (array_diff($tables, $structureonly) as $table) {
+            $db->query("INSERT INTO `$to`.`$table` SELECT * FROM `$from`.`$table`");
+        }
+        $db->commit();
+    } catch (mysqli_sql_exception $e) {
+        echo 'Could not copy the database: ' . $e->getMessage() . "\n";
+        return false;
+    }
+    if (!$tables) {
+        return false;
+    }
+    // The stored files. Caches are made again, and secret/ holds the encryption key: every tenant has its own.
+    foreach (['filedir', 'lang'] as $folder) {
+        $source = "$tenantsroot/" . BLANK_TENANT . "/$folder";
+        if (!is_dir($source)) {
+            continue;
+        }
+        $target = "$tenantsroot/$slug/$folder";
+        mkdir($target, 0777, true);
+        $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($source, FilesystemIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::SELF_FIRST);
+        foreach ($files as $file) {
+            $path = $target . '/' . $files->getSubPathname();
+            if (!($file->isDir() ? mkdir($path) : copy($file->getPathname(), $path))) {
+                return false;
+            }
+        }
+    }
+    // Brings the copy up to date when the blank tenant is older than the code; does nothing otherwise.
+    return run_for($slug, [__DIR__ . '/admin/cli/upgrade.php', '--non-interactive']) === 0
+        && run_for($slug, [__DIR__ . '/newtenant.php', $adminpass, $fullname]) === 0;
+}
+
 // A database account allowed to CREATE / DROP DATABASE, for when Moodle's own account ($CFG->dbuser) is not:
 // --dbadmin=<user> [--dbadminpass=<password>], or $dbadminuser / $dbadminpass in config-local.php.
 // The new tenant's database is then granted to Moodle's account.
 $dbadminuser = $dbadminuser ?? null;
 $dbadminpass = $dbadminpass ?? '';
+$videofile = null;
 foreach ($argv as $i => $arg) {
     if (preg_match('/^--dbadmin=(.*)$/', $arg, $m)) {
         $dbadminuser = $m[1];
@@ -91,6 +173,11 @@ foreach ($argv as $i => $arg) {
     } else if (preg_match('/^--dbadminpass=(.*)$/', $arg, $m)) {
         $dbadminpass = $m[1];
         unset($argv[$i]);
+    } else if (preg_match('/^--videofile=(.+)$/', $arg, $m)) {
+        $videofile = $m[1];
+        unset($argv[$i]);
+        // It holds keys: do not leave it behind when creating the tenant fails.
+        register_shutdown_function(fn() => is_file($videofile) && unlink($videofile));
     }
 }
 $argv = array_values($argv);
@@ -112,6 +199,27 @@ function db_admin(): mysqli {
 
 $cmd = $argv[1] ?? '';
 
+// The blank tenant is made like any other, the slow way.
+$preparing = $cmd === 'prepare';
+if ($preparing) {
+    // Two tenants created at the same time: the second waits here, then finds the blank tenant ready.
+    $lock = fopen("$tenantsroot/." . BLANK_TENANT . '.lock', 'c');
+    if (!$lock || !flock($lock, LOCK_EX)) {
+        fail('Could not lock the blank tenant.');
+    }
+    $dir = "$tenantsroot/" . BLANK_TENANT;
+    if (is_file("$dir/.ready")) {
+        echo "Already prepared: new tenants are copied from the blank tenant.\n";
+        exit(0);
+    }
+    if (is_dir($dir)) { // Left by an attempt that was interrupted.
+        db_admin()->query('DROP DATABASE IF EXISTS `tipps_' . BLANK_TENANT . '`');
+        rmtree($dir);
+    }
+    $cmd = 'create';
+    $argv = [$argv[0], 'create', BLANK_TENANT, bin2hex(random_bytes(16)) . 'aA1!', 'Blank tenant'];
+}
+
 if ($cmd === 'list') {
     echo implode("\n", tenants($tenantsroot)), "\n";
 
@@ -121,12 +229,22 @@ if ($cmd === 'list') {
     if (!preg_match('/^[a-z0-9]{1,30}$/', $slug)) {
         fail('Slug must be 1-30 lowercase letters/digits.');
     }
+    if ($slug === BLANK_TENANT && !$preparing) {
+        fail("The slug '$slug' is reserved. Choose another one.");
+    }
     $dir = "$tenantsroot/$slug";
     if (is_dir($dir)) {
         fail("Tenant '$slug' already exists.");
     }
 
     $db = db_admin();
+    if (!$preparing && !is_file("$tenantsroot/" . BLANK_TENANT . '/.ready')) {
+        echo "First tenant: making a blank one that this and all later tenants are copied from\n";
+        $account = $dbadminuser ? ["--dbadmin=$dbadminuser", "--dbadminpass=$dbadminpass"] : [];
+        if (run_for('', [__FILE__, 'prepare', ...$account]) !== 0) {
+            echo "That did not work; doing the full installation of '$slug' instead.\n";
+        }
+    }
     try {
         $db->query("CREATE DATABASE `tipps_$slug` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
         if ($dbadminuser && $dbadminuser !== $CFG->dbuser) {
@@ -147,8 +265,21 @@ if ($cmd === 'list') {
                 "(and --dbadminpass=<password> if it has one)."));
     }
     mkdir($dir, 0777, true);
+    if ($preparing) {
+        file_put_contents("$dir/.disabled", date('c')); // Never a website.
+    }
 
-    $rc = run_for($slug, [__DIR__ . '/admin/cli/install_database.php', '--agree-license',
+    $copied = !$preparing && is_file("$tenantsroot/" . BLANK_TENANT . '/.ready');
+    if ($copied && !copy_blank_tenant($db, $slug, $adminpass, $fullname)) {
+        echo "Copying the blank tenant did not work; doing the full installation instead (this takes longer).\n";
+        $copied = false;
+        // Permissions given on the database stay when it is dropped.
+        $db->query("DROP DATABASE `tipps_$slug`");
+        $db->query("CREATE DATABASE `tipps_$slug` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+        rmtree($dir);
+        mkdir($dir, 0777, true);
+    }
+    $rc = $copied ? 0 : run_for($slug, [__DIR__ . '/admin/cli/install_database.php', '--agree-license',
         "--adminpass=$adminpass", "--fullname=$fullname", "--shortname=$slug"]);
     if ($rc !== 0) {
         // Roll back so the slug can be retried.
@@ -158,11 +289,19 @@ if ($cmd === 'list') {
     }
     // Moodle's installer always defaults to Boost; give new tenants this project's own theme instead.
     run_for($slug, [__DIR__ . '/admin/cli/cfg.php', '--name=theme', '--set=' . DEFAULT_TENANT_THEME]);
+    if ($videofile !== null && !set_video($slug, $videofile)) {
+        echo "Warning: the video provider is not set up; set it again in the tenant manager.\n";
+    }
     // The main site's look and landing page, listing the tenant's own courses (its database holds only its own).
     if (sync_design([$slug])) {
         echo "Warning: could not copy the main site's landing page; run: php tenants.php syncdesign $slug\n";
     }
-    echo "Created tenant '$slug': " . sprintf($urlpattern, "$slug.$basedomain") . "\n";
+    if ($preparing) {
+        file_put_contents("$dir/.ready", date('c'));
+        echo "Prepared: new tenants are now copied from the blank tenant.\n";
+    } else {
+        echo "Created tenant '$slug': " . sprintf($urlpattern, "$slug.$basedomain") . "\n";
+    }
 
 } else if ($cmd === 'delete' && isset($argv[2])) {
     $slug = $argv[2];
@@ -185,6 +324,16 @@ if ($cmd === 'list') {
     rmtree($dir);
     echo "Deleted tenant '$slug'.\n";
 
+} else if ($cmd === 'setvideo' && isset($argv[3])) {
+    [, , $slug, $file] = $argv;
+    if (!preg_match('/^[a-z0-9]{1,30}$/', $slug) || !is_dir("$tenantsroot/$slug")) {
+        fail("No tenant '$slug'.");
+    }
+    if (!set_video($slug, $file)) {
+        fail("Could not finish setting the video provider of '$slug'.");
+    }
+    echo "Video provider of '$slug' saved.\n";
+
 } else if ($cmd === 'deactivate' && isset($argv[2])) {
     $slug = $argv[2];
     $dir = "$tenantsroot/$slug";
@@ -199,6 +348,9 @@ if ($cmd === 'list') {
     $dir = "$tenantsroot/$slug";
     if (!preg_match('/^[a-z0-9]{1,30}$/', $slug) || !is_dir($dir)) {
         fail("No tenant '$slug'.");
+    }
+    if ($slug === BLANK_TENANT) {
+        fail('The blank tenant is only copied from; it cannot be activated.');
     }
     @unlink("$dir/.disabled");
     echo "Activated tenant '$slug'.\n";
@@ -265,7 +417,13 @@ if ($cmd === 'list') {
 
 } else if ($cmd === 'each' && isset($argv[2])) {
     $failed = [];
-    foreach (['', ...tenants($tenantsroot)] as $slug) {
+    $sites = ['', ...tenants($tenantsroot)];
+    // The blank tenant is kept current, but gets nothing else: seed.php, say, would put its users in every new tenant.
+    if (in_array(basename($argv[2]), ['upgrade.php', 'purge_caches.php'], true)
+            && is_file("$tenantsroot/" . BLANK_TENANT . '/.ready')) {
+        $sites[] = BLANK_TENANT;
+    }
+    foreach ($sites as $slug) {
         echo "== " . ($slug ?: '(main site)') . "\n";
         $script = $argv[2][0] === '/' || preg_match('/^[a-z]:/i', $argv[2]) ? $argv[2] : __DIR__ . '/' . $argv[2];
         if (run_for($slug, [$script, ...array_slice($argv, 3)]) !== 0) {
@@ -278,7 +436,7 @@ if ($cmd === 'list') {
     echo "Done: ran on every site without errors.\n";
 
 } else {
-    fail('Usage: php tenants.php create <slug> <adminpass> [full name] | delete <slug> | deactivate <slug> | ' .
-        'activate <slug> | resetpassword <slug> <newpassword> [username] | seed <slug> [XS|S|M] [userpass] | ' .
+    fail('Usage: php tenants.php create <slug> <adminpass> [full name] | prepare | delete <slug> | deactivate <slug> | ' .
+        'activate <slug> | setvideo <slug> <json file> | resetpassword <slug> <newpassword> [username] | seed <slug> [XS|S|M] [userpass] | ' .
         'syncdesign [slug] | colortheme <slug|main> [key] | list | each <cli script> [args...]');
 }

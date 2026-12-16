@@ -23,15 +23,15 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$string['apierror'] = 'VdoCipher error: {$a}';
-$string['buttontitle'] = 'VdoCipher video';
+$string['apierror'] = 'The video service could not do this. Try again; if it keeps happening, tell your site administrator.';
+$string['buttontitle'] = 'Upload or add a video';
 $string['cachedef_videos'] = 'Title and status of VdoCipher videos shown in the editor';
 $string['cancelupload'] = 'Cancel upload';
-$string['cardlabel'] = 'VdoCipher video';
-$string['cardmissing'] = 'Video not found in VdoCipher';
+$string['cardlabel'] = 'Video';
+$string['cardmissing'] = 'Video not found';
 $string['cardprocessing'] = '{$a} (processing)';
+$string['cardremove'] = 'Delete video';
 $string['choosefile'] = 'Video file';
-$string['choosefile_help'] = 'The file goes straight from your browser to VdoCipher (up to 5 GB); it is not stored in Moodle.';
 $string['existingid'] = 'Video ID';
 $string['existingid_help'] = 'Filled in when you pick a video from the list above.';
 $string['folderid'] = 'Folder ID';
@@ -39,7 +39,7 @@ $string['folderid_desc'] = 'VdoCipher folder new videos are put in. Leave empty 
 $string['insert'] = 'Insert';
 $string['invalidid'] = 'Pick a video from the list.';
 $string['nofile'] = 'Choose a video file.';
-$string['notconfigured'] = 'VdoCipher is not configured: the VdoCipher filter needs its API secret key.';
+$string['notconfigured'] = 'Videos are not set up on this site yet. Please tell your site administrator.';
 $string['notitle'] = 'Enter a title.';
 $string['pluginname'] = 'VdoCipher video upload';
 $string['privacy:metadata:vdocipher'] = 'Videos uploaded from the editor are sent to the VdoCipher account of the site.';
@@ -60,7 +60,8 @@ $string['tab_upload'] = 'Upload video';
 $string['tag'] = 'Extra tag';
 $string['tag_desc'] = 'Optional tag added to every uploaded video, besides the site\'s host name.';
 $string['title'] = 'Title';
-$string['uploaddone'] = 'Uploaded. VdoCipher is now processing the video; it plays once processing ends, usually within a few minutes.';
+$string['upload'] = 'Upload';
+$string['uploaddone'] = 'Video uploaded. You can save the page now. It plays once it is ready, usually within a few minutes.';
 $string['uploadfailed'] = 'The upload failed: {$a}';
 $string['uploading'] = 'Uploading… {$a}%';
 $string['uploadinprogress'] = 'An upload is in progress. Close and cancel it?';

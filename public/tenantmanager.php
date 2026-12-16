@@ -13,12 +13,35 @@ if (PHP_SAPI === 'cli') {
     exit;
 }
 
+// Errors go to the log and, as a plain message, to the page; never the raw text.
+ini_set('display_errors', '0');
+require("$root/siteerror.php");
+set_exception_handler(function (Throwable $e) {
+    error_log('tenantmanager: ' . $e);
+    site_error(500, 'Something went wrong', 'The tenant manager could not do this. Go back and try again. ' .
+        'The details are in the web server\'s error log.');
+});
+if (!is_file("$root/config-local.php")) {
+    site_error(500, 'The tenant manager is not set up yet',
+        'Its settings file is missing: copy config-local.example.php to config-local.php.');
+}
+
 session_name('tm_session');
 session_start();
 
 $CFG = new stdClass(); // config-local.php assigns $CFG->dbtype etc.; those values are unused here.
 require("$root/config-local.php");
 $phpbinary = $phpbinary ?? null; // Optional in config-local.php: found automatically when not set.
+
+// The Gumlet fields, as filter_gumlet names them: label, secret, required, hint.
+const TM_BLANK = 'blanktenant'; // BLANK_TENANT in tenants.php: what new tenants are copied from.
+const TM_GUMLET = [
+    'apikey' => ['API key', true, true, ''],
+    'workspaceid' => ['Workspace ID', false, true, 'Give every tenant a workspace of its own: tenants in one workspace see each other\'s videos.'],
+    'signsecret' => ['Signed URL secret', true, true, 'From the workspace\'s video protection settings, with Signed URL switched on.'],
+    'orgid' => ['Organisation ID', false, false, 'Only for DRM.'],
+    'drmsecret' => ['DRM secret', true, false, 'Only for DRM.'],
+];
 
 function tm_csrf(): string {
     if (empty($_SESSION['tm_csrf'])) {
@@ -156,13 +179,164 @@ function tm_running_job_for(string $root, string $slug): ?string {
 }
 
 function tm_list(string $tenantsroot): array {
-    $slugs = array_map('basename', glob("$tenantsroot/*", GLOB_ONLYDIR) ?: []);
+    $slugs = array_diff(array_map('basename', glob("$tenantsroot/*", GLOB_ONLYDIR) ?: []), [TM_BLANK]);
     sort($slugs);
     $out = [];
     foreach ($slugs as $slug) {
         $out[] = ['slug' => $slug, 'active' => !is_file("$tenantsroot/$slug/.disabled")];
     }
     return $out;
+}
+
+/** What went wrong in a command's output, in plain words. */
+function tm_explain(string $out): string {
+    $known = [
+        '/Cannot connect to the database server/' => 'The database server cannot be reached. Start MySQL (in the XAMPP Control ' .
+            'Panel) and try again.',
+        '/Could not create database.*(denied|not allowed)/is' => 'The database account may not create databases. Set ' .
+            '$dbadminuser and $dbadminpass in config-local.php and try again.',
+        '/Could not create database.*exists/is' => 'A database for this slug is left from an earlier tenant. Choose another ' .
+            'slug, or have the old database removed.',
+        '/Could not drop database/' => 'The database could not be deleted, so the tenant was left as it is.',
+        '/already exists/' => 'There is already a tenant with this slug. Choose another one.',
+        '/Install failed for/' => 'The installation did not finish, so everything it made was removed again. You can try again.',
+        '/is not installed on this site: run the upgrade/' => 'The settings are saved, but this site needs the upgrade first: ' .
+            'run php tenants.php each admin/cli/upgrade.php --non-interactive, then save them again.',
+        '/Could not reset the password/' => 'The password was not changed. Check the username: the admin may have renamed ' .
+            'the account.',
+        '/Export from the main site failed/' => 'The main site\'s design could not be read; no tenant was changed.',
+        '/No tenant \'/' => 'This tenant does not exist any more.',
+    ];
+    foreach ($known as $pattern => $text) {
+        if (preg_match($pattern, $out)) {
+            return $text;
+        }
+    }
+    // A single line is one of our own messages.
+    return $out !== '' && !str_contains($out, "\n") ? $out : 'Something went wrong. The details below say what.';
+}
+
+/** A tenant's saved video provider and keys (null: not set here, its own admin sets them up). See config.php. */
+function tm_video(string $tenantsroot, string $slug): ?array {
+    $file = "$tenantsroot/$slug/.video.json";
+    return is_file($file) ? (json_decode((string)file_get_contents($file), true) ?: []) : null;
+}
+
+/**
+ * The video settings from the posted form. Keys are not mandatory (see tm_video_missing()). An empty key keeps the saved one, and the other provider's keys are kept
+ * too, so videos already in courses go on playing after a switch.
+ *
+ * @param array $video the saved settings
+ * @return array|string the settings, or what is wrong
+ */
+function tm_video_from_post(array $video): array|string {
+    $post = fn(string $name): string => is_string($_POST["video_$name"] ?? '') ? trim($_POST["video_$name"] ?? '') : '';
+    $video['provider'] = $post('provider');
+    if ($video['provider'] === 'vdocipher') {
+        $video['csk'] = $post('csk') ?: ($video['csk'] ?? '');
+        if ($video['csk'] !== '' && !preg_match('/^[A-Za-z0-9]{64}$/', $video['csk'])) {
+            return 'The VdoCipher API Secret Key must be 64 letters and digits.';
+        }
+    } else if ($video['provider'] === 'gumlet') {
+        foreach (TM_GUMLET as $name => [$label]) {
+            $value = $post($name) ?: ($video['gumlet'][$name] ?? '');
+            if ($value === '') {
+                continue;
+            }
+            if (!preg_match('/^[\x21-\x7e]{1,500}$/', $value)) {
+                return "Gumlet: the $label has spaces or other characters that do not belong in it.";
+            }
+            $video['gumlet'][$name] = $value;
+        }
+    } else {
+        return 'Choose a video provider.';
+    }
+    return $video;
+}
+
+/**
+ * What the chosen provider still needs before teachers get its upload button.
+ *
+ * @param array $video
+ * @param bool $account whether config-local.php has a Gumlet API key for all tenants ($gumletaccount)
+ * @return string[] labels
+ */
+function tm_video_missing(array $video, bool $account): array {
+    if (($video['provider'] ?? '') === 'vdocipher') {
+        return ($video['csk'] ?? '') === '' ? ['API Secret Key'] : [];
+    }
+    $missing = [];
+    foreach (($video['provider'] ?? '') === 'gumlet' ? TM_GUMLET : [] as $name => [$label, , $required]) {
+        if ($required && ($video['gumlet'][$name] ?? '') === '' && !($name === 'apikey' && $account)) {
+            $missing[] = $label;
+        }
+    }
+    return $missing;
+}
+
+/** Leaves the settings in a private file for tenants.php, which moves it to the tenant. */
+function tm_video_file(string $root, array $video): string {
+    $file = tm_jobdir($root) . DIRECTORY_SEPARATOR . bin2hex(random_bytes(8)) . '.video';
+    touch($file);
+    chmod($file, 0600);
+    file_put_contents($file, json_encode($video));
+    return $file;
+}
+
+/** The video provider choice and its fields. Saved keys are never sent to the browser. */
+function tm_video_fields(array $video, bool $account): void {
+    $provider = $video['provider'] ?? '';
+    $choices = ['vdocipher' => 'VdoCipher', 'gumlet' => 'Gumlet'];
+    echo '<div class="tm-video" role="group" aria-label="Video provider"><div class="tm-video__choices">';
+    foreach ($choices as $key => $label) {
+        echo '<label><input type="radio" name="video_provider" required value="' . $key . '"' . ($provider === $key ? ' checked' : '') .
+            ' onchange="tmVideo(this.form)"> ' . $label . '</label>';
+    }
+    echo '</div>';
+    $field = function (string $of, string $name, string $label, bool $secret, bool $required, string $saved, string $hint = '') {
+        echo '<label class="tm-video__field" data-provider="' . $of . '"><span>' . h($label) . ($required ? '' : ' (optional)') .
+            '</span><input type="' . ($secret ? 'password' : 'text') . '" name="video_' . $name . '" autocomplete="new-password"' .
+            ' spellcheck="false" value="' . ($secret ? '' : h($saved)) . '"' .
+            ($secret && $saved !== '' ? ' placeholder="Saved. Leave empty to keep it."' : '') .
+            '>' . ($hint !== '' ? '<small>' . h($hint) . '</small>' : '') . '</label>';
+    };
+    $field('vdocipher', 'csk', 'API Secret Key', true, true, $video['csk'] ?? '', 'From the VdoCipher dashboard: 64 letters and digits.');
+    foreach (TM_GUMLET as $name => [$label, $secret, $required, $hint]) {
+        $shared = $name === 'apikey' && $account;
+        $field('gumlet', $name, $label, $secret, $required && !$shared, $video['gumlet'][$name] ?? '',
+            $shared ? 'Leave empty to use the key in config-local.php.' : $hint);
+    }
+    echo '</div>';
+}
+
+/** The form that sets a tenant's video provider: shown when the tenant has just been created, and by its Edit button. */
+function tm_video_form(string $slug, ?array $video, bool $account, string $csrf, bool $created): void {
+    ?>
+      <form method="post" id="tm-videoform-<?php echo h($slug); ?>" class="tm-videoform"<?php echo $created ? '' : ' hidden'; ?>>
+        <input type="hidden" name="csrf" value="<?php echo h($csrf); ?>">
+        <input type="hidden" name="action" value="setvideo">
+        <input type="hidden" name="slug" value="<?php echo h($slug); ?>">
+        <h3><?php echo $created ? 'Set up videos for' : 'Video settings of'; ?> &quot;<?php echo h($slug); ?>&quot;</h3>
+        <?php if ($created) : ?>
+          <p class="tm-hint">Where will its teachers upload videos? You can skip this and do it any time with the Edit video
+            settings button. The tenant's admin cannot see or change it.</p>
+        <?php elseif ($video === null) : ?>
+          <p class="tm-hint">Its admin sets this up on the tenant's site now. Once you save here, only you can change it, and keys
+            entered there are no longer used: enter them here again.</p>
+        <?php endif; ?>
+        <?php tm_video_fields($video ?? [], $account); ?>
+        <div class="tm-videoform__buttons">
+          <button class="tm-btn tm-btn-primary" type="submit"><i class="fa fa-check"></i> Save video settings</button>
+          <?php if ($created) : ?>
+          <a class="tm-btn tm-btn-secondary" href="tenantmanager.php">Skip for now</a>
+          <?php else : ?>
+          <button type="button" class="tm-btn tm-btn-secondary" onclick="tmToggleVideoForm('<?php echo h($slug); ?>')">
+            <i class="fa fa-xmark"></i> Cancel
+          </button>
+          <?php endif; ?>
+        </div>
+      </form>
+    <?php
 }
 
 function h(string $s): string {
@@ -218,6 +392,7 @@ if (empty($_SESSION['tm_authed'])) {
 }
 
 // --- Authenticated from here on ---
+$gumletkey = !empty($gumletaccount['apikey']); // One Gumlet API key for all tenants, in config-local.php.
 $action = $_POST['action'] ?? ($_GET['action'] ?? '');
 $slug = preg_replace('/[^a-z0-9]/', '', strtolower($_POST['slug'] ?? ($_GET['slug'] ?? '')));
 
@@ -231,11 +406,24 @@ if ($action && (($_SERVER['REQUEST_METHOD'] === 'GET' && in_array($action, ['act
                 header('Location: tenantmanager.php');
                 exit;
             }
+            if ($slug === TM_BLANK) {
+                $_SESSION['tm_notice'] = ['ok' => false, 'text' => 'This slug is reserved. Choose another one.'];
+                header('Location: tenantmanager.php');
+                exit;
+            }
             $job = tm_running_job_for($root, $slug);
+            if ($job === null && is_dir("$tenantsroot/$slug")) {
+                $_SESSION['tm_notice'] = ['ok' => false, 'text' => "There is already a tenant \"$slug\". Choose another slug."];
+                header('Location: tenantmanager.php');
+                exit;
+            }
             if ($job === null) {
                 $pass = (string)($_POST['adminpass'] ?? '');
                 $name = trim((string)($_POST['fullname'] ?? '')) ?: $slug;
-                $job = tm_start_job($root, $phpbinary, ['create', $slug, $pass, $name], "Creating tenant \"$slug\"", $slug);
+                // Asked for once the tenant is there. Until then: no videos, and nothing for the tenant's admin to set.
+                $video = ['provider' => ''];
+                $job = tm_start_job($root, $phpbinary,
+                    ['create', $slug, $pass, $name, '--videofile=' . tm_video_file($root, $video)], "Creating tenant \"$slug\"", $slug);
             }
         } else {
             $label = $slug !== '' ? "Copying the main site's design to \"$slug\"" : "Copying the main site's design to every tenant";
@@ -259,6 +447,23 @@ if ($action && (($_SERVER['REQUEST_METHOD'] === 'GET' && in_array($action, ['act
             }
             [$ok, $out] = tm_run($root, $phpbinary, ['delete', $slug, '--yes']);
             break;
+        case 'setvideo':
+            if ($slug === '' || !is_dir("$tenantsroot/$slug")) {
+                [$ok, $out] = [false, 'No such tenant.'];
+                break;
+            }
+            $video = tm_video_from_post(tm_video($tenantsroot, $slug) ?? []);
+            if (is_string($video)) {
+                [$ok, $out] = [false, "$video Nothing was changed."];
+                break;
+            }
+            $file = tm_video_file($root, $video);
+            [$ok, $out] = tm_run($root, $phpbinary, ['setvideo', $slug, $file]);
+            @unlink($file); // Still there only when it could not be moved to the tenant.
+            if ($ok && ($missing = tm_video_missing($video, $gumletkey))) {
+                $out .= "\nTeachers cannot upload videos yet. Still to enter: " . implode(', ', $missing) . '.';
+            }
+            break;
         case 'activate':
             [$ok, $out] = tm_run($root, $phpbinary, ['activate', $slug]);
             break;
@@ -281,6 +486,10 @@ if ($action && (($_SERVER['REQUEST_METHOD'] === 'GET' && in_array($action, ['act
     }
     session_start(); // Released above; reopen to leave the result for the next page.
     $_SESSION['tm_notice'] = ['ok' => $ok, 'text' => $out];
+    header('Location: tenantmanager.php');
+    exit;
+} else if ($action && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    $_SESSION['tm_notice'] = ['ok' => false, 'text' => 'This page was open for too long, so nothing was changed. Please try again.'];
     header('Location: tenantmanager.php');
     exit;
 }
@@ -314,6 +523,8 @@ body { font-family: system-ui, sans-serif; background: #f3effc; margin: 0; paddi
 .tm-header h1 { margin: 0; font-size: 1.7rem; font-weight: 800; color: #1e1b2e; }
 .tm-header p { margin: 2px 0 0; color: #6b6480; font-size: .95rem; }
 .tm-notice { padding: 12px 18px; border-radius: 10px; margin-bottom: 20px; font-size: .9rem; white-space: pre-wrap; }
+.tm-notice details { margin-top: 8px; font-size: .82rem; }
+.tm-notice summary { cursor: pointer; }
 .tm-notice--ok { background: #e6f9ee; color: #15803d; }
 .tm-notice--err { background: #fde8ea; color: #be123c; }
 .tm-card { background: #fff; border: 1px solid #e6def9; border-radius: 18px; margin-bottom: 26px;
@@ -358,6 +569,19 @@ body { font-family: system-ui, sans-serif; background: #f3effc; margin: 0; paddi
     border: 1px solid #ece4fb; border-top: none; border-radius: 0 0 14px 14px; background: #fdfcff; }
 .tm-pwform input[type="password"], .tm-pwform input[type="text"] { flex: 1; max-width: 200px; padding: 8px 12px;
     border: 1px solid #d8cff2; border-radius: 8px; font-size: .9rem; }
+.tm-video__choices { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.tm-video__choices label { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 9px 16px; cursor: pointer;
+    border: 1px solid #d8cff2; border-radius: 10px; font-size: .92rem; font-weight: 700; color: #2b1f4a; }
+.tm-video__choices label:has(:checked) { border-color: #7c3aed; background: #f3edfe; }
+.tm-video__field { display: block; max-width: 560px; margin-bottom: 14px; }
+.tm-video__field span { display: block; margin-bottom: 6px; font-size: .88rem; font-weight: 700; color: #2b1f4a; }
+.tm-video__field small { display: block; margin-top: 5px; color: #6b6480; font-weight: 400; }
+.tm-video__field input { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid #d8cff2; border-radius: 8px;
+    font-size: .9rem; }
+.tm-video__field[hidden] { display: none; }
+.tm-videoform { margin: -4px 0 12px; padding: 16px 20px; border: 1px solid #ece4fb; border-radius: 14px; background: #fdfcff; }
+.tm-videoform h3 { margin: 0 0 12px; font-size: 1.05rem; color: #2b1f4a; }
+.tm-videoform__buttons { display: flex; gap: 8px; }
 .tm-job__state { display: flex; align-items: center; gap: 10px; font-weight: 700; color: #2b1f4a; margin-bottom: 6px; }
 .tm-job__state--ok { color: #15803d; }
 .tm-job__state--err { color: #be123c; }
@@ -373,7 +597,12 @@ body { font-family: system-ui, sans-serif; background: #f3effc; margin: 0; paddi
   </div>
 
   <?php if ($notice) : ?>
-    <div class="tm-notice <?php echo $notice['ok'] ? 'tm-notice--ok' : 'tm-notice--err'; ?>"><?php echo h($notice['text']); ?></div>
+    <div class="tm-notice <?php echo $notice['ok'] ? 'tm-notice--ok' : 'tm-notice--err'; ?>" role="status"><?php
+        $text = $notice['ok'] ? $notice['text'] : tm_explain($notice['text']);
+        echo h($text);
+        if ($text !== $notice['text'] && $notice['text'] !== '') {
+            echo '<details><summary>Technical details</summary>' . h($notice['text']) . '</details>';
+        } ?></div>
   <?php endif; ?>
 
   <?php if ($job) :
@@ -385,15 +614,17 @@ body { font-family: system-ui, sans-serif; background: #f3effc; margin: 0; paddi
     <div class="tm-card__body">
       <?php if (!$job['done']) : ?>
         <div class="tm-job__state"><i class="fa fa-spinner fa-spin"></i> Working&hellip;</div>
-        <div class="tm-job__meta">Running for <?php echo $elapsedtext; ?>. Creating a tenant usually takes 5&ndash;15 minutes.
-          This page updates by itself; you can leave it and come back, the job keeps running.</div>
+        <div class="tm-job__meta">Running for <?php echo $elapsedtext; ?></div>
       <?php elseif ($job['ok']) : ?>
         <div class="tm-job__state tm-job__state--ok"><i class="fa fa-circle-check"></i> Done</div>
       <?php else : ?>
-        <div class="tm-job__state tm-job__state--err"><i class="fa fa-circle-xmark"></i> Failed: see the output below</div>
+        <div class="tm-job__state tm-job__state--err"><i class="fa fa-circle-xmark"></i> <?php
+          echo h(tm_explain($job['log'])); ?></div>
       <?php endif; ?>
       <pre class="tm-job__log"><?php echo h($job['log'] !== '' ? $job['log'] : 'Starting…'); ?></pre>
-      <?php if ($job['done']) : ?>
+      <?php if ($job['ok'] && ($job['slug'] ?? '') !== '' && is_dir("$tenantsroot/{$job['slug']}")) :
+          tm_video_form($job['slug'], tm_video($tenantsroot, $job['slug']), $gumletkey, $csrf, true);
+      elseif ($job['done']) : ?>
         <div class="tm-actions"><a class="tm-btn tm-btn-primary" href="tenantmanager.php"><i class="fa fa-check"></i> Back to tenants</a></div>
       <?php endif; ?>
     </div>
@@ -410,12 +641,11 @@ body { font-family: system-ui, sans-serif; background: #f3effc; margin: 0; paddi
           <div class="tm-field__icon"><i class="fa fa-globe"></i></div>
           <div class="tm-field__main">
             <label>Slug (Subdomain) <span class="req">*</span></label>
-            <input type="text" name="slug" required maxlength="30" pattern="[A-Za-z0-9]{1,30}" placeholder="admin"
+            <input type="text" name="slug" autocomplete="off" required maxlength="30" pattern="[A-Za-z0-9]{1,30}" placeholder="admin"
                    autocapitalize="none" spellcheck="false"
                    title="Letters and digits only, up to 30 (no spaces, hyphens or other symbols)"
                    oninput="var p = this.selectionStart; this.value = this.value.toLowerCase(); this.setSelectionRange(p, p);">
-            <div class="tm-hint"><i class="fa fa-circle-info"></i> A unique subdomain for this tenant (e.g., admin, client1):
-              letters and digits only, up to 30. Capitals become lowercase, so CodingNinja is saved as codingninja.</div>
+            <div class="tm-hint"><i class="fa fa-circle-info"></i> A unique subdomain for this tenant (e.g., admin, client1).</div>
           </div>
         </div>
         <div class="tm-field">
@@ -423,7 +653,7 @@ body { font-family: system-ui, sans-serif; background: #f3effc; margin: 0; paddi
           <div class="tm-field__main">
             <label>Admin Password <span class="req">*</span></label>
             <div class="tm-pwrow">
-              <input id="tm-pw" type="password" name="adminpass" required>
+              <input id="tm-pw" type="password" name="adminpass" autocomplete="new-password" required>
               <button type="button" class="tm-pweye" onclick="tmTogglePw()"><i id="tm-pw-icon" class="fa fa-eye"></i></button>
             </div>
             <div class="tm-hint"><i class="fa fa-circle-info"></i> Set a secure password for the tenant admin.</div>
@@ -462,6 +692,10 @@ body { font-family: system-ui, sans-serif; background: #f3effc; margin: 0; paddi
       <?php foreach ($tenants as $t) :
           $url = sprintf($urlpattern, "{$t['slug']}.{$basedomain}");
           $toggleaction = $t['active'] ? 'deactivate' : 'activate';
+          $video = tm_video($tenantsroot, $t['slug']);
+          $videolabel = $video === null ? 'set on its own site'
+              : (['vdocipher' => 'VdoCipher', 'gumlet' => 'Gumlet'][$video['provider'] ?? ''] ?? 'none')
+              . (tm_video_missing($video, $gumletkey) ? ', keys missing' : '');
       ?>
       <div class="tm-tenant">
         <div>
@@ -470,6 +704,7 @@ body { font-family: system-ui, sans-serif; background: #f3effc; margin: 0; paddi
             <?php echo $t['active'] ? 'Active' : 'Deactivated'; ?>
           </span>
           <br><a class="tm-tenant__url" href="<?php echo h($url); ?>" target="_blank"><?php echo h($url); ?></a>
+          <div class="tm-hint"><i class="fa fa-video"></i> Video: <?php echo h($videolabel); ?></div>
         </div>
         <div class="tm-tenant__actions">
           <form method="post" onsubmit="return confirm('Replace the look and landing page of &quot;<?php
@@ -481,29 +716,46 @@ body { font-family: system-ui, sans-serif; background: #f3effc; margin: 0; paddi
               <i class="fa fa-paintbrush"></i> Copy main design
             </button>
           </form>
+          <button type="button" class="tm-btn tm-btn-ghost" onclick="tmToggleVideoForm('<?php echo h($t['slug']); ?>')">
+            <i class="fa fa-pen"></i> Edit video settings
+          </button>
+          <button type="button" class="tm-btn tm-btn-ghost" title="Reset admin password" aria-label="Reset admin password"
+                  onclick="tmTogglePwForm('<?php echo h($t['slug']); ?>')">
+            <i class="fa fa-key" aria-hidden="true"></i>
+          </button>
           <a class="tm-btn tm-btn-ghost" href="?action=<?php echo $toggleaction; ?>&slug=<?php echo h($t['slug']); ?>">
             <i class="fa <?php echo $t['active'] ? 'fa-pause' : 'fa-play'; ?>"></i>
             <?php echo $t['active'] ? 'Deactivate' : 'Activate'; ?>
           </a>
-          <button type="button" class="tm-btn tm-btn-ghost" onclick="tmTogglePwForm('<?php echo h($t['slug']); ?>')">
-            <i class="fa fa-key"></i> Reset admin password
+          <button type="button" class="tm-btn tm-btn-danger" onclick="tmToggleDeleteForm('<?php echo h($t['slug']); ?>')">
+            <i class="fa fa-trash"></i> Delete
           </button>
-          <form method="post" onsubmit="return confirm('This permanently deletes the database and files for &quot;<?php
-              echo h($t['slug']); ?>&quot;. This cannot be undone. If you just want to pause this tenant, use Deactivate instead.');">
-            <input type="hidden" name="csrf" value="<?php echo h($csrf); ?>">
-            <input type="hidden" name="action" value="delete">
-            <input type="hidden" name="slug" value="<?php echo h($t['slug']); ?>">
-            <input type="text" name="confirmslug" placeholder="type slug to confirm">
-            <button class="tm-btn tm-btn-danger" type="submit"><i class="fa fa-trash"></i> Delete</button>
-          </form>
         </div>
       </div>
+      <form method="post" id="tm-deleteform-<?php echo h($t['slug']); ?>" class="tm-videoform" hidden>
+        <input type="hidden" name="csrf" value="<?php echo h($csrf); ?>">
+        <input type="hidden" name="action" value="delete">
+        <input type="hidden" name="slug" value="<?php echo h($t['slug']); ?>">
+        <h3>Delete &quot;<?php echo h($t['slug']); ?>&quot;?</h3>
+        <p class="tm-hint">This permanently deletes its database and files, and cannot be undone. To only pause the tenant, use
+          Deactivate instead.</p>
+        <label class="tm-video__field"><span>Type <?php echo h($t['slug']); ?> to confirm</span>
+          <input type="text" name="confirmslug" autocomplete="off" autocapitalize="none" spellcheck="false" required
+                 pattern="<?php echo h($t['slug']); ?>" title="Type <?php echo h($t['slug']); ?>"></label>
+        <div class="tm-videoform__buttons">
+          <button class="tm-btn tm-btn-danger" type="submit"><i class="fa fa-trash"></i> Delete permanently</button>
+          <button type="button" class="tm-btn tm-btn-secondary" onclick="tmToggleDeleteForm('<?php echo h($t['slug']); ?>')">
+            <i class="fa fa-xmark"></i> Cancel
+          </button>
+        </div>
+      </form>
+      <?php tm_video_form($t['slug'], $video, $gumletkey, $csrf, false); ?>
       <form method="post" id="tm-pwform-<?php echo h($t['slug']); ?>" class="tm-pwform" style="display:none;">
         <input type="hidden" name="csrf" value="<?php echo h($csrf); ?>">
         <input type="hidden" name="action" value="resetpassword">
         <input type="hidden" name="slug" value="<?php echo h($t['slug']); ?>">
-        <input type="text" name="username" placeholder="Username (default: admin)">
-        <input type="password" name="newpass" placeholder="New password" required minlength="8">
+        <input type="text" name="username" autocomplete="off" placeholder="Username (default: admin)">
+        <input type="password" name="newpass" autocomplete="new-password" placeholder="New password" required minlength="8">
         <button class="tm-btn tm-btn-primary" type="submit"><i class="fa fa-check"></i> Set new password</button>
         <button type="button" class="tm-btn tm-btn-secondary" onclick="tmTogglePwForm('<?php echo h($t['slug']); ?>')">
           <i class="fa fa-xmark"></i> Cancel
@@ -521,6 +773,29 @@ function tmTogglePw() {
   input.type = show ? 'text' : 'password';
   icon.className = show ? 'fa fa-eye-slash' : 'fa fa-eye';
 }
+
+function tmToggleVideoForm(slug) {
+  var form = document.getElementById('tm-videoform-' + slug);
+  form.hidden = !form.hidden;
+}
+
+function tmToggleDeleteForm(slug) {
+  var form = document.getElementById('tm-deleteform-' + slug);
+  form.hidden = !form.hidden;
+  form.reset();
+  if (!form.hidden) {
+    form.elements.confirmslug.focus();
+  }
+}
+
+// Shows the fields of the chosen video provider.
+function tmVideo(form) {
+  var provider = (form.querySelector('[name="video_provider"]:checked') || {}).value;
+  form.querySelectorAll('.tm-video__field').forEach(function(field) {
+    field.hidden = field.dataset.provider !== provider;
+  });
+}
+document.querySelectorAll('.tm-video').forEach(function(box) { tmVideo(box.closest('form')); });
 
 function tmTogglePwForm(slug) {
   var form = document.getElementById('tm-pwform-' + slug);

@@ -34,6 +34,14 @@ export const getSetup = async() => {
 
     return (editor) => {
         editor.ui.registry.addIcon(icon, buttonImage.html);
+        // The Upload video button of the File and Folder forms (filter_gumlet) opens a new Page with this in its address.
+        if (window.location.hash === '#uploadvideo' && editor.id === 'id_page') {
+            editor.once('init', () => {
+                // Not again when the form is reloaded.
+                window.history.replaceState(null, '', window.location.pathname + window.location.search);
+                handleAction(editor);
+            });
+        }
         editor.ui.registry.addButton(buttonName, {
             icon,
             tooltip: buttonText,

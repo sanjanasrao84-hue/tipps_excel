@@ -71,10 +71,11 @@ const escapeHtml = (text) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0
  * @returns {Promise<Function>}
  */
 export const getSetup = async() => {
-    const [label, processing, missing] = await getStrings([
+    const [label, processing, missing, remove] = await getStrings([
         {key: 'cardlabel', component},
         {key: 'cardprocessing', component},
         {key: 'cardmissing', component},
+        {key: 'cardremove', component},
     ]);
 
     const toCards = (html) => html.replace(SHORTCODE, (match, encoded) => {
@@ -129,6 +130,24 @@ export const getSetup = async() => {
 
     return (editor) => {
         registerPlaceholderSelectors(editor, [`.${CARD}`]);
+
+        // The buttons shown at a card that has been clicked.
+        const selectedCard = () => editor.selection.getNode().closest(`.${CARD}`);
+        editor.ui.registry.addButton(`${component}_remove`, {
+            icon: 'remove',
+            text: remove,
+            // Like the Delete key: only from this text, the video itself is kept. Undo brings it back.
+            onAction: () => {
+                editor.selection.select(selectedCard());
+                editor.execCommand('Delete');
+            },
+        });
+        editor.ui.registry.addContextToolbar(`${component}_card`, {
+            predicate: (node) => node.classList?.contains(CARD),
+            items: `${component}_remove`,
+            position: 'node',
+            scope: 'node',
+        });
 
         editor.on('init', () => {
             editor.dom.addStyle(CSS);

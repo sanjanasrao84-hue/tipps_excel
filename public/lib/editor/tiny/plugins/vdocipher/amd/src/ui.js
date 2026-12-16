@@ -132,6 +132,12 @@ export const handleAction = async(editor) => {
             await uploadFile(credentials, file, state, setProgress);
 
             insert(credentials.videoid);
+            // A new Page is named after its video, unless it has a name.
+            const name = document.getElementById('id_name');
+            if (editor.id === 'id_page' && name && !name.value.trim()) {
+                name.value = title;
+                name.dispatchEvent(new Event('change', {bubbles: true}));
+            }
             state.xhr = null;
             modal.destroy();
             addToast(await getString('uploaddone', component));

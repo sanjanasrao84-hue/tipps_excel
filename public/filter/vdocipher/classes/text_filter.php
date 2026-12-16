@@ -64,10 +64,11 @@ class text_filter extends \vdo_base_filter
             // the text does not contain shortcode. skip this
             return $text;
         }
-        if (is_null(self::$csk) || empty(self::$csk)) {
-            return 'Plugin not configured. API Key missing.';
-        } else if (strlen(self::$csk) !== 64) {
-            return 'Invalid API Key.';
+        // Local change: a plain message in place of the video, not technical text in place of the whole page.
+        if (strlen((string)self::$csk) !== 64) {
+            debugging('filter_vdocipher: the API secret key is missing or wrong', DEBUG_DEVELOPER);
+            return preg_replace('/\[vdo\s+([A-Za-z0-9_\=\s\"\']+)\]/',
+                get_string('videounavailable', 'filter_vdocipher'), $text);
         }
         // Playback keys are only created inside course activities, for logged in users. Course summaries,
         // the front page and blocks are visible without enrolment, so a video there would leak.
@@ -85,9 +86,9 @@ class text_filter extends \vdo_base_filter
             // now, we have the shortcode attributes saved in $attrs
 
             if (!isset($attrs['id'])) {
-                return "Required argument id for embedded video not found.";
+                return get_string('videounavailable', 'filter_vdocipher');
             } elseif (strlen($attrs['id']) !== 32) {
-                return "Invalid Video Id.";
+                return get_string('videounavailable', 'filter_vdocipher');
             } else {
                 $videoId = $attrs['id'];
             }
@@ -128,12 +129,13 @@ class text_filter extends \vdo_base_filter
 
             $otp_response = $this->vdo_otp($videoId, $otp_post_array);
             if (isset($otp_response->error)) {
-                return $otp_response->error;
+                debugging('filter_vdocipher: ' . $otp_response->error, DEBUG_DEVELOPER);
+                return get_string('videounavailable', 'filter_vdocipher');
             }
             $otp = $otp_response->otp;
             $playbackInfo = $otp_response->playbackInfo;
             if (is_null($otp)) {
-                return "Video playback can not be authenticated.";
+                return get_string('videounavailable', 'filter_vdocipher');
             }
             if (self::$playerVersion === '1.x') {
                 $playerVersion = self::$playerVersion;

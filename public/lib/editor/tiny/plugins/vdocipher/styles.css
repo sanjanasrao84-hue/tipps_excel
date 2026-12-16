@@ -1,0 +1,9 @@
+/* The dialogue's button: Upload on the Upload video tab, Insert on the Existing video tab. */
+.tiny_vdocipher_insert,
+.modal:has([data-tab="existing"].active) .tiny_vdocipher_upload {
+    display: none;
+}
+
+.modal:has([data-tab="existing"].active) .tiny_vdocipher_insert {
+    display: inline;
+}

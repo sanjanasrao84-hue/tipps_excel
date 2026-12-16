@@ -1,0 +1,32 @@
+/* The "Upload video" button stands out in the editor toolbar. */
+.tox .tox-tbtn[data-mce-name="tiny_gumlet"],
+.tox .tox-tbtn[data-mce-name="tiny_gumlet"]:hover,
+.tox .tox-tbtn[data-mce-name="tiny_gumlet"]:focus {
+    background: var(--bs-primary, #0f6cbf);
+    color: #fff;
+    font-weight: 600;
+}
+
+.tox .tox-tbtn[data-mce-name="tiny_gumlet"]:hover {
+    filter: brightness(0.9);
+}
+
+.tox .tox-tbtn[data-mce-name="tiny_gumlet"]:focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: -4px;
+}
+
+.tox .tox-tbtn[data-mce-name="tiny_gumlet"] .tox-icon img,
+.tox .tox-tbtn[data-mce-name="tiny_gumlet"] .tox-icon svg {
+    filter: brightness(0) invert(1);
+}
+
+/* The dialogue's button: Upload on the Upload video tab, Insert on the Existing video tab. */
+.tiny_gumlet_insert,
+.modal:has([data-tab="existing"].active) .tiny_gumlet_upload {
+    display: none;
+}
+
+.modal:has([data-tab="existing"].active) .tiny_gumlet_insert {
+    display: inline;
+}

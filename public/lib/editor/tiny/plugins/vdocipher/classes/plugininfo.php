@@ -33,6 +33,10 @@ class plugininfo extends plugin implements plugin_with_buttons, plugin_with_menu
 
     #[\Override]
     public static function is_enabled(context $context, array $options, array $fpoptions, ?editor $editor = null): bool {
+        // New videos of this site are added with Gumlet: filter_gumlet's provider setting.
+        if (get_config('filter_gumlet', 'provider') === 'gumlet') {
+            return false;
+        }
         return isloggedin() && !isguestuser() && api::is_configured()
             && has_capability('tiny/vdocipher:upload', $context);
     }

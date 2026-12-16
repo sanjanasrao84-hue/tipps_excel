@@ -24,6 +24,13 @@ $CFG->dboptions = array (
   'dbcollation' => 'utf8mb4_unicode_ci',
 );
 
+// Optional: a Gumlet account shared by several tenants. Each tenant needs a workspace of its own in it. The tenants
+// listed here do not see these values; they only choose the provider. Others enter their own account on their site.
+// $gumletaccount = ['apikey' => 'API_KEY', 'orgid' => 'ORG_ID', 'drmsecret' => 'DRM_SECRET']; // The last two: DRM only.
+// $gumlettenants = [                        // By slug; '' is the main site.
+//     'acme' => ['workspaceid' => 'WORKSPACE_ID', 'signsecret' => 'SIGNED_URL_SECRET'],
+// ];
+
 // Main site (bare $basedomain).
 $maindbname   = 'DBNAME';
 $maindataroot = '/var/www/moodledata';
