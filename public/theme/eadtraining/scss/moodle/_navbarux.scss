@@ -44,6 +44,36 @@ html {
     }
 }
 
+// Back on Site administration pages (layout/drawers.php) and course pages (amd/src/back_link.js): at the right end of
+// the tabs bar, the tabs taking the rest.
+.secondary-navigation.has-page-back {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+
+    > .navigation {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    > .page-back-btn {
+        flex: 0 0 auto;
+        margin-right: 4px;
+        white-space: nowrap;
+    }
+}
+
+.page-back-btn .ce-back-arrow {
+    margin-right: .35rem;
+}
+
+// Course pages without a tabs bar: at the right end, above the content.
+.page-back-btn--end {
+    display: block;
+    width: fit-content;
+    margin: 0 0 .5rem auto;
+}
+
 // Phones and tablets inside a course: the menu button comes back, so Dashboard, My courses and the rest of the site
 // stay one tap away. The top left is free there: the course index button sits at the bottom of the screen on these
 // sizes (_layout.scss). From lg up, the side bar and the course index button take over as before (_glass.scss).
@@ -165,7 +195,9 @@ html {
         transform: none;
     }
 
+    // Pinned by course_edit.js, not sticky (see .ce-nav-host below).
     .ce-nav {
+        position: relative;
         transition: none;
     }
 
@@ -173,9 +205,18 @@ html {
         display: none !important; /* stylelint-disable-line declaration-no-important */
     }
 
+    // The drawer buttons stay where they are while scrolling: the fixed bar leaves room for them, and a button
+    // sliding away made the bar grow and shrink with it.
+    #page.drawers.scroll-down .drawer-toggler,
+    .drawer-toggles .drawer-left-toggle {
+        transform: none !important; /* stylelint-disable-line declaration-no-important */
+        visibility: visible !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    // Not sticky: course_edit.js fixes it in place (pinBar). Sticky held it at another height until then, so it
+    // jumped when pinned.
     .secondary-navigation.ce-nav-host {
-        position: sticky;
-        top: calc(var(--topbar-offset, #{$navbar-height}) + 8px);
+        position: relative;
         z-index: 30;
         padding: 6px;
         background: var(--g-glass-strong);

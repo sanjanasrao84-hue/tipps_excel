@@ -1,0 +1,79 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_eadtraining/landing_plans
+
+    Subscription plans on the landing page. Context: theme_eadtraining\local\landing_plans::export().
+    Styles: _editor/model/tipps-plans/style.css. The duration switch is radio buttons and CSS, no script.
+
+    Example context (json):
+    {
+        "kicker": "Transparent Pricing", "title": "Invest in Your Clinical Mastery", "text": "Choose a plan.",
+        "populartag": "Most popular", "choose": "Choose plan", "durationlabel": "Duration", "hasswitch": true,
+        "durations": [{"index": 0, "label": "6 months", "saving": "", "checked": true}],
+        "plans": [{"name": "All access", "subtitle": "Every course", "popular": true, "points": ["3 courses"],
+            "options": [{"index": 0, "amount": "₹4,999", "duration": "6 months", "saving": "", "url": "#"}]}]
+    }
+}}
+<section class="tipps-plans" id="tipps-plans" aria-labelledby="tipps-plans-title">
+    <style>
+        {{#durations}}
+        .tipps-plans:has(#tipps-duration-{{index}}:checked) .tipps-plan__option--{{index}} { display: block; }
+        {{/durations}}
+    </style>
+    <div class="tipps-plans__wrap">
+        <div class="tipps-plans__head">
+            <span class="tipps-plans__kicker">{{kicker}}</span>
+            <h2 id="tipps-plans-title">{{title}}</h2>
+            <p>{{text}}</p>
+        </div>
+        <div class="tipps-plans__switch" role="radiogroup" aria-label="{{durationlabel}}"{{^hasswitch}} hidden{{/hasswitch}}>
+            {{#durations}}
+            <label>
+                <input type="radio" name="tipps-duration" id="tipps-duration-{{index}}"{{#checked}} checked{{/checked}}>
+                <span>{{label}}{{#saving}} <b>{{saving}}</b>{{/saving}}</span>
+            </label>
+            {{/durations}}
+        </div>
+        <div class="tipps-plans__grid">
+            {{#plans}}
+            <article class="tipps-plan{{#popular}} tipps-plan--popular{{/popular}}">
+                {{#popular}}<span class="tipps-plan__tag">{{populartag}}</span>{{/popular}}
+                <h3>{{{name}}}</h3>
+                {{#subtitle}}<p class="tipps-plan__subtitle">{{subtitle}}</p>{{/subtitle}}
+                {{#options}}
+                <div class="tipps-plan__option tipps-plan__option--{{index}}">
+                    <p class="tipps-plan__price"><strong>{{amount}}</strong> <span>/ {{duration}}</span></p>
+                    {{#saving}}<span class="tipps-plan__saving">{{saving}}</span>{{/saving}}
+                </div>
+                {{/options}}
+                <ul>
+                    {{#points}}
+                    <li><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>{{{.}}}</span></li>
+                    {{/points}}
+                </ul>
+                {{#options}}
+                <div class="tipps-plan__option tipps-plan__option--{{index}}">
+                    <a class="tipps-plan__btn" href="{{url}}" data-tl-loginnext aria-label="{{choose}}: {{{name}}}, {{duration}}, {{amount}}">{{choose}}</a>
+                </div>
+                {{/options}}
+            </article>
+            {{/plans}}
+        </div>
+    </div>
+<!-- tipps-tabs-in-plans -->
+</section>

@@ -278,3 +278,95 @@ $siteadmin-muted: #5c6d75;
         }
     }
 }
+
+// Admin settings pages (templates/core_admin/settings*.mustache): Save changes at the top right, on the title's line.
+#adminsettings .admin-savebar {
+    margin-bottom: 1rem;
+
+    .btn {
+        white-space: nowrap;
+    }
+}
+
+// Notification settings (admin/message.php, core_message_renderer::manage_messageoutput_settings()): Save changes at
+// the top right, on the "Message outputs" heading's line, like the other settings pages; the table below it.
+#page-admin-message form#defaultmessageoutputs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 1rem;
+
+    > * {
+        grid-column: 1 / -1;
+    }
+
+    > h2 {
+        grid-row: 1;
+        grid-column: 1;
+        margin-bottom: 0;
+    }
+
+    > .form-buttons {
+        grid-row: 1;
+        grid-column: 2;
+        margin-bottom: 0 !important; /* stylelint-disable-line declaration-no-important */
+
+        .btn {
+            white-space: nowrap;
+        }
+    }
+
+    > h2 + *,
+    > .form-buttons + * {
+        margin-top: 1rem;
+    }
+}
+
+// Add a new user / edit a user (user/editadvanced.php; Add a new user goes through admin_externalpage_setup(), which
+// prefixes the page type with "admin-"): the form pins Create user / Cancel to a bar fixed at the bottom
+// of the screen (set_sticky_footer). Here they stay at the end of the form instead, on the right, with no bar behind.
+#page-admin-user-editadvanced,
+#page-user-editadvanced {
+    .stickyfooter {
+        position: static;
+        height: auto;
+        margin-top: 1.5rem;
+        border: 0 !important; /* stylelint-disable-line declaration-no-important */
+        background: transparent !important; /* stylelint-disable-line declaration-no-important */
+        box-shadow: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+
+        .sticky-footer-content-wrapper {
+            justify-content: flex-end !important; /* stylelint-disable-line declaration-no-important */
+            margin: 0;
+            padding: 0;
+        }
+
+        .sticky-footer-content {
+            justify-content: flex-end !important; /* stylelint-disable-line declaration-no-important */
+            max-width: none;
+            padding: 0 !important; /* stylelint-disable-line declaration-no-important */
+        }
+
+        .fitem,
+        .felement,
+        .form-group {
+            margin: 0;
+            padding: 0;
+        }
+
+        .fitem > .col-md-3:empty,
+        .fitem > .col-md-3 {
+            display: none;
+        }
+
+        .felement {
+            display: flex;
+            justify-content: flex-end;
+            gap: .5rem;
+            flex: 1 1 auto;
+            max-width: none;
+        }
+    }
+}

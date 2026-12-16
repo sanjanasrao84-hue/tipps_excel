@@ -272,6 +272,19 @@ body.pagelayout-login { margin: 0; background: #fff; }
 /* Pages other than login/signup show their content in the hero card: keep its headings dark. */
 .tl-page .tl-hero .tl-card h1, .tl-page .tl-hero .tl-card h2 { font-size: 26px; font-weight: 800; color: var(--tl-text); }
 
+/* Those pages with the header of the landing page (tippshero). */
+.tl-content { padding: clamp(40px, 7vw, 80px) 16px; }
+.tl-content .tl-card { max-width: 600px; margin: 0 auto; }
+.tl-page .tl-content h1 { margin-bottom: var(--tl-space-4); padding-right: 0; }
+/* Their forms: labels over full-width fields, as in the login dialog. */
+.tl-page .tl-content .mform h3 { font-size: 18px; font-weight: 700; }
+.tl-page .tl-content .mform hr { display: none; }
+.tl-content .mform .fitem > [class*="col-"] { flex: 0 0 100%; width: 100%; max-width: 100%; }
+.tl-content .mform .fitem > .col-form-label { padding-bottom: 6px; font-size: 14px; font-weight: 600; }
+.tl-content .mform input[type="text"], .tl-content .mform input[type="password"], .tl-content .mform input[type="email"] { width: 100%; max-width: none; }
+.tl-page .tl-content .btn-primary { min-height: 48px; padding: 0 var(--tl-space-5); border: 0; border-radius: var(--tl-radius-md); background: var(--tl-brand-grad); color: #fff; font-weight: 700; }
+.tl-page .tl-content .generalbox { margin: 0 0 var(--tl-space-5); color: var(--tl-text-muted); font-size: 15px; }
+
 /* ---------- Dialogs (log in / create account) ---------- */
 .tl-dialog {
     padding: 0; margin: auto; border: 0; background: transparent; color: var(--tl-text); overflow: visible;
@@ -395,6 +408,12 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
 .tl-course-action { margin-top: auto; align-self: flex-start; }
 .tl-course-body > :last-child:not(.tl-course-action) { margin-bottom: auto; }
 .tl-courses-empty { text-align: center; }
+.tl-level { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 20px; }
+.tl-level p { flex-basis: 100%; }
+.tl-level-tag { padding: 3px 12px; border-radius: 999px; background: color-mix(in srgb, var(--tl-p-primary, #0f7c80) 12%, #fff); color: var(--tl-p-deep, #0b5f66); font-size: 13px; font-weight: 700; }
+.tl-courses + .tl-level { margin-top: 48px; }
+.tl-level h3 { margin: 0; font-size: 24px; font-weight: 700; }
+.tl-level p { margin: 0; }
 .tl-feature-icon { width: 48px; height: 48px; border-radius: var(--tl-radius-md); display: grid; place-items: center; margin-bottom: var(--tl-space-4); background: var(--tl-brand-grad); color: #fff; box-shadow: var(--tl-shadow-brand); }
 .tl-step-num { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: var(--tl-link); background: var(--tl-glass-bg-strong); border: 1px solid var(--tl-glass-border); margin-bottom: var(--tl-space-4); }
 
@@ -437,6 +456,17 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
 
 <a class="tl-skip" href="#tl-main">{{#str}} tealglass_skip, theme_eadtraining {{/str}}</a>
 
+{{! tippshero: own header and first sections (layout/login.php), instead of the standard navbar and hero. }}
+{{#tippshero}}
+{{#tippscss}}
+<link rel="stylesheet" href="{{.}}">
+{{/tippscss}}
+<style>
+.tl-page .tl-skip { z-index: 1050; }
+.tl-page .tl-section { scroll-margin-top: 80px; }
+</style>
+{{/tippshero}}
+{{^tippshero}}
 <header class="tl-nav tl-glass">
     <div class="tl-container">
         <a class="tl-brand" href="{{config.wwwroot}}/">
@@ -480,8 +510,11 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
         </div>
     </div>
 </header>
+{{/tippshero}}
 
 <main id="tl-main">
+    {{{tippshero}}}
+    {{^tippshero}}
     <section class="tl-hero" aria-labelledby="tl-hero-title">
         <div class="tl-hero-bg" aria-hidden="true">
             <span class="tl-blob-1"></span><span class="tl-blob-2"></span><span class="tl-blob-3"></span><span class="tl-blob-4"></span>
@@ -516,17 +549,41 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
             {{/islanding}}
         </div>
     </section>
+    {{/tippshero}}
+    {{#tippshero}}
+    {{^islanding}}
+    {{! Forgot password and other pages: their own content under the header of the page above. }}
+    <section class="tl-content">
+        <div class="tl-card tl-signup" id="tl-page-card">
+            {{#contenttitle}}<h1>{{contenttitle}}</h1>{{/contenttitle}}
+            {{{ output.main_content }}}
+        </div>
+    </section>
+    {{/islanding}}
+    {{/tippshero}}
 
     {{#islanding}}
     {{! The site's courses (layout/login.php: tlcourses, from course_card::export). }}
+    {{! tlhidden, tladded, tltabs: sections the admin hid, and added after these ones (landing_sections), and the
+       sub-sections added to them (landing_tabs). }}
+    {{! tltexts: texts the admin changed (landingfaculty.php); otherwise the language strings. }}
+    {{^tlhidden.courses}}
     <section class="tl-section" id="tl-courses" aria-labelledby="tl-courses-title">
         <div class="tl-container">
             <div class="tl-section-head">
-                <span class="tl-kicker">{{#str}} tealglass_courses_kicker, theme_eadtraining {{/str}}</span>
-                <h2 id="tl-courses-title">{{#str}} tealglass_courses_title, theme_eadtraining {{/str}}</h2>
-                <p>{{#str}} tealglass_courses_sub, theme_eadtraining {{/str}}</p>
+                <span class="tl-kicker">{{#tltexts.tealglass_courses_kicker}}{{.}}{{/tltexts.tealglass_courses_kicker}}{{^tltexts.tealglass_courses_kicker}}{{#str}} tealglass_courses_kicker, theme_eadtraining {{/str}}{{/tltexts.tealglass_courses_kicker}}</span>
+                <h2 id="tl-courses-title">{{#tltexts.tealglass_courses_title}}{{.}}{{/tltexts.tealglass_courses_title}}{{^tltexts.tealglass_courses_title}}{{#str}} tealglass_courses_title, theme_eadtraining {{/str}}{{/tltexts.tealglass_courses_title}}</h2>
+                <p>{{#tltexts.tealglass_courses_sub}}{{.}}{{/tltexts.tealglass_courses_sub}}{{^tltexts.tealglass_courses_sub}}{{#str}} tealglass_courses_sub, theme_eadtraining {{/str}}{{/tltexts.tealglass_courses_sub}}</p>
             </div>
             {{#hastlcourses}}
+            {{#tlgroups}}
+            {{#level}}
+            <div class="tl-level">
+                <h3>{{name}}</h3>
+                {{#tag}}<span class="tl-level-tag">{{tag}}</span>{{/tag}}
+                {{#text}}<p>{{text}}</p>{{/text}}
+            </div>
+            {{/level}}
             <div class="tl-grid-3 tl-courses" role="list">
                 {{#tlcourses}}
                 <article class="tl-box tl-glass tl-course" role="listitem">
@@ -544,55 +601,83 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
                 </article>
                 {{/tlcourses}}
             </div>
+            {{/tlgroups}}
             {{/hastlcourses}}
             {{^hastlcourses}}
-            <p class="tl-box tl-glass tl-courses-empty">{{#str}} tealglass_courses_none, theme_eadtraining {{/str}}</p>
+            <p class="tl-box tl-glass tl-courses-empty">{{#tltexts.tealglass_courses_none}}{{.}}{{/tltexts.tealglass_courses_none}}{{^tltexts.tealglass_courses_none}}{{#str}} tealglass_courses_none, theme_eadtraining {{/str}}{{/tltexts.tealglass_courses_none}}</p>
             {{/hastlcourses}}
         </div>
+        {{#tltabs.courses}}
+        {{{.}}}
+        {{/tltabs.courses}}
     </section>
+    {{/tlhidden.courses}}
+    {{#tladded.courses}}
+    {{{.}}}
+    {{/tladded.courses}}
     {{/islanding}}
 
+    {{^tlhidden.features}}
     <section class="tl-section" id="tl-features" aria-labelledby="tl-features-title">
         <div class="tl-container">
             <div class="tl-section-head">
-                <span class="tl-kicker">{{#str}} tealglass_features_kicker, theme_eadtraining {{/str}}</span>
-                <h2 id="tl-features-title">{{#str}} tealglass_features_title, theme_eadtraining {{/str}}</h2>
-                <p>{{#str}} tealglass_features_sub, theme_eadtraining {{/str}}</p>
+                <span class="tl-kicker">{{#tltexts.tealglass_features_kicker}}{{.}}{{/tltexts.tealglass_features_kicker}}{{^tltexts.tealglass_features_kicker}}{{#str}} tealglass_features_kicker, theme_eadtraining {{/str}}{{/tltexts.tealglass_features_kicker}}</span>
+                <h2 id="tl-features-title">{{#tltexts.tealglass_features_title}}{{.}}{{/tltexts.tealglass_features_title}}{{^tltexts.tealglass_features_title}}{{#str}} tealglass_features_title, theme_eadtraining {{/str}}{{/tltexts.tealglass_features_title}}</h2>
+                <p>{{#tltexts.tealglass_features_sub}}{{.}}{{/tltexts.tealglass_features_sub}}{{^tltexts.tealglass_features_sub}}{{#str}} tealglass_features_sub, theme_eadtraining {{/str}}{{/tltexts.tealglass_features_sub}}</p>
             </div>
             <div class="tl-grid-3">
                 <article class="tl-box tl-glass">
                     <div class="tl-feature-icon" aria-hidden="true"><svg width="24" height="24"><use href="#tl-i-book"/></svg></div>
-                    <h3>{{#str}} tealglass_feature1_title, theme_eadtraining {{/str}}</h3>
-                    <p>{{#str}} tealglass_feature1_text, theme_eadtraining {{/str}}</p>
+                    <h3>{{#tltexts.tealglass_feature1_title}}{{.}}{{/tltexts.tealglass_feature1_title}}{{^tltexts.tealglass_feature1_title}}{{#str}} tealglass_feature1_title, theme_eadtraining {{/str}}{{/tltexts.tealglass_feature1_title}}</h3>
+                    <p>{{#tltexts.tealglass_feature1_text}}{{.}}{{/tltexts.tealglass_feature1_text}}{{^tltexts.tealglass_feature1_text}}{{#str}} tealglass_feature1_text, theme_eadtraining {{/str}}{{/tltexts.tealglass_feature1_text}}</p>
                 </article>
                 <article class="tl-box tl-glass">
                     <div class="tl-feature-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m15 10 5-3v10l-5-3M3 7h12v10H3z"/></svg></div>
-                    <h3>{{#str}} tealglass_feature2_title, theme_eadtraining {{/str}}</h3>
-                    <p>{{#str}} tealglass_feature2_text, theme_eadtraining {{/str}}</p>
+                    <h3>{{#tltexts.tealglass_feature2_title}}{{.}}{{/tltexts.tealglass_feature2_title}}{{^tltexts.tealglass_feature2_title}}{{#str}} tealglass_feature2_title, theme_eadtraining {{/str}}{{/tltexts.tealglass_feature2_title}}</h3>
+                    <p>{{#tltexts.tealglass_feature2_text}}{{.}}{{/tltexts.tealglass_feature2_text}}{{^tltexts.tealglass_feature2_text}}{{#str}} tealglass_feature2_text, theme_eadtraining {{/str}}{{/tltexts.tealglass_feature2_text}}</p>
                 </article>
                 <article class="tl-box tl-glass">
                     <div class="tl-feature-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12Zm-3.5-1.1L7 22l5-3 5 3-1.5-8.1"/></svg></div>
-                    <h3>{{#str}} tealglass_feature3_title, theme_eadtraining {{/str}}</h3>
-                    <p>{{#str}} tealglass_feature3_text, theme_eadtraining {{/str}}</p>
+                    <h3>{{#tltexts.tealglass_feature3_title}}{{.}}{{/tltexts.tealglass_feature3_title}}{{^tltexts.tealglass_feature3_title}}{{#str}} tealglass_feature3_title, theme_eadtraining {{/str}}{{/tltexts.tealglass_feature3_title}}</h3>
+                    <p>{{#tltexts.tealglass_feature3_text}}{{.}}{{/tltexts.tealglass_feature3_text}}{{^tltexts.tealglass_feature3_text}}{{#str}} tealglass_feature3_text, theme_eadtraining {{/str}}{{/tltexts.tealglass_feature3_text}}</p>
                 </article>
             </div>
         </div>
+        {{#tltabs.features}}
+        {{{.}}}
+        {{/tltabs.features}}
     </section>
+    {{/tlhidden.features}}
+    {{#tladded.features}}
+    {{{.}}}
+    {{/tladded.features}}
 
+    {{^tlhidden.how}}
     <section class="tl-section" id="tl-how" aria-labelledby="tl-how-title">
         <div class="tl-container">
             <div class="tl-section-head">
-                <span class="tl-kicker">{{#str}} tealglass_how_kicker, theme_eadtraining {{/str}}</span>
-                <h2 id="tl-how-title">{{#str}} tealglass_how_title, theme_eadtraining {{/str}}</h2>
+                <span class="tl-kicker">{{#tltexts.tealglass_how_kicker}}{{.}}{{/tltexts.tealglass_how_kicker}}{{^tltexts.tealglass_how_kicker}}{{#str}} tealglass_how_kicker, theme_eadtraining {{/str}}{{/tltexts.tealglass_how_kicker}}</span>
+                <h2 id="tl-how-title">{{#tltexts.tealglass_how_title}}{{.}}{{/tltexts.tealglass_how_title}}{{^tltexts.tealglass_how_title}}{{#str}} tealglass_how_title, theme_eadtraining {{/str}}{{/tltexts.tealglass_how_title}}</h2>
             </div>
             <div class="tl-grid-3">
-                <article class="tl-box tl-glass"><div class="tl-step-num">1</div><h3>{{#str}} tealglass_step1_title, theme_eadtraining {{/str}}</h3><p>{{#str}} tealglass_step1_text, theme_eadtraining {{/str}}</p></article>
-                <article class="tl-box tl-glass"><div class="tl-step-num">2</div><h3>{{#str}} tealglass_step2_title, theme_eadtraining {{/str}}</h3><p>{{#str}} tealglass_step2_text, theme_eadtraining {{/str}}</p></article>
-                <article class="tl-box tl-glass"><div class="tl-step-num">3</div><h3>{{#str}} tealglass_step3_title, theme_eadtraining {{/str}}</h3><p>{{#str}} tealglass_step3_text, theme_eadtraining {{/str}}</p></article>
+                <article class="tl-box tl-glass"><div class="tl-step-num">1</div><h3>{{#tltexts.tealglass_step1_title}}{{.}}{{/tltexts.tealglass_step1_title}}{{^tltexts.tealglass_step1_title}}{{#str}} tealglass_step1_title, theme_eadtraining {{/str}}{{/tltexts.tealglass_step1_title}}</h3><p>{{#tltexts.tealglass_step1_text}}{{.}}{{/tltexts.tealglass_step1_text}}{{^tltexts.tealglass_step1_text}}{{#str}} tealglass_step1_text, theme_eadtraining {{/str}}{{/tltexts.tealglass_step1_text}}</p></article>
+                <article class="tl-box tl-glass"><div class="tl-step-num">2</div><h3>{{#tltexts.tealglass_step2_title}}{{.}}{{/tltexts.tealglass_step2_title}}{{^tltexts.tealglass_step2_title}}{{#str}} tealglass_step2_title, theme_eadtraining {{/str}}{{/tltexts.tealglass_step2_title}}</h3><p>{{#tltexts.tealglass_step2_text}}{{.}}{{/tltexts.tealglass_step2_text}}{{^tltexts.tealglass_step2_text}}{{#str}} tealglass_step2_text, theme_eadtraining {{/str}}{{/tltexts.tealglass_step2_text}}</p></article>
+                <article class="tl-box tl-glass"><div class="tl-step-num">3</div><h3>{{#tltexts.tealglass_step3_title}}{{.}}{{/tltexts.tealglass_step3_title}}{{^tltexts.tealglass_step3_title}}{{#str}} tealglass_step3_title, theme_eadtraining {{/str}}{{/tltexts.tealglass_step3_title}}</h3><p>{{#tltexts.tealglass_step3_text}}{{.}}{{/tltexts.tealglass_step3_text}}{{^tltexts.tealglass_step3_text}}{{#str}} tealglass_step3_text, theme_eadtraining {{/str}}{{/tltexts.tealglass_step3_text}}</p></article>
             </div>
         </div>
+        {{#tltabs.how}}
+        {{{.}}}
+        {{/tltabs.how}}
     </section>
+    {{/tlhidden.how}}
+    {{#tladded.how}}
+    {{{.}}}
+    {{/tladded.how}}
 
+    {{{tippsend}}}
+
+    {{! The closing login banner, not on the page with its own last sections (tippsend). }}
+    {{^tippsend}}
     <section class="tl-section" aria-labelledby="tl-cta-title">
         <div class="tl-container">
             <div class="tl-cta">
@@ -612,6 +697,7 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
             </div>
         </div>
     </section>
+    {{/tippsend}}
 </main>
 
 {{#haslogindialog}}
@@ -655,7 +741,9 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
     </dialog>
 {{/signupformhtml}}
 
-<footer class="tl-footer">
+{{! tippsfooter: columns (layout/login.php) over the small print. }}
+<footer class="tl-footer{{#tippsfooter}} tipps-footer{{/tippsfooter}}">
+    {{{tippsfooter}}}
     <div class="tl-container">
         <div>
             {{#footer_show_copywriter}}{{{footer_copywriter_text}}}{{/footer_show_copywriter}}
@@ -663,6 +751,7 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
         </div>
         <div class="tl-footer-links">
             <a href="{{config.wwwroot}}/course/index.php">{{#str}} tealglass_nav_courses, theme_eadtraining {{/str}}</a>
+            {{#tippsverify}}<a href="{{config.wwwroot}}/mod/customcert/verify_certificate.php">{{tippsverify}}</a>{{/tippsverify}}
             <a href="{{config.wwwroot}}/login/forgot_password.php">{{#str}} tealglass_forgotpassword, theme_eadtraining {{/str}}</a>
             {{#languagemenu}}
                 <details class="tl-lang">
@@ -689,36 +778,41 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
     var searchForm = document.getElementById('tl-nav-search');
     var searchInput = document.getElementById('tl-course-search');
 
+    /* The navbar is not there when the page has its own header (tippshero). */
     function closeMenu() {
+        if (!menuBtn) { return; }
         navLinks.classList.remove('tl-open');
         menuBtn.setAttribute('aria-expanded', 'false');
         menuBtn.setAttribute('aria-label', menuBtn.dataset.open);
     }
     function closeSearch() {
+        if (!searchBtn) { return; }
         searchForm.classList.remove('tl-open');
         searchBtn.setAttribute('aria-expanded', 'false');
         searchBtn.setAttribute('aria-label', searchBtn.dataset.open);
     }
-    menuBtn.addEventListener('click', function () {
-        closeSearch();
-        var open = navLinks.classList.toggle('tl-open');
-        menuBtn.setAttribute('aria-expanded', String(open));
-        menuBtn.setAttribute('aria-label', open ? menuBtn.dataset.close : menuBtn.dataset.open);
-    });
-    navLinks.addEventListener('click', function (e) { if (e.target.closest('a')) { closeMenu(); } });
-    searchBtn.addEventListener('click', function () {
-        if (searchForm.classList.contains('tl-open')) { closeSearch(); return; }
-        closeMenu();
-        searchForm.classList.add('tl-open');
-        searchBtn.setAttribute('aria-expanded', 'true');
-        searchBtn.setAttribute('aria-label', searchBtn.dataset.close);
-        searchInput.focus();
-    });
-    document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape') { return; }
-        if (searchForm.classList.contains('tl-open')) { closeSearch(); searchBtn.focus(); }
-        closeMenu();
-    });
+    if (menuBtn && searchBtn) {
+        menuBtn.addEventListener('click', function () {
+            closeSearch();
+            var open = navLinks.classList.toggle('tl-open');
+            menuBtn.setAttribute('aria-expanded', String(open));
+            menuBtn.setAttribute('aria-label', open ? menuBtn.dataset.close : menuBtn.dataset.open);
+        });
+        navLinks.addEventListener('click', function (e) { if (e.target.closest('a')) { closeMenu(); } });
+        searchBtn.addEventListener('click', function () {
+            if (searchForm.classList.contains('tl-open')) { closeSearch(); return; }
+            closeMenu();
+            searchForm.classList.add('tl-open');
+            searchBtn.setAttribute('aria-expanded', 'true');
+            searchBtn.setAttribute('aria-label', searchBtn.dataset.close);
+            searchInput.focus();
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape') { return; }
+            if (searchForm.classList.contains('tl-open')) { closeSearch(); searchBtn.focus(); }
+            closeMenu();
+        });
+    }
 
     /* ---------- Log in / Create account dialogs ---------- */
     /* Buttons with data-tl-open="login|signup" open #tl-dialog-<name>. When this page has no
@@ -747,6 +841,13 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
         return true;
     }
     document.addEventListener('click', function (e) {
+        /* A link to a page that needs a login: Moodle comes back to this page, then open the login dialog. */
+        if (e.target.closest('[data-tl-loginnext]')) {
+            try { sessionStorage.setItem('tl-loginnext', '1'); } catch (err) {}
+        }
+        /* "Updates" in the menu: show that tab of the section it scrolls to. */
+        var updatesTab = e.target.closest('a[href$="#tipps-updates"]') && document.getElementById('tipps-pillar-updates');
+        if (updatesTab) { updatesTab.checked = true; }
         var opener = e.target.closest('[data-tl-open]');
         if (opener && openDialog(opener.getAttribute('data-tl-open'))) {
             e.preventDefault();
@@ -789,6 +890,12 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
             params.delete('tlopen');
             var query = params.toString();
             history.replaceState(history.state, '', location.pathname + (query ? '?' + query : '') + location.hash);
+        }
+    } catch (e) {}
+    try {
+        if (sessionStorage.getItem('tl-loginnext')) {
+            sessionStorage.removeItem('tl-loginnext');
+            wanted = wanted || 'login';
         }
     } catch (e) {}
     if (hasMessage) {

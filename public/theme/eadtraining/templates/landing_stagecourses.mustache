@@ -1,0 +1,66 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_eadtraining/landing_stagecourses
+
+    The courses of each role card of the landing page (_editor/model/tipps-stage), opened and closed by the button of the card.
+    Without JavaScript the button is the link it was. Context: stages, from theme_eadtraining\local\course_levels::by_stage(),
+    and none, the text for a card without courses. The cards are those of the course list (login_tealglass).
+
+    Example context (json):
+    {
+        "none": "Courses are coming soon.",
+        "stages": [{"stage": "pg", "name": "PG Resident", "hascourses": true, "tlcourses": [{"viewurl": "#", "courseimage": "",
+            "coursecategory": "Psychiatry", "fullname": "Psychiatry Basics", "summary": "About", "action": null}]}]
+    }
+}}
+{{#stages}}
+<div class="tipps-stage__courses tipps-stage__courses--{{stage}}" id="tipps-courses-{{stage}}" role="region" aria-label="{{name}}" hidden>
+    {{#hascourses}}
+    {{> theme_eadtraining/landing_courses }}
+    {{/hascourses}}
+    {{^hascourses}}<p class="tipps-stage__none">{{none}}</p>{{/hascourses}}
+</div>
+{{/stages}}
+<script>
+(function() {
+    document.querySelectorAll('.tipps-pick__btn[data-courses]').forEach(function(button) {
+        var courses = document.getElementById(button.dataset.courses);
+        if (!courses) {
+            return;
+        }
+        button.setAttribute('role', 'button');
+        button.setAttribute('aria-controls', courses.id);
+        button.setAttribute('aria-expanded', 'false');
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            courses.hidden = !courses.hidden;
+            button.setAttribute('aria-expanded', String(!courses.hidden));
+            if (!courses.hidden) {
+                var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                courses.scrollIntoView({block: 'nearest', behavior: calm ? 'auto' : 'smooth'});
+            }
+        });
+        button.addEventListener('keydown', function(e) {
+            if (e.key === ' ') {
+                e.preventDefault();
+                button.click();
+            }
+        });
+    });
+})();
+</script>

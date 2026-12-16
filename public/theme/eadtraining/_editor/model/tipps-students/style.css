@@ -1,0 +1,39 @@
+/* Students on the landing page (templates/landing_students.mustache, picked in landingstudents.php). Colours follow
+   the site's colour theme, font and shapes those of the landing page. No info.json on purpose: not offered in the page
+   builder. */
+.tipps-students {
+    --tipps-primary: var(--tl-p-primary, var(--g-teal, #0f7c80));
+    --tipps-deep: var(--tl-p-deep, var(--g-teal-deep, #0b5f66));
+    --tipps-text: #0f172a;
+    --tipps-muted: #475569;
+    --tipps-line: #e2e8f0;
+    padding: 72px 0;
+    background: #fff;
+    color: var(--tipps-text);
+    font-family: inherit;
+}
+.tipps-students *, .tipps-students *::before { box-sizing: border-box; }
+.tipps-students__wrap { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+.tipps-students__head { margin-bottom: 40px; text-align: center; }
+.tipps-students .tipps-students__head h2 { margin: 0 0 10px; color: var(--tipps-text); font-size: clamp(28px, 3vw, 40px); font-weight: 800; line-height: 1.2; letter-spacing: -.02em; }
+.tipps-students .tipps-students__head p { margin: 0; color: var(--tipps-muted); font-size: 17px; }
+
+/* Flex, so fewer than three students stay in the middle. */
+.tipps-students__grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
+.tipps-student { display: flex; flex: 0 1 calc((100% - 48px) / 3); flex-direction: column; justify-content: space-between; gap: 20px; min-width: 0; padding: 26px 24px; border: 1px solid var(--tipps-line); border-radius: 20px; background: #f8fafc; overflow-wrap: anywhere; }
+.tipps-students .tipps-student blockquote { margin: 0; padding: 0; border: 0; color: var(--tipps-muted); font-size: 16px; line-height: 1.6; }
+.tipps-student__who { display: flex; align-items: center; gap: 14px; }
+.tipps-student__avatar { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%; background: var(--tipps-primary); color: #fff; font-size: 18px; font-weight: 700; }
+.tipps-student:nth-child(even) .tipps-student__avatar { background: var(--tipps-deep); }
+.tipps-students .tipps-student h3 { margin: 0; color: var(--tipps-text); font-size: 17px; font-weight: 700; line-height: 1.4; }
+.tipps-students .tipps-student__who p { margin: 2px 0 0; color: var(--tipps-primary); font-size: 14px; font-weight: 600; line-height: 1.4; }
+
+@media (max-width: 991.98px) {
+    .tipps-students { padding: 56px 0; }
+    .tipps-student { flex-basis: calc((100% - 24px) / 2); }
+}
+@media (max-width: 575.98px) {
+    .tipps-students__wrap { padding: 0 16px; }
+    .tipps-students__grid { gap: 16px; }
+    .tipps-student { flex-basis: 100%; }
+}

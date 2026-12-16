@@ -1,0 +1,115 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_eadtraining/landingfaculty_sections
+
+    Admin form of the landing page's sections, part of theme_eadtraining/landingfaculty: which are shown, added ones, and the
+    sub-sections (tabs) in each.
+    Context: theme_eadtraining\local\landing_sections::export_form(), with action and sesskey of the page.
+
+    Example context (json):
+    {
+        "action": "#", "sesskey": "abc",
+        "pagesections": {"own": [{"key": "faq", "name": "Questions", "show": true, "value": "Name", "original": "Name", "subs": null}], "items": [], "blank": null, "blanktab": null
+        }
+    }
+}}
+<style>
+    .lf-own__item:has(> .lf-faq__head input:checked) .lf-own__hidden { display: none; }
+    .lf-own__item:not(:has(> .lf-faq__head input:checked)) > .lf-own__name .form-control { opacity: .6; }
+    .lf-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .lf-pair .lf-wide { grid-column: 1 / -1; }
+    .lf-subs { margin-top: 1.25rem; padding: 1rem 1.25rem 1.25rem; border-radius: .5rem; background: rgba(0, 0, 0, .035); }
+    .lf-subs h5 { margin: 0 0 .75rem; font-size: 1rem; }
+    .lf-subs .lf-list:not(:has(> *)) { display: none; }
+    @media (max-width: 767.98px) { .lf-pair { grid-template-columns: minmax(0, 1fr); } .lf-subs { padding: .75rem; } }
+</style>
+{{#pagesections}}
+<form method="post" action="{{action}}" class="lf mb-5" id="lf-sections">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+    <input type="hidden" name="savesections" value="1">
+    <h3>{{#str}}landingsections, theme_eadtraining{{/str}}</h3>
+    <p>{{#str}}landingsections_intro, theme_eadtraining{{/str}}</p>
+    <p>{{#str}}landingtabs_intro, theme_eadtraining{{/str}}</p>
+    <div class="lf-list">
+        {{#own}}
+        <div class="lf-faq card lf-own__item" role="group" aria-label="{{name}}">
+            <div class="lf-faq__head">
+                <span class="text-muted small">{{name}}</span>
+                <span class="badge bg-secondary text-dark lf-own__hidden">{{#str}}landingsections_hidden, theme_eadtraining{{/str}}</span>
+                <div class="form-check form-switch m-0 ms-auto">
+                    <input type="checkbox" class="form-check-input" id="ln-{{key}}" name="shown[{{key}}]" value="1"{{#show}} checked{{/show}}>
+                    <label class="form-check-label" for="ln-{{key}}">{{#str}}landingsections_show, theme_eadtraining{{/str}}</label>
+                </div>
+            </div>
+            <div class="lf-own__name">
+                <label class="form-label" for="ln-name-{{key}}">{{#str}}landingsections_rename, theme_eadtraining{{/str}}</label>
+                <input type="text" class="form-control" id="ln-name-{{key}}" name="names[{{key}}]" value="{{value}}" placeholder="{{original}}" maxlength="200">
+            </div>
+            {{#subs}}{{> theme_eadtraining/landingfaculty_subs }}{{/subs}}
+        </div>
+        {{/own}}
+    </div>
+    <h4 class="mt-4">{{#str}}landingsections_custom, theme_eadtraining{{/str}}</h4>
+    <p>{{#str}}landingsections_customintro, theme_eadtraining{{/str}}</p>
+    <div class="lf-list" id="lf-custom">
+        {{#items}}{{> theme_eadtraining/landingfaculty_sectionitem }}{{/items}}
+    </div>
+    <template id="lf-section-blank">{{#blank}}{{> theme_eadtraining/landingfaculty_sectionitem }}{{/blank}}</template>
+    <template id="lf-tab-blank">{{#blanktab}}{{> theme_eadtraining/landingfaculty_tabitem }}{{/blanktab}}</template>
+    <button type="button" class="btn btn-secondary lf-add" data-list="lf-custom" data-template="lf-section-blank">{{#str}}landingsections_add, theme_eadtraining{{/str}}</button>
+    <button type="submit" class="btn btn-primary">{{#str}}landingsections_save, theme_eadtraining{{/str}}</button>
+</form>
+{{/pagesections}}
+{{#js}}
+(function() {
+    // Every sub-section is in the list of the section it says it is in.
+    var form = document.getElementById('lf-sections');
+    var move = function(tab, section) {
+        var list = document.getElementById('lf-subs-' + section);
+        if (!list || list === tab.parentElement) {
+            return;
+        }
+        var order = 0;
+        list.querySelectorAll('.lf-faq__order').forEach(function(input) {
+            order = Math.max(order, Number(input.value) || 0);
+        });
+        list.append(tab);
+        tab.querySelector('.lf-faq__order').value = order + 1;
+        tab.querySelector('select').value = section;
+    };
+    form.addEventListener('lf-added', function(e) {
+        var section = e.target.parentElement.dataset.section;
+        if (section) {
+            e.target.querySelector('select').value = section;
+        }
+    });
+    form.addEventListener('change', function(e) {
+        if (e.target.matches('.lf-subs select')) {
+            move(e.target.closest('.lf-faq'), e.target.value);
+            e.target.closest('.lf-subs').closest('.lf-faq').dispatchEvent(new CustomEvent('lf-open', {bubbles: true}));
+            e.target.focus();
+        }
+    });
+    // The sub-sections of a removed section go to the tabs section.
+    form.addEventListener('lf-remove', function(e) {
+        e.target.querySelectorAll('.lf-subs .lf-faq').forEach(function(tab) {
+            move(tab, 'pillars');
+        });
+    });
+})();
+{{/js}}

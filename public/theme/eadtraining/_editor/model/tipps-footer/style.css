@@ -1,0 +1,33 @@
+/* Footer of the landing page (templates/landing_footer.mustache, put in the footer of login_tealglass). The logo is
+   styled in tipps-hero. Colours follow the site's colour theme. No info.json on purpose: not offered in the page builder. */
+.tipps-footer {
+    --tipps-deep: var(--tl-p-deep, var(--g-teal-deep, #0b5f66));
+    --tipps-bright: var(--tl-p-bright, var(--g-teal-bright, #14b8a6));
+    --tipps-soft: #cbd5e1;
+    margin-top: 0;
+    padding: 60px 0 28px;
+    border-top: 0;
+    background: color-mix(in srgb, var(--tipps-deep) 32%, #0b0d12);
+    color: var(--tipps-soft);
+    font-size: 15px;
+}
+.tipps-footer__columns { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 40px; box-sizing: border-box; width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 24px 56px; }
+.tipps-footer .tipps-logo { gap: 12px; margin-bottom: 16px; padding: 9px 12px 9px 15px; border-radius: 14px; background: #fff; }
+.tipps-footer .tipps-logo__text b { font-size: 24px; }
+.tipps-footer .tipps-logo__text i { margin-top: 6px; font-size: 27px; }
+.tl-page .tipps-footer h2 { margin: 0 0 14px; color: #fff; font-family: inherit; font-size: 18px; font-weight: 700; line-height: 26px; letter-spacing: 0; }
+.tl-page .tipps-footer p { margin: 0; color: var(--tipps-soft); font-size: 15px; line-height: 1.6; }
+.tl-page .tipps-footer__about p { max-width: 420px; }
+.tl-page .tipps-footer ul:not(.tl-lang ul) { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tl-page .tipps-footer a:not(.tl-lang a) { color: var(--tipps-soft); }
+.tl-page .tipps-footer a:not(.tl-lang a):hover { color: #fff; text-decoration: underline; }
+.tl-page .tipps-footer a:focus-visible { outline: 2px solid var(--tipps-bright); outline-offset: 3px; }
+/* The small print. */
+.tipps-footer > .tl-container { box-sizing: border-box; max-width: 1280px; padding: 24px 24px 0; border-top: 1px solid rgba(255, 255, 255, .14); font-size: 14px; }
+.tipps-footer .tl-lang summary { border-color: rgba(255, 255, 255, .3); color: #fff; }
+@media (max-width: 991.98px) { .tipps-footer__columns { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 24px; } .tipps-footer__about { grid-column: 1 / -1; } }
+@media (max-width: 575.98px) {
+    .tipps-footer { padding-top: 44px; }
+    .tipps-footer__columns { padding: 0 16px 40px; }
+    .tipps-footer > .tl-container { padding-right: 16px; padding-left: 16px; }
+}

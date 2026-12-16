@@ -1,0 +1,88 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_eadtraining/landing_videos
+
+    Sample videos of the landing page. Styles: _editor/model/tipps-cards/style.css. A video starts in its card when it is
+    clicked: nothing is loaded from its site before. Without JavaScript, or when it cannot be embedded, it is a link.
+    Context: theme_eadtraining\local\landing_cards::export(). text is already escaped.
+
+    Example context (json):
+    {
+        "kicker": "Free", "title": "Video Academy", "intro": "Watch.", "none": "No sample videos", "play": "Play video", "hascards": true,
+        "cards": [{"heading": "Thought disorder", "tag": "Free", "length": "18:45", "text": "About", "url": "#", "embed": "", "file": false}]
+    }
+}}
+<section class="tipps-cards tipps-cards--videos" id="tipps-videos" aria-labelledby="tipps-videos-title">
+    <div class="tipps-cards__wrap">
+        <div class="tipps-cards__head">
+            <div>
+                <span class="tipps-cards__kicker">{{kicker}}</span>
+                <h2 id="tipps-videos-title">{{title}}</h2>
+                <p>{{intro}}</p>
+            </div>
+        </div>
+        {{#hascards}}
+        <div class="tipps-cards__grid">
+            {{#cards}}
+            <article class="tipps-card">
+                <div class="tipps-card__screen">
+                    <a href="{{url}}" target="_blank" rel="noopener" aria-label="{{play}}: {{heading}}" data-title="{{heading}}"{{#embed}} data-embed="{{embed}}"{{/embed}}{{#file}} data-file="1"{{/file}}>
+                        {{#tag}}<span class="tipps-card__label">{{tag}}</span>{{/tag}}
+                        <i aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M7 4.5v15L20 12z"/></svg></i>
+                        {{#length}}<span class="tipps-card__length">{{length}}</span>{{/length}}
+                    </a>
+                </div>
+                <h3>{{heading}}</h3>
+                {{#text}}<p>{{{text}}}</p>{{/text}}
+            </article>
+            {{/cards}}
+        </div>
+        {{/hascards}}
+        {{^hascards}}<p class="tipps-cards__empty">{{none}}</p>{{/hascards}}
+    </div>
+<!-- tipps-tabs-in-videos -->
+</section>
+<script>
+(function() {
+    document.getElementById('tipps-videos').addEventListener('click', function(e) {
+        var link = e.target.closest('a[data-embed], a[data-file]');
+        if (!link || e.ctrlKey || e.metaKey || e.shiftKey) {
+            return;
+        }
+        e.preventDefault();
+        var player;
+        if (link.dataset.embed) {
+            player = document.createElement('iframe');
+            player.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+            player.allowFullscreen = true;
+            player.referrerPolicy = 'strict-origin-when-cross-origin';
+            player.src = link.dataset.embed;
+        } else {
+            player = document.createElement('video');
+            player.controls = true;
+            player.autoplay = true;
+            player.playsInline = true;
+            player.src = link.href;
+        }
+        player.title = link.dataset.title;
+        player.tabIndex = 0;
+        link.replaceWith(player);
+        player.focus();
+    });
+})();
+</script>

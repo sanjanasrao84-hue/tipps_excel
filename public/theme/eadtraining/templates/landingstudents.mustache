@@ -1,0 +1,86 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_eadtraining/landingstudents
+
+    Admin page (landingstudents.php): which students the landing page shows, and what their cards say.
+
+    Example context (json):
+    {
+        "action": "#", "sesskey": "abc", "search": "", "maxlength": 400, "title": "Our students",
+        "originaltitle": "Our students", "text": "Meet them.", "originaltext": "Meet them.",
+        "nobodyshown": false, "notfound": false, "more": true,
+        "people": [{"id": 5, "fullname": "Asha Iyer", "email": "a@example.com", "profileurl": "#", "show": true, "order": 1,
+            "fields": [{"key": "name", "label": "Name", "value": "Asha Iyer", "placeholder": "Asha Iyer", "long": false}]}]
+    }
+}}
+<style>
+    .ls-person { margin-bottom: 1rem; padding: 1rem 1.25rem; }
+    .ls-person__head { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; }
+    .ls-person__head .form-check { margin: 0 0 0 auto; }
+    .ls-person__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) 6rem; gap: .75rem 1rem; margin-top: 1rem; }
+    .ls-person__fields .ls-long { grid-column: 1 / -1; order: 1; }
+    .ls-person:not(:has(.ls-show:checked)) .ls-person__fields { display: none; }
+    @media (max-width: 767.98px) { .ls-person__fields { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<p>{{#str}}landingstudents_intro, theme_eadtraining{{/str}}</p>
+<div class="alert alert-info">{{#str}}landingstudents_consent, theme_eadtraining{{/str}}</div>
+<form method="get" action="{{action}}" class="d-flex gap-2 mb-4" role="search">
+    <label class="visually-hidden" for="ls-search">{{#str}}landingstudents_search, theme_eadtraining{{/str}}</label>
+    <input type="search" class="form-control" id="ls-search" name="search" value="{{search}}" placeholder="{{#cleanstr}}landingstudents_search, theme_eadtraining{{/cleanstr}}">
+    <button type="submit" class="btn btn-secondary">{{#str}}search{{/str}}</button>
+</form>
+<form method="post" action="{{action}}">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+    <div class="mb-3">
+        <label class="form-label" for="ls-title">{{#str}}landingtexts_kind_heading, theme_eadtraining{{/str}}</label>
+        <input type="text" class="form-control" id="ls-title" name="title" value="{{title}}" placeholder="{{originaltitle}}" maxlength="200">
+    </div>
+    <div class="mb-4">
+        <label class="form-label" for="ls-text">{{#str}}landingtexts_kind_text, theme_eadtraining{{/str}}</label>
+        <input type="text" class="form-control" id="ls-text" name="text" value="{{text}}" placeholder="{{originaltext}}" maxlength="400">
+    </div>
+    {{#nobodyshown}}<p class="text-muted">{{#str}}landingstudents_nobody, theme_eadtraining{{/str}}</p>{{/nobodyshown}}
+    {{#people}}
+    <div class="ls-person card" role="group" aria-label="{{fullname}}">
+        <div class="ls-person__head">
+            <a class="fw-bold" href="{{profileurl}}">{{fullname}}</a>
+            <span class="text-muted small">{{email}}</span>
+            <div class="form-check">
+                <input type="checkbox" class="form-check-input ls-show" id="ls-show-{{id}}" name="people[{{id}}][show]" value="1"{{#show}} checked{{/show}}>
+                <label class="form-check-label" for="ls-show-{{id}}">{{#str}}landingfaculty_show, theme_eadtraining{{/str}}</label>
+            </div>
+        </div>
+        <div class="ls-person__fields">
+            {{#fields}}
+            <div{{#long}} class="ls-long"{{/long}}>
+                <label class="form-label" for="ls-{{key}}-{{id}}">{{label}}</label>
+                {{#long}}<textarea class="form-control" id="ls-{{key}}-{{id}}" name="people[{{id}}][{{key}}]" rows="2" maxlength="{{maxlength}}" placeholder="{{placeholder}}">{{value}}</textarea>{{/long}}
+                {{^long}}<input type="text" class="form-control" id="ls-{{key}}-{{id}}" name="people[{{id}}][{{key}}]" value="{{value}}" placeholder="{{placeholder}}" maxlength="{{maxlength}}">{{/long}}
+            </div>
+            {{/fields}}
+            <div>
+                <label class="form-label" for="ls-order-{{id}}">{{#str}}landingfaculty_order, theme_eadtraining{{/str}}</label>
+                <input type="number" class="form-control" id="ls-order-{{id}}" name="people[{{id}}][order]" value="{{order}}" min="0" max="999">
+            </div>
+        </div>
+    </div>
+    {{/people}}
+    {{#notfound}}<div class="alert alert-warning">{{#str}}landingstudents_notfound, theme_eadtraining{{/str}}</div>{{/notfound}}
+    {{#more}}<p class="text-muted">{{#str}}landingstudents_more, theme_eadtraining{{/str}}</p>{{/more}}
+    <button type="submit" class="btn btn-primary">{{#str}}landingstudents_save, theme_eadtraining{{/str}}</button>
+</form>

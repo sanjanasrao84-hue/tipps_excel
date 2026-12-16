@@ -1,0 +1,53 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_eadtraining/landing_updates
+
+    "Recent Updates" tab of the landing page section _editor/model/tipps-pillars (styles there).
+    Context: theme_eadtraining\local\landing_updates::export(). Titles and course names are already formatted.
+
+    Example context (json):
+    {
+        "kicker": "From our courses", "title": "Stay current", "text": "What is new.",
+        "lists": [{"heading": "Announcements", "empty": "", "allurl": "#", "all": "All announcements",
+            "items": [{"title": "Welcome", "url": "#", "course": "Psychiatry", "date": "16 December 2026", "tag": "Added", "kind": "Quiz"}]}]
+    }
+}}
+<div class="tipps-panel tipps-panel--updates">
+    <div class="tipps-panel__copy">
+        <span class="tipps-panel__kicker">{{kicker}}</span>
+        <h3>{{title}}</h3>
+        <p>{{text}}</p>
+    </div>
+    {{#lists}}
+    <div class="tipps-panel__card tipps-news">
+        <div class="tipps-panel__cardhead">
+            <strong>{{heading}}</strong>
+            {{#allurl}}<a href="{{allurl}}" data-tl-loginnext>{{all}}</a>{{/allurl}}
+        </div>
+        {{#empty}}<p>{{empty}}</p>{{/empty}}
+        <ul>
+            {{#items}}
+            <li>
+                <a href="{{url}}" data-tl-loginnext>{{{title}}}</a>
+                <span>{{#tag}}<b>{{tag}}</b> {{kind}} &middot; {{/tag}}{{{course}}} &middot; {{date}}</span>
+            </li>
+            {{/items}}
+        </ul>
+    </div>
+    {{/lists}}
+</div>

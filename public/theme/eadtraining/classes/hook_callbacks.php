@@ -312,7 +312,14 @@ class hook_callbacks {
                 break;
             }
         }
-        $PAGE->requires->js_call_amd('theme_eadtraining/back_link', 'init', [get_string('back'), $parent->out(false)]);
+        // Course pages (the course, its activities, participants, grades...) and the course lists: at the right end.
+        $atend = $PAGE->course->id != SITEID || $PAGE->pagelayout === 'coursecategory'
+            || str_starts_with($PAGE->pagetype, 'course-');
+        $PAGE->requires->js_call_amd(
+            'theme_eadtraining/back_link',
+            'init',
+            [get_string('back'), $parent->out(false), $atend]
+        );
     }
 
     /**

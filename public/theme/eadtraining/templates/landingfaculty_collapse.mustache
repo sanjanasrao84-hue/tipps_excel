@@ -1,0 +1,183 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_eadtraining/landingfaculty_collapse
+
+    Makes the parts of theme_eadtraining/landingfaculty collapsible: its forms (.lf, by their h3), the entries of their lists
+    (.lf-faq, also added ones), the people (.lf-person) and the groups of texts (details). All are closed when the
+    page opens; only after saving, which reloads it, those that were open are open again. Without JavaScript everything stays open.
+
+    Example context (json):
+    {}
+}}
+<style>
+    .lf-toggle { display: flex; align-items: center; justify-content: space-between; gap: .6rem; width: 100%; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; }
+    .lf-toggle::after, .lf-section > summary::after { content: ""; flex: none; width: .5rem; height: .5rem; margin: 0 .2rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s; }
+    .lf-toggle[aria-expanded="true"]::after, .lf-section[open] > summary::after { transform: rotate(-135deg); }
+    .lf-section > summary { display: flex; align-items: center; gap: .6rem; list-style: none; }
+    .lf-section > summary::-webkit-details-marker { display: none; }
+    .lf-section > summary::after { margin-inline-start: auto; }
+    .lf-person__head > .lf-toggle { width: auto; padding: .4rem 0; }
+    .lf-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+    .lf-toggle > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lf-faq__head > .lf-toggle { flex: 1 1 100%; font-weight: 600; }
+    .lf.lf-closed { margin-bottom: 1.25rem !important; }
+    .lf.lf-closed > :not(h3), .lf-faq.lf-closed > :not(.lf-faq__head), .lf-person.lf-closed > .lf-person__fields { display: none !important; }
+    .lf-faq.lf-closed > .lf-faq__head { margin-bottom: 0; }
+    .lf-person:not(:has(.lf-show:checked)) .lf-toggle { visibility: hidden; }
+    @media (prefers-reduced-motion: reduce) { .lf-toggle::after, .lf-section > summary::after { transition: none; } }
+</style>
+<div class="d-flex flex-wrap justify-content-end gap-2 mb-4" id="lf-all" hidden>
+    <button type="button" class="btn btn-secondary btn-sm" data-open="1">{{#str}}expandall{{/str}}</button>
+    <button type="button" class="btn btn-secondary btn-sm" data-open="0">{{#str}}collapseall{{/str}}</button>
+</div>
+{{#js}}
+(function() {
+    var STORE = 'theme_eadtraining_landingfaculty_open';
+    var PARTS = '.lf, .lf-list > .lf-faq, .lf-person, details.lf-section';
+    var forms = Array.prototype.slice.call(document.querySelectorAll('form.lf'));
+    var saved = {};
+    try {
+        saved = JSON.parse(sessionStorage.getItem(STORE)) || {};
+        sessionStorage.removeItem(STORE);
+    } catch (e) {
+        saved = {};
+    }
+
+    // Name of an entry: what is typed in its first text field.
+    var nameOf = function(part) {
+        return part.querySelector('input[type="text"]').value.trim();
+    };
+    // Entries have no id of their own and can be put in another order, so they are known by their name.
+    var keyOf = function(part) {
+        var key = String(forms.indexOf(part.closest('form')));
+        if (part.matches('.lf-faq')) {
+            key += ':' + (part.parentElement.dataset.section || '') + ':' + nameOf(part);
+        } else if (part.matches('.lf-person')) {
+            key += ':' + part.querySelector('.lf-show').id;
+        } else if (part.matches('details')) {
+            key += ':' + part.querySelector('[name]').name;
+        }
+        return key;
+    };
+    var isOpen = function(part) {
+        return part.matches('details') ? part.open : !part.classList.contains('lf-closed');
+    };
+    var setOpen = function(part, open) {
+        if (part.matches('details')) {
+            part.open = open;
+            return;
+        }
+        part.classList.toggle('lf-closed', !open);
+        part.querySelector('.lf-toggle').setAttribute('aria-expanded', String(open));
+    };
+    var save = function() {
+        var state = {};
+        document.querySelectorAll(PARTS).forEach(function(part) {
+            state[keyOf(part)] = isOpen(part);
+        });
+        try {
+            sessionStorage.setItem(STORE, JSON.stringify(state));
+        } catch (e) {
+            // Not remembered then.
+        }
+    };
+
+    var showName = function(entry) {
+        var name = nameOf(entry) || entry.getAttribute('aria-label');
+        entry.querySelector('.lf-toggle > span').textContent = name;
+        // The original name of one of the page's own tabs: only of use when it has another one now.
+        var original = entry.querySelector(':scope > .lf-faq__head > .text-muted');
+        if (original) {
+            original.hidden = original.textContent.trim() === name;
+        }
+    };
+    var addToggle = function(part) {
+        if (part.matches('details') || part.querySelector(':scope > h3 > .lf-toggle, :scope > div > .lf-toggle')) {
+            return;
+        }
+        var toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'lf-toggle';
+        toggle.setAttribute('aria-expanded', 'true');
+        if (part.matches('.lf-person')) {
+            toggle.setAttribute('aria-label', part.getAttribute('aria-label'));
+            part.querySelector('.lf-person__head').append(toggle);
+            return;
+        }
+        var text = document.createElement('span');
+        toggle.append(text);
+        if (part.matches('.lf-faq')) {
+            part.querySelector('.lf-faq__head').prepend(toggle);
+            showName(part);
+            return;
+        }
+        var heading = part.querySelector(':scope > h3');
+        text.textContent = heading.textContent;
+        heading.replaceChildren(toggle);
+    };
+
+    document.querySelectorAll(PARTS).forEach(function(part) {
+        addToggle(part);
+        setOpen(part, saved[keyOf(part)] === true);
+    });
+    forms.forEach(function(form) {
+        form.addEventListener('click', function(e) {
+            var toggle = e.target.closest('.lf-toggle');
+            if (toggle) {
+                var part = toggle.closest('.lf-faq, .lf-person, .lf');
+                setOpen(part, !isOpen(part));
+            }
+        });
+        form.addEventListener('input', function(e) {
+            var entry = e.target.closest('.lf-list > .lf-faq');
+            if (entry) {
+                showName(entry);
+            }
+        });
+        form.addEventListener('change', function(e) {
+            // Someone who is ticked has fields to fill in.
+            if (e.target.matches('.lf-show') && e.target.checked) {
+                setOpen(e.target.closest('.lf-person'), true);
+            }
+        });
+        // A sub-section was moved here.
+        form.addEventListener('lf-open', function(e) {
+            setOpen(e.target, true);
+        });
+        // Under the names the entries have now.
+        form.addEventListener('submit', save);
+        form.querySelectorAll('.lf-list').forEach(function(list) {
+            // Entries the Add button puts in.
+            new MutationObserver(function() {
+                list.querySelectorAll(':scope > .lf-faq').forEach(addToggle);
+            }).observe(list, {childList: true});
+        });
+    });
+
+    var all = document.getElementById('lf-all');
+    all.hidden = false;
+    all.addEventListener('click', function(e) {
+        var button = e.target.closest('[data-open]');
+        if (button) {
+            document.querySelectorAll(PARTS + ', .lf-list details').forEach(function(part) {
+                setOpen(part, button.dataset.open === '1');
+            });
+        }
+    });
+})();
+{{/js}}
