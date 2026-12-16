@@ -1,0 +1,71 @@
+/* "Tailored to Your Stage of Practice": role cards and what is recommended for the chosen role. Comes right after
+   tipps-hero on the landing page (layout/login.php) and overlaps it. Colours follow the site's colour theme, font
+   and shapes those of the landing page. The choice is plain radio buttons, no script. There is no info.json on purpose:
+   the section is not offered in the page builder. */
+.tipps-stage {
+    --tipps-primary: var(--tl-p-primary, var(--g-teal, #0f7c80));
+    --tipps-deep: var(--tl-p-deep, var(--g-teal-deep, #0b5f66));
+    --tipps-bright: var(--tl-p-bright, var(--g-teal-bright, #14b8a6));
+    --tipps-grad: linear-gradient(135deg, var(--tipps-deep) 0%, var(--tipps-primary) 100%);
+    --tipps-text: #0f172a;
+    --tipps-muted: #475569;
+    position: relative;
+    z-index: 1;
+    margin-top: -40px;
+    color: var(--tipps-text);
+    font-family: inherit;
+}
+.tipps-stage *, .tipps-stage *::before { box-sizing: border-box; }
+.tipps-stage__wrap { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+.tipps-stage__panel { padding: 40px; border: 1px solid color-mix(in srgb, var(--tipps-primary) 14%, transparent); border-radius: 24px; background: #fff; box-shadow: 0 20px 48px color-mix(in srgb, var(--tipps-deep) 16%, transparent); }
+.tipps-stage__head { margin-bottom: 32px; text-align: center; }
+.tipps-stage .tipps-stage__head h2 { margin: 0 0 8px; color: var(--tipps-text); font-size: clamp(26px, 2.6vw, 34px); font-weight: 800; line-height: 1.2; letter-spacing: -.02em; }
+.tipps-stage .tipps-stage__head p { margin: 0; color: var(--tipps-muted); font-size: 17px; }
+
+.tipps-stage__roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.tipps-role { position: relative; display: block; margin: 0; padding: 24px; border: 2px solid #e2e8f0; border-radius: 20px; background: #fff; cursor: pointer; transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease; }
+.tipps-role input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.tipps-role:hover { border-color: color-mix(in srgb, var(--tipps-primary) 45%, #fff); }
+.tipps-role:has(input:checked) { border-color: var(--tipps-primary); background: color-mix(in srgb, var(--tipps-primary) 5%, #fff); }
+.tipps-role:has(input:focus-visible) { box-shadow: 0 0 0 3px color-mix(in srgb, var(--tipps-bright) 45%, transparent); }
+.tipps-role__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.tipps-role__icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 14px; background: var(--tipps-primary); color: #fff; font-size: 18px; font-weight: 800; }
+.tipps-role:nth-child(2) .tipps-role__icon { background: var(--tipps-deep); }
+.tipps-role:nth-child(3) .tipps-role__icon { background: color-mix(in srgb, var(--tipps-deep) 32%, #0b0d12); }
+.tipps-role__tag { padding: 3px 12px; border-radius: 999px; background: #f1f5f9; color: var(--tipps-muted); font-size: 13px; font-weight: 600; line-height: 20px; }
+.tipps-role:nth-child(1) .tipps-role__tag { background: color-mix(in srgb, var(--tipps-primary) 12%, #fff); color: var(--tipps-primary); }
+.tipps-role strong { display: block; margin-bottom: 6px; color: var(--tipps-text); font-size: 19px; font-weight: 700; line-height: 1.3; letter-spacing: -.01em; }
+.tipps-role__text { display: block; color: var(--tipps-muted); font-size: 15px; font-weight: 400; line-height: 1.5; }
+
+.tipps-pick { display: none; align-items: center; justify-content: space-between; gap: 24px; margin-top: 24px; padding: 20px 24px; border: 1px solid #e2e8f0; border-radius: 20px; background: #f8fafc; }
+.tipps-stage:has(#tipps-role-pg:checked) .tipps-pick--pg,
+.tipps-stage:has(#tipps-role-md:checked) .tipps-pick--md,
+.tipps-stage:has(#tipps-role-psy:checked) .tipps-pick--psy { display: flex; }
+.tipps-pick__label { display: block; margin-bottom: 4px; color: var(--tipps-primary); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.tipps-stage .tipps-pick p { margin: 0; color: var(--tipps-muted); font-size: 17px; line-height: 1.5; }
+.tipps-pick b { color: var(--tipps-text); font-weight: 600; }
+.tipps-stage .tipps-pick__btn, .tipps-stage .tipps-pick__btn:hover { display: inline-flex; flex: none; align-items: center; justify-content: center; min-height: 44px; padding: 8px 24px; border-radius: 999px; background: var(--tipps-grad); box-shadow: 0 10px 24px color-mix(in srgb, var(--tipps-deep) 28%, transparent); color: #fff; font-size: 15px; font-weight: 600; text-decoration: none; transition: transform .2s ease; }
+.tipps-stage .tipps-pick__btn:hover { transform: translateY(-1px); }
+.tipps-stage .tipps-pick__btn:focus-visible { outline: 3px solid var(--tipps-bright); outline-offset: 3px; }
+
+/* The courses of the chosen role, opened by its button (templates/landing_stagecourses.mustache). */
+.tipps-stage__courses { display: none; margin-top: 24px; scroll-margin: 120px 0 24px; }
+.tipps-stage:has(#tipps-role-pg:checked) .tipps-stage__courses--pg:not([hidden]),
+.tipps-stage:has(#tipps-role-md:checked) .tipps-stage__courses--md:not([hidden]),
+.tipps-stage:has(#tipps-role-psy:checked) .tipps-stage__courses--psy:not([hidden]) { display: block; }
+.tipps-stage .tipps-stage__none { margin: 0; padding: 20px 24px; border: 1px dashed #cbd5e1; border-radius: 20px; color: var(--tipps-muted); font-size: 16px; text-align: center; }
+
+@media (max-width: 991.98px) {
+    .tipps-stage__panel { padding: 32px 24px; }
+    .tipps-stage__roles { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+}
+@media (max-width: 575.98px) {
+    .tipps-stage { margin-top: -32px; }
+    .tipps-stage__wrap { padding: 0 16px; }
+    .tipps-stage__panel { padding: 28px 16px; border-radius: 20px; }
+    .tipps-role { padding: 18px; }
+    .tipps-pick { flex-direction: column; align-items: stretch; gap: 16px; padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .tipps-role, .tipps-stage .tipps-pick__btn { transition: none; }
+}

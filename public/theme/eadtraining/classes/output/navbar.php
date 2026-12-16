@@ -87,7 +87,11 @@ class navbar implements \renderable {
 
         // Site administration pages (/admin/...) keep their whole path (Site administration > Users > Accounts > ...),
         // even the steps that are also in the sidebar or the tabs, so it's clear how the page was reached.
+        // Also the Site administration pages outside /admin/ (Manage badges, Manage courses and categories...): their
+        // path starts at the Site administration node.
         $adminpath = $this->page->has_set_url() && strpos($this->page->url->get_path(), '/admin/') !== false;
+        $rootitem = $this->get_item('root');
+        $adminpath = $adminpath || ($rootitem && $rootitem->type == \navigation_node::TYPE_SITE_ADMIN);
 
         // Remove the navbar nodes that already exist in the primary navigation menu.
         if (!$adminpath && !$this->is_breadcrumb_setting_enabled("shownavigationduplicates")) {
@@ -205,6 +209,10 @@ class navbar implements \renderable {
             }
         }
 
+        if ($adminpath) {
+            $this->add_admin_tab();
+        }
+
         // Set the designated one path for courses.
         $mycoursesnode = $this->get_item('mycourses');
         if (!is_null($mycoursesnode)) {
@@ -260,6 +268,42 @@ class navbar implements \renderable {
             $category->action = new \moodle_url('/course/management.php', ['categoryid' => $category->key]);
         }
         $this->items = array_merge($before, [$manage], $categories, $after);
+    }
+
+    /**
+     * Site administration pages reached from the General tab: put "General" after "Site administration", as the
+     * other tabs (Users, Courses...) already are, e.g. Site administration > General > Badges > Manage badges.
+     *
+     * The tabs are built by core\navigation\views\secondary::load_admin_navigation(): a top-level admin category gets
+     * its own tab when it is displayed and not a short branch; every other top-level item is on the General tab.
+     */
+    protected function add_admin_tab(): void {
+        $index = null;
+        foreach ($this->items as $i => $item) {
+            if ($item->key === 'root' && $item->type == \navigation_node::TYPE_SITE_ADMIN) {
+                $index = $i;
+                break;
+            }
+        }
+        $next = $index === null ? null : ($this->items[$index + 1] ?? null);
+        if (!$next || $this->get_item('siteadmingeneral') || $next->key === 'search') {
+            return;
+        }
+        $root = $this->page->settingsnav->find('root', \navigation_node::TYPE_SITE_ADMIN);
+        if (!$root) {
+            return;
+        }
+        $top = $root->get($next->key);
+        if ($top && $top->display && !$top->is_short_branch()) {
+            return; // A tab of its own (Users, Courses...), already in the path.
+        }
+        $general = new \breadcrumb_navigation_node([
+            'text' => get_string('general'),
+            'action' => new moodle_url('/admin/search.php', [], 'link' . $root->key),
+            'key' => 'siteadmingeneral',
+            'type' => \navigation_node::TYPE_CUSTOM,
+        ]);
+        array_splice($this->items, $index + 1, 0, [$general]);
     }
 
     /**

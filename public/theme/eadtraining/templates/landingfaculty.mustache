@@ -1,0 +1,167 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_eadtraining/landingfaculty
+
+    Admin page (landingfaculty.php): the headings and texts of the landing page, which faculty users it shows, and what
+    their cards say.
+
+    Example context (json):
+    {
+        "action": "#", "sesskey": "abc", "maxlength": 120, "unsaved": true, "haspeople": true,
+        "people": [{"id": 5, "fullname": "Sneha Rao", "email": "s@example.com", "roles": "Teacher", "profileurl": "#",
+            "show": true, "order": 1,
+            "fields": [{"key": "name", "label": "Name", "value": "Dr. Sneha Rao", "placeholder": "Sneha Rao"}]}],
+        "textmaxlength": 1000,
+        "sections": [{"section": "plans", "canhidesection": true, "showsection": true, "name": "Plans", "changedcount": "1 changed", "hiddencount": "", "groups": [{"name": "", "note": "", "fields": [
+            {"key": "tipps_plans_title", "label": "Heading", "value": "Our plans", "original": "Plans", "changed": true,
+            "canhide": true, "show": true, "long": false, "number": false}]}]}]
+    }
+}}
+<style>
+    .lf-person { margin-bottom: 1rem; padding: 1rem 1.25rem; }
+    .lf-person__head { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; }
+    .lf-person__head .form-check { margin: 0 0 0 auto; }
+    .lf-person__fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 6rem; gap: .75rem 1rem; margin-top: 1rem; }
+    .lf-person:not(:has(.lf-show:checked)) .lf-person__fields { display: none; }
+    .lf-sectionrow { position: relative; margin-bottom: .75rem; }
+    .lf-sectionrow__show { position: absolute; z-index: 1; top: .9rem; right: 3.5rem; }
+    .lf-sectionrow:has(> .lf-sectionrow__show) summary { padding-right: 14rem; }
+    .lf-sectionrow:has(> .lf-sectionrow__show) summary::after { position: absolute; right: 1.25rem; }
+    .lf-sectionrow:has(> .lf-sectionrow__show input:checked) .lf-sectionrow__hidden { display: none; }
+    .lf-section { padding: 0; }
+    .lf-section summary { padding: .85rem 1.25rem; font-weight: 600; cursor: pointer; }
+    .lf-section__body { padding: 0 1.25rem 1.25rem; }
+    .lf-section h4 { margin: 1.25rem 0 .5rem; font-size: 1rem; }
+    .lf-texts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem 1rem; }
+    .lf-text__head { display: flex; align-items: center; gap: .75rem; margin-bottom: .4rem; }
+    .lf-texts > div:has(.form-switch input:not(:checked)) .form-control { opacity: .6; }
+    .lf-texts .lf-long { grid-column: 1 / -1; }
+    @media (max-width: 575.98px) {
+        .lf-sectionrow__show label { display: none; }
+        .lf-sectionrow:has(> .lf-sectionrow__show) summary { padding-right: 7rem; }
+    }
+    @media (max-width: 991.98px) { .lf-person__fields, .lf-texts { grid-template-columns: minmax(0, 1fr); } }
+</style>
+{{> theme_eadtraining/landingfaculty_lists }}
+{{> theme_eadtraining/landingfaculty_collapse }}
+{{> theme_eadtraining/landingfaculty_sections }}
+{{> theme_eadtraining/landingfaculty_cards }}
+<form method="post" action="{{action}}" class="lf mb-5">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+    <h3>{{#str}}landingtexts, theme_eadtraining{{/str}}</h3>
+    <p>{{#str}}landingtexts_intro, theme_eadtraining{{/str}}</p>
+    {{#sections}}
+    <div class="lf-sectionrow">
+    {{#canhidesection}}
+    <div class="form-check form-switch m-0 lf-sectionrow__show">
+        <input type="checkbox" class="form-check-input" id="lt-section-{{section}}" name="showsection[{{section}}]" value="1"{{#showsection}} checked{{/showsection}} aria-label="{{#cleanstr}}landingsections_show, theme_eadtraining{{/cleanstr}}: {{name}}">
+        <label class="form-check-label small" for="lt-section-{{section}}">{{#str}}landingsections_show, theme_eadtraining{{/str}}</label>
+    </div>
+    {{/canhidesection}}
+    <details class="lf-section card">
+        <summary>{{name}}{{#canhidesection}} <span class="badge bg-secondary text-dark lf-sectionrow__hidden">{{#str}}landingsections_hidden, theme_eadtraining{{/str}}</span>{{/canhidesection}}{{#changedcount}} <span class="badge bg-info">{{changedcount}}</span>{{/changedcount}}{{#hiddencount}} <span class="badge bg-secondary text-dark">{{hiddencount}}</span>{{/hiddencount}}</summary>
+        <div class="lf-section__body">
+            {{#groups}}
+            {{#name}}<h4>{{name}}</h4>{{/name}}
+            {{#note}}<p class="text-muted small">{{note}}</p>{{/note}}
+            <div class="lf-texts">
+                {{#fields}}
+                <div{{#long}} class="lf-long"{{/long}}>
+                    <div class="lf-text__head">
+                        <label class="form-label m-0" for="lt-{{key}}">{{label}}</label>
+                        {{#canhide}}
+                        <div class="form-check form-switch m-0 ms-auto">
+                            <input type="checkbox" class="form-check-input" id="lt-show-{{key}}" name="showtext[{{key}}]" value="1"{{#show}} checked{{/show}} aria-label="{{#cleanstr}}landingtexts_show, theme_eadtraining{{/cleanstr}}: {{label}}">
+                            <label class="form-check-label small" for="lt-show-{{key}}">{{#str}}landingtexts_show, theme_eadtraining{{/str}}</label>
+                        </div>
+                        {{/canhide}}
+                    </div>
+                    {{#long}}<textarea class="form-control" id="lt-{{key}}" name="texts[{{key}}]" rows="3" maxlength="{{textmaxlength}}" placeholder="{{original}}">{{value}}</textarea>{{/long}}
+                    {{^long}}<input type="text" class="form-control" id="lt-{{key}}" name="texts[{{key}}]" value="{{value}}" maxlength="{{textmaxlength}}" placeholder="{{original}}">{{/long}}
+                    {{#number}}<div class="form-text">{{#str}}landingtexts_number, theme_eadtraining{{/str}}</div>{{/number}}
+                    {{#changed}}<div class="form-text">{{#str}}landingtexts_original, theme_eadtraining{{/str}} {{original}}</div>{{/changed}}
+                </div>
+                {{/fields}}
+            </div>
+            {{/groups}}
+        </div>
+    </details>
+    </div>
+    {{/sections}}
+    <button type="submit" class="btn btn-primary mt-2">{{#str}}landingtexts_save, theme_eadtraining{{/str}}</button>
+</form>
+{{> theme_eadtraining/landingfaculty_faq }}
+<form method="post" action="{{action}}" class="lf">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+    <h3>{{#str}}landingfaculty_people, theme_eadtraining{{/str}}</h3>
+    <p>{{#str}}landingfaculty_intro, theme_eadtraining{{/str}}</p>
+    {{#unsaved}}<div class="alert alert-info">{{#str}}landingfaculty_unsaved, theme_eadtraining{{/str}}</div>{{/unsaved}}
+    {{^haspeople}}<div class="alert alert-warning">{{#str}}landingfaculty_none, theme_eadtraining{{/str}}</div>{{/haspeople}}
+    {{#haspeople}}
+    <div class="mb-3">
+        <label class="visually-hidden" for="lf-search">{{#str}}landingfaculty_search, theme_eadtraining{{/str}}</label>
+        <input type="search" class="form-control" id="lf-search" placeholder="{{#cleanstr}}landingfaculty_search, theme_eadtraining{{/cleanstr}}" autocomplete="off">
+    </div>
+    {{/haspeople}}
+    {{#people}}
+    <div class="lf-person card" role="group" aria-label="{{fullname}}">
+        <div class="lf-person__head">
+            <a class="fw-bold" href="{{profileurl}}">{{fullname}}</a>
+            <span class="text-muted small">{{roles}} &middot; {{email}}</span>
+            <div class="form-check">
+                <input type="checkbox" class="form-check-input lf-show" id="lf-show-{{id}}" name="people[{{id}}][show]" value="1"{{#show}} checked{{/show}}>
+                <label class="form-check-label" for="lf-show-{{id}}">{{#str}}landingfaculty_show, theme_eadtraining{{/str}}</label>
+            </div>
+        </div>
+        <div class="lf-person__fields">
+            {{#fields}}
+            <div>
+                <label class="form-label" for="lf-{{key}}-{{id}}">{{label}}</label>
+                <input type="text" class="form-control" id="lf-{{key}}-{{id}}" name="people[{{id}}][{{key}}]" value="{{value}}" placeholder="{{placeholder}}" maxlength="{{maxlength}}">
+            </div>
+            {{/fields}}
+            <div>
+                <label class="form-label" for="lf-order-{{id}}">{{#str}}landingfaculty_order, theme_eadtraining{{/str}}</label>
+                <input type="number" class="form-control" id="lf-order-{{id}}" name="people[{{id}}][order]" value="{{order}}" min="0" max="999">
+            </div>
+        </div>
+    </div>
+    {{/people}}
+    {{#haspeople}}
+    <button type="submit" class="btn btn-primary">{{#str}}landingfaculty_save, theme_eadtraining{{/str}}</button>
+    {{/haspeople}}
+</form>
+{{#js}}
+(function() {
+    var search = document.getElementById('lf-search');
+    if (!search) {
+        return;
+    }
+    search.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+        }
+    });
+    search.addEventListener('input', function() {
+        var wanted = search.value.trim().toLowerCase();
+        document.querySelectorAll('.lf-person').forEach(function(person) {
+            person.hidden = person.querySelector('.lf-person__head').textContent.toLowerCase().indexOf(wanted) === -1;
+        });
+    });
+})();
+{{/js}}

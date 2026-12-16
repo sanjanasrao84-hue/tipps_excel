@@ -1,0 +1,58 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_eadtraining/landingfaculty_cards
+
+    Admin forms of the landing page sections made of cards, part of theme_eadtraining/landingfaculty.
+    Context: cardsections, from theme_eadtraining\local\landing_cards::export_form(), with action and sesskey of the page.
+
+    Example context (json):
+    {
+        "action": "#", "sesskey": "abc",
+        "cardsections": [{"section": "guides", "name": "Guidelines", "help": "", "separate": true, "pageurl": "#", "haslevel": false, "levels": [], "items": [], "blank": null}]
+    }
+}}
+{{#cardsections}}
+<form method="post" action="{{action}}" class="lf mb-5" id="lf-cards-{{section}}">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+    <input type="hidden" name="savecards" value="{{section}}">
+    <h3>{{name}}</h3>
+    <p>{{#str}}landingcards_intro, theme_eadtraining{{/str}}</p>
+    {{#help}}<p>{{help}}</p>{{/help}}
+    <div class="form-check mb-3">
+        <input type="checkbox" class="form-check-input" id="lc-separate-{{section}}" name="separate" value="1"{{#separate}} checked{{/separate}}>
+        <label class="form-check-label" for="lc-separate-{{section}}">{{#str}}landingcards_separate, theme_eadtraining{{/str}}</label>
+        {{#separate}}<a class="ms-2" href="{{pageurl}}" target="_blank" rel="noopener">{{#str}}landingcards_open, theme_eadtraining{{/str}}</a>{{/separate}}
+    </div>
+    {{#haslevel}}
+    <div class="mb-3" style="max-width: 32rem">
+        <label class="form-label" for="lc-level-{{section}}">{{levellabel}}</label>
+        <select class="form-select" id="lc-level-{{section}}" name="level">
+            <option value="0">{{levelnone}}</option>
+            {{#levels}}<option value="{{id}}"{{#selected}} selected{{/selected}}>{{level}}</option>{{/levels}}
+        </select>
+        <div class="form-text">{{levelhelp}}</div>
+    </div>
+    {{/haslevel}}
+    <div class="lf-list">
+        {{#items}}{{> theme_eadtraining/landingfaculty_carditem }}{{/items}}
+    </div>
+    <template>{{#blank}}{{> theme_eadtraining/landingfaculty_carditem }}{{/blank}}</template>
+    <button type="button" class="btn btn-secondary lf-add">{{#str}}landingcards_add, theme_eadtraining{{/str}}</button>
+    <button type="submit" class="btn btn-primary">{{#str}}landingcards_save, theme_eadtraining{{/str}}</button>
+</form>
+{{/cardsections}}

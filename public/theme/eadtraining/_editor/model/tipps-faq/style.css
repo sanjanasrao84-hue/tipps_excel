@@ -1,0 +1,33 @@
+/* Frequently asked questions on the landing page (layout/login.php). Colours follow the site's
+   colour theme, font and shapes those of the landing page. No info.json on purpose: not offered in the page builder. */
+.tipps-faq {
+    --tipps-primary: var(--tl-p-primary, var(--g-teal, #0f7c80));
+    --tipps-deep: var(--tl-p-deep, var(--g-teal-deep, #0b5f66));
+    --tipps-bright: var(--tl-p-bright, var(--g-teal-bright, #14b8a6));
+    --tipps-dark: color-mix(in srgb, var(--tipps-deep) 32%, #0b0d12);
+    --tipps-text: #0f172a;
+    --tipps-muted: #475569;
+    --tipps-line: #e2e8f0;
+    color: var(--tipps-text);
+    font-family: inherit;
+    padding: 72px 0;
+    background: #f8fafc;
+}
+.tipps-faq *, .tipps-faq *::before { box-sizing: border-box; }
+.tipps-faq__wrap { width: 100%; max-width: 1088px; margin: 0 auto; padding: 0 24px; }
+.tipps-faq .tipps-faq__wrap h2 { margin: 0 0 36px; color: var(--tipps-text); font-size: clamp(26px, 2.6vw, 34px); font-weight: 800; line-height: 1.2; letter-spacing: -.02em; text-align: center; }
+.tipps-faq__item { margin-bottom: 16px; border: 1px solid var(--tipps-line); border-radius: 20px; background: #fff; }
+.tipps-faq__item summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 26px; border-radius: 20px; color: var(--tipps-text); font-size: 19px; font-weight: 600; line-height: 1.4; list-style: none; cursor: pointer; }
+.tipps-faq__item summary::-webkit-details-marker { display: none; }
+.tipps-faq__item summary::after { flex: none; width: 14px; height: 14px; background: linear-gradient(var(--tipps-primary), var(--tipps-primary)) center / 14px 2.5px no-repeat, linear-gradient(var(--tipps-primary), var(--tipps-primary)) center / 2.5px 14px no-repeat; content: ""; }
+.tipps-faq__item[open] summary::after { background: linear-gradient(var(--tipps-primary), var(--tipps-primary)) center / 14px 2.5px no-repeat; }
+.tipps-faq__item summary:hover { color: var(--tipps-primary); }
+.tipps-faq__item summary:focus-visible { outline: 3px solid var(--tipps-bright); outline-offset: 2px; }
+.tipps-faq .tipps-faq__item p { margin: 0; padding: 0 26px 24px; color: var(--tipps-muted); font-size: 17px; line-height: 1.5; }
+
+@media (max-width: 575.98px) {
+    .tipps-faq { padding: 56px 0; }
+    .tipps-faq__wrap { padding: 0 16px; }
+    .tipps-faq__item summary { padding: 18px 20px; font-size: 17px; }
+    .tipps-faq .tipps-faq__item p { padding: 0 20px 20px; font-size: 16px; }
+}

@@ -36,6 +36,19 @@ if ($hassiteconfig) {
     $url = new moodle_url("/theme/eadtraining/colortheme.php");
     $ADMIN->add("themes", new admin_externalpage("theme_eadtraining_colortheme", $title, $url));
 
+    // The landing page: its texts, sections, people and course levels (layout/login.php).
+    $title = "{$pluginname} - " . get_string("landingfaculty", "theme_eadtraining");
+    $url = new moodle_url("/theme/eadtraining/landingfaculty.php");
+    $ADMIN->add("themes", new admin_externalpage("theme_eadtraining_landingfaculty", $title, $url));
+
+    $title = "{$pluginname} - " . get_string("landingstudents", "theme_eadtraining");
+    $url = new moodle_url("/theme/eadtraining/landingstudents.php");
+    $ADMIN->add("themes", new admin_externalpage("theme_eadtraining_landingstudents", $title, $url));
+
+    $title = "{$pluginname} - " . get_string("courselevels", "theme_eadtraining");
+    $url = new moodle_url("/theme/eadtraining/courselevels.php");
+    $ADMIN->add("themes", new admin_externalpage("theme_eadtraining_courselevels", $title, $url));
+
     $title = "{$pluginname} - " . get_string("quickstart_title", "theme_eadtraining");
     $url = new moodle_url("/theme/eadtraining/quickstart/");
     $ADMIN->add("themes", new admin_externalpage("theme_eadtraining_link2", $title, $url));

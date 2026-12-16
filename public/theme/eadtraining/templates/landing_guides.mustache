@@ -1,0 +1,87 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_eadtraining/landing_guides
+
+    Clinical guidelines on the landing page, with a box that filters them. Styles: _editor/model/tipps-cards/style.css.
+    Context: theme_eadtraining\local\landing_cards::by_course(). name, text and pearl are already escaped. The search also
+    finds a guideline by the name of its course.
+
+    Example context (json):
+    {
+        "title": "Guidelines", "intro": "Fast.", "search": "Search", "protocol": "1st-Line Protocol:",
+        "pearl_label": "Clinical Pearl:", "nomatch": "Nothing found.",
+        "hasgroups": true, "nocourses": "Coming soon.", "groups": [{"name": "Psychiatry Basics", "url": "#",
+            "cards": [{"heading": "Acute Mania", "tag": "IPS", "text": "Lithium", "pearl": "Check labs.", "button": null}]}]
+    }
+}}
+<section class="tipps-cards tipps-cards--guides" id="tipps-guides" aria-labelledby="tipps-guides-title">
+    <div class="tipps-cards__wrap">
+        <div class="tipps-cards__head">
+            <div>
+                <h2 id="tipps-guides-title">{{title}}</h2>
+                <p>{{intro}}</p>
+            </div>
+        </div>
+        <input type="search" class="tipps-cards__search" id="tipps-guides-search" placeholder="{{search}}" aria-label="{{search}}" autocomplete="off" hidden>
+        {{#groups}}
+        <div class="tipps-guidegroup">
+            {{#name}}<h3 class="tipps-guidegroup__name">{{#url}}<a href="{{url}}">{{{name}}}</a>{{/url}}{{^url}}{{{name}}}{{/url}}</h3>{{/name}}
+            <div class="tipps-cards__grid">
+                {{#cards}}
+                <article class="tipps-card">
+                    <div class="tipps-card__top">
+                        <h3>{{heading}}</h3>
+                        {{#tag}}<span class="tipps-card__source">{{tag}}</span>{{/tag}}
+                    </div>
+                    {{#text}}<p class="tipps-card__protocol"><b>{{protocol}}</b> {{{text}}}</p>{{/text}}
+                    {{#pearl}}<p class="tipps-card__pearl"><b>{{pearl_label}}</b> {{{pearl}}}</p>{{/pearl}}
+                    {{#button}}<a class="tipps-card__download" href="{{url}}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg>{{label}}</a>{{/button}}
+                </article>
+                {{/cards}}
+            </div>
+        </div>
+        {{/groups}}
+        {{^hasgroups}}<p class="tipps-cards__nomatch">{{nocourses}}</p>{{/hasgroups}}
+        <p class="tipps-cards__nomatch" id="tipps-guides-nomatch" role="status" hidden>{{nomatch}}</p>
+    </div>
+<!-- tipps-tabs-in-guides -->
+</section>
+<script>
+(function() {
+    var section = document.getElementById('tipps-guides');
+    var search = document.getElementById('tipps-guides-search');
+    var cards = section.querySelectorAll('.tipps-card');
+    search.hidden = !cards.length;
+    search.addEventListener('input', function() {
+        var words = search.value.toLowerCase().split(/\s+/);
+        var found = 0;
+        cards.forEach(function(card) {
+            var text = card.closest('.tipps-guidegroup').querySelector('.tipps-guidegroup__name');
+            text = (card.textContent + ' ' + (text ? text.textContent : '')).toLowerCase();
+            card.hidden = !words.every(function(word) {
+                return text.indexOf(word) !== -1;
+            });
+            found += card.hidden ? 0 : 1;
+        });
+        section.querySelectorAll('.tipps-guidegroup').forEach(function(group) {
+            group.hidden = !group.querySelector('.tipps-card:not([hidden])');
+        });
+        document.getElementById('tipps-guides-nomatch').hidden = found > 0;
+    });
+})();
+</script>

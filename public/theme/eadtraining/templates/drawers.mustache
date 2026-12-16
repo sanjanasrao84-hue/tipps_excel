@@ -157,11 +157,6 @@
                     </div>
                 {{/hasblocks}}
             </div>
-            {{#backurl}}
-            <a class="btn btn-sm btn-outline-secondary rounded-pill mb-2 d-print-none" href="{{backurl}}" data-region="page-back">
-                <i class="fa fa-arrow-left me-1" aria-hidden="true"></i>{{#str}}back{{/str}}
-            </a>
-            {{/backurl}}
             {{#quizheader}}
                 {{! A quiz's overview and Questions pages: header, Previous / Next and tabs in one card (quiz_header). }}
                 {{{quizheader}}}
@@ -217,6 +212,9 @@
                         {{{ output.main_content }}}
                         {{{ output.activity_navigation }}}
                         {{{ output.course_content_footer }}}
+                        {{#dashboardrefer}}
+                            {{{dashboardrefer}}}
+                        {{/dashboardrefer}}
 
                     </section>
                 </div>

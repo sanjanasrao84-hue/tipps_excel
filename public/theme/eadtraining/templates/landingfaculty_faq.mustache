@@ -1,0 +1,49 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_eadtraining/landingfaculty_faq
+
+    Admin form of the landing page's questions, part of theme_eadtraining/landingfaculty.
+    Context: theme_eadtraining\local\landing_faq::export_form(), with action and sesskey of the page.
+
+    Example context (json):
+    {
+        "action": "#", "sesskey": "abc", "textmaxlength": 1000,
+        "faq": {"heading": "Questions", "originalheading": "Questions",
+            "items": [{"index": "0", "order": 1, "show": true, "question": "Can I renew?", "answer": "Yes."}],
+            "blank": {"index": "INDEX", "order": 0, "show": true, "question": "", "answer": ""}
+        }
+    }
+}}
+{{#faq}}
+<form method="post" action="{{action}}" class="lf mb-5" id="lf-faq-form">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+    <input type="hidden" name="savefaq" value="1">
+    <h3>{{#str}}landingtexts_section_faq, theme_eadtraining{{/str}}</h3>
+    <p>{{#str}}landingfaq_intro, theme_eadtraining{{/str}}</p>
+    <div class="mb-3">
+        <label class="form-label" for="lq-heading">{{#str}}landingtexts_kind_heading, theme_eadtraining{{/str}}</label>
+        <input type="text" class="form-control" id="lq-heading" name="faqheading" value="{{heading}}" maxlength="{{textmaxlength}}" placeholder="{{originalheading}}">
+    </div>
+    <div class="lf-list">
+        {{#items}}{{> theme_eadtraining/landingfaculty_faqitem }}{{/items}}
+    </div>
+    <template>{{#blank}}{{> theme_eadtraining/landingfaculty_faqitem }}{{/blank}}</template>
+    <button type="button" class="btn btn-secondary lf-add">{{#str}}landingfaq_add, theme_eadtraining{{/str}}</button>
+    <button type="submit" class="btn btn-primary">{{#str}}landingfaq_save, theme_eadtraining{{/str}}</button>
+</form>
+{{/faq}}

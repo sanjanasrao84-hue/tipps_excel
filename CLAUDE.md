@@ -51,6 +51,11 @@ See `TENANTS.md` for the full operator guide.
   and course links are matched by short name (`courses.json` of the export); courses the tenant lacks are left out,
   and links to the source site's address are rewritten. `landingcourses.php` adds an automatic "All courses"
   section when the page has none. Rerun `syncdesign` after changing the main site's landing page.
+- The landing page (`login/index.php` with the `teal-glass` login canvas: `theme_eadtraining/layout/login.php`, `classes/local/landing_*.php`,
+  section models `_editor/model/tipps-*`) is the same code on every site. What an admin enters for it (Appearance > Landing page
+  texts and faculty, Landing page students, Course levels) is data of that site, in `theme_eadtraining` config (`landing*`, `courselevels`).
+  Mindcare's texts, samples and logo are built in for mindcare only; every other site starts with `_editor/model/tipps-defaults.php` (`landing_texts::defaults()`).
+  `sitesettings.php` / `syncdesign` never copy it (`SITESETTINGS_OWN`): add new landing page settings to that list.
 - After any code change that bumps a plugin `version.php`, upgrade every site:
   `php tenants.php each admin/cli/upgrade.php --non-interactive`. Purge caches with
   `php tenants.php each admin/cli/purge_caches.php`.

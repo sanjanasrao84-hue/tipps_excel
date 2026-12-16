@@ -14,7 +14,8 @@
 //    and of theme_boost (primary and secondary colour);
 //  - the theme's homepage sections (theme_eadtraining_banners) and pages (theme_eadtraining_pages);
 //  - the uploaded files of those settings: theme images, homepage banner images, site logo, compact logo, favicon.
-// Not copied: courses, users, payments and other data, and users' own colour theme choice.
+// Not copied: courses, users, payments and other data, users' own colour theme choice, and what the admin entered for the
+// landing page (SITESETTINGS_OWN): every site keeps its own.
 //
 // import overwrites these settings on the target site and replaces its homepage sections and theme pages.
 // import --keepcolours (used by tenants.php syncdesign) keeps the target site's own colour theme when its admin has
@@ -54,6 +55,10 @@ const SITESETTINGS_TABLES = ['theme_eadtraining_banners', 'theme_eadtraining_pag
 // The colour theme settings (theme_eadtraining/colortheme.php): import --keepcolours leaves them as they are on a site
 // whose admin has picked a colour theme, so each tenant keeps its own colours.
 const SITESETTINGS_COLOURS = ['theme_eadtraining' => ['colortheme', 'usercolortheme'], 'theme_boost' => ['brandcolor']];
+// What the admin of each site entered for the landing page (theme_eadtraining/landingfaculty.php, landingstudents.php and
+// courselevels.php). It names courses and users by the ids of that site, so it is neither exported nor imported.
+const SITESETTINGS_OWN = ['landingtexts', 'landingtextshidden', 'landingsections', 'landingtabs', 'landingcards', 'landingfaq',
+    'landingfaculty', 'landingstudents', 'courselevels'];
 // Uploaded files in the system context: component => file areas (null = all of the component's areas).
 const SITESETTINGS_FILES = ['theme_eadtraining' => null, 'core_admin' => ['logo', 'logocompact', 'favicon']];
 
@@ -82,6 +87,9 @@ function sitesettings_export(): void {
     foreach (SITESETTINGS_PLUGINS as $plugin) {
         $config = (array) get_config($plugin);
         unset($config['version']);
+        if ($plugin === 'theme_eadtraining') {
+            $config = array_diff_key($config, array_flip(SITESETTINGS_OWN));
+        }
         ksort($config);
         $settings['plugins'][$plugin] = $config;
     }
@@ -300,7 +308,9 @@ function sitesettings_import(): void {
     }
     foreach ($settings['plugins'] ?? [] as $plugin => $config) {
         foreach ($config as $name => $value) {
-            if ($keepcolours && in_array($name, SITESETTINGS_COLOURS[$plugin] ?? [], true)) {
+            // Exports made before SITESETTINGS_OWN existed can still hold these.
+            if (($plugin === 'theme_eadtraining' && in_array($name, SITESETTINGS_OWN, true))
+                    || ($keepcolours && in_array($name, SITESETTINGS_COLOURS[$plugin] ?? [], true))) {
                 continue;
             }
             set_config($name, $value, $plugin);

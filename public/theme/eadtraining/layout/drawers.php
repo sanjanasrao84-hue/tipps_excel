@@ -100,11 +100,29 @@ $buildregionmainsettings = !$PAGE->include_region_main_settings_in_header_action
 // If the settings menu will be included in the header then don't add it here.
 $regionmainsettingsmenu = $buildregionmainsettings ? $OUTPUT->region_main_settings_menu() : false;
 
-// "Back" above the page title on Site administration pages (/admin/...): to the page one level up in the breadcrumb,
-// or the Site administration home. Not on that home itself (admin/search.php, admin/index.php).
+// "Back" in the top bar, on every Site administration page: those under /admin/, the other
+// site-level pages in the admin layout (Manage courses and categories, Add a new course, cohorts, badges...) and any
+// page whose breadcrumb starts at Site administration (site reports...). It goes
+// to the page one level up in the breadcrumb, or the Site administration home. From that home itself (admin/search.php
+// with its tabs, admin/index.php with the notifications) it goes to the Dashboard; from search results, to the tabs.
+// Other pages keep theme_eadtraining/back_link.
 $backurl = null;
 $adminpath = $PAGE->has_set_url() ? $PAGE->url->get_path() : '';
-if (preg_match('~/admin/~', $adminpath) && !preg_match('~/admin/(search|index)\.php$~', $adminpath)) {
+$siteadminpage = preg_match('~/admin/~', $adminpath)
+    || ($PAGE->pagelayout === 'admin' && in_array($PAGE->context->contextlevel, [CONTEXT_SYSTEM, CONTEXT_COURSECAT]));
+// Any other page whose breadcrumb starts at Site administration, whatever its layout (site reports, user lists...).
+if (!$siteadminpage) {
+    foreach ($PAGE->navbar->get_items() as $item) {
+        if ($item->key === 'root' && $item->type == \core\navigation\navigation_node::TYPE_SITE_ADMIN) {
+            $siteadminpage = true;
+            break;
+        }
+    }
+}
+if ($siteadminpage && preg_match('~/admin/(search|index)\.php$~', $adminpath)) {
+    $searched = trim((string) $PAGE->url->get_param('query')) !== '';
+    $backurl = (new moodle_url($searched ? '/admin/search.php' : '/my/'))->out(false);
+} else if ($siteadminpage) {
     $backurl = new moodle_url('/admin/search.php');
     foreach (array_reverse((new \theme_eadtraining\output\navbar($PAGE))->get_items()) as $item) {
         if ($item->action instanceof moodle_url
@@ -114,6 +132,26 @@ if (preg_match('~/admin/~', $adminpath) && !preg_match('~/admin/(search|index)\.
         }
     }
     $backurl = $backurl->out(false);
+}
+// Shown at the right end of the tabs bar (secondary navigation: General, Users, Courses...). Rendered in the page
+// header's actions (core/full_header), then moved into the tabs bar once the page loads; on a page without that bar,
+// and on Add a new course (whose bar course_edit.js fills with the form's section chips), it stays in the header.
+if ($backurl) {
+    $PAGE->add_header_action(html_writer::link(
+        $backurl,
+        html_writer::tag('i', '', ['class' => 'fa fa-arrow-left me-1', 'aria-hidden' => 'true']) . get_string('back'),
+        ['class' => 'btn btn-outline-secondary rounded-pill page-back-btn d-print-none', 'data-region' => 'page-back']
+    ));
+    $PAGE->requires->js_amd_inline("
+        const back = document.querySelector('#page-header [data-region=\"page-back\"]');
+        const bar = document.querySelector('#page .secondary-navigation');
+        if (back && bar && document.body.id !== 'page-course-edit') {
+            bar.classList.add('has-page-back');
+            bar.append(back);
+            window.dispatchEvent(new Event('resize'));
+        }
+    ");
+    $backurl = null;
 }
 
 // A quiz's overview and Questions pages, for those who manage it: one compact header card with the title, status,
@@ -154,7 +192,6 @@ $templatecontext = [
     "overflow" => $overflow,
     "headercontent" => $headercontent,
     "quizheader" => $quizheader,
-    "backurl" => $backurl,
     "addblockbutton" => $addblockbutton,
     "scorm_autoenter" => get_config("theme_eadtraining", "scorm_autoenter"),
 ];
@@ -193,6 +230,16 @@ if (optional_param("embed-frame-top", 0, PARAM_INT)) {
     if ($PAGE->pagetype === "my-index" && $PAGE->pagelayout === "mydashboard" && isloggedin() && !isguestuser()) {
         $templatecontext["glassdashboard"] = (new \theme_eadtraining\output\glass_dashboard($USER))
             ->export_for_template($OUTPUT);
+
+        // The referral banner as the last section. The Dashboard must work without it.
+        try {
+            $refer = \theme_eadtraining\local\landing_refer::export();
+            $templatecontext["dashboardrefer"] = $refer
+                ? \theme_eadtraining\local\landing_texts::remove_hidden(
+                    $OUTPUT->render_from_template("theme_eadtraining/dashboard_refer", $refer)) : "";
+        } catch (\Throwable $e) {
+            debugging("Dashboard referral banner: " . $e->getMessage(), DEBUG_DEVELOPER);
+        }
     }
 
     if (str_contains($_SERVER['REQUEST_URI'], 'mod/scorm/view.php')) {

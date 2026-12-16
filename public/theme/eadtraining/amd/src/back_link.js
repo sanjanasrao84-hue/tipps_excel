@@ -17,7 +17,9 @@
  * "← Back" link at the top of the content panel, on every page but the home, Dashboard and login ones
  * (hook_callbacks::back_link()). It goes to the previous page like the browser's Back button (Moodle still warns about
  * unsaved changes). When the visitor did not come from a page of this site (new tab, bookmark, typed address, login),
- * it goes to the page one level up instead. Pages with their own (Site administration, templates/drawers.mustache) keep it.
+ * it goes to the page one level up instead. On course pages it is a button at the right end: of the tabs bar (Course,
+ * Participants, Grades...) as on Site administration pages, or of the content panel where there is no such bar.
+ * Pages with their own (Site administration, layout/drawers.php) keep it.
  *
  * @module     theme_eadtraining/back_link
  * @copyright  2026 EAD Training
@@ -27,8 +29,9 @@
 /**
  * @param {string} label
  * @param {string} parent Address of the page one level up.
+ * @param {boolean} atend Show it at the right end (course pages).
  */
-export const init = (label, parent) => {
+export const init = (label, parent, atend = false) => {
     const main = document.querySelector('#region-main');
     if (!main || document.querySelector('.ce-back, [data-region="page-back"]')) {
         return;
@@ -51,5 +54,20 @@ export const init = (label, parent) => {
             window.history.back();
         }
     });
-    main.prepend(back);
+    if (!atend) {
+        main.prepend(back);
+        return;
+    }
+    back.className = 'btn btn-outline-secondary rounded-pill page-back-btn d-print-none';
+    back.dataset.region = 'page-back';
+    const bar = document.querySelector('#page .secondary-navigation:not(.ce-nav-host)');
+    if (bar) {
+        bar.classList.add('has-page-back');
+        bar.append(back);
+        // The tabs have less room now: core/moremenu moves those that no longer fit into "More".
+        window.dispatchEvent(new Event('resize'));
+    } else {
+        back.classList.add('page-back-btn--end');
+        main.prepend(back);
+    }
 };

@@ -1,0 +1,103 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_eadtraining/courselevels
+
+    Admin page (courselevels.php): the course levels, and the level of each course.
+
+    Example context (json):
+    {
+        "action": "#", "sesskey": "abc", "haslevels": true, "hascourses": true, "levels": [], "blank": null,
+        "courses": [{"id": 5, "fullname": "Psychiatry basics", "category": "Psychiatry", "hiddencourse": false, "show": true,
+            "options": [{"levelid": 1, "name": "Beginner", "selected": true}]}]
+    }
+}}
+<style>
+    .cl-course { display: grid; grid-template-columns: minmax(0, 1fr) auto 16rem; align-items: center; gap: .5rem 1rem; padding: .75rem 1.25rem; }
+    .cl-course + .cl-course { border-top: 1px solid var(--bs-border-color); }
+    .cl-course[hidden] { display: none; }
+    .cl-course .form-select { width: 100%; max-width: none; }
+    @media (max-width: 767.98px) { .cl-course { grid-template-columns: minmax(0, 1fr); } }
+</style>
+{{> theme_eadtraining/landingfaculty_lists }}
+<form method="post" action="{{action}}" class="mb-5">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+    <input type="hidden" name="savelevels" value="1">
+    <h3>{{#str}}courselevels_levels, theme_eadtraining{{/str}}</h3>
+    <p>{{#str}}courselevels_intro, theme_eadtraining{{/str}}</p>
+    <div class="lf-list">
+        {{#levels}}{{> theme_eadtraining/courselevels_item }}{{/levels}}
+    </div>
+    <template>{{#blank}}{{> theme_eadtraining/courselevels_item }}{{/blank}}</template>
+    <button type="button" class="btn btn-secondary lf-add">{{#str}}courselevels_add, theme_eadtraining{{/str}}</button>
+    <button type="submit" class="btn btn-primary">{{#str}}courselevels_save, theme_eadtraining{{/str}}</button>
+</form>
+<form method="post" action="{{action}}">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+    <h3>{{#str}}courselevels_courses, theme_eadtraining{{/str}}</h3>
+    {{^haslevels}}<div class="alert alert-info">{{#str}}courselevels_nolevels, theme_eadtraining{{/str}}</div>{{/haslevels}}
+    {{#haslevels}}
+    <p>{{#str}}courselevels_coursesintro, theme_eadtraining{{/str}}</p>
+    {{^hascourses}}<div class="alert alert-info">{{#str}}courselevels_nocourses, theme_eadtraining{{/str}}</div>{{/hascourses}}
+    {{#hascourses}}
+    <div class="mb-3">
+        <label class="visually-hidden" for="cl-search">{{#str}}courselevels_search, theme_eadtraining{{/str}}</label>
+        <input type="search" class="form-control" id="cl-search" placeholder="{{#cleanstr}}courselevels_search, theme_eadtraining{{/cleanstr}}" autocomplete="off">
+    </div>
+    <div class="card mb-3 p-0">
+        {{#courses}}
+        <div class="cl-course">
+            <label for="cl-course-{{id}}">
+                <strong>{{fullname}}</strong>
+                <span class="text-muted small">{{{category}}}</span>
+                {{#hiddencourse}}<span class="badge bg-secondary">{{#str}}courselevels_hidden, theme_eadtraining{{/str}}</span>{{/hiddencourse}}
+            </label>
+            {{! Before the select: a form cut off by PHP's limit of fields then never hides a course. }}
+            <div class="form-check m-0">
+                <input type="checkbox" class="form-check-input" id="cl-showcourse-{{id}}" name="show[{{id}}]" value="1"{{#show}} checked{{/show}}>
+                <label class="form-check-label" for="cl-showcourse-{{id}}">{{#str}}landingfaculty_show, theme_eadtraining{{/str}}</label>
+            </div>
+            <select class="form-select" id="cl-course-{{id}}" name="courses[{{id}}]">
+                <option value="0">{{#str}}courselevels_none, theme_eadtraining{{/str}}</option>
+                {{#options}}<option value="{{levelid}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/options}}
+            </select>
+        </div>
+        {{/courses}}
+    </div>
+    <button type="submit" class="btn btn-primary">{{#str}}courselevels_savecourses, theme_eadtraining{{/str}}</button>
+    {{/hascourses}}
+    {{/haslevels}}
+</form>
+{{#js}}
+(function() {
+    var search = document.getElementById('cl-search');
+    if (!search) {
+        return;
+    }
+    search.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+        }
+    });
+    search.addEventListener('input', function() {
+        var wanted = search.value.trim().toLowerCase();
+        document.querySelectorAll('.cl-course').forEach(function(course) {
+            course.hidden = course.querySelector('label').textContent.toLowerCase().indexOf(wanted) === -1;
+        });
+    });
+})();
+{{/js}}

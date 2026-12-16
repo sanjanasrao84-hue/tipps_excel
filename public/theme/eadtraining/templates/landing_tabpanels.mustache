@@ -1,0 +1,43 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_eadtraining/landing_tabpanels
+
+    Panels of the tabs in a section of the landing page (styles: _editor/model/tipps-pillars/style.css).
+    Context: tabs, from theme_eadtraining\local\landing_tabs::arrange(). The text is already escaped; panel is the markup of
+    one of the page's own tabs, empty for a tab the admin added.
+
+    Example context (json):
+    {
+        "tabs": [{"inputid": "tipps-tab-1", "tabid": 1, "group": "tipps-tabs-pillars", "checked": false, "tab": "Workshops",
+            "panel": "", "kicker": "Live", "heading": "Join a workshop", "text": "Every month.", "button": null}]
+    }
+}}
+{{#tabs}}
+{{{panel}}}
+{{^panel}}
+<style>.tipps-pillars:has(#{{inputid}}:checked) .tipps-panel--tab{{tabid}} { display: grid; }</style>
+<div class="tipps-panel tipps-panel--own tipps-panel--tab{{tabid}}">
+    <div class="tipps-panel__copy">
+        {{#kicker}}<span class="tipps-panel__kicker">{{kicker}}</span>{{/kicker}}
+        {{#heading}}<h3>{{heading}}</h3>{{/heading}}
+        {{#text}}<p>{{{text}}}</p>{{/text}}
+        {{#button}}<a class="tipps-panel__btn" href="{{url}}">{{label}}</a>{{/button}}
+    </div>
+</div>
+{{/panel}}
+{{/tabs}}

@@ -1,0 +1,39 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_eadtraining/landingfaculty_faqitem
+
+    One question in the admin form theme_eadtraining/landingfaculty_faq.
+
+    Example context (json):
+    {"index": "0", "order": 1, "show": true, "question": "Can I renew?", "answer": "Yes.", "maxquestion": 300, "maxanswer": 3000}
+}}
+<div class="lf-faq card" role="group" aria-label="{{#cleanstr}}landingfaq_question, theme_eadtraining{{/cleanstr}}">
+    <div class="lf-faq__head">
+        <div class="form-check m-0">
+            <input type="checkbox" class="form-check-input" id="lq-show-{{index}}" name="faq[{{index}}][show]" value="1"{{#show}} checked{{/show}}>
+            <label class="form-check-label" for="lq-show-{{index}}">{{#str}}landingfaculty_show, theme_eadtraining{{/str}}</label>
+        </div>
+        <label class="ms-auto" for="lq-order-{{index}}">{{#str}}landingfaculty_order, theme_eadtraining{{/str}}</label>
+        <input type="number" class="form-control lf-faq__order" id="lq-order-{{index}}" name="faq[{{index}}][order]" value="{{order}}" min="0" max="999">
+        <button type="button" class="btn btn-outline-danger btn-sm lf-faq__remove">{{#str}}remove{{/str}}</button>
+    </div>
+    <label class="form-label" for="lq-question-{{index}}">{{#str}}landingfaq_question, theme_eadtraining{{/str}}</label>
+    <input type="text" class="form-control mb-3 lf-faq__question" id="lq-question-{{index}}" name="faq[{{index}}][question]" value="{{question}}" maxlength="{{maxquestion}}" placeholder="{{#cleanstr}}landingfaq_question_example, theme_eadtraining{{/cleanstr}}">
+    <label class="form-label" for="lq-answer-{{index}}">{{#str}}landingfaq_answer, theme_eadtraining{{/str}}</label>
+    <textarea class="form-control" id="lq-answer-{{index}}" name="faq[{{index}}][answer]" rows="3" maxlength="{{maxanswer}}" placeholder="{{#cleanstr}}landingfaq_answer_example, theme_eadtraining{{/cleanstr}}">{{answer}}</textarea>
+</div>

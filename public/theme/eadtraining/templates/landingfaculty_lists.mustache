@@ -1,0 +1,69 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_eadtraining/landingfaculty_lists
+
+    Style and script of the lists an admin can add entries to and remove entries from: added sections and questions
+    (theme_eadtraining/landingfaculty), course levels (theme_eadtraining/courselevels). A form has .lf-list with .lf-faq
+    entries, a template element with a blank entry (INDEX is filled in) and a button .lf-add. With several lists, the button
+    names its own in data-list and data-template (ids). An entry gets the events lf-added and lf-remove (just before).
+
+    Example context (json):
+    {}
+}}
+<style>
+    .lf-faq { margin-bottom: 1rem; padding: 1rem 1.25rem; }
+    .lf-faq__head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin-bottom: .75rem; }
+    .lf-faq .lf-faq__order { width: 5.5rem; }
+</style>
+{{#js}}
+// Lists whose entries can be added and removed: sections and sub-sections, cards, questions, course levels.
+(function() {
+    var listOf = function(add) {
+        return add.dataset.list ? document.getElementById(add.dataset.list) : add.form.querySelector('.lf-list');
+    };
+    // Higher than any number in use: the lists of a form can share theirs.
+    var next = document.querySelectorAll('.lf-faq').length;
+    document.querySelectorAll('form:has(.lf-add)').forEach(function(form) {
+        form.addEventListener('click', function(e) {
+            var add = e.target.closest('.lf-add');
+            var remove = e.target.closest('.lf-faq__remove');
+            if (add) {
+                var list = listOf(add);
+                var order = 0;
+                list.querySelectorAll(':scope > .lf-faq > .lf-faq__head .lf-faq__order').forEach(function(input) {
+                    order = Math.max(order, Number(input.value) || 0);
+                });
+                var blank = add.dataset.template ? document.getElementById(add.dataset.template) : form.querySelector('template');
+                list.insertAdjacentHTML('beforeend', blank.innerHTML.replace(/INDEX/g, String(next++)));
+                var entry = list.lastElementChild;
+                entry.querySelector('.lf-faq__order').value = order + 1;
+                entry.dispatchEvent(new CustomEvent('lf-added', {bubbles: true}));
+                entry.querySelector('input[type="text"]').focus();
+            } else if (remove) {
+                var removed = remove.closest('.lf-faq');
+                var from = removed.parentElement;
+                removed.dispatchEvent(new CustomEvent('lf-remove', {bubbles: true}));
+                removed.remove();
+                Array.prototype.find.call(form.querySelectorAll('.lf-add'), function(button) {
+                    return listOf(button) === from;
+                }).focus();
+            }
+        });
+    });
+})();
+{{/js}}

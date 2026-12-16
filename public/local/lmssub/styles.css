@@ -181,21 +181,21 @@
     background: rgba(255, 255, 255, .25);
 }
 
-/* Plan grid: as many columns as fit (auto-fit, no empty columns); narrower screens wrap the cards. */
+/* Plan cards row (full access, bundles, single course): the cards share one row equally. They shrink to 240px
+   before they wrap (phones, small tablets) and grow only up to 440px, so one or two cards do not spread across the
+   whole row; the cards are centred. */
 .lmssub-plans .lmssub-plan-grid {
-    display: grid;
-    /* Flexible cards: each card is as tall as its own content (a plan with fewer courses is shorter, not
-       stretched to the tallest card), and a card grows only up to 440px wide, so one or two cards do not
-       spread across the whole row; the cards are centred. */
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 440px));
+    display: flex;
+    flex-wrap: wrap;
     justify-content: center;
-    align-items: start;
     gap: 1.5rem;
 }
 
 .lmssub-plans .lmssub-plan-cell {
     display: flex;
+    flex: 1 1 240px;
     min-width: 0;
+    max-width: 440px;
 }
 
 .lmssub-plans .lmssub-plan-cell[hidden] {
@@ -661,8 +661,8 @@
 
 /* Pop-up pickers (Course bundles, Single course): the plans are listed in a dialog; the card shows the chosen one. */
 .lmssub-plans .lmssub-chosen {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    display: flex;
+    flex-wrap: wrap; /* Change / Remove go under the name in a narrow card. */
     gap: .6rem;
     align-items: center;
     padding: .5rem .75rem;
@@ -673,6 +673,7 @@
 
 .lmssub-plans .lmssub-chosen-text {
     display: flex;
+    flex: 1 1 6rem;
     flex-direction: column;
     min-width: 0;
 }
@@ -729,6 +730,7 @@
 /* Chosen plan in a pop-up picker: Change and Remove (deselect). */
 .lmssub-plans .lmssub-chosen-actions {
     display: flex;
+    margin-left: auto;
     flex-direction: column;
     align-items: flex-end;
     gap: .15rem;
