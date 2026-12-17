@@ -320,8 +320,9 @@ body {
     }
 }
 
-// "Install <site>" (amd/src/pwa.js): a small floating pill, bottom centre on phones, bottom left on larger screens (the
-// footer help button is at the bottom right); above page content, below dialogs.
+// "Install <site>" (amd/src/pwa.js): a small floating pill, bottom centre on phones, bottom right on larger screens,
+// above the footer's round ? button (and the communication button) where the page has them; above page content, below
+// dialogs.
 .theme-eadtraining-installbar {
     position: fixed;
     z-index: 1030;
@@ -381,9 +382,22 @@ body {
     }
 
     @include media-breakpoint-up(md) {
-        left: 1.5rem;
+        right: 2rem;
+        left: auto;
         bottom: calc(1.5rem + env(safe-area-inset-bottom));
         transform: none;
+
+        body:has(.btn-footer-popover) & {
+            bottom: 5.5rem;
+        }
+
+        body:has(.btn-footer-communication) & {
+            bottom: 8.5rem;
+        }
+
+        body.hasstickyfooter:has(.btn-footer-popover) & {
+            bottom: calc(4.5rem + #{$stickyfooter-height});
+        }
 
         .btn-primary {
             padding: .55rem 1.25rem .55rem 1rem;

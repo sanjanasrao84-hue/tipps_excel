@@ -21,8 +21,8 @@
  * recently) it explains how to install from the browser: Share > Add to Home Screen on iPhone / iPad, the browser menu
  * on the others.
  *
- * Everyone also gets it as a floating button (logged-out visitors have no menu), which they can close for the rest of the
- * visit. Both say the site's short name ("Install TIPPS").
+ * Everyone also gets it as a floating button (logged-out visitors have no menu), which they can close for a day (not
+ * "for this visit": phones keep a tab open for weeks). Both say the site's short name ("Install TIPPS").
  *
  * Installed: remembered in localStorage when the app is installed or opened (the browser and the app share it on Android
  * and desktop, not always on iPhone), and asked from the browser where it can tell (getInstalledRelatedApps, with
@@ -38,7 +38,8 @@ import {getStrings} from 'core/str';
 
 const SELECTOR = '[data-action="theme_eadtraining-install"]';
 const BAR = 'theme-eadtraining-installbar';
-const DISMISSED = 'theme_eadtraining-installbar-closed';
+const DISMISSED = 'theme_eadtraining-installbar-closed'; // When it was closed (ms); hidden for DISMISS_FOR.
+const DISMISS_FOR = 24 * 60 * 60 * 1000;
 const INSTALLED = 'theme_eadtraining-pwa-installed';
 
 /**
@@ -75,7 +76,7 @@ const showButtons = (show) => document.querySelectorAll(`${SELECTOR}, .${BAR}`).
  * @param {string} name The site's short name
  */
 const addFloatingButton = (name) => {
-    if (store(sessionStorage, DISMISSED) || document.querySelector(`.${BAR}`)) {
+    if (Date.now() - Number(store(localStorage, DISMISSED)) < DISMISS_FOR || document.querySelector(`.${BAR}`)) {
         return;
     }
     const bar = document.createElement('div');
@@ -97,7 +98,7 @@ const addFloatingButton = (name) => {
     close.className = 'btn-close';
     close.setAttribute('aria-label', M.util.get_string('closebuttontitle', 'moodle'));
     close.addEventListener('click', () => {
-        store(sessionStorage, DISMISSED, '1');
+        store(localStorage, DISMISSED, String(Date.now()));
         bar.remove();
     });
     bar.append(install, close);
