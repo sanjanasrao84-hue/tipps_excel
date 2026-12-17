@@ -8,9 +8,6 @@ A Moodle 5.3 site (`public/version.php`) with custom plugins added and a multi-t
 Almost all of `public/` is unmodified Moodle core. Change core files only when there is no other way, because
 core updates overwrite them.
 
-Local core change: `public/admin/environment.xml` asks for MySQL 8.0 instead of 8.4 for Moodle 5.3, because the server runs MySQL
-8.0. Keep it when updating Moodle core.
-
 Moodle 5.x layout: the web root is `public/`, and the project root holds `config.php`, `admin/cli/`
 (the CLI scripts), `lib/components.json` / `lib/plugins.json`, and the build tooling (Grunt, Jest,
 composer). Point Apache's `DocumentRoot` at `public/`.

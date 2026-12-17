@@ -5321,8 +5321,7 @@
     </UNICODE>
     <DATABASE level="required">
       <VENDOR name="mariadb" version="11.4.0" />
-      <!-- TIPPS local change: lowered from 8.4 so the site runs on the server's MySQL 8.0. Keep when updating Moodle core. -->
-      <VENDOR name="mysql" version="8.0" />
+      <VENDOR name="mysql" version="8.4" />
       <VENDOR name="postgres" version="17" />
       <VENDOR name="mssql" version="15.0" />
       <VENDOR name="auroramysql" version="8.0" />
