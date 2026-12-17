@@ -738,6 +738,12 @@ HTML
             redirect(new moodle_url("/login/index.php", ["tlopen" => "signup"]));
         }
 
+        // The site's address shows visitors the landing page (login/index.php with the teal-glass skin), not the site home.
+        if ($PAGE->pagetype === "site-index" && (!isloggedin() || isguestuser()) && $PAGE->theme->name === "eadtraining"
+                && get_config("theme_eadtraining", "logintheme") === "teal-glass") {
+            redirect(new moodle_url("/login/index.php"));
+        }
+
         local\primary_tab::use_site_course_context($PAGE);
 
         $navbarlayout = get_config("theme_eadtraining", "navbarlayout");
