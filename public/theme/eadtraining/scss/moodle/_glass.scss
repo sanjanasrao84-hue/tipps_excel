@@ -898,6 +898,14 @@ html[data-sidebar-auto="course"] {
         border-top: 1px solid var(--g-line);
     }
 
+    // "Powered by" + the Summit Solutions logo (footer_renderer::DEFAULT_COPYWRITER_TEXT).
+    .footer-poweredby-logo {
+        height: 22px;
+        width: auto;
+        margin-left: .25rem;
+        vertical-align: middle;
+    }
+
     &:not(:has(.footer-container, .footer-foot)) {
         background: transparent !important;
         border-top: 0;

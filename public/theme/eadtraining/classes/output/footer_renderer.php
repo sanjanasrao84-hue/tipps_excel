@@ -29,8 +29,11 @@ use Exception;
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class footer_renderer {
-    /** @var string Default footer text. */
-    const DEFAULT_COPYWRITER_TEXT = 'Powered by <a href="https://moodle.org" target="_blank">Moodle</a>';
+    /** @var string Default footer text. {poweredbylogo}: the Summit Solutions logo (pix/poweredby.svg). */
+    const DEFAULT_COPYWRITER_TEXT = 'Powered by {poweredbylogo}';
+
+    /** @var string The default before, still saved on older sites: shown as the current default. */
+    const OLD_COPYWRITER_TEXT = 'Powered by <a href="https://moodle.org" target="_blank">Moodle</a>';
 
     /**
      * Mustache data
@@ -86,12 +89,16 @@ class footer_renderer {
      * @return string
      */
     public static function get_copywriter_text() {
+        global $OUTPUT;
+
         $text = get_config("theme_eadtraining", "footer_copywriter_text");
-        if ($text === false) {
+        if ($text === false || trim($text) === self::OLD_COPYWRITER_TEXT) {
             $text = self::DEFAULT_COPYWRITER_TEXT;
         }
+        $text = format_text($text, FORMAT_HTML, ["context" => \context_system::instance()]);
 
-        return format_text($text, FORMAT_HTML, ["context" => \context_system::instance()]);
+        return str_replace("{poweredbylogo}", '<img src="' . $OUTPUT->image_url("poweredby", "theme_eadtraining")
+            . '" alt="Summit Solutions" class="footer-poweredby-logo">', $text);
     }
 
     /**

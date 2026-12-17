@@ -16,13 +16,17 @@
 /**
  * Progressive web app: registers the service worker (sw.php) and runs "Install app" in the mobile menu.
  *
- * The menu item is always there, except inside the installed app. Where Chrome / Edge sent beforeinstallprompt it opens
+ * The menu item is there until the app is installed on this device. Where Chrome / Edge sent beforeinstallprompt it opens
  * their install dialog. Elsewhere (Safari, Firefox, or Chrome holding the event back: already installed, dialog cancelled
  * recently) it explains how to install from the browser: Share > Add to Home Screen on iPhone / iPad, the browser menu
  * on the others.
  *
- * Logged-out visitors (landing page, login, signup) have no menu, so they get the same item as a floating button,
- * which they can close for the rest of the visit.
+ * Everyone also gets it as a floating button (logged-out visitors have no menu), which they can close for the rest of the
+ * visit. Both say the site's short name ("Install TIPPS").
+ *
+ * Installed: remembered in localStorage when the app is installed or opened (the browser and the app share it on Android
+ * and desktop, not always on iPhone), and asked from the browser where it can tell (getInstalledRelatedApps, with
+ * related_applications in manifest.php). beforeinstallprompt means it is not installed (any more): shown again.
  *
  * @module     theme_eadtraining/pwa
  * @copyright  2026
@@ -35,16 +39,43 @@ import {getStrings} from 'core/str';
 const SELECTOR = '[data-action="theme_eadtraining-install"]';
 const BAR = 'theme-eadtraining-installbar';
 const DISMISSED = 'theme_eadtraining-installbar-closed';
+const INSTALLED = 'theme_eadtraining-pwa-installed';
+
+/**
+ * Browser storage that may be unavailable (private windows, blocked site data): then nothing is remembered.
+ *
+ * @param {Storage} storage localStorage or sessionStorage
+ * @param {string} key
+ * @param {string|null|undefined} value undefined reads, null removes, a string writes
+ * @returns {string|null}
+ */
+const store = (storage, key, value) => {
+    try {
+        if (value === undefined) {
+            return storage.getItem(key);
+        }
+        if (value === null) {
+            storage.removeItem(key);
+        } else {
+            storage.setItem(key, value);
+        }
+    } catch (e) {
+        // Not available: nothing remembered.
+    }
+    return null;
+};
 
 const showButtons = (show) => document.querySelectorAll(`${SELECTOR}, .${BAR}`).forEach((button) => {
     button.hidden = !show;
 });
 
 /**
- * Floating "Install app" button for logged-out pages.
+ * Floating "Install <site>" button.
+ *
+ * @param {string} name The site's short name
  */
-const addGuestButton = () => {
-    if (sessionStorage.getItem(DISMISSED)) {
+const addFloatingButton = (name) => {
+    if (store(sessionStorage, DISMISSED) || document.querySelector(`.${BAR}`)) {
         return;
     }
     const bar = document.createElement('div');
@@ -55,7 +86,7 @@ const addGuestButton = () => {
     install.dataset.action = 'theme_eadtraining-install';
     install.innerHTML = '<i class="icon fa fa-download fa-fw" aria-hidden="true"></i>';
     const title = document.createElement('strong');
-    title.textContent = M.util.get_string('pwa_installbar', 'theme_eadtraining');
+    title.textContent = M.util.get_string('pwa_installbar', 'theme_eadtraining', name);
     const ready = document.createElement('small');
     ready.textContent = M.util.get_string('pwa_ready', 'theme_eadtraining');
     const text = document.createElement('span');
@@ -66,7 +97,7 @@ const addGuestButton = () => {
     close.className = 'btn-close';
     close.setAttribute('aria-label', M.util.get_string('closebuttontitle', 'moodle'));
     close.addEventListener('click', () => {
-        sessionStorage.setItem(DISMISSED, '1');
+        store(sessionStorage, DISMISSED, '1');
         bar.remove();
     });
     bar.append(install, close);
@@ -74,34 +105,47 @@ const addGuestButton = () => {
 };
 
 /**
- * @param {boolean} guest Logged out or guest: add the floating button.
+ * @param {string} name The site's short name, for "Install <name>"
  */
-export const init = (guest = false) => {
+export const init = (name) => {
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register(M.cfg.wwwroot + '/theme/eadtraining/sw.php', {scope: M.cfg.wwwroot + '/'})
             .catch(() => null); // No service worker (e.g. plain HTTP): the site works as before.
     }
 
     if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+        store(localStorage, INSTALLED, '1'); // Opened as the app: the browser tab hides the button too.
         return;
     }
 
-    if (guest) {
-        addGuestButton();
-    }
+    const show = () => {
+        showButtons(true);
+        addFloatingButton(name);
+    };
+    const installed = () => {
+        store(localStorage, INSTALLED, '1');
+        showButtons(false);
+    };
 
     let installPrompt = null;
     const ios = /iphone|ipad|ipod/i.test(navigator.userAgent)
         || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPadOS reports itself as a Mac.
-    showButtons(true);
+    if (!store(localStorage, INSTALLED)) {
+        show();
+    }
+    if (navigator.getInstalledRelatedApps) {
+        navigator.getInstalledRelatedApps().then((apps) => apps.length && installed()).catch(() => null);
+    }
 
     window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault(); // Install from our menu item instead of the browser's banner.
         installPrompt = e;
+        store(localStorage, INSTALLED, null); // Installable, so not installed (removed since): offer it again.
+        show();
     });
     window.addEventListener('appinstalled', () => {
         installPrompt = null;
-        showButtons(false);
+        installed();
     });
 
     document.addEventListener('click', async(e) => {
@@ -113,11 +157,11 @@ export const init = (guest = false) => {
             installPrompt = null; // The browser's dialog opens once; afterwards the button explains the menu instead.
             prompt.prompt();
             if ((await prompt.userChoice).outcome === 'accepted') {
-                showButtons(false);
+                installed();
             }
         } else {
             const [title, body] = await getStrings([
-                {key: 'pwa_install', component: 'theme_eadtraining'},
+                {key: 'pwa_install', component: 'theme_eadtraining', param: name},
                 {key: ios ? 'pwa_ios' : 'pwa_menu', component: 'theme_eadtraining'},
             ]);
             Notification.alert(title, body);

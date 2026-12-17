@@ -228,7 +228,7 @@ class hook_callbacks {
      * of the document, so a menu near the bottom of a short page doesn't render off-screen.
      */
     private static function dropdown_boundary() {
-        global $PAGE;
+        global $PAGE, $SITE;
         $PAGE->requires->js_call_amd('theme_eadtraining/dropdown_boundary', 'init');
         // Every form's date fields as one calendar picker (theme_eadtraining/date_picker).
         $PAGE->requires->js_call_amd('theme_eadtraining/date_picker', 'init');
@@ -245,10 +245,11 @@ class hook_callbacks {
         }
         $PAGE->requires->js_call_amd('theme_eadtraining/editor_placeholder', 'init', [$hints]);
         // Progressive web app: service worker and "Install app" (theme_eadtraining/pwa).
-        // Logged-out visitors (landing, login, signup) have no menu: they get a floating "Install app" button.
+        // A floating "Install <site>" button for everyone (logged-out visitors have no menu), until it is installed.
         $PAGE->requires->strings_for_js(['pwa_install', 'pwa_installbar', 'pwa_ready', 'pwa_ios'], 'theme_eadtraining');
         $PAGE->requires->strings_for_js(['closebuttontitle'], 'moodle');
-        $PAGE->requires->js_call_amd('theme_eadtraining/pwa', 'init', [!isloggedin() || isguestuser()]);
+        $PAGE->requires->js_call_amd('theme_eadtraining/pwa', 'init', [format_string($SITE->shortname, true,
+            ['context' => \context_course::instance(SITEID), 'escape' => false])]);
     }
 
     /**

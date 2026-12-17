@@ -43,6 +43,8 @@ $manifest = [
     'start_url' => $base . 'my/',
     'scope' => $base,
     'display' => 'standalone',
+    // Lets the browser tell pwa.js that this app is installed (getInstalledRelatedApps), so it stops offering it.
+    'related_applications' => [['platform' => 'webapp', 'url' => $CFG->wwwroot . '/theme/eadtraining/manifest.php']],
     'background_color' => '#ffffff',
     'theme_color' => \theme_eadtraining\local\palettes::active()['primary'],
     'icons' => [
