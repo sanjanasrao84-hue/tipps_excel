@@ -31,7 +31,9 @@ session_start();
 
 $CFG = new stdClass(); // config-local.php assigns $CFG->dbtype etc.; those values are unused here.
 require("$root/config-local.php");
+require("$root/tenanthosts.php");
 $phpbinary = $phpbinary ?? null; // Optional in config-local.php: found automatically when not set.
+$basedomain = $basedomain ?? '';
 
 // The Gumlet fields, as filter_gumlet names them: label, secret, required, hint.
 const TM_BLANK = 'blanktenant'; // BLANK_TENANT in tenants.php: what new tenants are copied from.
@@ -176,6 +178,27 @@ function tm_running_job_for(string $root, string $slug): ?string {
         }
     }
     return null;
+}
+
+/**
+ * A new tenant's internal name (database tipps_<name>, data folder), made from its domain: tippsexcel.com -> tippsexcel,
+ * then tippsexcel2 ... when taken. A create of that name still running is returned as ['job' => id] instead.
+ */
+function tm_slug_for(string $root, string $tenantsroot, string $domain): array {
+    $labels = explode('.', $domain);
+    if ($labels[0] === 'www' && count($labels) > 2) {
+        array_shift($labels);
+    }
+    $base = substr(preg_replace('/[^a-z0-9]/', '', $labels[0]), 0, 27) ?: 'site';
+    for ($i = 1; ; $i++) {
+        $slug = $i === 1 ? $base : $base . $i;
+        if ($job = tm_running_job_for($root, $slug)) {
+            return ['job' => $job];
+        }
+        if ($slug !== TM_BLANK && !is_dir("$tenantsroot/$slug")) {
+            return ['slug' => $slug];
+        }
+    }
 }
 
 function tm_list(string $tenantsroot): array {
@@ -399,32 +422,37 @@ $slug = preg_replace('/[^a-z0-9]/', '', strtolower($_POST['slug'] ?? ($_GET['slu
 if ($action && (($_SERVER['REQUEST_METHOD'] === 'GET' && in_array($action, ['activate', 'deactivate'], true))
         || ($_SERVER['REQUEST_METHOD'] === 'POST' && tm_check_csrf()))) {
     // Create and design sync run in the background and show their progress on a job page.
-    if ($action === 'create' || $action === 'syncdesign') {
+    if ($action === 'create' || $action === 'syncdesign' || $action === 'setdomains') {
+        $domains = tenant_domains_parse($action === 'setdomains' ? $slug : '', (string)($_POST['domains'] ?? ''));
+        $error = is_string($domains) ? $domains : null;
+        if ($action === 'create' && $error === null && !$domains) {
+            $error = 'Enter the domain of the new site.';
+        } else if ($action === 'setdomains' && $error === null && ($slug === '' || !is_dir("$tenantsroot/$slug"))) {
+            $error = 'No tenant "' . $slug . '".';
+        } else if ($action === 'setdomains' && $error === null && $domains === tenant_domains($slug)) {
+            $error = 'Nothing was changed: these are its domains already.';
+        }
+        if ($error !== null) {
+            $_SESSION['tm_notice'] = ['ok' => false, 'text' => $error];
+            header('Location: tenantmanager.php');
+            exit;
+        }
         if ($action === 'create') {
-            if ($slug === '') {
-                $_SESSION['tm_notice'] = ['ok' => false, 'text' => 'Enter a slug.'];
-                header('Location: tenantmanager.php');
-                exit;
-            }
-            if ($slug === TM_BLANK) {
-                $_SESSION['tm_notice'] = ['ok' => false, 'text' => 'This slug is reserved. Choose another one.'];
-                header('Location: tenantmanager.php');
-                exit;
-            }
-            $job = tm_running_job_for($root, $slug);
-            if ($job === null && is_dir("$tenantsroot/$slug")) {
-                $_SESSION['tm_notice'] = ['ok' => false, 'text' => "There is already a tenant \"$slug\". Choose another slug."];
-                header('Location: tenantmanager.php');
-                exit;
-            }
+            $found = tm_slug_for($root, $tenantsroot, $domains[0]);
+            $job = $found['job'] ?? null;
             if ($job === null) {
+                $slug = $found['slug'];
                 $pass = (string)($_POST['adminpass'] ?? '');
-                $name = trim((string)($_POST['fullname'] ?? '')) ?: $slug;
+                $name = trim((string)($_POST['fullname'] ?? '')) ?: $domains[0];
                 // Asked for once the tenant is there. Until then: no videos, and nothing for the tenant's admin to set.
                 $video = ['provider' => ''];
-                $job = tm_start_job($root, $phpbinary,
-                    ['create', $slug, $pass, $name, '--videofile=' . tm_video_file($root, $video)], "Creating tenant \"$slug\"", $slug);
+                $job = tm_start_job($root, $phpbinary, ['create', $slug, $pass, $name, '--domain=' . implode(',', $domains),
+                    '--videofile=' . tm_video_file($root, $video)], "Creating the site {$domains[0]}", $slug);
             }
+        } else if ($action === 'setdomains') {
+            // A background job: a changed address also rewrites the links stored in the site's content.
+            $job = tm_start_job($root, $phpbinary, ['setdomains', $slug, implode(',', $domains)],
+                "Saving the domains of \"$slug\"", '');
         } else {
             $label = $slug !== '' ? "Copying the main site's design to \"$slug\"" : "Copying the main site's design to every tenant";
             $job = tm_start_job($root, $phpbinary, $slug !== '' ? ['syncdesign', $slug] : ['syncdesign'], $label, '');
@@ -561,9 +589,10 @@ body { font-family: system-ui, sans-serif; background: #f3effc; margin: 0; paddi
 .tm-badge { padding: 3px 10px; border-radius: 999px; font-size: .75rem; font-weight: 700; margin-left: 10px; }
 .tm-badge--active { background: #e6f9ee; color: #15803d; }
 .tm-badge--off { background: #fde8ea; color: #be123c; }
-.tm-tenant__actions { display: flex; align-items: center; gap: 8px; }
+.tm-tenant__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .tm-tenant__actions form { display: inline-flex; align-items: center; gap: 8px; }
 .tm-tenant__actions input[type="text"] { padding: 7px 10px; border: 1px solid #ddd4f2; border-radius: 8px; font-size: .82rem; width: 150px; }
+@media (max-width: 1000px) { .tm-tenant { flex-wrap: wrap; } .tm-tenant__url { overflow-wrap: anywhere; } }
 .tm-empty { color: #8a81a8; font-style: italic; }
 .tm-pwform { display: flex; align-items: center; gap: 8px; margin: -4px 0 12px; padding: 12px 20px;
     border: 1px solid #ece4fb; border-top: none; border-radius: 0 0 14px 14px; background: #fdfcff; }
@@ -576,7 +605,7 @@ body { font-family: system-ui, sans-serif; background: #f3effc; margin: 0; paddi
 .tm-video__field { display: block; max-width: 560px; margin-bottom: 14px; }
 .tm-video__field span { display: block; margin-bottom: 6px; font-size: .88rem; font-weight: 700; color: #2b1f4a; }
 .tm-video__field small { display: block; margin-top: 5px; color: #6b6480; font-weight: 400; }
-.tm-video__field input { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid #d8cff2; border-radius: 8px;
+.tm-video__field input, .tm-video__field textarea { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid #d8cff2; border-radius: 8px;
     font-size: .9rem; }
 .tm-video__field[hidden] { display: none; }
 .tm-videoform { margin: -4px 0 12px; padding: 16px 20px; border: 1px solid #ece4fb; border-radius: 14px; background: #fdfcff; }
@@ -640,12 +669,11 @@ body { font-family: system-ui, sans-serif; background: #f3effc; margin: 0; paddi
         <div class="tm-field">
           <div class="tm-field__icon"><i class="fa fa-globe"></i></div>
           <div class="tm-field__main">
-            <label>Slug (Subdomain) <span class="req">*</span></label>
-            <input type="text" name="slug" autocomplete="off" required maxlength="30" pattern="[A-Za-z0-9]{1,30}" placeholder="admin"
-                   autocapitalize="none" spellcheck="false"
-                   title="Letters and digits only, up to 30 (no spaces, hyphens or other symbols)"
-                   oninput="var p = this.selectionStart; this.value = this.value.toLowerCase(); this.setSelectionRange(p, p);">
-            <div class="tm-hint"><i class="fa fa-circle-info"></i> A unique subdomain for this tenant (e.g., admin, client1).</div>
+            <label>Domain <span class="req">*</span></label>
+            <input type="text" name="domains" autocomplete="off" required maxlength="253" placeholder="e.g., tippsexcel.com"
+                   autocapitalize="none" spellcheck="false">
+            <div class="tm-hint"><i class="fa fa-circle-info"></i> The web address of the new site. More (www.) can be added later
+              with Edit domains.</div>
           </div>
         </div>
         <div class="tm-field">
@@ -690,7 +718,8 @@ body { font-family: system-ui, sans-serif; background: #f3effc; margin: 0; paddi
       </form>
       <?php endif; ?>
       <?php foreach ($tenants as $t) :
-          $url = sprintf($urlpattern, "{$t['slug']}.{$basedomain}");
+          $domains = tenant_domains($t['slug']);
+          $url = $domains || $basedomain !== '' ? sprintf($urlpattern, tenant_host($t['slug'])) : '';
           $toggleaction = $t['active'] ? 'deactivate' : 'activate';
           $video = tm_video($tenantsroot, $t['slug']);
           $videolabel = $video === null ? 'set on its own site'
@@ -703,7 +732,11 @@ body { font-family: system-ui, sans-serif; background: #f3effc; margin: 0; paddi
           <span class="tm-badge <?php echo $t['active'] ? 'tm-badge--active' : 'tm-badge--off'; ?>">
             <?php echo $t['active'] ? 'Active' : 'Deactivated'; ?>
           </span>
-          <br><a class="tm-tenant__url" href="<?php echo h($url); ?>" target="_blank"><?php echo h($url); ?></a>
+          <br><?php if ($url !== '') : ?><a class="tm-tenant__url" href="<?php echo h($url); ?>" target="_blank"><?php
+              echo h($url); ?></a><?php else : ?><span class="tm-empty">No domain yet: add one with Edit domains.</span><?php endif; ?>
+          <?php if (count($domains) > 1) : ?>
+            <div class="tm-hint"><i class="fa fa-globe"></i> Also: <?php echo h(implode(', ', array_slice($domains, 1))); ?></div>
+          <?php endif; ?>
           <div class="tm-hint"><i class="fa fa-video"></i> Video: <?php echo h($videolabel); ?></div>
         </div>
         <div class="tm-tenant__actions">
@@ -716,6 +749,9 @@ body { font-family: system-ui, sans-serif; background: #f3effc; margin: 0; paddi
               <i class="fa fa-paintbrush"></i> Copy main design
             </button>
           </form>
+          <button type="button" class="tm-btn tm-btn-ghost" onclick="tmToggleForm('tm-domainform-<?php echo h($t['slug']); ?>')">
+            <i class="fa fa-globe"></i> Edit domains
+          </button>
           <button type="button" class="tm-btn tm-btn-ghost" onclick="tmToggleVideoForm('<?php echo h($t['slug']); ?>')">
             <i class="fa fa-pen"></i> Edit video settings
           </button>
@@ -749,6 +785,23 @@ body { font-family: system-ui, sans-serif; background: #f3effc; margin: 0; paddi
           </button>
         </div>
       </form>
+      <form method="post" id="tm-domainform-<?php echo h($t['slug']); ?>" class="tm-videoform" hidden>
+        <input type="hidden" name="csrf" value="<?php echo h($csrf); ?>">
+        <input type="hidden" name="action" value="setdomains">
+        <input type="hidden" name="slug" value="<?php echo h($t['slug']); ?>">
+        <h3>Domains of &quot;<?php echo h($t['slug']); ?>&quot;</h3>
+        <label class="tm-video__field"><span>One per line</span>
+          <textarea name="domains" rows="3" autocomplete="off" autocapitalize="none" spellcheck="false"
+                    placeholder="tippsexcel.com&#10;www.tippsexcel.com"><?php echo h(implode("\n", $domains)); ?></textarea>
+          <small>The first is the site's address; the others forward to it. Each domain's DNS must point to this server.
+            Changing the first one also updates the links stored in the site's courses.</small></label>
+        <div class="tm-videoform__buttons">
+          <button class="tm-btn tm-btn-primary" type="submit"><i class="fa fa-check"></i> Save domains</button>
+          <button type="button" class="tm-btn tm-btn-secondary" onclick="tmToggleForm('tm-domainform-<?php echo h($t['slug']); ?>')">
+            <i class="fa fa-xmark"></i> Cancel
+          </button>
+        </div>
+      </form>
       <?php tm_video_form($t['slug'], $video, $gumletkey, $csrf, false); ?>
       <form method="post" id="tm-pwform-<?php echo h($t['slug']); ?>" class="tm-pwform" style="display:none;">
         <input type="hidden" name="csrf" value="<?php echo h($csrf); ?>">
@@ -772,6 +825,11 @@ function tmTogglePw() {
   var show = input.type === 'password';
   input.type = show ? 'text' : 'password';
   icon.className = show ? 'fa fa-eye-slash' : 'fa fa-eye';
+}
+
+function tmToggleForm(id) {
+  var form = document.getElementById(id);
+  form.hidden = !form.hidden;
 }
 
 function tmToggleVideoForm(slug) {

@@ -17,7 +17,7 @@
 //   - links to the source's address point to this server's (tenants.php relink), upgrade, caches purged.
 //   --as=<slug>: under another name than on the source.
 //
-// The site is then at <slug>.<basedomain> (needs that DNS name and HTTPS on the server).
+// The site is then at its address (tenanthosts.php: its domain from the Tenant Manager, else <slug>.<basedomain>).
 
 if (PHP_SAPI !== 'cli') {
     http_response_code(404);
@@ -162,7 +162,7 @@ if ($action === 'export' && isset($args[1])) {
     // 3. What the server needs to know, then one file.
     file_put_contents("$work/meta.json", json_encode([
         'slug' => $slug,
-        'wwwroot' => sprintf($urlpattern, "$slug.$basedomain"),
+        'wwwroot' => sprintf($urlpattern, tenant_host($slug)),
         'created' => date('c'),
         'files' => count(array_filter($list, fn($line) => !str_ends_with($line, '/'))),
     ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
@@ -303,7 +303,7 @@ if ($action === 'import' && isset($args[1])) {
     if (function_exists('posix_geteuid') && posix_geteuid() === 0) {
         run(['chown', '-R', "$owner:$owner", $dir]); // The upgrade and purge wrote files as root.
     }
-    echo "Done: tenant '$slug' is at " . sprintf($urlpattern, "$slug.$basedomain") . "\n" .
+    echo "Done: tenant '$slug' is at " . sprintf($urlpattern, tenant_host($slug)) . "\n" .
         "Users log in with the same usernames and passwords as on the source.\n";
     exit(0);
 }

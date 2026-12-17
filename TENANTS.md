@@ -8,7 +8,14 @@ picked by subdomain:
 | `http://localhost/tipps_excel` (main site) | `tipps_moodle` | `D:\xampp-8.5\tippsmoodledata` |
 | `http://<slug>.localhost/tipps_excel` | `tipps_<slug>` | `D:\xampp-8.5\tenants\<slug>` |
 
-How it works: `config.php` reads the subdomain (or the `TENANT` environment variable for CLI scripts)
+**Own domains (server):** each tenant can have its own domain(s), e.g. `tippsexcel.com`, set by the super admin in the
+Tenant Manager (Create: Domain; then Edit domains). The first domain is the site's address; the others (`www.`) forward to
+it. Changing the address also rewrites the links stored in its courses. The main site is then opened only at `$mainhost`
+(e.g. `https://<server IP>:8443`), and the Tenant Manager works on every domain: `<any tenant domain>/tenantmanager.php`.
+Each domain's DNS must point to the server and have a certificate (Cloudflare for SaaS, or Let's Encrypt). Leave
+`$basedomain` out of `config-local.php` there; `$tenantdomains` gives tenants default domains until saved in the manager.
+
+How it works: `config.php` reads the tenant's domain or the subdomain (or the `TENANT` environment variable for CLI scripts)
 and points Moodle at that tenant's database and data folder. A tenant exists when its data folder exists;
 any other subdomain gets a 404. `config-local.php` (not in git) holds the settings to change per machine:
 `$basedomain`, `$urlpattern` and `$tenantsroot`.

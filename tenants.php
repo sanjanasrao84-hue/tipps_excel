@@ -2,7 +2,10 @@
 // Tenant management for the multi-tenant setup in config.php.
 //
 //   php tenants.php create <slug> <adminpass> [site full name]
+//       --domain=<domain>[,<domain>...]              its web address(es); the first is its address (see tenanthosts.php)
 //       --videofile=<json file>                      its video provider and keys (moved to the tenant; see setvideo)
+//   php tenants.php setdomains <slug> [<domain>,...] set a tenant's web addresses, as tenantmanager.php does; when its
+//                                                    address changes, links to the old one are rewritten
 //   php tenants.php setvideo <slug> <json file>      set a tenant's video provider and keys, as tenantmanager.php does
 //   php tenants.php prepare                          makes the blank tenant that create copies; the first create does this
 //                                                    by itself (once; `each admin/cli/upgrade.php` keeps it current)
@@ -170,12 +173,16 @@ function copy_blank_tenant(mysqli $db, string $slug, string $adminpass, string $
 $dbadminuser = $dbadminuser ?? null;
 $dbadminpass = $dbadminpass ?? '';
 $videofile = null;
+$newdomains = null;
 foreach ($argv as $i => $arg) {
     if (preg_match('/^--dbadmin=(.*)$/', $arg, $m)) {
         $dbadminuser = $m[1];
         unset($argv[$i]);
     } else if (preg_match('/^--dbadminpass=(.*)$/', $arg, $m)) {
         $dbadminpass = $m[1];
+        unset($argv[$i]);
+    } else if (preg_match('/^--domain=(.*)$/', $arg, $m)) {
+        $newdomains = $m[1];
         unset($argv[$i]);
     } else if (preg_match('/^--videofile=(.+)$/', $arg, $m)) {
         $videofile = $m[1];
@@ -266,6 +273,10 @@ if ($cmd === 'list') {
     if (is_dir($dir)) {
         fail("Tenant '$slug' already exists.");
     }
+    $domains = tenant_domains_parse($slug, (string)$newdomains);
+    if (is_string($domains)) {
+        fail($domains);
+    }
 
     $db = db_admin();
     if (!$preparing && !is_file("$tenantsroot/" . BLANK_TENANT . '/.ready')) {
@@ -298,6 +309,9 @@ if ($cmd === 'list') {
     if ($preparing) {
         file_put_contents("$dir/.disabled", date('c')); // Never a website.
     }
+    if ($newdomains !== null) { // Before the install, so the site is made at its own address.
+        tenant_domains_save($slug, $domains);
+    }
 
     $copied = !$preparing && is_file("$tenantsroot/" . BLANK_TENANT . '/.ready');
     if ($copied && !copy_blank_tenant($db, $slug, $adminpass, $fullname)) {
@@ -315,6 +329,7 @@ if ($cmd === 'list') {
         // Roll back so the slug can be retried.
         $db->query("DROP DATABASE `tipps_$slug`");
         rmtree($dir);
+        tenant_domains_save($slug, null);
         fail("Install failed for '$slug', rolled back.");
     }
     // Moodle's installer always defaults to Boost; give new tenants this project's own theme instead.
@@ -330,7 +345,7 @@ if ($cmd === 'list') {
         file_put_contents("$dir/.ready", date('c'));
         echo "Prepared: new tenants are now copied from the blank tenant.\n";
     } else {
-        echo "Created tenant '$slug': " . sprintf($urlpattern, "$slug.$basedomain") . "\n";
+        echo "Created tenant '$slug': " . sprintf($urlpattern, tenant_host($slug)) . "\n";
     }
 
 } else if ($cmd === 'delete' && isset($argv[2])) {
@@ -352,6 +367,7 @@ if ($cmd === 'list') {
         fail("Could not drop database tipps_$slug: " . $e->getMessage() . "; nothing was deleted, the tenant is unchanged.");
     }
     rmtree($dir);
+    tenant_domains_save($slug, null);
     echo "Deleted tenant '$slug'.\n";
 
 } else if ($cmd === 'rename' && isset($argv[3])) {
@@ -423,8 +439,13 @@ if ($cmd === 'list') {
 
     // 3. Links to the old address in content (Moodle's search and replace) and in settings, which that skips (landing
     // page links, for one). The host only, so http, https and JSON-escaped links are all found.
-    $oldhost = "$old.$basedomain";
-    $newhost = "$new.$basedomain";
+    $oldhost = tenant_host($old);
+    $domains = tenant_domains_all()[$old] ?? null;
+    if ($domains !== null) {
+        tenant_domains_save($new, $domains);
+    }
+    tenant_domains_save($old, null);
+    $newhost = tenant_host($new);
     replace_links($db, $new, $oldhost, $newhost);
 
     // 4. The site name.
@@ -453,7 +474,7 @@ if ($cmd === 'list') {
     if (!preg_match('~^https?://[^/\s]+~', $from)) {
         fail('The old address must start with http:// or https://, e.g. http://tipps.localhost/tipps_excel');
     }
-    $to = rtrim(sprintf($urlpattern, "$slug.$basedomain"), '/');
+    $to = rtrim(sprintf($urlpattern, tenant_host($slug)), '/');
     if ($from === $to) {
         fail('That is already this tenant\'s address.');
     }
@@ -465,6 +486,28 @@ if ($cmd === 'list') {
     }
     run_for($slug, [__DIR__ . '/admin/cli/purge_caches.php']);
     echo "Links to $from now point to $to.\n";
+
+} else if ($cmd === 'setdomains' && isset($argv[2])) {
+    // php tenants.php setdomains <slug> [<domain>,...]: the tenant's web addresses; the first is its address.
+    $slug = $argv[2];
+    if (!preg_match('/^[a-z0-9]{1,30}$/', $slug) || !is_dir("$tenantsroot/$slug") || $slug === BLANK_TENANT) {
+        fail("No tenant '$slug'.");
+    }
+    $domains = tenant_domains_parse($slug, $argv[3] ?? '');
+    if (is_string($domains)) {
+        fail($domains);
+    }
+    $oldhost = tenant_host($slug);
+    tenant_domains_save($slug, $domains);
+    $newhost = tenant_host($slug);
+    echo "Saved. " . ($domains ? "Address: " . sprintf($urlpattern, $newhost) . (count($domains) > 1 ? " (the other domains forward to it)" : '')
+        : "It has no domain now.") . "\n";
+    if ($newhost !== $oldhost) {
+        // The host only, so http, https and JSON-escaped links are all found.
+        echo "Links to $oldhost now point to $newhost:\n";
+        replace_links(db_admin(), $slug, $oldhost, $newhost);
+        run_for($slug, [__DIR__ . '/admin/cli/purge_caches.php']);
+    }
 
 } else if ($cmd === 'setvideo' && isset($argv[3])) {
     [, , $slug, $file] = $argv;
@@ -579,6 +622,6 @@ if ($cmd === 'list') {
 
 } else {
     fail('Usage: php tenants.php create <slug> <adminpass> [full name] | prepare | delete <slug> | deactivate <slug> | ' .
-        'activate <slug> | rename <old> <new> [--fullname=..] | relink <slug> <old address> | setvideo <slug> <json file> | resetpassword <slug> <newpassword> [username] | seed <slug> [XS|S|M] [userpass] | ' .
+        'activate <slug> | rename <old> <new> [--fullname=..] | relink <slug> <old address> | setdomains <slug> [<domain>,...] | setvideo <slug> <json file> | resetpassword <slug> <newpassword> [username] | seed <slug> [XS|S|M] [userpass] | ' .
         'syncdesign [slug] | colortheme <slug|main> [key] | list | each <cli script> [args...]');
 }

@@ -1,7 +1,14 @@
 <?php
 // Copy to config-local.php and fill in this machine's values. config-local.php is not in git.
 
-$basedomain  = 'lms.example.com';            // main site; tenants are <slug>.lms.example.com
+// Each tenant is opened by its own domain(s), set in the Tenant Manager (Edit domains). The main site is opened by
+// $mainhost only: a host name or the server's IP, with :port if not the standard one.
+$mainhost    = '203.0.113.10:8443';
+// Optional: tenants also at <slug>.$basedomain (and the main site there when $mainhost is not set). Leave out on a
+// server where every tenant has its own domain.
+// $basedomain = 'lms.example.com';
+// Optional: a tenant's domains until they are saved in the Tenant Manager (which then wins). First = its address.
+// $tenantdomains = ['tipps' => ['tipps.example.com']];
 $urlpattern  = 'https://%s';                 // %s = host; add '/subfolder' if not at the domain root.
 $tenantsroot = '/var/www/moodledata-tenants'; // outside the web root, owned by www-data
 $phpbinary   = '/usr/bin/php';                // the CLI php.exe/php binary; used by tenantmanager.php to spawn tenants.php
@@ -31,7 +38,7 @@ $CFG->dboptions = array (
 //     'acme' => ['workspaceid' => 'WORKSPACE_ID', 'signsecret' => 'SIGNED_URL_SECRET'],
 // ];
 
-// Main site (bare $basedomain).
+// Main site ($mainhost).
 $maindbname   = 'DBNAME';
 $maindataroot = '/var/www/moodledata';
 

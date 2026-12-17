@@ -95,6 +95,7 @@ function seedtenants_run(string $slug, array $args): int {
 // Where tenants live (config-local.php), to see which exist already.
 $CFG = new stdClass();
 require(__DIR__ . '/config-local.php');
+require(__DIR__ . '/tenanthosts.php');
 
 $done = $failed = [];
 foreach ($tenants as $slug => [$fullname, $courses, $seed, $category, $teacherroles, $extra]) {
@@ -128,7 +129,7 @@ foreach ($tenants as $slug => [$fullname, $courses, $seed, $category, $teacherro
 
 echo "\n==================== Summary ====================\n";
 foreach ($done as $slug) {
-    printf("%-12s %s  courses %s\n", $slug, sprintf($urlpattern, "$slug.$basedomain"), SEED_TENANTS[$slug][1]);
+    printf("%-12s %s  courses %s\n", $slug, sprintf($urlpattern, tenant_host($slug)), SEED_TENANTS[$slug][1]);
 }
 if ($done) {
     echo "New tenants' admin: admin / $adminpass (existing tenants keep their admin password).\n" .

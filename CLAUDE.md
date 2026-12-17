@@ -16,11 +16,14 @@ composer). Point Apache's `DocumentRoot` at `public/`.
 
 See `TENANTS.md` for the full operator guide.
 
-- `config.php` is in git and holds only the tenant logic. It picks the database and dataroot from the subdomain:
-  `<slug>.<basedomain>` → DB `tipps_<slug>` and dataroot `$tenantsroot/<slug>`. The bare `<basedomain>` →
-  `$maindbname` / `$maindataroot`. A tenant counts as provisioned only if its dataroot directory exists.
+- `config.php` is in git and holds only the tenant logic. It picks the database and dataroot from the web address:
+  a tenant's domain → DB `tipps_<slug>` and dataroot `$tenantsroot/<slug>`. Domains are set per tenant in the Tenant
+  Manager (Edit domains, saved in `$tenantsroot/.domains.json`, functions in `tenanthosts.php`); the first is the
+  tenant's address (wwwroot), the others forward to it, and changing it rewrites stored links (`tenants.php setdomains`).
+  `<slug>.<basedomain>` also works when `$basedomain` is set (local machines). `$mainhost` (e.g. the server's IP:port)
+  → `$maindbname` / `$maindataroot`. A tenant counts as provisioned only if its dataroot directory exists.
   Any other host gets a 404. `siteerror.php` shows the message page for that, a deactivated tenant and no database.
-- Machine-specific values (`$basedomain`, `$urlpattern`, `$tenantsroot`, DB credentials, main DB/dataroot)
+- Machine-specific values (`$mainhost`, `$basedomain`, `$tenantdomains`, `$urlpattern`, `$tenantsroot`, DB credentials, main DB/dataroot)
   live in the untracked `config-local.php`. Copy `config-local.example.php` to create it. Never commit
   `config-local.php`.
 - In CLI scripts, the `TENANT` env var picks the tenant. Unset means the main site

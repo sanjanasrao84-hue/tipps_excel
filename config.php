@@ -4,9 +4,11 @@ unset($CFG);
 global $CFG;
 $CFG = new stdClass();
 
-// Multi-tenancy: one codebase, one database + dataroot per tenant, picked by subdomain.
-//   <slug>.<basedomain>  ->  database tipps_<slug>, dataroot <tenantsroot>/<slug>
-//   <basedomain>         ->  the main site ($maindbname, $maindataroot).
+// Multi-tenancy: one codebase, one database + dataroot per tenant, picked by the web address.
+//   a tenant's domain    ->  database tipps_<slug>, dataroot <tenantsroot>/<slug> (domains: tenanthosts.php, set in the
+//                            Tenant Manager); its first domain is its address, the others forward to it
+//   <slug>.<basedomain>  ->  the same, when $basedomain is set (forwards to the tenant's domain if it has one)
+//   $mainhost            ->  the main site ($maindbname, $maindataroot); $basedomain when $mainhost is not set
 // CLI scripts pick the tenant from the TENANT environment variable (unset = main site).
 // Tenants are created with: php tenants.php create <slug> <adminpass>
 //
@@ -17,16 +19,30 @@ if (!is_file(__DIR__ . '/config-local.php')) {
     site_error(500, 'This site is not set up yet', 'Its settings file is missing: copy config-local.example.php to config-local.php.');
 }
 require(__DIR__ . '/config-local.php');
+require_once(__DIR__ . '/tenanthosts.php');
+$basedomain = $basedomain ?? '';
+$mainhost = strtolower($mainhost ?? $basedomain);
 
 if (PHP_SAPI === 'cli') {
     $slug = (string)getenv('TENANT');
-    $host = $slug === '' ? $basedomain : "$slug.$basedomain";
+    $host = $slug === '' ? $mainhost : tenant_host($slug);
 } else {
-    $host = strtolower($_SERVER['HTTP_HOST'] ?? '');
-    if (!preg_match('/^(?:([a-z0-9]+)\.)?' . preg_quote($basedomain, '/') . '(?::\d+)?$/', $host, $m)) {
-        site_error(404, 'Site not found', 'There is no site at this address. Check the spelling of the web address.');
+    $requested = strtolower($_SERVER['HTTP_HOST'] ?? '');
+    if ($requested === $mainhost) {
+        $slug = '';
+    } else if (($slug = tenant_for_host($requested)) === null) {
+        if ($basedomain === '' || !preg_match('/^([a-z0-9]+)\.' . preg_quote($basedomain, '/') . '(?::\d+)?$/', $requested, $m)) {
+            site_error(404, 'Site not found', 'There is no site at this address. Check the spelling of the web address.');
+        }
+        $slug = $m[1];
     }
-    $slug = $m[1] ?? '';
+    $host = $slug === '' ? $mainhost : tenant_host($slug);
+    // Another of the tenant's addresses (www., <slug>.<basedomain>): to its own, as Moodle works at one address only.
+    if ($requested !== $host && preg_match('/^[a-z0-9]{1,30}$/', $slug) && is_dir("$tenantsroot/$slug")) {
+        header('Location: ' . parse_url(sprintf($urlpattern, 'x'), PHP_URL_SCHEME) . "://$host" . ($_SERVER['REQUEST_URI'] ?? '/'),
+            true, 301);
+        exit;
+    }
 }
 
 $CFG->wwwroot = sprintf($urlpattern, $host);
