@@ -82,9 +82,9 @@
     --tl-glass-bg-strong: #ffffff;
     --tl-glass-border: color-mix(in srgb, var(--tl-p-primary) 14%, transparent);
     --tl-glass-blur: 18px;
-    --tl-text: #0f172a;
-    --tl-text-muted: #475569;
-    --tl-link: var(--tl-p-primary);
+    --tl-text: #000;
+    --tl-text-muted: #000;
+    --tl-link: var(--tl-p-highlight, var(--g-highlight));
     --tl-divider: rgba(15, 23, 42, .1);
     --tl-input-bg: rgba(255, 255, 255, .9);
     --tl-input-border: #cbd5e1;
@@ -93,7 +93,7 @@
     --tl-danger: #b91c1c;
     --tl-danger-bg: rgba(220, 38, 38, .08);
     --tl-danger-border: rgba(220, 38, 38, .35);
-    --tl-info: var(--tl-p-primary);
+    --tl-info: var(--tl-p-highlight, var(--g-highlight));
     --tl-info-bg: color-mix(in srgb, var(--tl-p-bright) 10%, transparent);
     --tl-focus-ring: 0 0 0 3px color-mix(in srgb, var(--tl-p-bright) 45%, transparent);
     --tl-radius-sm: 10px;
@@ -121,9 +121,9 @@
     --tl-hero-text-muted: var(--tl-text-muted);
     --tl-hero-chip-bg: color-mix(in srgb, var(--tl-p-primary) 8%, #fff);
     --tl-hero-chip-border: color-mix(in srgb, var(--tl-p-primary) 22%, transparent);
-    --tl-hero-chip-text: var(--tl-p-primary);
+    --tl-hero-chip-text: var(--tl-p-highlight, var(--g-highlight));
     --tl-hero-accent: var(--tl-p-primary);
-    --tl-hero-icon: var(--tl-p-primary);
+    --tl-hero-icon: var(--tl-p-highlight, var(--g-highlight));
     --tl-hero-card-bg: #ffffff;
     --tl-hero-card-shadow: 0 20px 50px color-mix(in srgb, var(--tl-p-deep) 14%, transparent), 0 2px 6px rgba(15, 23, 42, .06);
 }
@@ -172,11 +172,11 @@ body.pagelayout-login { margin: 0; background: #fff; }
     transition: transform .2s var(--tl-ease), box-shadow .2s var(--tl-ease), background-color .2s, border-color .2s, color .2s;
 }
 .tl-page .tl-btn:focus-visible { border-radius: var(--tl-radius-pill); }
-.tl-page .tl-btn-primary, .tl-page .tl-btn-primary:hover { background: var(--tl-brand-grad); color: #fff; box-shadow: var(--tl-shadow-brand); }
+.tl-page .tl-btn-primary, .tl-page .tl-btn-primary:hover { background: var(--tl-brand-grad); color: var(--tl-p-ontext, var(--g-on-teal, #fff)); box-shadow: var(--tl-shadow-brand); }
 .tl-page .tl-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 14px 30px color-mix(in srgb, var(--tl-p-deep) 34%, transparent); }
 .tl-page .tl-btn-ghost { background: var(--tl-glass-bg); color: var(--tl-text); border-color: var(--tl-glass-border); }
 .tl-page .tl-btn-ghost:hover { color: var(--tl-text); border-color: var(--tl-brand-500); }
-.tl-page .tl-btn-light, .tl-page .tl-btn-light:hover { background: #fff; color: var(--tl-brand-700); }
+.tl-page .tl-btn-light, .tl-page .tl-btn-light:hover { background: #fff; color: var(--tl-p-highlight, var(--g-highlight)); }
 .tl-page .tl-btn-light:hover { transform: translateY(-1px); box-shadow: var(--tl-shadow-md); }
 .tl-page .tl-btn-outline-light, .tl-page .tl-btn-outline-light:hover { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .6); }
 .tl-page .tl-btn-outline-light:hover { background: rgba(255, 255, 255, .12); }
@@ -192,7 +192,7 @@ body.pagelayout-login { margin: 0; background: #fff; }
 .tl-nav .tl-container { height: 100%; display: flex; align-items: center; gap: var(--tl-space-5); }
 .tl-page .tl-brand { display: flex; align-items: center; gap: var(--tl-space-2); font-weight: 800; font-size: 18px; color: var(--tl-text); text-decoration: none; min-width: 0; }
 .tl-brand-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
-.tl-brand-mark { flex: none; width: 34px; height: 34px; border-radius: 10px; background: var(--tl-brand-grad); display: grid; place-items: center; color: #fff; box-shadow: var(--tl-shadow-brand); }
+.tl-brand-mark { flex: none; width: 34px; height: 34px; border-radius: 10px; background: var(--tl-brand-grad); display: grid; place-items: center; color: var(--tl-p-ontext, var(--g-on-teal, #fff)); box-shadow: var(--tl-shadow-brand); }
 .tl-nav-links { display: flex; gap: var(--tl-space-5); margin: 0 0 0 var(--tl-space-3); padding: 0; list-style: none; }
 .tl-page .tl-nav-links a { color: var(--tl-text-muted); text-decoration: none; font-weight: 500; font-size: 15px; }
 .tl-page .tl-nav-links a:hover { color: var(--tl-text); }
@@ -260,7 +260,7 @@ body.pagelayout-login { margin: 0; background: #fff; }
 .tl-eyebrow { display: inline-flex; align-items: center; gap: var(--tl-space-2); padding: 6px var(--tl-space-3); border-radius: var(--tl-radius-pill); background: var(--tl-hero-chip-bg); border: 1px solid var(--tl-hero-chip-border); font-size: 13px; font-weight: 600; color: var(--tl-hero-chip-text); margin-bottom: var(--tl-space-4); }
 .tl-eyebrow-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--tl-hero-icon); box-shadow: 0 0 0 4px color-mix(in srgb, var(--tl-hero-icon) 25%, transparent); }
 .tl-page .tl-hero h1 { font-size: clamp(34px, 5vw, 62px); font-weight: 800; color: var(--tl-hero-text); }
-.tl-hero-accent { color: var(--tl-hero-accent); }
+.tl-hero-accent { color: var(--tl-p-highlight, var(--g-highlight)); }
 .tl-hero-sub { font-size: clamp(16px, 1.5vw, 20px); color: var(--tl-hero-text-muted); max-width: 620px; margin: 0 auto !important; }
 .tl-hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--tl-space-3); margin-top: var(--tl-space-6); }
 .tl-page .tl-btn-lg { min-height: 54px; padding: 0 var(--tl-space-6); font-size: 17px; }
@@ -282,7 +282,7 @@ body.pagelayout-login { margin: 0; background: #fff; }
 .tl-content .mform .fitem > [class*="col-"] { flex: 0 0 100%; width: 100%; max-width: 100%; }
 .tl-content .mform .fitem > .col-form-label { padding-bottom: 6px; font-size: 14px; font-weight: 600; }
 .tl-content .mform input[type="text"], .tl-content .mform input[type="password"], .tl-content .mform input[type="email"] { width: 100%; max-width: none; }
-.tl-page .tl-content .btn-primary { min-height: 48px; padding: 0 var(--tl-space-5); border: 0; border-radius: var(--tl-radius-md); background: var(--tl-brand-grad); color: #fff; font-weight: 700; }
+.tl-page .tl-content .btn-primary { min-height: 48px; padding: 0 var(--tl-space-5); border: 0; border-radius: var(--tl-radius-md); background: var(--tl-brand-grad); color: var(--tl-p-ontext, var(--g-on-teal, #fff)); font-weight: 700; }
 .tl-page .tl-content .generalbox { margin: 0 0 var(--tl-space-5); color: var(--tl-text-muted); font-size: 15px; }
 
 /* ---------- Dialogs (log in / create account) ---------- */
@@ -310,6 +310,18 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
 .tl-page .tl-signup h1 { font-size: 26px; font-weight: 800; padding-right: 40px; margin-bottom: var(--tl-space-5); }
 .tl-signup .mform .form-control, .tl-signup .mform .form-select { min-height: 44px; border-radius: var(--tl-radius-sm); }
 .tl-signup .mform .form-select { width: 100%; }
+/* Mindcare's "Start Free Trial" dialog (trialform). */
+.tl-trial .tl-card { border-top: 5px solid var(--tl-brand-500); }
+.tl-trial-badge { display: inline-block; margin-bottom: var(--tl-space-2); padding: 3px 12px; border-radius: var(--tl-radius-pill); background: color-mix(in srgb, var(--tl-brand-500) 12%, transparent); color: var(--tl-p-highlight, var(--g-highlight)); font-size: 13px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
+.tl-page .tl-trial .tl-login-head h2 { font-size: 26px; font-weight: 800; margin-bottom: var(--tl-space-2); }
+.tl-page .tl-trial .tl-input { padding-left: var(--tl-space-4); }
+/* One arrow only: no native one, and ours replaces any the theme's select styles add. */
+.tl-page .tl-trial select.tl-input {
+    -webkit-appearance: none; -moz-appearance: none; appearance: none; cursor: pointer;
+    padding-right: 44px; text-overflow: ellipsis;
+    background: var(--tl-input-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23475569' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M3 6l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center / 16px 16px !important;
+}
+.tl-page .tl-trial select.tl-input::-ms-expand { display: none; }
 .tl-switch { margin: var(--tl-space-5) 0 0 !important; padding-top: var(--tl-space-4); border-top: 1px solid var(--tl-divider); text-align: center; font-size: 15px; color: var(--tl-text-muted); }
 .tl-page .tl-switch a { font-weight: 600; }
 @media (max-width: 480px) { .tl-dialog .tl-card { padding: var(--tl-space-5); } }
@@ -414,10 +426,10 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
 .tl-courses + .tl-level { margin-top: 48px; }
 .tl-level h3 { margin: 0; font-size: 24px; font-weight: 700; }
 .tl-level p { margin: 0; }
-.tl-feature-icon { width: 48px; height: 48px; border-radius: var(--tl-radius-md); display: grid; place-items: center; margin-bottom: var(--tl-space-4); background: var(--tl-brand-grad); color: #fff; box-shadow: var(--tl-shadow-brand); }
+.tl-feature-icon { width: 48px; height: 48px; border-radius: var(--tl-radius-md); display: grid; place-items: center; margin-bottom: var(--tl-space-4); background: var(--tl-brand-grad); color: var(--tl-p-ontext, var(--g-on-teal, #fff)); box-shadow: var(--tl-shadow-brand); }
 .tl-step-num { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: var(--tl-link); background: var(--tl-glass-bg-strong); border: 1px solid var(--tl-glass-border); margin-bottom: var(--tl-space-4); }
 
-.tl-cta { position: relative; overflow: hidden; border-radius: var(--tl-radius-xl); padding: var(--tl-space-7); background: var(--tl-brand-grad); color: #fff; box-shadow: var(--tl-shadow-lg); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--tl-space-6); align-items: center; }
+.tl-cta { position: relative; overflow: hidden; border-radius: var(--tl-radius-xl); padding: var(--tl-space-7); background: var(--tl-brand-grad); color: var(--tl-p-ontext, var(--g-on-teal, #fff)); box-shadow: var(--tl-shadow-lg); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--tl-space-6); align-items: center; }
 .tl-cta::after { content: ""; position: absolute; right: -80px; top: -80px; width: 280px; height: 280px; border-radius: 50%; background: rgba(255, 255, 255, .12); pointer-events: none; }
 .tl-page .tl-cta h2 { font-size: clamp(26px, 3vw, 36px); font-weight: 800; color: #fff; }
 .tl-cta p { margin: 0 !important; color: rgba(255, 255, 255, .92); font-size: 17px; }
@@ -741,6 +753,72 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
     </dialog>
 {{/signupformhtml}}
 
+{{! Mindcare's "Start Free Trial" (local\trial_signup, trial.php): full name, email and profession only. }}
+{{#trialform}}
+    <dialog class="tl-dialog tl-trial" id="tl-dialog-signup" aria-labelledby="tl-trial-title">
+        <div class="tl-card tl-signup">
+            <button class="tl-dialog-close" type="button" data-tl-close aria-label="{{#cleanstr}} closebuttontitle {{/cleanstr}}">
+                <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#tl-i-close"/></svg>
+            </button>
+            <div id="tl-trial-start">
+                <div class="tl-login-head">
+                    <span class="tl-trial-badge">{{#str}} trial_badge, theme_eadtraining {{/str}}</span>
+                    <h2 id="tl-trial-title">{{#str}} trial_title, theme_eadtraining {{/str}}</h2>
+                    <p>{{#str}} trial_sub, theme_eadtraining {{/str}}</p>
+                </div>
+                <div class="tl-alert" id="tl-trial-error" role="alert" hidden></div>
+                <form class="tl-form" id="tl-trial-form" action="{{actionurl}}" method="post" novalidate>
+                    <input type="hidden" name="sesskey" value="{{sesskey}}">
+                    <div class="tl-field">
+                        <label class="tl-sr-only" for="tl-trial-fullname">{{#str}} fullnameuser {{/str}}</label>
+                        <input class="tl-input" id="tl-trial-fullname" name="fullname" type="text" maxlength="200"
+                               autocomplete="name" required aria-describedby="tl-trial-fullname-error"
+                               placeholder="{{#cleanstr}} trial_fullname_placeholder, theme_eadtraining {{/cleanstr}}"
+                               data-required="{{#cleanstr}} trial_required_fullname, theme_eadtraining {{/cleanstr}}">
+                        <span class="tl-field-error" id="tl-trial-fullname-error" aria-live="polite"></span>
+                    </div>
+                    <div class="tl-field">
+                        <label class="tl-sr-only" for="tl-trial-email">{{#str}} email {{/str}}</label>
+                        <input class="tl-input" id="tl-trial-email" name="email" type="email" maxlength="100"
+                               autocomplete="email" autocapitalize="none" spellcheck="false" required
+                               aria-describedby="tl-trial-email-error"
+                               placeholder="{{#cleanstr}} trial_email_placeholder, theme_eadtraining {{/cleanstr}}"
+                               data-required="{{#cleanstr}} trial_required_email, theme_eadtraining {{/cleanstr}}">
+                        <span class="tl-field-error" id="tl-trial-email-error" aria-live="polite"></span>
+                    </div>
+                    <div class="tl-field">
+                        <label class="tl-sr-only" for="tl-trial-profession">{{#str}} trial_profession, theme_eadtraining {{/str}}</label>
+                        <select class="tl-input" id="tl-trial-profession" name="profession" required
+                                aria-describedby="tl-trial-profession-error">
+                            {{#professions}}
+                                <option value="{{value}}"{{#selected}} selected{{/selected}}>{{value}}</option>
+                            {{/professions}}
+                        </select>
+                        <span class="tl-field-error" id="tl-trial-profession-error" aria-live="polite"></span>
+                    </div>
+                    <button class="tl-btn tl-btn-primary tl-btn-block tl-trial-submit" type="submit" id="tl-trial-submit"
+                            data-busy="{{#cleanstr}} trial_sending, theme_eadtraining {{/cleanstr}}">
+                        <span class="tl-spinner" aria-hidden="true"></span>
+                        <span class="tl-btn-label">{{#str}} trial_submit, theme_eadtraining {{/str}}</span>
+                        <svg class="tl-btn-arrow" width="18" height="18" aria-hidden="true" focusable="false"><use href="#tl-i-arrow"/></svg>
+                    </button>
+                </form>
+                <p class="tl-switch">
+                    {{#str}} tealglass_haveaccount, theme_eadtraining {{/str}}
+                    <a href="{{loginurl}}" data-tl-open="login">{{#str}} login {{/str}}</a>
+                </p>
+            </div>
+            <div id="tl-trial-done" hidden>
+                <div class="tl-login-head">
+                    <span class="tl-trial-badge">{{#str}} trial_badge, theme_eadtraining {{/str}}</span>
+                    <h2 tabindex="-1" id="tl-trial-done-title">{{#str}} trial_done_title, theme_eadtraining {{/str}}</h2>
+                    <p id="tl-trial-done-text"></p>
+                </div>
+            </div>
+        </div>
+    </dialog>
+{{/trialform}}
+
 {{! tippsfooter: columns (layout/login.php) over the small print. }}
 <footer class="tl-footer{{#tippsfooter}} tipps-footer{{/tippsfooter}}">
     {{{tippsfooter}}}
@@ -868,6 +946,86 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
             btn.addEventListener('click', function (e) { e.preventDefault(); dialog.close(); });
         });
     });
+
+    /* ---------- Mindcare's "Start Free Trial" form (trialform): sent with fetch, answers JSON (trial.php). ---------- */
+    (function () {
+        var trialForm = document.getElementById('tl-trial-form');
+        if (!trialForm || !window.fetch || !window.FormData) {
+            return; /* No form, or an old browser: it posts normally. */
+        }
+        var fields = {
+            fullname: document.getElementById('tl-trial-fullname'),
+            email: document.getElementById('tl-trial-email'),
+            profession: document.getElementById('tl-trial-profession')
+        };
+        var formError = document.getElementById('tl-trial-error');
+        var btn = document.getElementById('tl-trial-submit');
+        var btnLabel = btn.querySelector('.tl-btn-label');
+        var btnText = btnLabel.textContent;
+        function setError(name, msg) {
+            var input = fields[name];
+            if (!input) {
+                formError.textContent = msg || '';
+                formError.hidden = !msg;
+                return;
+            }
+            document.getElementById(input.id + '-error').textContent = msg || '';
+            if (msg) { input.setAttribute('aria-invalid', 'true'); } else { input.removeAttribute('aria-invalid'); }
+        }
+        function setBusy(on) {
+            btn.disabled = on;
+            btn.setAttribute('aria-busy', on ? 'true' : 'false');
+            btnLabel.textContent = on ? btn.dataset.busy : btnText;
+        }
+        Object.keys(fields).forEach(function (name) {
+            fields[name].addEventListener('input', function () { setError(name, ''); });
+        });
+        trialForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            setError('form', '');
+            var first = null;
+            Object.keys(fields).forEach(function (name) {
+                var input = fields[name];
+                var msg = '';
+                if (!input.value.trim() && input.dataset.required) {
+                    msg = input.dataset.required;
+                } else if (input.type === 'email' && !input.checkValidity()) {
+                    msg = input.validationMessage;
+                }
+                setError(name, msg);
+                if (msg && !first) { first = input; }
+            });
+            if (first) {
+                first.focus();
+                return;
+            }
+            setBusy(true);
+            var data = new FormData(trialForm);
+            data.append('ajax', '1');
+            fetch(trialForm.action, { method: 'POST', body: data, credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (answer) {
+                    setBusy(false);
+                    if (answer.ok) {
+                        document.getElementById('tl-trial-start').hidden = true;
+                        document.getElementById('tl-trial-done-text').textContent = answer.message;
+                        document.getElementById('tl-trial-done').hidden = false;
+                        document.getElementById('tl-trial-done-title').focus();
+                        return;
+                    }
+                    var focusField = null;
+                    Object.keys(answer.errors || {}).forEach(function (name) {
+                        setError(name, answer.errors[name]);
+                        if (!focusField && fields[name]) { focusField = fields[name]; }
+                    });
+                    if (focusField) { focusField.focus(); }
+                })
+                .catch(function () {
+                    setBusy(false);
+                    trialForm.submit(); /* Let the server answer with a page instead. */
+                });
+        });
+    })();
 
     /* ---------- Login form ---------- */
     var form = document.getElementById('login');

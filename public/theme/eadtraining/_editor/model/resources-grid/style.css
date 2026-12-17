@@ -12,7 +12,7 @@
 }
 
 .resources-grid__header span {
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
   font-size: 0.76rem;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -34,7 +34,7 @@
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
   font-weight: 750;
   text-decoration: none;
 }
@@ -104,7 +104,7 @@
   padding: 7px 10px;
   border-radius: 9px;
   background: rgba(255, 255, 255, 0.9);
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
   font-size: 0.67rem;
   font-weight: 800;
   letter-spacing: 0.07em;
@@ -151,7 +151,7 @@
   align-items: center;
   gap: 8px;
   margin-top: auto;
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
   font-size: 0.88rem;
   font-weight: 750;
   text-decoration: none;

@@ -170,7 +170,7 @@ $blocks-plus-gutter: calc(#{$blocks-column-width} + (#{$grid-gutter-width} * 0.5
         width: 36px;
         padding: 0;
         border-radius: 50%;
-        color: $primary;
+        color: var(--g-highlight, #000);
     }
 }
 
@@ -250,7 +250,7 @@ $blocks-plus-gutter: calc(#{$blocks-column-width} + (#{$grid-gutter-width} * 0.5
         z-index: 2;
         position: relative;
         .coursename {
-            color: darken($primary, 25%);
+            color: var(--g-highlight, #000);
             margin: 0 0 12px;
             font-size: clamp(18px, 2.2vw, 24px);
             line-height: 1.2;
@@ -515,7 +515,7 @@ $blocks-plus-gutter: calc(#{$blocks-column-width} + (#{$grid-gutter-width} * 0.5
 // Block add button
 //
 .block-add {
-    color: $primary;
+    color: var(--g-highlight, #000);
     border-color: $primary-light-border;
     @include gradient-bg($primary-light-background);
     @include border-radius();

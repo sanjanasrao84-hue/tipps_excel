@@ -69,7 +69,7 @@ body {
                 &:hover,
                 &:focus-visible {
                     background: var(--bs-tertiary-bg);
-                    color: var(--bs-primary);
+                    color: var(--g-highlight, #000);
                 }
             }
 
@@ -77,7 +77,7 @@ body {
             &:last-child > a,
             &:last-child > span {
                 background: rgba(var(--bs-primary-rgb), .12);
-                color: var(--bs-primary);
+                color: var(--g-highlight, #000);
                 font-weight: 600;
             }
 
@@ -149,7 +149,7 @@ body {
                 &:last-child > a,
                 &:last-child > span {
                     background: #fff;
-                    color: var(--bs-primary);
+                    color: var(--g-highlight, #000);
                 }
             }
         }
@@ -175,7 +175,7 @@ body {
         content: "\f07b"; // Folder.
         font-family: "Font Awesome 6 Free", "FontAwesome";
         font-weight: 900;
-        color: var(--bs-primary);
+        color: var(--g-highlight, #000);
     }
 }
 

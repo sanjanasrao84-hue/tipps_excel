@@ -11,7 +11,7 @@
 }
 
 .achievements-showcase__intro > span {
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
   font-size: 0.76rem;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -71,7 +71,7 @@
   margin-bottom: 28px;
   border-radius: 19px;
   background: rgba(var(--bs-primary-rgb), 0.11);
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
   font-size: 1.35rem;
   font-weight: 850;
 }

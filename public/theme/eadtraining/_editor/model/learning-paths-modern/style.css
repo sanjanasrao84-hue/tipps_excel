@@ -12,7 +12,7 @@
 }
 
 .learning-paths-modern__header span {
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
   font-size: 0.76rem;
   font-weight: 800;
   letter-spacing: 0.12em;

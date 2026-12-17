@@ -19,7 +19,7 @@
         background: rgba($primary, .07);
 
         .modal-title {
-            color: darken($primary, 30%);
+            color: var(--g-highlight, #000);
             font-size: 1.0625rem;
             font-weight: 700;
         }
@@ -83,7 +83,7 @@
             align-items: center;
             justify-content: center;
             background: rgba($primary, .1);
-            color: $primary;
+            color: var(--g-highlight, #000);
             font-size: 1.5rem;
             font-weight: 700;
         }
@@ -94,7 +94,7 @@
     }
 
     .eadtraining-profile-popup-name {
-        color: darken($primary, 30%);
+        color: var(--g-highlight, #000);
         font-size: 1.25rem;
         font-weight: 800;
         line-height: 1.25;
@@ -102,7 +102,7 @@
     }
 
     .eadtraining-profile-popup-email {
-        color: #5b6476;
+        color: #000;
         font-size: .9rem;
         overflow-wrap: anywhere;
     }
@@ -132,7 +132,7 @@
         }
 
         dt {
-            color: #5b6476;
+            color: #000;
             font-size: .8125rem;
             font-weight: 600;
         }

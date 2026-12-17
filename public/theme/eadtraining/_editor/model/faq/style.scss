@@ -5,7 +5,7 @@
         transition: all 0.3s ease;
         font-size: 1.1rem;
         &:not(.collapsed) {
-            color: var(--bs-primary);
+            color: var(--g-highlight, #000);
             background: rgba(var(--bs-primary-rgb), .25);
             box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .125);
         }
@@ -29,7 +29,7 @@
         font-size: 1.1rem;
         transition: color 0.3s ease;
         &:hover {
-            color: var(--bs-primary);
+            color: var(--g-highlight, #000);
         }
     }
     .faq-answer {

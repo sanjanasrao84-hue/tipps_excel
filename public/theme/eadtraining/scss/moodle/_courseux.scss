@@ -399,14 +399,14 @@ $cux-target: 44px; // Smallest click/touch target (WCAG 2.5.5).
     &:focus-visible {
         border-color: rgba(var(--g-teal-rgb), .45);
         background: transparent;
-        color: var(--g-teal);
+        color: var(--g-highlight);
     }
 }
 
 // The main action (next activity, or "Mark as done & next"): the same plain button, with a teal outline.
 .activity-navigation.up-next .up-next__btn--main {
     border-color: rgba(var(--g-teal-rgb), .55);
-    color: var(--g-teal);
+    color: var(--g-highlight);
 }
 
 // Course section page (course/section.php): no card behind the previous / next section links. The content panel's
@@ -460,7 +460,7 @@ body.single-section-page #page.drawers #region-main div[role="main"] {
         &:hover,
         &:focus-visible {
             border-color: rgba(var(--g-teal-rgb), .45);
-            color: var(--g-teal);
+            color: var(--g-highlight);
         }
     }
 }
@@ -698,14 +698,14 @@ body.path-mod .activity-header:not(:empty) {
         border: 0;
         background: var(--g-grad-primary);
         box-shadow: var(--g-glow);
-        color: #fff;
+        color: var(--g-on-teal, #fff);
 
         &:hover,
         &:focus-visible {
             background: linear-gradient(180deg, rgba(255, 255, 255, .3) 0%, rgba(255, 255, 255, .1) 48%,
                 rgba(255, 255, 255, 0) 52%), linear-gradient(135deg, var(--g-teal-deep) -20%, var(--g-teal-bright) 120%);
             box-shadow: 0 12px 26px -10px rgba(var(--g-teal-rgb), .65);
-            color: #fff;
+            color: var(--g-on-teal, #fff);
             transform: translateY(-1px);
         }
 
@@ -722,7 +722,7 @@ body.path-mod .activity-header:not(:empty) {
         &:visited,
         span,
         .icon {
-            color: #fff !important; /* stylelint-disable-line declaration-no-important */
+            color: var(--g-on-teal, #fff) !important; /* stylelint-disable-line declaration-no-important */
         }
     }
 

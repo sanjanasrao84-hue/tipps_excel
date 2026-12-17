@@ -281,7 +281,7 @@
 /** Management header styling **/
 .course-being-dragged-proxy {
     border: 0;
-    color: $link-color;
+    color: var(--g-highlight, #000);
     vertical-align: middle;
     padding: 0 0 0 4em;
 }

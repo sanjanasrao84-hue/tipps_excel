@@ -7,8 +7,8 @@
     --tipps-bright: var(--tl-p-bright, var(--g-teal-bright, #14b8a6));
     --tipps-dark: color-mix(in srgb, var(--tipps-deep) 32%, #0b0d12);
     --tipps-grad: linear-gradient(135deg, var(--tipps-deep) 0%, var(--tipps-primary) 100%);
-    --tipps-text: #0f172a;
-    --tipps-muted: #475569;
+    --tipps-text: #000;
+    --tipps-muted: #000;
     --tipps-line: #e2e8f0;
     margin-top: 48px;
     padding: 72px 0;
@@ -20,7 +20,7 @@
 .tipps-plans *, .tipps-plans *::before { box-sizing: border-box; }
 .tipps-plans__wrap { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 24px; }
 .tipps-plans__head { margin-bottom: 28px; text-align: center; }
-.tipps-plans__kicker { display: block; margin-bottom: 8px; color: var(--tipps-primary); font-size: 13px; font-weight: 700; letter-spacing: .08em; line-height: 20px; text-transform: uppercase; }
+.tipps-plans__kicker { display: block; margin-bottom: 8px; color: var(--tl-p-highlight, var(--g-highlight)); font-size: 13px; font-weight: 700; letter-spacing: .08em; line-height: 20px; text-transform: uppercase; }
 .tipps-plans .tipps-plans__head h2 { margin: 0 0 10px; color: var(--tipps-text); font-size: clamp(28px, 3vw, 40px); font-weight: 800; line-height: 1.2; letter-spacing: -.02em; }
 .tipps-plans .tipps-plans__head p { margin: 0; color: var(--tipps-muted); font-size: 17px; }
 
@@ -29,7 +29,7 @@
 .tipps-plans__switch label { position: relative; margin: 0; cursor: pointer; }
 .tipps-plans__switch input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
 .tipps-plans__switch span { display: block; padding: 8px 20px; border-radius: 999px; color: var(--tipps-muted); font-size: 15px; font-weight: 600; line-height: 24px; transition: background-color .2s ease, color .2s ease; }
-.tipps-plans__switch b { margin-left: 4px; color: var(--tipps-primary); font-size: 13px; font-weight: 700; }
+.tipps-plans__switch b { margin-left: 4px; color: var(--tl-p-highlight, var(--g-highlight)); font-size: 13px; font-weight: 700; }
 .tipps-plans__switch label:hover span { color: var(--tipps-text); }
 .tipps-plans__switch input:checked + span { background: #fff; box-shadow: 0 2px 8px rgba(15, 23, 42, .1); color: var(--tipps-text); }
 .tipps-plans__switch input:focus-visible + span { outline: 3px solid var(--tipps-bright); outline-offset: 2px; }
@@ -43,21 +43,21 @@
 .tipps-plans .tipps-plan__price { margin: 20px 0 0; color: var(--tipps-muted); font-size: 17px; line-height: 1.2; }
 .tipps-plan__price strong { color: var(--tipps-text); font-size: clamp(34px, 3.2vw, 46px); font-weight: 800; letter-spacing: -.03em; }
 .tipps-plan__price span { white-space: nowrap; }
-.tipps-plan__saving { display: inline-block; margin-top: 8px; padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, var(--tipps-primary) 10%, #fff); color: var(--tipps-primary); font-size: 13px; font-weight: 700; line-height: 20px; }
+.tipps-plan__saving { display: inline-block; margin-top: 8px; padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, var(--tipps-primary) 10%, #fff); color: var(--tl-p-highlight, var(--g-highlight)); font-size: 13px; font-weight: 700; line-height: 20px; }
 .tipps-plan ul { display: grid; flex: 1; align-content: start; gap: 14px; margin: 26px 0 36px; padding: 0; list-style: none; }
 .tipps-plan li { display: flex; gap: 10px; color: var(--tipps-muted); font-size: 16px; line-height: 1.5; }
-.tipps-plan li svg { flex: none; margin-top: 3px; color: var(--tipps-primary); }
-.tipps-plans .tipps-plan__btn { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 10px 24px; border: 2px solid var(--tipps-primary); border-radius: 999px; background: #fff; color: var(--tipps-primary); font-size: 16px; font-weight: 600; text-decoration: none; transition: transform .2s ease, background-color .2s ease; }
+.tipps-plan li svg { flex: none; margin-top: 3px; color: var(--tl-p-highlight, var(--g-highlight)); }
+.tipps-plans .tipps-plan__btn { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 10px 24px; border: 2px solid var(--tipps-primary); border-radius: 999px; background: #fff; color: var(--tl-p-highlight, var(--g-highlight)); font-size: 16px; font-weight: 600; text-decoration: none; transition: transform .2s ease, background-color .2s ease; }
 .tipps-plans .tipps-plan__btn:hover { background: color-mix(in srgb, var(--tipps-primary) 8%, #fff); transform: translateY(-1px); }
 .tipps-plans .tipps-plan__btn:focus-visible { outline: 3px solid var(--tipps-bright); outline-offset: 3px; }
 
 .tipps-plan--popular { border: 2px solid var(--tipps-primary); background: linear-gradient(160deg, var(--tipps-dark), color-mix(in srgb, var(--tipps-deep) 55%, #0b0d12)); box-shadow: 0 20px 48px color-mix(in srgb, var(--tipps-deep) 30%, transparent); }
-.tipps-plan__tag { position: absolute; top: 0; left: 50%; padding: 4px 16px; border-radius: 999px; background: var(--tipps-grad); color: #fff; font-size: 13px; font-weight: 700; letter-spacing: .04em; line-height: 22px; text-transform: uppercase; white-space: nowrap; transform: translate(-50%, -50%); }
+.tipps-plan__tag { position: absolute; top: 0; left: 50%; padding: 4px 16px; border-radius: 999px; background: var(--tipps-grad); color: var(--tl-p-ontext, var(--g-on-teal, #fff)); font-size: 13px; font-weight: 700; letter-spacing: .04em; line-height: 22px; text-transform: uppercase; white-space: nowrap; transform: translate(-50%, -50%); }
 .tipps-plans .tipps-plan--popular h3, .tipps-plan--popular .tipps-plan__price strong, .tipps-plan--popular li { color: #fff; }
 .tipps-plans .tipps-plan--popular .tipps-plan__subtitle, .tipps-plans .tipps-plan--popular .tipps-plan__price { color: rgba(255, 255, 255, .84); }
 .tipps-plan--popular li svg { color: color-mix(in srgb, var(--tipps-bright) 75%, #fff); }
 .tipps-plan--popular .tipps-plan__saving { background: rgba(255, 255, 255, .16); color: #fff; }
-.tipps-plans .tipps-plan--popular .tipps-plan__btn, .tipps-plans .tipps-plan--popular .tipps-plan__btn:hover { border-color: transparent; background: var(--tipps-grad) border-box; color: #fff; }
+.tipps-plans .tipps-plan--popular .tipps-plan__btn, .tipps-plans .tipps-plan--popular .tipps-plan__btn:hover { border-color: transparent; background: var(--tipps-grad) border-box; color: var(--tl-p-ontext, var(--g-on-teal, #fff)); }
 
 @media (max-width: 1099.98px) {
     .tipps-plan { flex-basis: calc((100% - 30px) / 2); padding: 32px 28px; }

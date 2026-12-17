@@ -6,7 +6,8 @@ $dashboard-radius: 18px;
 $dashboard-border: rgba(255, 255, 255, .78);
 $dashboard-tint: rgba(255, 255, 255, .4);
 $dashboard-shadow: var(--g-shadow);
-$dashboard-heading-color: darken($primary, 30%);
+// Text: dark in every colour theme (the light aqua in dark mode), as the palettes' primary is a light pastel.
+$dashboard-heading-color: var(--g-highlight, #000);
 $dashboard-muted: #5c6d75;
 $dashboard-control-height: 40px;
 
@@ -90,7 +91,7 @@ $dashboard-control-height: 40px;
             &[aria-expanded="true"] {
                 border-color: $primary;
                 background: #fff;
-                color: $primary;
+                color: var(--g-highlight, #000);
             }
 
             &:focus-visible {
@@ -325,7 +326,7 @@ $dashboard-control-height: 40px;
 
                 &:hover,
                 &:focus {
-                    color: $primary;
+                    color: var(--g-highlight, #000);
                     text-decoration: none;
                 }
 
@@ -385,7 +386,7 @@ $dashboard-control-height: 40px;
                 &:hover,
                 &:focus-visible {
                     background: $dashboard-tint;
-                    color: $primary;
+                    color: var(--g-highlight, #000);
                 }
             }
         }

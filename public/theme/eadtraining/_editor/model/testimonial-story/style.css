@@ -43,7 +43,7 @@
 }
 
 .testimonial-story__result span {
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
   font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -57,7 +57,7 @@
 }
 
 .testimonial-story__eyebrow {
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
   font-size: 0.76rem;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -142,7 +142,7 @@
 }
 
 .testimonial-story__content > a {
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
   font-weight: 750;
   text-decoration: none;
 }

@@ -12,7 +12,7 @@
 }
 
 .certificate-showcase__content > span {
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
   font-size: 0.76rem;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -58,7 +58,7 @@
   justify-content: center;
   border-radius: 13px;
   background: rgba(var(--bs-primary-rgb), 0.11);
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
 }
 
 .certificate-showcase__features strong, .certificate-showcase__features small {
@@ -123,7 +123,7 @@
 
 .certificate-showcase__logo {
   margin-bottom: 38px;
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
   font-size: 0.75rem;
   font-weight: 900;
   letter-spacing: 0.22em;

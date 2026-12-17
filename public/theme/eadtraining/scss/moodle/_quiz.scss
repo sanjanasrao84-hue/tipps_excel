@@ -96,12 +96,12 @@
     }
 
     &--open {
-        color: var(--g-teal-deep);
+        color: var(--g-highlight);
         background: rgba(var(--g-teal-rgb), .14);
     }
 
     &--notopen {
-        color: #8a4b06;
+        color: #000;
         background: rgba(245, 158, 11, .18);
     }
 
@@ -256,7 +256,7 @@ body:has(.tq-header) .drawer-toggles .drawer-left-toggle {
     width: 52px;
     height: 52px;
     border-radius: var(--g-r);
-    color: var(--g-teal-deep);
+    color: var(--g-highlight);
     background: var(--g-teal-tint);
     font-size: 1.3rem;
 }
@@ -372,7 +372,7 @@ body:has(.tq-header) .drawer-toggles .drawer-left-toggle {
 
     .fa {
         width: 18px;
-        color: var(--g-teal-deep);
+        color: var(--g-highlight);
         text-align: center;
     }
 
@@ -556,7 +556,7 @@ body:has(.tq-header) .drawer-toggles .drawer-left-toggle {
         margin: 0;
         padding: 7px;
         border-radius: var(--g-r-sm);
-        color: var(--g-teal-deep);
+        color: var(--g-highlight);
         background: var(--g-teal-tint);
     }
 
@@ -722,7 +722,7 @@ body:has(.tq-header) .drawer-toggles .drawer-left-toggle {
 
     .badge.tq-qtype {
         flex: none;
-        color: var(--g-teal-deep);
+        color: var(--g-highlight);
         background: rgba(var(--g-teal-rgb), .1);
         font-size: .72rem;
     }
@@ -758,7 +758,7 @@ body:has(.tq-header) .drawer-toggles .drawer-left-toggle {
 
             &:hover,
             &:focus-visible {
-                color: var(--g-teal-deep);
+                color: var(--g-highlight);
                 background: var(--ui-link-hover-bg);
             }
         }

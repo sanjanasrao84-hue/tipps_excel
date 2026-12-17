@@ -100,7 +100,7 @@ $mc-radius: 1rem;
             > .btn:first-child {
                 background: var(--bs-primary);
                 border-color: var(--bs-primary);
-                color: #fff;
+                color: var(--g-on-teal, #fff);
             }
 
             .dropdown-toggle {
@@ -167,7 +167,7 @@ $mc-radius: 1rem;
 
                 > div > .d-flex > a,
                 > .clearfix > .d-flex > a {
-                    color: var(--bs-primary);
+                    color: var(--g-highlight, #000);
                     font-weight: 600;
                 }
             }
@@ -188,7 +188,7 @@ $mc-radius: 1rem;
 
                 &:hover,
                 &:focus-visible {
-                    color: var(--bs-primary);
+                    color: var(--g-highlight, #000);
                     text-decoration: none;
                 }
             }
@@ -244,7 +244,7 @@ $mc-radius: 1rem;
                 padding: .1rem .5rem;
                 border-radius: 2rem;
                 background: rgba(var(--bs-primary-rgb), .1);
-                color: var(--bs-primary) !important; // stylelint-disable-line declaration-no-important
+                color: var(--g-highlight, #000) !important; // stylelint-disable-line declaration-no-important
 
                 .icon {
                     margin: 0;
@@ -284,7 +284,7 @@ $mc-radius: 1rem;
                     &:hover,
                     &:focus-visible {
                         background: var(--bs-body-bg);
-                        color: var(--bs-primary);
+                        color: var(--g-highlight, #000);
                         box-shadow: 0 0 0 1px var(--bs-border-color);
                     }
 
@@ -399,12 +399,12 @@ $mc-radius: 1rem;
                 padding: .45rem 1.1rem;
                 background: var(--bs-body-bg);
                 border: 1px solid var(--bs-primary);
-                color: var(--bs-primary);
+                color: var(--g-highlight, #000);
 
                 &:hover,
                 &:focus-visible {
                     background: var(--bs-primary);
-                    color: #fff;
+                    color: var(--g-on-teal, #fff);
                 }
             }
         }
@@ -427,13 +427,13 @@ $mc-radius: 1rem;
                     &:first-child {
                         background: var(--bs-primary);
                         border-color: var(--bs-primary);
-                        color: #fff;
+                        color: var(--g-on-teal, #fff);
                     }
 
                     &:not(:first-child):hover,
                     &:not(:first-child):focus-visible {
                         border-color: var(--bs-primary);
-                        color: var(--bs-primary);
+                        color: var(--g-highlight, #000);
                     }
 
                     &[href*="/course/delete.php"]:hover,

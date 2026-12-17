@@ -11,7 +11,7 @@
 }
 
 .help-center-modern__hero > span {
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
   font-size: 0.76rem;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -47,7 +47,7 @@
 }
 
 .help-center-modern__search > span {
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
   font-size: 1.45rem;
 }
 
@@ -109,7 +109,7 @@
   justify-content: center;
   border-radius: 16px;
   background: rgba(var(--bs-primary-rgb), 0.1);
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
   font-size: 1.15rem;
   font-weight: 850;
 }
@@ -130,7 +130,7 @@
 
 .help-center-modern__card > b {
   grid-column: 2;
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
   font-size: 0.7rem;
   font-weight: 750;
   text-transform: uppercase;

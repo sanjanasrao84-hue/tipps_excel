@@ -175,19 +175,19 @@ $navbar-color: #b5bcc7;
         .nav-link,
         .navbar-brand,
         .langmenu .btn {
-            color: #ffffff;
+            color: var(--g-on-teal, #fff);
             &.active {
                 font-weight: 700;
-                color: #ffffff;
+                color: var(--g-on-teal, #fff);
                 background-color: transparent;
                 border-bottom-color: #ffffff;
             }
         }
         .btn-primary {
-            --bs-btn-color: #{$primary};
-            --bs-btn-hover-color: #{$primary};
-            --bs-btn-active-color: #{$primary};
-            --bs-btn-disabled-color: #{$primary};
+            --bs-btn-color: var(--g-highlight, #000);
+            --bs-btn-hover-color: var(--g-highlight, #000);
+            --bs-btn-active-color: var(--g-highlight, #000);
+            --bs-btn-disabled-color: var(--g-highlight, #000);
             --bs-btn-bg: rgba(255, 255, 255, .74);
             --bs-btn-border-color: #{$white};
             --bs-btn-hover-bg: #{lighten($white, 5%)};

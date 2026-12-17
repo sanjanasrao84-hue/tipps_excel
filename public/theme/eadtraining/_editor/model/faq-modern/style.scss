@@ -32,9 +32,9 @@
                 transition: transform 0.3s ease, color 0.3s ease;
             }
             &:hover {
-                color: var(--bs-primary);
+                color: var(--g-highlight, #000);
                 &::after {
-                    color: var(--bs-primary);
+                    color: var(--g-highlight, #000);
                 }
             }
         }
@@ -49,11 +49,11 @@
         }
         /* Quando o radio está marcado */
         input[type="radio"]:checked + .faq-question {
-            color: var(--bs-primary);
+            color: var(--g-highlight, #000);
             &::after {
                 content: "−";
                 transform: rotate(180deg);
-                color: var(--bs-primary);
+                color: var(--g-highlight, #000);
             }
         }
         input[type="radio"]:checked ~ .faq-answer {

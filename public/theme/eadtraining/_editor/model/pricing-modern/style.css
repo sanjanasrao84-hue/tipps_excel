@@ -62,7 +62,7 @@
 .pricing-modern .pricing-card .card-price h2 {
   font-size: 2rem;
   font-weight: 800;
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
 }
 .pricing-modern .pricing-card .card-price h2 span {
   font-size: 1rem;

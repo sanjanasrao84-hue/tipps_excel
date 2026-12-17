@@ -730,7 +730,7 @@
             font-size: .8rem;
             font-weight: 600;
             line-height: 1.5;
-            color: var(--bs-primary);
+            color: var(--g-highlight, #000);
             text-decoration: none;
 
             .icon {
@@ -863,7 +863,7 @@
         .icon {
             flex: 0 0 auto;
             margin: 0;
-            color: var(--bs-primary);
+            color: var(--g-highlight, #000);
         }
 
         .eadt-rolepicker-name {
@@ -877,7 +877,7 @@
         &:not(:disabled):focus-visible {
             border-color: var(--bs-primary);
             background: rgba(var(--bs-primary-rgb), .08);
-            color: var(--bs-primary);
+            color: var(--g-highlight, #000);
         }
 
         // Already has it: the tick says so.

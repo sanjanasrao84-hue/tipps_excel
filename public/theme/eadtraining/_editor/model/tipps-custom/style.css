@@ -1,10 +1,10 @@
 /* Sections the admin added to the landing page (templates/landing_section.mustache). Colours follow the site's
    colour theme, font and shapes those of the landing page. */
-.tipps-custom { padding: 72px 0; background: #fff; color: #0f172a; font-family: inherit; }
+.tipps-custom { padding: 72px 0; background: #fff; color: #000; font-family: inherit; }
 .tipps-custom + .tipps-custom { padding-top: 0; }
 .tipps-custom__wrap { box-sizing: border-box; width: 100%; max-width: 900px; margin: 0 auto; padding: 0 24px; text-align: center; overflow-wrap: anywhere; }
-.tipps-custom .tipps-custom__wrap h2 { margin: 0 0 14px; color: #0f172a; font-size: clamp(28px, 3vw, 40px); font-weight: 800; line-height: 1.2; letter-spacing: -.02em; }
-.tipps-custom .tipps-custom__wrap p { margin: 0; color: #475569; font-size: 17px; line-height: 1.6; }
+.tipps-custom .tipps-custom__wrap h2 { margin: 0 0 14px; color: #000; font-size: clamp(28px, 3vw, 40px); font-weight: 800; line-height: 1.2; letter-spacing: -.02em; }
+.tipps-custom .tipps-custom__wrap p { margin: 0; color: #000; font-size: 17px; line-height: 1.6; }
 .tipps-custom a.tipps-custom__btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; margin-top: 26px; padding: 10px 28px; border-radius: 999px; background: var(--tl-p-primary, var(--g-teal, #0f7c80)); color: #fff; font-size: 16px; font-weight: 700; text-decoration: none; }
 .tipps-custom a.tipps-custom__btn:hover { background: var(--tl-p-deep, var(--g-teal-deep, #0b5f66)); color: #fff; }
 .tipps-custom a.tipps-custom__btn:focus-visible { outline: 3px solid var(--tl-p-bright, var(--g-teal-bright, #14b8a6)); outline-offset: 2px; }

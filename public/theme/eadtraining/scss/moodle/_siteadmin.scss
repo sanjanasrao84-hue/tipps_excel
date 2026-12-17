@@ -5,8 +5,10 @@
 $siteadmin-radius: 18px;
 $siteadmin-border: rgba(255, 255, 255, .78);
 $siteadmin-tint: rgba($primary, .07);
-$siteadmin-heading: darken($primary, 30%);
-$siteadmin-link: darken($primary, 8%);
+// Text: dark in every colour theme (the light aqua in dark mode), as the palettes' primary is a light pastel.
+$siteadmin-heading: var(--g-highlight, #000);
+// Text: dark in every colour theme (the light aqua in dark mode), as the palettes' primary is a light pastel.
+$siteadmin-link: var(--g-highlight, #000);
 $siteadmin-muted: #5c6d75;
 
 .path-admin {
@@ -18,7 +20,7 @@ $siteadmin-muted: #5c6d75;
             text-decoration: none;
 
             &:hover {
-                color: darken($primary, 12%);
+                color: var(--g-highlight, #000);
                 text-decoration: none;
             }
 
@@ -121,7 +123,7 @@ $siteadmin-muted: #5c6d75;
                     height: 2.75rem;
                     border-radius: 10px;
                     background: $siteadmin-tint;
-                    color: var(--g-teal);
+                    color: var(--g-highlight);
                     font: var(--fa-font-solid);
                     font-size: 1.0625rem;
                     content: fa-content($fa-var-folder-open);
@@ -131,7 +133,7 @@ $siteadmin-muted: #5c6d75;
                     color: inherit;
 
                     &:hover {
-                        color: $primary;
+                        color: var(--g-highlight, #000);
                     }
                 }
             }
@@ -194,7 +196,7 @@ $siteadmin-muted: #5c6d75;
                 &:hover {
                     border-color: rgba(var(--g-teal-rgb), .55);
                     background: $siteadmin-tint;
-                    color: darken($primary, 20%);
+                    color: var(--g-highlight, #000);
                     transform: translateX(2px);
 
                     &::before {
@@ -237,7 +239,7 @@ $siteadmin-muted: #5c6d75;
 
             &:hover {
                 background: $siteadmin-tint;
-                color: $primary;
+                color: var(--g-highlight, #000);
             }
         }
     }

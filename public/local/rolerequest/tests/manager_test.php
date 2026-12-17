@@ -38,7 +38,7 @@ final class manager_test extends \advanced_testcase {
     /**
      * Simulates a self-signup the way auth_email does it: user, then profile fields, then the event.
      *
-     * @param string $choice Student, Faculty or Admin.
+     * @param string $choice Student, Practitioner, Psychologist, Faculty or Admin.
      * @return \stdClass
      */
     private function signup(string $choice): \stdClass {
@@ -57,11 +57,28 @@ final class manager_test extends \advanced_testcase {
         $this->assertEquals(1, $field->locked);
         // Moodle only puts visible fields on the signup form.
         $this->assertEquals(PROFILE_VISIBLE_PRIVATE, $field->visible);
-        $this->assertSame("Student\nFaculty\nAdmin", $field->param1);
+        $this->assertSame("Student\nPractitioner\nPsychologist\nFaculty\nAdmin", $field->param1);
         $this->assertSame('Student', $field->defaultdata);
         // Installing twice does not add a second field.
         manager::ensure_profile_field();
         $this->assertEquals(1, $DB->count_records('user_info_field', ['shortname' => manager::FIELD]));
+    }
+
+    public function test_existing_field_gets_the_new_options(): void {
+        global $DB;
+        // A field made before Practitioner and Psychologist, with an option an admin added.
+        $DB->set_field('user_info_field', 'param1', "Student\nFaculty\nAdmin\nOther", ['shortname' => manager::FIELD]);
+        manager::ensure_profile_field();
+        $this->assertSame("Student\nPractitioner\nPsychologist\nFaculty\nAdmin\nOther",
+            $DB->get_field('user_info_field', 'param1', ['shortname' => manager::FIELD]));
+    }
+
+    public function test_practitioner_and_psychologist_signup_make_no_request(): void {
+        global $DB;
+        $this->setUser(null);
+        $this->signup('Practitioner');
+        $this->signup('Psychologist');
+        $this->assertEquals(0, $DB->count_records('local_rolerequest'));
     }
 
     public function test_student_signup_makes_no_request(): void {

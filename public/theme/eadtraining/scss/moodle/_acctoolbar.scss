@@ -17,7 +17,7 @@
     a {
         outline: 0;
         display: inline-block;
-        color: #333;
+        color: #000;
         width: 100%;
         line-height: 1;
     }
@@ -28,7 +28,7 @@
         border-color: #aaa;
 
         span {
-            color: #8b0000;
+            color: #000;
         }
     }
 
@@ -113,14 +113,14 @@
             background-color: rgba(139, 139, 139, 0.09);
 
             span {
-                color: #8b0000;
+                color: #000;
             }
         }
     }
 
     .mic-access-tool-box {
         box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-        color: #2E3B2D;
+        color: #000;
         background: #FEFAF8;
         font-family: "Inter", "Roboto", sans-serif;
         border-radius: 10px;
@@ -189,7 +189,7 @@
         h3 {
             font-size: 24px !important;
             font-weight: bold;
-            color: #374151;
+            color: #000;
         }
 
         button {
@@ -218,7 +218,7 @@
             &:hover {
                 background: #eef2ff;
                 border-color: #6366f1;
-                color: #111827;
+                color: #000;
             }
 
             &:active {
@@ -237,7 +237,7 @@
                 background-color: #fffff3;
 
                 span {
-                    color: #8b0000 !important;
+                    color: #000 !important;
                     font-weight: 700;
                 }
 
@@ -281,7 +281,7 @@
             display: inline-block;
             vertical-align: middle;
             font-size: 15px !important;
-            color: #333;
+            color: #000;
         }
 
         img {

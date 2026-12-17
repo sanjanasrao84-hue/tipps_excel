@@ -18,7 +18,7 @@
 }
 
 .faq-support-modern__intro > span {
-  color: var(--g-teal, #0f7c80);
+  color: var(--g-highlight, #000);
   font-size: 0.74rem;
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -176,7 +176,7 @@
   justify-content: center;
   border-radius: 50%;
   background: rgba(var(--g-teal-rgb, 15, 124, 128), 0.1);
-  color: var(--g-teal-deep, #0b5f66);
+  color: var(--g-highlight, #000);
   font-size: 1.2rem;
   transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), background 0.25s ease, color 0.25s ease;
 }

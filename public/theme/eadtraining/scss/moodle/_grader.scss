@@ -70,7 +70,7 @@ $gr-tint-strong: #{"color-mix(in srgb, var(--bs-primary) 11%, var(--bs-body-bg))
             padding: 0 !important; // stylelint-disable-line declaration-no-important
             border-radius: 6px;
             background: $gr-tint-strong;
-            color: var(--bs-primary);
+            color: var(--g-highlight, #000);
             vertical-align: middle;
 
             .sorticon {
@@ -91,7 +91,7 @@ $gr-tint-strong: #{"color-mix(in srgb, var(--bs-primary) 11%, var(--bs-body-bg))
 
                     &:hover,
                     &:focus-visible {
-                        color: var(--bs-primary);
+                        color: var(--g-highlight, #000);
                         text-decoration: underline;
                     }
                 }
@@ -190,7 +190,7 @@ $gr-tint-strong: #{"color-mix(in srgb, var(--bs-primary) 11%, var(--bs-body-bg))
             background: #fff3d6;
 
             .gradevalue {
-                color: #5c4300;
+                color: #000;
             }
         }
 

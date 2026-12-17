@@ -14,7 +14,7 @@
 }
 
 .category-explorer-modern__eyebrow {
-  color: var(--g-teal, #0f7c80);
+  color: var(--g-highlight, #000);
   font-size: 0.74rem;
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -102,7 +102,7 @@
   border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: 16px;
   background: rgba(var(--g-teal-rgb, 15, 124, 128), 0.1);
-  color: var(--g-teal-deep, #0b5f66);
+  color: var(--g-highlight, #000);
   font-size: 1.3rem;
   font-weight: 800;
   transition: background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
@@ -142,7 +142,7 @@
 }
 
 .category-explorer-modern__card b {
-  color: var(--g-teal, #0f7c80);
+  color: var(--g-highlight, #000);
   font-size: 1.3rem;
   transition: transform 0.25s ease;
 }

@@ -22,9 +22,10 @@ use moodle_exception;
 use moodle_url;
 
 /**
- * Role requests made at signup ("I am signing up as" Student / Faculty / Admin).
+ * Role requests made at signup ("I am signing up as" Student / Practitioner / Psychologist / Faculty / Admin).
  *
- * Student is a normal account. Faculty and Admin create a pending request; nothing is granted until a site admin
+ * Student, Practitioner and Psychologist are normal accounts: the choice is only kept on the profile (Practitioner and
+ * Psychologist are course roles, teacher_roles, given when an admin enrols the user in a course). Faculty and Admin create a pending request; nothing is granted until a site admin
  * approves it, which assigns the role chosen in the plugin settings in the system context.
  *
  * @package    local_rolerequest
@@ -45,12 +46,16 @@ class manager {
     /** @var int Request rejected. */
     const REJECTED = 2;
 
-    /** @var string[] Option of the profile field => requested role. "Student" asks for nothing. */
+    /** @var string[] Options of the profile field, in menu order. */
+    const CHOICES = ['Student', 'Practitioner', 'Psychologist', 'Faculty', 'Admin'];
+
+    /** @var string[] Option of the profile field => requested role. The other options ask for nothing. */
     const OPTIONS = ['Faculty' => 'faculty', 'Admin' => 'admin'];
 
     /**
      * Creates the "I am signing up as" menu field (shown on the signup form, visible to the user and admins, only
-     * admins can change it), unless it exists.
+     * admins can change it), unless it exists. An existing field gets the CHOICES it lacks, in their place; options an
+     * admin added are kept, after them.
      *
      * @return int Field id.
      */
@@ -58,8 +63,13 @@ class manager {
         global $DB, $CFG;
         require_once($CFG->dirroot . '/user/profile/lib.php');
 
-        if ($id = $DB->get_field('user_info_field', 'id', ['shortname' => self::FIELD])) {
-            return (int) $id;
+        if ($field = $DB->get_record('user_info_field', ['shortname' => self::FIELD], 'id, param1')) {
+            $current = array_values(array_filter(array_map('trim', explode("\n", (string) $field->param1)), 'strlen'));
+            $options = array_merge(self::CHOICES, array_diff($current, self::CHOICES));
+            if ($options !== $current && array_diff(self::CHOICES, $current)) {
+                $DB->set_field('user_info_field', 'param1', implode("\n", $options), ['id' => $field->id]);
+            }
+            return (int) $field->id;
         }
         $categoryname = get_string('profilecategory', 'local_rolerequest');
         if (!$categoryid = $DB->get_field('user_info_category', 'id', ['name' => $categoryname])) {
@@ -86,7 +96,7 @@ class manager {
             'signup' => 1,
             'defaultdata' => 'Student',
             'defaultdataformat' => FORMAT_HTML,
-            'param1' => "Student\nFaculty\nAdmin",
+            'param1' => implode("\n", self::CHOICES),
         ]);
     }
 

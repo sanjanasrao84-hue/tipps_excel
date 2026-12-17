@@ -18,7 +18,7 @@
 .live-class-modern__time span { color: #b9caff; font-size: .75rem; font-weight: 800; text-transform: uppercase; }
 .live-class-modern__time strong { margin: 6px 0; font-size: 2.35rem; }
 .live-class-modern__time small { margin-bottom: 19px; color: #cbd5eb; font-size: .75rem; line-height: 1.45; }
-.live-class-modern__aside .btn { width: 100%; border-radius: 13px; color: var(--bs-primary); font-weight: 750; }
+.live-class-modern__aside .btn { width: 100%; border-radius: 13px; color: var(--g-highlight, #000); font-weight: 750; }
 .live-class-modern__aside > p { margin: 12px 0 0; color: #c5d0e8; font-size: .72rem; }
 @media (max-width: 1199.98px) { .live-class-modern__card { grid-template-columns: 110px 1fr; } .live-class-modern__aside { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 250px; gap: 25px; align-items: center; text-align: left; } .live-class-modern__aside > p { display: none; } }
 @media (max-width: 767.98px) { .live-class-modern__card { grid-template-columns: 1fr; text-align: center; } .live-class-modern__date { min-height: auto; max-width: 230px; flex-direction: row; gap: 12px; padding: 15px 18px; margin: auto; } .live-class-modern__date strong { margin: 0; font-size: 2rem; } .live-class-modern__speaker { justify-content: center; text-align: left; } .live-class-modern__aside { grid-template-columns: 1fr; text-align: center; } }

@@ -48,3 +48,6 @@ Thumbs.db
 
 # Composer libraries (install with: composer install --no-dev)
 /vendor/
+
+# Demo recordings (tools/demo/*.mjs)
+/tools/demo/videos/

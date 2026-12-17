@@ -170,7 +170,7 @@ $courseindex-item-current: $primary !default;
 
             .courseindex-link,
             .courseindex-link a {
-                color: $courseindex-accent;
+                color: var(--g-highlight, #000); // The bar keeps the theme colour; the text is dark.
                 font-weight: 600;
             }
 

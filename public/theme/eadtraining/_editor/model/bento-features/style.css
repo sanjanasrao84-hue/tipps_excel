@@ -12,7 +12,7 @@
 .bento-features__eyebrow {
   display: inline-block;
   margin-bottom: 13px;
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.13em;
@@ -89,7 +89,7 @@
   margin-bottom: 27px;
   border-radius: 15px;
   background: rgba(var(--bs-primary-rgb), 0.11);
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
   font-size: 1.15rem;
   font-weight: 900;
 }
@@ -100,7 +100,7 @@
 }
 
 .bento-features__card span {
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
   font-size: 0.76rem;
   font-weight: 800;
   letter-spacing: 0.1em;

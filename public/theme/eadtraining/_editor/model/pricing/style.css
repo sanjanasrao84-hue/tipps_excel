@@ -47,7 +47,7 @@
 .pricing-section .pricing-block .pricing-table .table-content h3 {
   font-size: 2rem;
   font-weight: 800;
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
   margin-bottom: 10px;
 }
 .pricing-section .pricing-block .pricing-table .table-content h3 span {
@@ -85,7 +85,7 @@
   position: absolute;
   left: 0;
   top: 0;
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
   font-size: 1rem;
   font-weight: bold;
 }

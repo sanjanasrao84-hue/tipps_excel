@@ -38,7 +38,7 @@
         transition: all 0.2s ease;
 
         &:focus {
-            color: #86888c;
+            color: #000;
             background-color: transparent;
             border-color: transparent;
             outline: none;
@@ -59,7 +59,7 @@
     .btn .icon {
         margin: 0;
         font-size: 20px;
-        color: #86888c;
+        color: #000;
     }
 
     .btn-submit {

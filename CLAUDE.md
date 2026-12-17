@@ -86,11 +86,15 @@ php -r '$s=json_decode(file_get_contents("lib/plugins.json"),true)["standard"];$
   - `theme_eadtraining` is a standalone theme (`parents = []`, its own renderers). It is not a Boost
     child. Some of its hook callbacks (`db/hooks.php`) run whatever theme is active.
     Colour themes (`classes/local/palettes.php`): the admin picks the site's (`colortheme.php`, compiled into the CSS);
-    users may pick their own from `palettes::USER_CHOICES` (6 soft, light ones) in the Colour theme section of their profile page
+    users may pick their own from `palettes::USER_CHOICES` (all five colour themes: light pastels, no blue, green, brown or dark shades; removed themes map to one of them through `palettes::REPLACED`) in the Colour theme section of their profile page
     (`output/core_user/myprofile_renderer.php`, which also lays out the profile as a section menu and one panel;
     saved by `mycolortheme.php`, preference `theme_eadtraining_colortheme`, setting `usercolortheme`). Every palette is compiled as `html[data-colortheme="key"]` CSS variables in `_glass.scss`, and
     `hook_callbacks::before_html_attributes` sets the attribute. Colours used at compile time (`$primary` in SCSS)
     stay the site's.
+    Edit profile / Add a new user (`user/edit.php`, `user/editadvanced.php`): `amd/src/profile_form.js` (called by
+    `form_layout.js`) moves the field rows into sections by topic (Account, Personal details = core's General, Education
+    and work, the Admin only category) and hides sections left empty. Lists of field names there; rich text editors
+    are never moved (it breaks them), so the sections are built around Description and User notes.
     Teachers' Dashboard: anyone with a Teacher / Non-editing teacher role in a course they are actively enrolled in
     (`classes/local/teaching.php`) sees only the courses they teach. They get the teaching overview in
     `output/glass_dashboard`, announcements from those courses only, and the learner course blocks are hidden
@@ -132,7 +136,8 @@ php -r '$s=json_decode(file_get_contents("lib/plugins.json"),true)["standard"];$
   tenant is created, and the Edit video settings button): `tenants.php create --videofile` / `setvideo` move them to `<dataroot>/.video.json` and run
   `videofilters.php`; `config.php` then forces `filter_gumlet/provider` and `filter_vdocipher/csk` and sets
   `$CFG->filter_gumlet_shared`, so the tenant's admin cannot see or change them. No tables: the shortcode is the only link to a course. `report_orgreports` covers VdoCipher only.
-- **Signup roles.** `local_rolerequest` adds the "I am signing up as" profile field (Student / Faculty / Admin) to the
+- **Signup roles.** `local_rolerequest` adds the "I am signing up as" profile field (Student / Practitioner / Psychologist /
+  Faculty / Admin; `manager::CHOICES`, the first three only kept on the profile) to the
   signup form. Faculty and Admin only create a pending request (observer on `user_created`, self-signups only); site
   admins approve it on Users > Accounts > Role requests, which assigns the role mapped in its settings (defaults:
   Course creator, Manager) in the system context. Nothing is granted at signup.

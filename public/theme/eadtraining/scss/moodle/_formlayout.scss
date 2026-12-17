@@ -55,7 +55,7 @@ $ce-dates: "date_time_selector", "date_selector";
     &:hover,
     &:focus-visible {
         background: color-mix(in srgb, var(--bs-primary) 8%, transparent);
-        color: var(--bs-primary);
+        color: var(--g-highlight, #000);
     }
 }
 
@@ -129,7 +129,7 @@ $ce-dates: "date_time_selector", "date_selector";
     border: 1px solid var(--bs-border-color);
     border-radius: 999px;
     background: var(--bs-body-bg);
-    color: var(--bs-primary);
+    color: var(--g-highlight, #000);
     font-size: 1.5rem;
     line-height: 1;
     cursor: pointer;
@@ -208,7 +208,7 @@ $ce-dates: "date_time_selector", "date_selector";
     &.active {
         background: rgba(var(--bs-primary-rgb), .1);
         border-color: rgba(var(--bs-primary-rgb), .35);
-        color: var(--bs-primary);
+        color: var(--g-highlight, #000);
 
         .ce-nav-title {
             font-weight: 600;
@@ -216,7 +216,7 @@ $ce-dates: "date_time_selector", "date_selector";
 
         .ce-nav-icon {
             background: var(--bs-primary);
-            color: #fff;
+            color: var(--g-on-teal, #fff);
         }
     }
 
@@ -304,7 +304,7 @@ $ce-dates: "date_time_selector", "date_selector";
             border-radius: 2rem;
             font-size: .875rem;
             font-weight: 600;
-            color: var(--bs-primary);
+            color: var(--g-highlight, #000);
             text-decoration: none;
 
             &:hover,
@@ -534,7 +534,7 @@ $ce-dates: "date_time_selector", "date_selector";
 
 .ce-badge-required {
     background: rgba(var(--bs-primary-rgb), .12);
-    color: var(--bs-primary);
+    color: var(--g-highlight, #000);
 }
 
 .ce-badge-optional {
@@ -570,7 +570,7 @@ body:has(#region-main form.mform > fieldset.collapsible) #sticky-footer {
 }
 
 .badge.tq-status--new {
-    color: var(--g-teal-deep);
+    color: var(--g-highlight);
     background: rgba(var(--g-teal-rgb), .14);
 }
 
@@ -665,3 +665,4 @@ html[data-bs-theme="dark"] .ce-date {
         }
     }
 }
+

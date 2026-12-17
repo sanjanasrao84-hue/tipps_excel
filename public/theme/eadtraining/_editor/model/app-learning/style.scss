@@ -14,19 +14,19 @@
 .app-learning__course-copy strong, .app-learning__course-copy small { display: block; } .app-learning__course-copy strong { color: #1b2b47; font-size: .9rem; } .app-learning__course-copy small { margin-top: 6px; color: #818b9d; font-size: .69rem; }
 .app-learning__course-copy > div { height: 6px; margin-top: 15px; overflow: hidden; border-radius: 99px; background: #e7ebf2; } .app-learning__course-copy i { display: block; width: 42%; height: 100%; border-radius: inherit; background: var(--bs-primary); }
 .app-learning__nav { position: absolute; right: 0; bottom: 0; left: 0; display: flex; justify-content: space-around; padding: 16px 13px 19px; border-top: 1px solid #e8ecf2; background: #fff; color: #929baa; }
-.app-learning__nav b:first-child { color: var(--bs-primary); }
+.app-learning__nav b:first-child { color: var(--g-highlight, #000); }
 .app-learning__floating { position: absolute; z-index: 3; border: 1px solid rgba(255,255,255,.8); background: rgba(255,255,255,.92); box-shadow: 0 18px 42px rgba(30,48,80,.16); backdrop-filter: blur(12px); }
 .app-learning__floating--top { top: 118px; left: 0; display: flex; align-items: center; gap: 11px; padding: 14px 17px; border-radius: 17px; }
 .app-learning__floating--top > span { display: flex; width: 36px; height: 36px; align-items: center; justify-content: center; border-radius: 11px; background: #e5f8ee; color: #168653; font-weight: 900; }
 .app-learning__floating--top strong, .app-learning__floating--top small { display: block; } .app-learning__floating--top strong { color: #22324d; font-size: .82rem; } .app-learning__floating--top small { margin-top: 3px; color: #8992a1; font-size: .67rem; }
 .app-learning__floating--bottom { right: 0; bottom: 82px; min-width: 130px; padding: 16px 19px; border-radius: 17px; text-align: center; }
-.app-learning__floating--bottom strong, .app-learning__floating--bottom span { display: block; } .app-learning__floating--bottom strong { color: var(--bs-primary); font-size: 1.35rem; } .app-learning__floating--bottom span { margin-top: 3px; color: #7d8798; font-size: .7rem; }
-.app-learning__eyebrow { color: var(--bs-primary); font-size: .78rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+.app-learning__floating--bottom strong, .app-learning__floating--bottom span { display: block; } .app-learning__floating--bottom strong { color: var(--g-highlight, #000); font-size: 1.35rem; } .app-learning__floating--bottom span { margin-top: 3px; color: #7d8798; font-size: .7rem; }
+.app-learning__eyebrow { color: var(--g-highlight, #000); font-size: .78rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
 .app-learning__content h2 { margin: 16px 0 20px; color: #17253f; font-size: clamp(2.1rem, 4vw, 3.65rem); line-height: 1.12; letter-spacing: -.04em; font-weight: 800; }
 .app-learning__content > p { max-width: 680px; margin: 0; color: #687488; font-size: 1.05rem; line-height: 1.75; }
 .app-learning__features { display: grid; gap: 18px; margin: 31px 0; }
 .app-learning__features > div { display: flex; gap: 15px; }
-.app-learning__features > div > span { display: flex; flex: 0 0 40px; height: 40px; align-items: center; justify-content: center; border-radius: 12px; background: rgba(var(--bs-primary-rgb), .1); color: var(--bs-primary); font-size: .76rem; font-weight: 850; }
+.app-learning__features > div > span { display: flex; flex: 0 0 40px; height: 40px; align-items: center; justify-content: center; border-radius: 12px; background: rgba(var(--bs-primary-rgb), .1); color: var(--g-highlight, #000); font-size: .76rem; font-weight: 850; }
 .app-learning__features p, .app-learning__features small { margin: 0; } .app-learning__features strong, .app-learning__features small { display: block; } .app-learning__features strong { color: #25354f; } .app-learning__features small { margin-top: 4px; color: #7b8596; line-height: 1.5; }
 .app-learning__stores { display: flex; flex-wrap: wrap; gap: 12px; }
 .app-learning__stores a { min-width: 160px; padding: 11px 16px; border: 1px solid #dfe5ee; border-radius: 13px; background: #fff; color: #23344f; text-decoration: none; box-shadow: 0 8px 20px rgba(38,56,89,.06); }

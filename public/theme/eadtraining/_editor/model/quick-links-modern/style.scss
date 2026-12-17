@@ -13,7 +13,7 @@
 }
 
 .quick-links-modern__header span {
-  color: var(--g-teal, #0f7c80);
+  color: var(--g-highlight, #000);
   font-size: 0.74rem;
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -149,7 +149,7 @@
   justify-content: center;
   border-radius: 50%;
   background: rgba(15, 42, 51, 0.06);
-  color: var(--g-teal-deep, #0b5f66);
+  color: var(--g-highlight, #000);
   font-size: 1rem;
   transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
 }

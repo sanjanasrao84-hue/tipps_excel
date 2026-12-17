@@ -39,7 +39,7 @@
 
         .icon {
             margin-right: .15rem;
-            color: var(--bs-primary);
+            color: var(--g-highlight, #000);
         }
     }
 
@@ -82,7 +82,7 @@
 
         &.active {
             background: var(--bs-body-bg);
-            color: var(--bs-primary);
+            color: var(--g-highlight, #000);
             box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
         }
     }

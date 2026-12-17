@@ -42,7 +42,7 @@ $g-gap: 14px;
 // Colour themes. lib.php prepends $g-palettes (every theme) and $g-palette-key (the one selected);
 // these defaults only apply if the theme is compiled without them.
 $g-palettes: () !default;
-$g-palette-key: "clinical" !default;
+$g-palette-key: "learningmanagement" !default;
 
 @function g-rgb($c) {
     @return #{red($c)}, #{green($c)}, #{blue($c)};
@@ -63,6 +63,8 @@ $g-palette-key: "clinical" !default;
     --g-blue-rgb: #{g-rgb(map-get($p, accent2))};
     --g-blue-tint: #{rgba(map-get($p, accent2), .1)};
     --g-highlight: #{map-get($p, highlight)};
+    // Text on the theme colour (buttons, active items, badges): the palettes are light pastels, so it is dark.
+    --g-on-teal: #{map-get($p, ontext)};
     --g-highlight-rgb: #{g-rgb(map-get($p, highlight))};
     --g-chart-1: #{map-get($p, chart1)};
     --g-chart-2: #{map-get($p, chart2)};
@@ -74,9 +76,12 @@ $g-palette-key: "clinical" !default;
     --g-bg-bottom: #{map-get($p, bgbottom)};
     --bs-primary: #{$primary-c};
     --bs-primary-rgb: #{g-rgb($primary-c)};
-    --bs-link-color: #{map-get($p, deep)};
-    --bs-link-color-rgb: #{g-rgb(map-get($p, deep))};
-    --bs-link-hover-color: #{$primary-c};
+    // Links use the highlight colour: the palettes' primary and deep are light (palettes::light()), too light for text.
+    --bs-link-color: #{map-get($p, highlight)};
+    --bs-link-color-rgb: #{g-rgb(map-get($p, highlight))};
+    --bs-link-hover-color: #{map-get($p, highlight)};
+    // Bootstrap's own primary-coloured text (.text-primary-emphasis, alerts, list groups): the same dark text.
+    --bs-primary-text-emphasis: #{map-get($p, highlight)};
 
     // The glass design is the same in every colour theme; only the faint inner tint of the rim follows
     // the theme colour. Glossy glass, in layers (top first): a bright diagonal reflection from the
@@ -113,14 +118,15 @@ $g-active-palette: map-get($g-palettes, $g-palette-key);
 
 :root {
     @include g-palette($g-active-palette);
-    --g-navy: #10284a;
+    --g-navy: #000;
     --g-lavender: #ece8fb;
     --g-champagne: #f7ecd6;
     --g-amber: #f59e0b;
     --g-pearl: #f3f7f7;
-    --g-ink: #0f2a33;
-    --g-ink-2: #2f4650;
-    --g-muted: #5c6d75;
+    // All content text is black, in every colour theme (dark mode sets its own, in _appearance.scss).
+    --g-ink: #000;
+    --g-ink-2: #000;
+    --g-muted: #000;
     --g-line: rgba(15, 42, 51, .09);
     --g-line-strong: rgba(15, 42, 51, .16);
     --g-r-xl: 22px;
@@ -166,7 +172,7 @@ $g-active-palette: map-get($g-palettes, $g-palette-key);
     --ui-shadow-hover: 0 2px 6px rgba(16, 40, 74, .06), 0 18px 36px -18px rgba(16, 40, 74, .3);
     --ui-header-grad: linear-gradient(120deg, rgba(var(--g-teal-rgb), .1) 0%, rgba(var(--g-teal-rgb), .03) 60%, rgba(255, 255, 255, 0) 100%);
     --ui-avatar: 56px;
-    --ui-link: var(--g-teal-deep);
+    --ui-link: var(--g-highlight);
     --ui-link-hover-bg: rgba(var(--g-teal-rgb), .1);
     --ui-focus: 0 0 0 3px rgba(var(--g-teal-rgb), .35);
     --ui-dur: .18s;
@@ -236,12 +242,12 @@ h1, .h1 {
 }
 
 a {
-    color: var(--g-teal-deep);
+    color: var(--g-highlight);
     text-underline-offset: .18em;
     transition: color .15s ease;
 
     &:hover {
-        color: var(--g-teal);
+        color: var(--g-highlight);
     }
 }
 
@@ -585,7 +591,7 @@ html[data-sidebar-auto="course"] {
     width: 36px;
     height: 36px;
     border-radius: 11px;
-    color: #fff;
+    color: var(--g-on-teal, #fff);
     background: var(--g-grad-primary);
     box-shadow: var(--g-glow);
 }
@@ -631,7 +637,7 @@ html[data-sidebar-auto="course"] {
     }
 
     &.active {
-        color: #fff;
+        color: var(--g-on-teal, #fff);
         background: var(--g-grad-primary);
         box-shadow: var(--g-glow);
     }
@@ -777,7 +783,7 @@ html[data-sidebar-auto="course"] {
         border-radius: var(--g-r-sm);
 
         &.active {
-            color: var(--g-teal-deep);
+            color: var(--g-highlight);
             border-bottom-color: var(--g-teal);
         }
     }
@@ -829,7 +835,7 @@ html[data-sidebar-auto="course"] {
         color: var(--g-ink-2);
 
         &.active {
-            color: #fff;
+            color: var(--g-on-teal, #fff);
             background: var(--g-grad-primary);
         }
     }
@@ -839,7 +845,7 @@ html[data-sidebar-auto="course"] {
 .drawer-toggles .btn {
     border-radius: 999px !important;
     @include glass(true);
-    color: var(--g-teal-deep);
+    color: var(--g-highlight);
 }
 
 // Course index.
@@ -856,11 +862,11 @@ html[data-sidebar-auto="course"] {
 
     .courseindex-item.pageitem,
     .courseindex-section .courseindex-item.pageitem {
-        color: #fff;
+        color: var(--g-on-teal, #fff);
         background: var(--g-grad-primary);
 
         a {
-            color: #fff;
+            color: var(--g-on-teal, #fff);
         }
     }
 }
@@ -874,7 +880,7 @@ html[data-sidebar-auto="course"] {
     border-top: 1px solid var(--g-glass-border);
 
     a {
-        color: var(--g-teal-deep);
+        color: var(--g-highlight);
     }
 
     .footer-title {
@@ -921,7 +927,7 @@ html[data-sidebar-auto="course"] {
         color: var(--g-muted);
 
         &:hover {
-            color: var(--g-teal-deep);
+            color: var(--g-highlight);
         }
     }
 }
@@ -985,7 +991,7 @@ html[data-sidebar-auto="course"] {
         // Active tab: a raised white segment with teal text (segmented-control style).
         &.active,
         &.active:hover {
-            color: var(--g-teal-deep);
+            color: var(--g-highlight);
             background: #fff;
             box-shadow: var(--g-rim), 0 2px 8px -2px rgba(15, 42, 51, .18);
             border: 0;
@@ -1100,10 +1106,10 @@ hr {
 .btn-primary,
 .btn-primary:disabled,
 .btn-primary.disabled {
-    --bs-btn-color: #fff;
-    --bs-btn-hover-color: #fff;
-    --bs-btn-active-color: #fff;
-    color: #fff;
+    --bs-btn-color: var(--g-on-teal, #fff);
+    --bs-btn-hover-color: var(--g-on-teal, #fff);
+    --bs-btn-active-color: var(--g-on-teal, #fff);
+    color: var(--g-on-teal, #fff);
     border: 0;
     background: var(--g-grad-primary);
     box-shadow: var(--g-glow);
@@ -1111,7 +1117,7 @@ hr {
 
 .btn-primary:hover,
 .btn-primary:focus-visible {
-    color: #fff;
+    color: var(--g-on-teal, #fff);
     background: linear-gradient(180deg, rgba(255, 255, 255, .3) 0%, rgba(255, 255, 255, .1) 48%, rgba(255, 255, 255, 0) 52%), linear-gradient(135deg, var(--g-teal-deep) -20%, var(--g-teal-bright) 120%);
     box-shadow: 0 12px 26px -10px rgba(var(--g-teal-rgb), .65);
     transform: translateY(-1px);
@@ -1147,19 +1153,32 @@ hr {
 }
 
 .btn-outline-primary {
-    --bs-btn-color: var(--g-teal-deep);
+    --bs-btn-color: var(--g-highlight);
     --bs-btn-border-color: rgba(var(--g-teal-rgb), .45);
     --bs-btn-hover-bg: var(--g-teal-tint-2);
-    --bs-btn-hover-color: var(--g-teal-deep);
+    --bs-btn-hover-color: var(--g-highlight);
     --bs-btn-hover-border-color: var(--g-teal);
     --bs-btn-active-bg: var(--g-teal-tint-2);
-    --bs-btn-active-color: var(--g-teal-deep);
+    --bs-btn-active-color: var(--g-highlight);
     background: rgba(255, 255, 255, .6);
 }
 
 .btn-link {
-    color: var(--g-teal-deep);
+    color: var(--g-highlight);
     font-weight: 600;
+}
+
+// Text in the theme colour from Bootstrap's utility classes (core and plugin markup use them): dark like all other
+// text, as the palettes' primary is a light pastel (in dark mode --g-highlight is the light aqua).
+.text-primary {
+    color: var(--g-highlight) !important; // stylelint-disable-line declaration-no-important
+}
+
+.link-primary,
+.link-primary:hover,
+.link-primary:focus {
+    color: var(--g-highlight) !important; // stylelint-disable-line declaration-no-important
+    text-decoration-color: currentColor !important; // stylelint-disable-line declaration-no-important
 }
 
 .btn-icon {
@@ -1335,19 +1354,19 @@ label {
 
 .alert-info,
 .alert-primary {
-    color: #0d4a55;
+    color: #000;
     background: rgba(214, 240, 243, .78);
     border-color: rgba(var(--g-teal-rgb), .2);
 }
 
 .alert-success {
-    color: #155b3c;
+    color: #000;
     background: rgba(220, 246, 233, .8);
     border-color: rgba(34, 139, 90, .2);
 }
 
 .alert-warning {
-    color: #7a4b05;
+    color: #000;
     background: rgba(252, 241, 214, .85);
     border-color: rgba(245, 158, 11, .25);
 }
@@ -1367,7 +1386,7 @@ label {
 
 .badge.bg-primary,
 .badge-primary {
-    color: var(--g-teal-deep) !important;
+    color: var(--g-highlight) !important;
     background: var(--g-teal-tint-2) !important;
 }
 
@@ -1379,12 +1398,12 @@ label {
 }
 
 .badge.bg-success {
-    color: #155b3c !important;
+    color: #000 !important;
     background: rgba(34, 139, 90, .14) !important;
 }
 
 .badge.bg-warning {
-    color: #7a4b05 !important;
+    color: #000 !important;
     background: rgba(245, 158, 11, .18) !important;
 }
 
@@ -1449,7 +1468,7 @@ label {
 
         &.active,
         &:active {
-            color: var(--g-teal-deep);
+            color: var(--g-highlight);
             background: var(--g-teal-tint-2);
         }
     }
@@ -1515,7 +1534,7 @@ label {
     }
 
     .page-item.active .page-link {
-        color: #fff;
+        color: var(--g-on-teal, #fff);
         border-color: transparent;
         background: var(--g-grad-primary);
     }
@@ -1570,7 +1589,7 @@ label {
             height: 46px;
             margin-bottom: 22px;
             border-radius: 14px;
-            color: #fff;
+            color: var(--g-on-teal, #fff);
             font-family: "Font Awesome 6 Free";
             font-weight: 900;
             font-size: 1.15rem;
@@ -1635,7 +1654,7 @@ label {
 
         .btn-primary {
             min-height: 48px;
-            color: #fff;
+            color: var(--g-on-teal, #fff);
             border: 0;
             background: var(--g-grad-primary);
             background-image: var(--g-grad-primary);
@@ -1666,7 +1685,7 @@ label {
 
             &:hover,
             &.active {
-                color: var(--g-teal-deep);
+                color: var(--g-highlight);
                 text-shadow: none;
             }
         }
@@ -1675,11 +1694,11 @@ label {
     .login-form-forgotpassword,
     .login-form-remember {
         a {
-            color: var(--g-teal-deep);
+            color: var(--g-highlight);
             font-weight: 600;
 
             &:hover {
-                color: var(--g-teal);
+                color: var(--g-highlight);
             }
         }
     }
@@ -1716,7 +1735,7 @@ label {
             color: var(--g-ink-2);
 
             &:hover {
-                color: var(--g-teal-deep);
+                color: var(--g-highlight);
             }
         }
 
@@ -1827,12 +1846,12 @@ label {
 }
 
 .btn.btn-subtle-success {
-    color: var(--g-teal-deep);
+    color: var(--g-highlight);
     background: rgba(var(--g-teal-rgb), .14);
     border-color: rgba(var(--g-teal-rgb), .2);
 
     &:hover {
-        color: var(--g-teal-deep);
+        color: var(--g-highlight);
         background: rgba(var(--g-teal-rgb), .2);
     }
 }
@@ -1892,7 +1911,7 @@ label {
 
         &:hover,
         &:focus {
-            color: var(--g-teal-deep);
+            color: var(--g-highlight);
             text-decoration: underline;
         }
     }
@@ -2080,7 +2099,7 @@ label {
 
     .ct-row__input:checked + & {
         border-color: transparent;
-        color: #fff;
+        color: var(--g-on-teal, #fff);
         background: var(--g-grad-primary);
         box-shadow: var(--g-glow);
     }
@@ -2209,7 +2228,7 @@ label {
         height: 38px;
         border-radius: 11px;
         background: var(--g-teal-tint);
-        color: var(--g-teal-deep);
+        color: var(--g-highlight);
     }
 }
 
@@ -2237,7 +2256,7 @@ label {
     width: 56px;
     height: 56px;
     border-radius: 18px;
-    color: #fff;
+    color: var(--g-on-teal, #fff);
     font-size: 1.35rem;
     background: var(--g-grad-primary);
     box-shadow: var(--g-glow);
@@ -2781,7 +2800,7 @@ label {
 
 .gd-ann__icon {
     margin-right: 8px;
-    color: var(--g-teal);
+    color: var(--g-highlight);
 }
 
 .gd-ann .block-course-announcements {
@@ -2801,7 +2820,7 @@ label {
     .bca-course {
         border-radius: 999px;
         background: rgba(var(--g-teal-rgb), .12);
-        color: var(--g-teal-deep);
+        color: var(--g-highlight);
     }
 
     .bca-badge {
@@ -2811,7 +2830,7 @@ label {
 
     .bca-badge--new {
         background: var(--g-teal);
-        color: #fff;
+        color: var(--g-on-teal, #fff);
     }
 
     .bca-title {
@@ -2819,7 +2838,7 @@ label {
         font-size: .95rem;
 
         &:hover {
-            color: var(--g-teal-deep);
+            color: var(--g-highlight);
         }
     }
 
@@ -2839,7 +2858,7 @@ label {
         border-color: var(--g-line);
 
         a {
-            color: var(--g-teal-deep);
+            color: var(--g-highlight);
         }
     }
 }
@@ -2885,7 +2904,7 @@ label {
     font-weight: 700;
 
     &:hover {
-        color: var(--g-teal-deep);
+        color: var(--g-highlight);
     }
 }
 
@@ -2902,7 +2921,7 @@ label {
     padding: 1px 8px;
     border-radius: 999px;
     background: rgba(var(--g-teal-rgb), .12);
-    color: var(--g-teal-deep);
+    color: var(--g-highlight);
     font-weight: 700;
 }
 
@@ -2998,10 +3017,10 @@ label {
 
     &[aria-selected="true"] {
         background: rgba(var(--g-teal-rgb), .14);
-        color: var(--g-teal-deep);
+        color: var(--g-highlight);
 
         .fa {
-            color: var(--g-teal);
+            color: var(--g-highlight);
         }
     }
 
@@ -3034,7 +3053,7 @@ label {
     color: var(--g-ink);
 
     .fa {
-        color: var(--g-teal);
+        color: var(--g-highlight);
     }
 }
 
@@ -3106,10 +3125,10 @@ label {
 
         &:hover {
             border-color: rgba(var(--g-teal-rgb), .4);
-            color: var(--g-teal-deep);
+            color: var(--g-highlight);
 
             .fa {
-                color: var(--g-teal);
+                color: var(--g-highlight);
             }
         }
     }

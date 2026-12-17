@@ -5,8 +5,8 @@
     --tipps-deep: var(--tl-p-deep, var(--g-teal-deep, #0b5f66));
     --tipps-bright: var(--tl-p-bright, var(--g-teal-bright, #14b8a6));
     --tipps-dark: color-mix(in srgb, var(--tipps-deep) 32%, #0b0d12);
-    --tipps-text: #0f172a;
-    --tipps-muted: #475569;
+    --tipps-text: #000;
+    --tipps-muted: #000;
     --tipps-line: #e2e8f0;
     color: var(--tipps-text);
     font-family: inherit;
@@ -21,7 +21,7 @@
 .tipps-faq__item summary::-webkit-details-marker { display: none; }
 .tipps-faq__item summary::after { flex: none; width: 14px; height: 14px; background: linear-gradient(var(--tipps-primary), var(--tipps-primary)) center / 14px 2.5px no-repeat, linear-gradient(var(--tipps-primary), var(--tipps-primary)) center / 2.5px 14px no-repeat; content: ""; }
 .tipps-faq__item[open] summary::after { background: linear-gradient(var(--tipps-primary), var(--tipps-primary)) center / 14px 2.5px no-repeat; }
-.tipps-faq__item summary:hover { color: var(--tipps-primary); }
+.tipps-faq__item summary:hover { color: var(--tl-p-highlight, var(--g-highlight)); }
 .tipps-faq__item summary:focus-visible { outline: 3px solid var(--tipps-bright); outline-offset: 2px; }
 .tipps-faq .tipps-faq__item p { margin: 0; padding: 0 26px 24px; color: var(--tipps-muted); font-size: 17px; line-height: 1.5; }
 

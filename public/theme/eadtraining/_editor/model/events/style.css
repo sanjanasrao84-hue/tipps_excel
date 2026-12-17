@@ -46,7 +46,7 @@
 }
 .block_themeeditor.events-block .event-card .event-link {
   font-size: 0.95rem;
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
   font-weight: 500;
   text-decoration: none;
 }

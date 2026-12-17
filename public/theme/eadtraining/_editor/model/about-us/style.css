@@ -53,7 +53,7 @@
   font-weight: 500;
 }
 .block_themeeditor.aboutus-section .about-content .about-list li i {
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
   margin-right: 12px;
   font-size: 1.3rem;
 }

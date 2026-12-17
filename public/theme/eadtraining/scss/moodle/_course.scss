@@ -56,7 +56,7 @@ $divider-hover-color: $primary !default;
 .btn.add-section {
     @include border-radius($activity-border-radius);
     border: $divider-width dashed $border-color;
-    color: $primary;
+    color: var(--g-highlight, #000);
     font-size: $font-size-sm;
     font-weight: bold;
 
@@ -64,7 +64,7 @@ $divider-hover-color: $primary !default;
     &:focus {
         background-color: $primary-light-background;
         border: $divider-width solid $primary;
-        color: $primary;
+        color: var(--g-highlight, #000);
     }
 }
 
@@ -154,7 +154,7 @@ $divider-hover-color: $primary !default;
             justify-content: space-between;
             gap: 12px;
             a, .icon {
-                color: #666666;
+                color: #000;
                 font-weight: 800;
                 letter-spacing: 1px;
             }
@@ -209,7 +209,7 @@ $divider-hover-color: $primary !default;
     .section-summary-activities {
         .icon {
             width: inherit;
-            color: $primary;
+            color: var(--g-highlight, #000);
         }
     }
 
@@ -221,7 +221,7 @@ $divider-hover-color: $primary !default;
 
     .section_goto .icon {
         font-size: $font-size-lg;
-        color: $primary;
+        color: var(--g-highlight, #000);
     }
 
     // Add new z-index context for dnd overlay higher divider buttons and quick edit links.
@@ -704,7 +704,7 @@ $divider-hover-color: $primary !default;
     @include border-radius();
     font-size: $font-size-sm;
     font-weight: bold;
-    color: shift-color($primary, $alert-color-scale);
+    color: var(--g-highlight, #000);
     background-color: shift-color($primary, $alert-bg-scale);
 
     &:hover,
@@ -869,7 +869,7 @@ $divider-hover-color: $primary !default;
             background-color: shift-color($primary, $alert-bg-scale);
 
             a {
-                color: shift-color($primary, $alert-color-scale);
+                color: var(--g-highlight, #000);
             }
         }
 
@@ -975,11 +975,11 @@ $divider-hover-color: $primary !default;
 
             .breadcrumb-item {
                 &::before {
-                    color: #fff;
+                    color: var(--g-on-teal, #fff);
                     background-image: url([[pix:theme|breadcrumb-divider-fff]]);
                 }
                 a, span {
-                    color: #fff;
+                    color: var(--g-on-teal, #fff);
                 }
             }
         }
@@ -1006,7 +1006,7 @@ $divider-hover-color: $primary !default;
             padding: 1px 10px;
             border-radius: 3px;
             background-color: darken($primary, 25%);
-            color: #fff;
+            color: var(--g-on-teal, #fff);
             text-transform: uppercase;
             font-size: 15px;
             font-weight: 600;
@@ -1023,7 +1023,7 @@ $divider-hover-color: $primary !default;
                 width: 100%;
                 margin: 0 20px 0 0;
                 font-size: 0.875rem;
-                color: #fff;
+                color: var(--g-on-teal, #fff);
                 gap: 5px;
                 align-items: center;
 
@@ -1033,7 +1033,7 @@ $divider-hover-color: $primary !default;
                 }
 
                 a {
-                    color: #fff;
+                    color: var(--g-on-teal, #fff);
                     text-decoration: underline;
                 }
 
@@ -1056,7 +1056,7 @@ $divider-hover-color: $primary !default;
         }
 
         h1 {
-            color: #fff;
+            color: var(--g-on-teal, #fff);
             font-weight: 800;
             font-size: 26px;
             line-height: 32px;
@@ -1064,15 +1064,15 @@ $divider-hover-color: $primary !default;
 
         .header-action button {
             text-decoration: underline;
-            color: #fff !important;
+            color: var(--g-on-teal, #fff) !important;
         }
 
         .action-menu-trigger {
             a.btn {
-                color: #fff !important;
+                color: var(--g-on-teal, #fff) !important;
 
                 &:hover {
-                    color: $primary !important;
+                    color: var(--g-highlight, #000) !important;
                 }
             }
         }
@@ -1100,7 +1100,7 @@ $divider-hover-color: $primary !default;
         }
         h1,
         .header-action button {
-            color: #ffffff;
+            color: var(--g-on-teal, #fff);
             font-size: 33px;
         }
     }
@@ -1421,7 +1421,7 @@ button.section-collapsemenu {
     .section-summary-activities {
         .icon {
             width: inherit;
-            color: $primary;
+            color: var(--g-highlight, #000);
         }
     }
 
@@ -1433,7 +1433,7 @@ button.section-collapsemenu {
 
     .section_goto .icon {
         font-size: $font-size-lg;
-        color: $primary;
+        color: var(--g-highlight, #000);
     }
 
     // Add new z-index context for dnd overlay higher divider buttons and quick edit links.
@@ -2021,7 +2021,7 @@ button.section-collapsemenu {
             border-color: transparent;
 
             a {
-                color: shift-color($primary, $alert-color-scale);
+                color: var(--g-highlight, #000);
             }
 
             // Add a bottom border to indicate the move target.

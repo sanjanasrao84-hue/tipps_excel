@@ -581,6 +581,9 @@ $string['privacy:metadata:theme_eadtraining_accesslog:userid'] = 'The user who i
 $string['profile_popup_lastlogin'] = 'Previous login';
 $string['profile_popup_open'] = 'Open the account menu of {$a}';
 $string['profile_popup_title'] = 'My account';
+$string['profileform_account'] = 'Account';
+$string['profileform_education'] = 'Education and work';
+$string['profileform_personal'] = 'Personal details';
 $string['quickstart_alert_notadd'] ='It is not possible to change the homepage banner after it has been added. To modify it, you need to go to the <a href="{$a}/">homepage</a> and delete the existing banner.';
 $string['quickstart_alert_notdelete'] = 'It is not possible to remove blocks added here. To delete them, go to the <a href="{$a}/">homepage</a> and remove the blocks you no longer want.';
 $string['quickstart_banner-recreation-room'] = 'Recreation room';
@@ -729,6 +732,41 @@ $string['top_scroll_background_color'] = 'Background Color of Top Menu on Scroll
 $string['top_scroll_background_color_desc'] = 'Set the background color when scrolling the page.';
 $string['top_scroll_fix'] = 'Pin the menu when scrolling the page';
 $string['top_scroll_fix_desc'] = 'When enabled, the menu will be pinned to the top of the screen while you scroll the page, ensuring easy access to menu options.';
+$string['trial_badge'] = '7-day free trial';
+$string['trial_done_title'] = 'Check your email';
+$string['trial_email_body'] = 'Hello {$a->name},
+
+Welcome to {$a->sitename}! Your free trial account is ready.
+
+To start, choose your password with this link:
+
+{$a->link}
+
+The link works for {$a->days} days. After that, sign up again on our website to get a new one.
+
+{$a->admin}';
+$string['trial_email_placeholder'] = 'Email Address';
+$string['trial_email_subject'] = '{$a->sitename}: choose your password to start your free trial';
+$string['trial_emailexists'] = 'An account with this email already exists. Log in, or use "Forgotten your password?" if you do not remember it.';
+$string['trial_fullname_placeholder'] = 'Full Name (e.g., Dr. Ananya Sharma)';
+$string['trial_fullname_toolong'] = 'Please enter a shorter name.';
+$string['trial_linkinvalid'] = 'This link is no longer valid: it has expired, or the password was already set. If you have set your password, log in. Otherwise <a href="{$a}">start your free trial again</a> to get a new link.';
+$string['trial_profession'] = 'Profession';
+$string['trial_profilecategory'] = 'Free trial';
+$string['trial_required_email'] = 'Please enter your email address.';
+$string['trial_required_fullname'] = 'Please enter your full name.';
+$string['trial_required_profession'] = 'Please choose your profession.';
+$string['trial_sending'] = 'Starting your trial...';
+$string['trial_sent'] = 'We have emailed you a link to choose your password. Open it to start your free trial. If you do not see the email, check your spam folder.';
+$string['trial_sessionexpired'] = 'Your session has expired. Reload the page and try again.';
+$string['trial_setpassword_button'] = 'Save password and start';
+$string['trial_setpassword_intro'] = 'Welcome, {$a}! Choose a password for your account. You will use it with your email address to log in.';
+$string['trial_setpassword_title'] = 'Choose your password';
+$string['trial_sub'] = 'Get instant access to 180+ videos, 6 Exam Manuals, Guidelines, Psychotherapy Hub & Unlimited AI Copilot.';
+$string['trial_submit'] = 'Start My Free Trial';
+$string['trial_title'] = 'Unlock Full Access to TIPPS Excel';
+$string['trial_unavailable'] = 'The free trial signup is not available right now.';
+$string['trial_welcome'] = 'Welcome, {$a}! Your password is saved.';
 $string['usercolortheme'] = 'Let users choose their colour theme';
 $string['usercolortheme_desc'] = 'Users can pick their own colours (user menu > Colour theme). Their choice changes only what they see. Off: everyone sees the site colour theme.';
 $string['userprofilesettings'] = 'User Profile';
@@ -763,29 +801,29 @@ $string['colortheme_applied'] = 'The {$a} colour theme is now applied across the
 $string['colortheme_intro'] = 'Choose the colours for the whole site. Only colours change; the design, layout and features stay the same.';
 $string['colortheme_inuse'] = 'In use';
 $string['colortheme_berry'] = 'Berry Bloom';
-$string['colortheme_blush'] = 'Blush Pink';
-$string['colortheme_lavender'] = 'Soft Lavender';
-$string['colortheme_sand'] = 'Warm Sand';
-$string['colortheme_candy'] = 'Candy Sky';
-$string['colortheme_learningmanagement'] = 'Learning Management';
+$string['colortheme_blush'] = 'Rose Petal';
+$string['colortheme_lavender'] = 'Orchid Bloom';
+$string['colortheme_sand'] = 'Pearl Grey';
+$string['colortheme_candy'] = 'Cotton Candy';
+$string['colortheme_learningmanagement'] = 'Lilac Mist';
 $string['colortheme_mauve'] = 'Dusty Mauve';
-$string['colortheme_eduinfographics'] = 'Educational Infographics';
-$string['colortheme_stemeducation'] = 'STEM Education';
-$string['colortheme_eduplaytime'] = 'Colorful Educational';
-$string['colortheme_eduseminar'] = 'Educational Seminar';
-$string['colortheme_adulteducation'] = 'Adult Education';
-$string['colortheme_clinical'] = 'Clinical Teal';
-$string['colortheme_coralcoast'] = 'Coral Coast';
+$string['colortheme_eduinfographics'] = 'Lilac & Mustard';
+$string['colortheme_stemeducation'] = 'Clay & Stone';
+$string['colortheme_eduplaytime'] = 'Soft Coral';
+$string['colortheme_eduseminar'] = 'Warm Taupe';
+$string['colortheme_adulteducation'] = 'Charcoal & Linen';
+$string['colortheme_clinical'] = 'Rosewood';
+$string['colortheme_coralcoast'] = 'Coral & Cream';
 $string['colortheme_earth'] = 'Earth & Sun';
-$string['colortheme_forest'] = 'Forest Green';
-$string['colortheme_graphite'] = 'Graphite';
-$string['colortheme_harvest'] = 'Fresh Harvest';
-$string['colortheme_midnight'] = 'Midnight Indigo';
+$string['colortheme_forest'] = 'Cocoa';
+$string['colortheme_graphite'] = 'Warm Graphite';
+$string['colortheme_harvest'] = 'Autumn Harvest';
+$string['colortheme_midnight'] = 'Midnight Plum';
 $string['colortheme_orchid'] = 'Orchid Dream';
 $string['colortheme_peach'] = 'Soft Peach';
-$string['colortheme_regatta'] = 'Classic Regatta';
+$string['colortheme_regatta'] = 'Wine & Gold';
 $string['colortheme_rose'] = 'Rose Garden';
-$string['colortheme_seaside'] = 'Seaside Sunset';
+$string['colortheme_seaside'] = 'Desert Sunset';
 $string['colortheme_recommended'] = 'Recommended for learning';
 $string['colortheme_settings_link'] = '<div class="alert alert-info d-flex flex-wrap align-items-center gap-3 mb-0"><span><strong>Colour themes</strong> &middot; Choose a 4-colour theme for the whole site.</span><a class="btn btn-primary btn-sm ms-auto" href="{$a}">Open colour themes</a></div>';
 $string['help_guide_admin'] = 'Admin guide';

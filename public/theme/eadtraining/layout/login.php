@@ -98,7 +98,20 @@ if ($loginthemename === "teal-glass") {
     // signup.php, which validates and creates the account. Only when signup.php would show the
     // form straight away: if it first asks for age/location or policy consent, the button goes
     // to signup.php instead (where the dialog opens on its own).
-    if ($pagetype === "login-index" && $authplugin && !isloggedin()) {
+    // Mindcare: the "Start Free Trial" form instead (full name, email, profession; trial.php), whatever would gate
+    // the standard form. signup.php itself sends mindcare here (hook_callbacks::before_http_headers).
+    $templatecontext["trialform"] = false;
+    if ($pagetype === "login-index" && $authplugin && !isloggedin() && \theme_eadtraining\local\trial_signup::enabled()) {
+        $templatecontext["trialform"] = [
+            "actionurl" => (new moodle_url("/theme/eadtraining/trial.php"))->out(false),
+            "sesskey" => sesskey(),
+            "professions" => array_map(
+                fn($p, $i) => ["value" => $p, "selected" => $i === 0],
+                \theme_eadtraining\local\trial_signup::PROFESSIONS,
+                array_keys(\theme_eadtraining\local\trial_signup::PROFESSIONS)
+            ),
+        ];
+    } else if ($pagetype === "login-index" && $authplugin && !isloggedin()) {
         // An auth plugin with its own signup form keeps it on signup.php.
         $ownform = (new ReflectionMethod($authplugin, "signup_form"))->getDeclaringClass()->getName() !== "auth_plugin_base";
         $gated = $ownform || \core_auth\digital_consent::is_age_digital_consent_verification_enabled();

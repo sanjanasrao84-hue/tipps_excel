@@ -731,6 +731,13 @@ HTML
             redirect(new moodle_url($redirecturl));
         }
 
+        // Mindcare signs people up with the "Start Free Trial" dialog of the landing page only (local\trial_signup):
+        // the standard signup page goes there. Only where that dialog exists (this theme, teal-glass login skin).
+        if ($PAGE->pagetype === "login-signup" && !isloggedin() && $PAGE->theme->name === "eadtraining"
+                && get_config("theme_eadtraining", "logintheme") === "teal-glass" && local\trial_signup::enabled()) {
+            redirect(new moodle_url("/login/index.php", ["tlopen" => "signup"]));
+        }
+
         local\primary_tab::use_site_course_context($PAGE);
 
         $navbarlayout = get_config("theme_eadtraining", "navbarlayout");

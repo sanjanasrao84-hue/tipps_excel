@@ -8,7 +8,8 @@
     "upgradenote": "node .grunt/upgradenotes.mjs create",
     "pretest": "grunt jsconfig",
     "test": "jest",
-    "swizzle": "node scripts/swizzle.mjs"
+    "swizzle": "node scripts/swizzle.mjs",
+    "demo:student": "node tools/demo/student-flow.mjs"
   },
   "dependencies": {
     "@floating-ui/react": "^0.27.20",
@@ -73,6 +74,7 @@
     "jshint": "^2.13.4",
     "jstoxml": "^3.2.3",
     "npm-run-all": "^4.1.5",
+    "playwright": "^1.65.2",
     "postcss-scss": "^4.0.9",
     "rollup-plugin-terser": "^7.0.2",
     "sass": "^1.58.3",

@@ -317,7 +317,7 @@ body:not(.homemode-editor):not(.pagelayout-mydashboard):not(.pagelayout-mycourse
     &:hover {
         border-color: rgba(var(--g-teal-rgb), .45);
         background: #fff;
-        color: var(--g-teal-deep);
+        color: var(--g-highlight);
     }
 }
 
@@ -339,7 +339,7 @@ body:not(.homemode-editor):not(.pagelayout-mydashboard):not(.pagelayout-mycourse
     &:hover {
         background-color: var(--ui-link-hover-bg);
         box-shadow: 0 0 0 3px var(--ui-link-hover-bg);
-        color: var(--g-teal);
+        color: var(--g-highlight);
     }
 }
 
@@ -579,21 +579,21 @@ $ui-text-buttons: ".btn-primary, .btn-secondary, .btn-light, .btn-dark, .btn-inf
 #page-header .singlebutton .btn:not(.btn-icon):not(.btn-link),
 #page-header .ms-auto > .btn:not(.btn-icon):not(.btn-link),
 .psy-course__btn {
-    --bs-btn-color: #fff;
+    --bs-btn-color: var(--g-on-teal, #fff);
     --bs-btn-bg: var(--g-teal-deep);
     --bs-btn-border-color: var(--g-teal-deep);
-    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-color: var(--g-on-teal, #fff);
     --bs-btn-hover-bg: var(--g-teal);
     --bs-btn-hover-border-color: var(--g-teal);
-    --bs-btn-active-color: #fff;
+    --bs-btn-active-color: var(--g-on-teal, #fff);
     --bs-btn-active-bg: var(--g-teal-deep);
     --bs-btn-active-border-color: var(--g-teal-deep);
-    --bs-btn-disabled-color: #fff;
+    --bs-btn-disabled-color: var(--g-on-teal, #fff);
     --bs-btn-disabled-bg: var(--g-teal-deep);
     --bs-btn-disabled-border-color: var(--g-teal-deep);
     border-color: var(--g-teal-deep) !important;
     background: var(--g-teal-deep) !important;
-    color: #fff !important;
+    color: var(--g-on-teal, #fff) !important;
     box-shadow: 0 8px 18px -10px rgba(var(--g-teal-rgb), .7);
 
     .icon,
@@ -607,7 +607,7 @@ $ui-text-buttons: ".btn-primary, .btn-secondary, .btn-light, .btn-dark, .btn-inf
     &.dropdown-toggle.show {
         border-color: var(--g-teal) !important;
         background: var(--g-teal) !important;
-        color: #fff !important;
+        color: var(--g-on-teal, #fff) !important;
         box-shadow: 0 12px 24px -10px rgba(var(--g-teal-rgb), .75);
     }
 
@@ -615,13 +615,13 @@ $ui-text-buttons: ".btn-primary, .btn-secondary, .btn-light, .btn-dark, .btn-inf
     &.active {
         border-color: var(--g-teal-deep) !important;
         background: var(--g-teal-deep) !important;
-        color: #fff !important;
+        color: var(--g-on-teal, #fff) !important;
     }
 
     &:disabled,
     &.disabled {
         opacity: .55;
-        color: #fff !important;
+        color: var(--g-on-teal, #fff) !important;
     }
 }
 
@@ -701,7 +701,7 @@ $ui-text-buttons: ".btn-primary, .btn-secondary, .btn-light, .btn-dark, .btn-inf
 .btn-check:not(:checked) + .btn:not(.btn-icon):hover {
     border-color: rgba(var(--g-teal-rgb), .45) !important;
     background: transparent !important;
-    color: var(--g-teal-deep) !important;
+    color: var(--g-highlight) !important;
     box-shadow: none !important;
 }
 

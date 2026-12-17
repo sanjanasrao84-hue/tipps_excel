@@ -3237,7 +3237,7 @@ body.dragging {
             &:focus {
                 border-color: $primary;
                 background: mix(white, $primary, 90%);
-                color: $primary;
+                color: var(--g-highlight, #000);
             }
         }
 
@@ -3338,7 +3338,7 @@ body.dragging {
 
         [data-filteraction="add"] {
             padding-left: 0;
-            color: $primary !important;
+            color: var(--g-highlight, #000) !important;
             font-weight: 600;
         }
 

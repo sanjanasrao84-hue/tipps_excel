@@ -51,5 +51,11 @@ function xmldb_local_rolerequest_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026120900, 'local', 'rolerequest');
     }
 
+    if ($oldversion < 2026121700) {
+        // "I am signing up as": Practitioner and Psychologist added to the options (profile only, no request).
+        \local_rolerequest\manager::ensure_profile_field();
+        upgrade_plugin_savepoint(true, 2026121700, 'local', 'rolerequest');
+    }
+
     return true;
 }

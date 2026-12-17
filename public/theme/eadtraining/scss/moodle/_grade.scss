@@ -131,7 +131,7 @@
             &:hover,
             &:focus-visible {
                 border-color: var(--bs-primary);
-                color: var(--bs-primary);
+                color: var(--g-highlight, #000);
                 background: var(--bs-body-bg);
             }
 

@@ -8,8 +8,8 @@
     --tipps-bright: var(--tl-p-bright, var(--g-teal-bright, #14b8a6));
     --tipps-dark: color-mix(in srgb, var(--tipps-deep) 32%, #0b0d12);
     --tipps-grad: linear-gradient(135deg, var(--tipps-deep) 0%, var(--tipps-primary) 100%);
-    --tipps-text: #0f172a;
-    --tipps-muted: #475569;
+    --tipps-text: #000;
+    --tipps-muted: #000;
     --tipps-line: #e2e8f0;
     padding: 72px 0 24px;
     scroll-margin-top: 80px;
@@ -26,8 +26,8 @@
 .tipps-pillars__tabs label { position: relative; margin: 0; cursor: pointer; }
 .tipps-pillars input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
 .tipps-pillars__tabs span { display: block; padding: 10px 20px; border-radius: 999px; background: #f1f5f9; color: var(--tipps-muted); font-size: 15px; font-weight: 600; line-height: 24px; transition: background-color .2s ease, color .2s ease; }
-.tipps-pillars__tabs label:hover span { background: color-mix(in srgb, var(--tipps-primary) 10%, #fff); color: var(--tipps-primary); }
-.tipps-pillars__tabs input:checked + span, .tipps-pillars__tabs label:hover input:checked + span { background: var(--tipps-grad); color: #fff; }
+.tipps-pillars__tabs label:hover span { background: color-mix(in srgb, var(--tipps-primary) 10%, #fff); color: var(--tl-p-highlight, var(--g-highlight)); }
+.tipps-pillars__tabs input:checked + span, .tipps-pillars__tabs label:hover input:checked + span { background: var(--tipps-grad); color: var(--tl-p-ontext, var(--g-on-teal, #fff)); }
 .tipps-pillars input:focus-visible + span { outline: 3px solid var(--tipps-bright); outline-offset: 2px; }
 
 .tipps-pillars__box { padding: 40px; border: 1px solid var(--tipps-line); border-radius: 24px; background: #f8fafc; }
@@ -37,19 +37,19 @@
 .tipps-pillars:has(#tipps-pillar-guide:checked) .tipps-panel--guide,
 .tipps-pillars:has(#tipps-pillar-therapy:checked) .tipps-panel--therapy,
 .tipps-pillars:has(#tipps-pillar-quiz:checked) .tipps-panel--quiz { display: grid; }
-.tipps-panel__kicker { display: block; margin-bottom: 10px; color: var(--tipps-primary); font-size: 13px; font-weight: 700; letter-spacing: .08em; line-height: 20px; text-transform: uppercase; }
+.tipps-panel__kicker { display: block; margin-bottom: 10px; color: var(--tl-p-highlight, var(--g-highlight)); font-size: 13px; font-weight: 700; letter-spacing: .08em; line-height: 20px; text-transform: uppercase; }
 .tipps-pillars .tipps-panel h3 { margin: 0 0 12px; color: var(--tipps-text); font-size: clamp(22px, 2vw, 26px); font-weight: 800; line-height: 1.3; letter-spacing: -.02em; }
 .tipps-pillars .tipps-panel__copy p { margin: 0 0 20px; color: var(--tipps-muted); font-size: 17px; line-height: 1.55; }
-.tipps-pillars .tipps-panel__btn, .tipps-pillars .tipps-panel__btn:hover { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 24px; border-radius: 999px; background: var(--tipps-grad); box-shadow: 0 10px 24px color-mix(in srgb, var(--tipps-deep) 28%, transparent); color: #fff; font-size: 15px; font-weight: 600; text-decoration: none; transition: transform .2s ease; }
+.tipps-pillars .tipps-panel__btn, .tipps-pillars .tipps-panel__btn:hover { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 24px; border-radius: 999px; background: var(--tipps-grad); box-shadow: 0 10px 24px color-mix(in srgb, var(--tipps-deep) 28%, transparent); color: var(--tl-p-ontext, var(--g-on-teal, #fff)); font-size: 15px; font-weight: 600; text-decoration: none; transition: transform .2s ease; }
 .tipps-pillars .tipps-panel__btn:hover { transform: translateY(-1px); }
 .tipps-pillars a:focus-visible { outline: 3px solid var(--tipps-bright); outline-offset: 3px; }
 
 .tipps-panel__card { padding: 22px; border: 1px solid var(--tipps-line); border-radius: 20px; background: #fff; box-shadow: 0 8px 24px rgba(15, 23, 42, .05); }
-.tipps-panel__tag { display: inline-block; margin-bottom: 8px; padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, var(--tipps-primary) 10%, #fff); color: var(--tipps-primary); font-size: 12px; font-weight: 700; letter-spacing: .04em; line-height: 20px; text-transform: uppercase; }
+.tipps-panel__tag { display: inline-block; margin-bottom: 8px; padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, var(--tipps-primary) 10%, #fff); color: var(--tl-p-highlight, var(--g-highlight)); font-size: 12px; font-weight: 700; letter-spacing: .04em; line-height: 20px; text-transform: uppercase; }
 .tipps-panel__card strong { display: block; color: var(--tipps-text); font-size: 17px; font-weight: 700; line-height: 1.45; }
 .tipps-pillars .tipps-panel__card p { margin: 8px 0 0; color: var(--tipps-muted); font-size: 15px; line-height: 1.45; }
 .tipps-panel__cardhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.tipps-panel__cardhead b { color: var(--tipps-primary); font-size: 14px; font-weight: 700; white-space: nowrap; }
+.tipps-panel__cardhead b { color: var(--tl-p-highlight, var(--g-highlight)); font-size: 14px; font-weight: 700; white-space: nowrap; }
 .tipps-panel__card ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .tipps-panel__card ol li { padding: 10px 14px; border: 1px solid #f1f5f9; border-radius: 10px; background: #f8fafc; color: var(--tipps-muted); font-size: 15px; line-height: 1.45; }
 .tipps-panel__card ol li b { color: var(--tipps-text); font-weight: 600; }
@@ -66,20 +66,20 @@
 .tipps-panel--updates .tipps-panel__copy { grid-column: 1 / -1; }
 .tipps-pillars .tipps-panel--updates .tipps-panel__copy p { margin: 0; }
 .tipps-news { min-width: 0; }
-.tipps-news .tipps-panel__cardhead a { flex: none; color: var(--tipps-primary); font-size: 14px; font-weight: 600; text-decoration: none; }
+.tipps-news .tipps-panel__cardhead a { flex: none; color: var(--tl-p-highlight, var(--g-highlight)); font-size: 14px; font-weight: 600; text-decoration: none; }
 .tipps-news ul { margin: 0; padding: 0; list-style: none; }
 .tipps-news li { padding: 12px 0; border-top: 1px solid var(--tipps-line); overflow-wrap: anywhere; }
 .tipps-news li:last-child { padding-bottom: 0; }
 .tipps-news li > a { display: block; color: var(--tipps-text); font-size: 16px; font-weight: 600; line-height: 1.4; text-decoration: none; }
-.tipps-news a:hover { color: var(--tipps-primary); text-decoration: underline; }
+.tipps-news a:hover { color: var(--tl-p-highlight, var(--g-highlight)); text-decoration: underline; }
 .tipps-news li span { display: block; margin-top: 4px; color: var(--tipps-muted); font-size: 14px; line-height: 1.5; }
-.tipps-news li b { display: inline-block; margin-right: 4px; padding: 0 8px; border-radius: 999px; background: color-mix(in srgb, var(--tipps-primary) 10%, #fff); color: var(--tipps-primary); font-size: 12px; font-weight: 700; }
+.tipps-news li b { display: inline-block; margin-right: 4px; padding: 0 8px; border-radius: 999px; background: color-mix(in srgb, var(--tipps-primary) 10%, #fff); color: var(--tl-p-highlight, var(--g-highlight)); font-size: 12px; font-weight: 700; }
 
-.tipps-pillars .tipps-panel__video, .tipps-pillars .tipps-panel__video:hover { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 28px 30px; border-radius: 20px; background: linear-gradient(135deg, var(--tipps-dark), color-mix(in srgb, var(--tipps-deep) 70%, #0b0d12)); color: #fff; text-decoration: none; }
+.tipps-pillars .tipps-panel__video, .tipps-pillars .tipps-panel__video:hover { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 28px 30px; border-radius: 20px; background: linear-gradient(135deg, var(--tipps-dark), color-mix(in srgb, var(--tipps-deep) 70%, #0b0d12)); color: var(--tl-p-ontext, var(--g-on-teal, #fff)); text-decoration: none; }
 .tipps-panel__video small { display: block; color: color-mix(in srgb, var(--tipps-bright) 45%, #fff); font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .tipps-panel__video strong { display: block; margin: 4px 0; font-size: 18px; font-weight: 700; line-height: 1.35; }
 .tipps-panel__video em { display: block; color: rgba(255, 255, 255, .84); font-size: 15px; font-style: normal; }
-.tipps-panel__video i { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 50%; background: #fff; color: var(--tipps-primary); transition: transform .2s ease; }
+.tipps-panel__video i { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 50%; background: #fff; color: var(--tl-p-highlight, var(--g-highlight)); transition: transform .2s ease; }
 .tipps-panel__video:hover i { transform: scale(1.08); }
 
 /* Quiz: the right answer turns green and a wrong choice red once something is chosen; another choice can follow. */
@@ -91,11 +91,11 @@
 .tipps-quiz__option span { display: block; padding: 13px 20px; border: 1px solid var(--tipps-line); border-radius: 14px; background: #fff; color: var(--tipps-text); font-size: 16px; line-height: 1.5; transition: border-color .2s ease, background-color .2s ease; }
 .tipps-quiz__option:hover span { border-color: var(--tipps-primary); }
 .tipps-quiz__option input:checked + span { border-color: #dc2626; background: #fef2f2; color: #991b1b; font-weight: 600; }
-.tipps-quiz:has(input:checked) .tipps-quiz__option--right span, .tipps-quiz__option--right input:checked + span { border-color: #16a34a; background: #f0fdf4; color: #166534; font-weight: 600; }
+.tipps-quiz:has(input:checked) .tipps-quiz__option--right span, .tipps-quiz__option--right input:checked + span { border-color: #16a34a; background: #f0fdf4; color: #000; font-weight: 600; }
 .tipps-pillars .tipps-quiz__result p { display: none; margin: 16px 0 0; padding: 14px 20px; border-left: 4px solid #dc2626; border-radius: 10px; background: #fff; color: var(--tipps-muted); font-size: 15px; line-height: 1.55; }
 .tipps-quiz__result b { color: #991b1b; }
 .tipps-pillars .tipps-quiz__result .tipps-quiz__yes { border-left-color: #16a34a; }
-.tipps-quiz__yes b { color: #166534; }
+.tipps-quiz__yes b { color: #000; }
 .tipps-pillars .tipps-quiz:has(#tipps-quiz-b:checked) .tipps-quiz__yes,
 .tipps-pillars .tipps-quiz:has(#tipps-quiz-a:checked) .tipps-quiz__no,
 .tipps-pillars .tipps-quiz:has(#tipps-quiz-c:checked) .tipps-quiz__no { display: block; }

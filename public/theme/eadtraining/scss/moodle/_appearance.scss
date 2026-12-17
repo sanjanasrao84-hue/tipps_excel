@@ -58,6 +58,21 @@ html[data-ui-contrast="high"] {
         text-decoration: underline;
     }
 
+    // Menus are recognisable without underlines: only links in the page content get them. Same :not() chain as above,
+    // so these win over it.
+    .glass-sidebar,
+    .navbar,
+    nav,
+    [role="navigation"],
+    .breadcrumb,
+    .nav,
+    .secondary-navigation,
+    .moremenu {
+        a:not(.btn):not(.nav-link):not(.dropdown-item) {
+            text-decoration: none;
+        }
+    }
+
     :focus-visible {
         outline: 3px solid var(--g-ink);
     }
@@ -74,6 +89,16 @@ html[data-ui-motion="reduce"] *::after {
 // ---------------------------------------------------------------------------
 // Dark mode: the glass tokens in dark. Bootstrap's own components follow data-bs-theme="dark".
 // ---------------------------------------------------------------------------
+
+// Text in the theme colour (var(--g-highlight), deep for light pages) uses the light accent instead.
+// [data-colortheme] makes it win over a user's own colour theme (html[data-colortheme="..."] in _glass.scss).
+html[data-bs-theme="dark"],
+html[data-bs-theme="dark"][data-colortheme] {
+    --g-highlight: var(--g-aqua);
+    --bs-primary-text-emphasis: var(--g-aqua);
+    --bs-link-hover-color: #fff;
+}
+
 html[data-bs-theme="dark"] {
     color-scheme: dark;
     --g-pearl: #0d131a;
@@ -422,7 +447,7 @@ html[data-bs-theme="dark"][data-ui-contrast="high"] {
     font-weight: 700;
     letter-spacing: .05em;
     text-transform: uppercase;
-    color: var(--g-teal);
+    color: var(--g-highlight);
 
     html[data-bs-theme="dark"] & {
         color: var(--g-aqua);

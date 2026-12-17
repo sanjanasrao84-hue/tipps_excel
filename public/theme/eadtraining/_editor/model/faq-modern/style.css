@@ -36,10 +36,10 @@
   transition: transform 0.3s ease, color 0.3s ease;
 }
 .faq-modern .faq-item .faq-question:hover {
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
 }
 .faq-modern .faq-item .faq-question:hover::after {
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
 }
 .faq-modern .faq-item .faq-answer {
   max-height: 0;
@@ -54,12 +54,12 @@
   /* Quando o radio está marcado */
 }
 .faq-modern .faq-item input[type=radio]:checked + .faq-question {
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
 }
 .faq-modern .faq-item input[type=radio]:checked + .faq-question::after {
   content: "−";
   transform: rotate(180deg);
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
 }
 .faq-modern .faq-item input[type=radio]:checked ~ .faq-answer {
   max-height: 200px;

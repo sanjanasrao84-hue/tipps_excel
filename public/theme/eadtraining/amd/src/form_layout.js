@@ -30,6 +30,7 @@
  */
 
 import {getStrings} from 'core/str';
+import {arrange as arrangeProfile} from 'theme_eadtraining/profile_form';
 
 /** Icons for common section ids (course, activity and profile settings); others get DEFAULT_ICON. */
 export const ICONS = {
@@ -63,6 +64,13 @@ export const ICONS = {
     filehdr: 'fa-folder-open',
     rolerenaming: 'fa-id-badge',
     aitoolshdr: 'fa-wand-magic-sparkles',
+    // Edit profile / Add a new user (theme_eadtraining/profile_form).
+    'ead_account': 'fa-user-lock',
+    moodle: 'fa-id-card',
+    'ead_education': 'fa-graduation-cap',
+    'moodle_picture': 'fa-image',
+    'moodle_additional_names': 'fa-signature',
+    'moodle_interests': 'fa-tags',
 };
 export const DEFAULT_ICON = 'fa-sliders';
 
@@ -397,6 +405,8 @@ export const enhance = async(form, {icons = ICONS, descriptions = {}} = {}) => {
     if (!form || form.dataset.ceInit) {
         return null;
     }
+    // Edit profile / Add a new user: fields in sections by topic first, so the chips are those sections.
+    await arrangeProfile(form);
     const fieldsets = sectionsOf(form);
     if (!fieldsets.length) {
         return null;

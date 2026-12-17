@@ -107,7 +107,7 @@ p.arrow_button {
 
 /* Specific styles for the collapse/expand buttons. */
 .btn-icon.icons-collapse-expand {
-    color: $primary;
+    color: var(--g-highlight, #000);
     background-color: $primary-light-background;
 
     &:hover {

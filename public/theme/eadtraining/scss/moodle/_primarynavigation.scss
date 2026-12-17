@@ -6,12 +6,12 @@
             height: var(--navbar-height);
             border-top: 3px solid transparent;
             font-weight: 600;
-            color: $primary;
+            color: var(--g-highlight, #000);
             font-size: 14px;
             padding: 13px;
             &.active {
                 font-weight: 700;
-                color: #{mix(black, $primary, 15%)};
+                color: var(--g-highlight, #000);
             }
         }
     }

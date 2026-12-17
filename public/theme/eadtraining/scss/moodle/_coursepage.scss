@@ -52,7 +52,7 @@ $cb-tint: #{"color-mix(in srgb, var(--bs-primary) 6%, var(--bs-body-bg))"};
             height: 40px;
             border-radius: 12px;
             background: $cb-tint;
-            color: var(--bs-primary);
+            color: var(--g-highlight, #000);
             font-family: var(--g-head, inherit);
             font-size: .95rem;
             font-weight: 800;
@@ -195,13 +195,13 @@ $cb-tint: #{"color-mix(in srgb, var(--bs-primary) 6%, var(--bs-body-bg))"};
             border: 1.5px dashed $cb-line;
             border-radius: 14px;
             background: transparent;
-            color: var(--bs-primary);
+            color: var(--g-highlight, #000);
 
             &:hover,
             &:focus {
                 border-color: var(--bs-primary);
                 background: $cb-tint;
-                color: var(--bs-primary);
+                color: var(--g-highlight, #000);
             }
         }
     }
@@ -296,7 +296,7 @@ body:not(.single-section-page).editing #{$cb-sections}.cb-target:not(.current) >
         &:hover,
         &:focus-visible {
             border-color: var(--bs-primary);
-            color: var(--bs-primary);
+            color: var(--g-highlight, #000);
         }
     }
 
@@ -408,7 +408,7 @@ body:not(.single-section-page).editing #{$cb-sections}.cb-target:not(.current) >
         &:hover,
         &:focus-visible {
             border-color: var(--bs-primary);
-            color: var(--bs-primary);
+            color: var(--g-highlight, #000);
         }
     }
 

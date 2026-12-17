@@ -76,7 +76,7 @@ $calendarCurrentDateBackground: $primary;
 @mixin footer-links {
     span.footer-link:after {
         content: "\2022";
-        color: $primary;
+        color: var(--g-highlight, #000);
     }
     span.footer-link:last-child:after {
         content: none;

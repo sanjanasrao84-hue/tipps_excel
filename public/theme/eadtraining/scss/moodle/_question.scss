@@ -222,7 +222,7 @@ table.question-bank-table {
         padding: .45rem 1.1rem;
         border-radius: 999px;
         background: var(--g-teal);
-        color: #fff;
+        color: var(--g-on-teal, #fff);
         font-size: 1rem;
         font-weight: 600;
         text-decoration: none;
@@ -231,7 +231,7 @@ table.question-bank-table {
         &:hover,
         &:focus-visible {
             background: var(--g-teal-deep);
-            color: #fff;
+            color: var(--g-on-teal, #fff);
         }
 
         .icon {
@@ -360,7 +360,7 @@ body.path-question-type {
     @include gradient-bg(shift-color($warning, $alert-bg-scale));
     // Darken link colour inside comments for better colour contrast against regular text.
     a {
-        color: darken($link-color, 30%);
+        color: var(--g-highlight, #000);
     }
 }
 
@@ -562,11 +562,11 @@ body.jsenabled .questionflag input[type=checkbox] {
 
 #page-mod-quiz-edit .questionbankwindow div.header a:link,
 #page-mod-quiz-edit .questionbankwindow div.header a:visited {
-    color: $link-color;
+    color: var(--g-highlight, #000);
 }
 
 #page-mod-quiz-edit .questionbankwindow div.header a:hover {
-    color: $link-hover-color;
+    color: var(--g-highlight, #000);
 }
 
 #page-mod-quiz-edit .createnewquestion {
@@ -682,7 +682,7 @@ body.jsenabled .questionflag input[type=checkbox] {
 }
 
 a#hidebankcmd {
-    color: $link-color;
+    color: var(--g-highlight, #000);
 }
 
 // override question plugins
@@ -742,7 +742,7 @@ body.path-question-type .mform fieldset.hidden {
 
 .qbank_managecategories-newchild.qbank_managecategories-droptarget {
     border-color: $link-color;
-    color: $link-color;
+    color: var(--g-highlight, #000);
 }
 
 #page-mod-quiz-attempt {

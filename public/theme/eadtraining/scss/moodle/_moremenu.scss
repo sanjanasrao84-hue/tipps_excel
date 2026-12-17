@@ -29,7 +29,7 @@
 
         &:hover,
         &:focus {
-            color: $primary;
+            color: var(--g-highlight, #000);
             border-bottom-color: $primary;
             // @include hover-navbar();
         }
@@ -39,7 +39,7 @@
             border-color: transparent;
             border-bottom-color: $primary;
             font-weight: 700;
-            color: #{mix(black, $primary, 15%)};
+            color: var(--g-highlight, #000);
 
             &:focus,
             &:hover {

@@ -166,7 +166,7 @@
 }
 
 .app-learning__nav b:first-child {
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
 }
 
 .app-learning__floating {
@@ -229,7 +229,7 @@
 }
 
 .app-learning__floating--bottom strong {
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
   font-size: 1.35rem;
 }
 
@@ -240,7 +240,7 @@
 }
 
 .app-learning__eyebrow {
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.13em;
@@ -283,7 +283,7 @@
   justify-content: center;
   border-radius: 12px;
   background: rgba(var(--bs-primary-rgb), 0.1);
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
   font-size: 0.76rem;
   font-weight: 850;
 }

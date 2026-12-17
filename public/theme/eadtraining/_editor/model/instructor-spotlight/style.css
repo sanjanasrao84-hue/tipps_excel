@@ -61,7 +61,7 @@
 }
 
 .instructor-spotlight__eyebrow {
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.13em;
@@ -137,7 +137,7 @@
   justify-content: center;
   border-radius: 9px;
   background: rgba(var(--bs-primary-rgb), 0.1);
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
   font-size: 0.8rem;
   font-weight: 900;
 }

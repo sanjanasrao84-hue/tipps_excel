@@ -7,7 +7,7 @@
   font-size: 1.1rem;
 }
 .faq-editor .accordion-button:not(.collapsed) {
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
   background: rgba(var(--bs-primary-rgb), 0.25);
   box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.125);
 }
@@ -31,7 +31,7 @@
   transition: color 0.3s ease;
 }
 .faq-editor .faq-question:hover {
-  color: var(--bs-primary);
+  color: var(--g-highlight, #000);
 }
 .faq-editor .faq-answer {
   max-height: 0;
