@@ -98,7 +98,8 @@ class footer_renderer {
         $text = format_text($text, FORMAT_HTML, ["context" => \context_system::instance()]);
 
         return str_replace("{poweredbylogo}", '<img src="' . $OUTPUT->image_url("poweredby", "theme_eadtraining")
-            . '" alt="Summit Solutions" class="footer-poweredby-logo">', $text);
+            . '" alt="Summit Solutions" height="18"'
+            . ' style="height: 18px; width: auto; margin-left: .25rem; vertical-align: middle;">', $text);
     }
 
     /**
