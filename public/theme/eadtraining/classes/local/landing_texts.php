@@ -379,6 +379,9 @@ class landing_texts {
     /** @var string Slug of the tenant the texts and samples in the code were written for (database tipps_<slug>). */
     const SLUG = 'tipps';
 
+    /** @var string[] The sites that are TIPPS (slugs; '' = the main site): built-in texts, samples, logo, trial signup. */
+    const SITES = ['', self::SLUG];
+
     /**
      * Whether this is the site that the texts and samples in the code were written for.
      *
@@ -386,7 +389,8 @@ class landing_texts {
      */
     public static function is_tipps(): bool {
         global $CFG;
-        return $CFG->dbname === 'tipps_' . self::SLUG;
+        // config.php sets tenantslug; a config.php without it (older copy) only knows the tenant by its database.
+        return isset($CFG->tenantslug) ? in_array($CFG->tenantslug, self::SITES, true) : $CFG->dbname === 'tipps_' . self::SLUG;
     }
 
     /**

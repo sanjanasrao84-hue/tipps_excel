@@ -48,6 +48,9 @@ See `TENANTS.md` for the full operator guide.
                                                             # (RENAME TABLE), links to the old address, site name
   php tenants.php relink <slug> <old address>               # after copying a tenant's database from another machine
                                                             # (exportdb.php --formysql for a MySQL server): its links point here
+  php tenantcopy.php export <slug>                          # whole tenant as one file (database for MySQL, data folder,
+  sudo php tenantcopy.php import <bundle.tar> [--replace]    # address); import on the server: backup, database, files,
+                                                            # owner, relink, upgrade. The bundle holds user data: not in git
   php tenants.php list | delete <slug>
   php tenants.php each <cli script> [args]                  # run for main site + every tenant
   ```
@@ -61,8 +64,12 @@ See `TENANTS.md` for the full operator guide.
 - The landing page (`login/index.php` with the `teal-glass` login canvas: `theme_eadtraining/layout/login.php`, `classes/local/landing_*.php`,
   section models `_editor/model/tipps-*`) is the same code on every site. What an admin enters for it (Appearance > Landing page
   texts and faculty, Landing page students, Course levels) is data of that site, in `theme_eadtraining` config (`landing*`, `courselevels`).
-  The tipps site's texts, samples and logo are built in for tipps only; every other site starts with `_editor/model/tipps-defaults.php` (`landing_texts::defaults()`).
+  The TIPPS texts, samples, logo and Start Free Trial signup are built in for the TIPPS sites only, the main site and the
+  tipps tenant (`landing_texts::SITES`, by `$CFG->tenantslug`, which `config.php` sets); every other site starts with
+  `_editor/model/tipps-defaults.php` (`landing_texts::defaults()`).
   `sitesettings.php` / `syncdesign` never copy it (`SITESETTINGS_OWN`): add new landing page settings to that list.
+  Only `sitesettings.php export|import --withlanding --dir=<folder>` does, to give one site another's landing page
+  (people matched by email, courses by short name; `landing.json` holds emails, so never in git).
 - After any code change that bumps a plugin `version.php`, upgrade every site:
   `php tenants.php each admin/cli/upgrade.php --non-interactive`. Purge caches with
   `php tenants.php each admin/cli/purge_caches.php`.

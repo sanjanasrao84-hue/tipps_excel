@@ -30,6 +30,8 @@ if (PHP_SAPI === 'cli') {
 }
 
 $CFG->wwwroot = sprintf($urlpattern, $host);
+// Which site this is: '' for the main site, else the tenant's slug (theme_eadtraining's landing_texts::is_tipps()).
+$CFG->tenantslug = $slug;
 if ($slug === '') {
     $CFG->dbname   = $maindbname;
     $CFG->dataroot = $maindataroot;

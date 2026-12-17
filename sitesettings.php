@@ -20,20 +20,30 @@
 // import overwrites these settings on the target site and replaces its homepage sections and theme pages.
 // import --keepcolours (used by tenants.php syncdesign) keeps the target site's own colour theme when its admin has
 // picked one: the site colour theme, the primary colour and whether users may pick their own (SITESETTINGS_COLOURS).
+//
+// --withlanding (export and import, only with --dir): also the landing page content (SITESETTINGS_OWN), to give one site
+// another's landing page. The faculty and students shown are matched by email and the courses by short name on import;
+// those not on the target site are left out. landing.json holds emails: never commit it, hence --dir.
 
 define('CLI_SCRIPT', true);
 
 require(__DIR__ . '/config.php');
 require_once($CFG->libdir . '/clilib.php');
 
-[$options, $unrecognised] = cli_get_params(['help' => false, 'dir' => '', 'keepcolours' => false], ['h' => 'help']);
+[$options, $unrecognised] = cli_get_params(['help' => false, 'dir' => '', 'keepcolours' => false, 'withlanding' => false],
+    ['h' => 'help']);
 $action = $unrecognised[0] ?? '';
 if ($options['help'] || !in_array($action, ['export', 'import'], true) || count($unrecognised) > 1) {
     echo "Copies the site's look and home page settings through git.\n" .
         "Usage: php sitesettings.php export|import [--dir=<folder>]   (TENANT=<slug> for a tenant)\n" .
         "--dir: folder to write to / read from instead of sitesettings/ (tenants.php syncdesign uses a temporary one).\n" .
-        "--keepcolours (import): keep this site's own colour theme if its admin has picked one.\n";
+        "--keepcolours (import): keep this site's own colour theme if its admin has picked one.\n" .
+        "--withlanding (with --dir): also the landing page content (texts, sections, cards, FAQ, course levels, people).\n";
     exit($options['help'] ? 0 : 1);
+}
+if ($options['withlanding'] && $options['dir'] === '') {
+    cli_error('--withlanding needs --dir=<folder>: its landing.json holds the emails of the people shown, so it must not ' .
+        'go into sitesettings/ (git).');
 }
 
 // The folder the settings are written to and read from: sitesettings/ (in git) unless --dir is given.
@@ -153,6 +163,12 @@ function sitesettings_export(): void {
     file_put_contents(SITESETTINGS_DIR . '/tables.json', json_encode($tables, $json) . "\n");
     file_put_contents(SITESETTINGS_DIR . '/files.json', json_encode($files, $json) . "\n");
     file_put_contents(SITESETTINGS_DIR . '/courses.json', json_encode($meta, $json) . "\n");
+    if (!empty($GLOBALS['options']['withlanding'])) {
+        $landing = sitesettings_landing_export();
+        file_put_contents(SITESETTINGS_DIR . '/landing.json', json_encode($landing, $json) . "\n");
+        echo "Landing page content: " . count($landing['settings']) . " settings, " . count($landing['users']) .
+            " people (by email), " . count($landing['courses']) . " courses (by short name).\n";
+    }
 
     $count = array_sum(array_map('count', $settings['plugins'])) + count($settings['core']);
     echo "Exported {$count} settings, " . implode(', ', array_map(fn($t) => count($tables[$t]) . " $t", SITESETTINGS_TABLES)) .
@@ -161,6 +177,131 @@ function sitesettings_export(): void {
         ", theme: " . ($settings['core']['theme'] ?? '(default)') . ".\n" .
         count($courses) . " courses picked in homepage sections (matched by short name on import).\n" .
         (SITESETTINGS_INGIT ? "Commit the sitesettings folder; other developers run: php sitesettings.php import\n" : '');
+}
+
+/**
+ * The landing page content (SITESETTINGS_OWN) with what it names by id: the people shown (by email) and the courses
+ * (by short name).
+ *
+ * @return array settings, users (id => email), courses (id => short name)
+ */
+function sitesettings_landing_export(): array {
+    global $DB;
+    $settings = [];
+    foreach (SITESETTINGS_OWN as $name) {
+        $value = get_config('theme_eadtraining', $name);
+        if ($value !== false && $value !== null) {
+            $settings[$name] = $value;
+        }
+    }
+    $userids = [];
+    foreach (['landingfaculty', 'landingstudents'] as $name) {
+        $userids = array_merge($userids, array_keys(json_decode($settings[$name] ?? '', true) ?: []));
+    }
+    $levels = json_decode($settings['courselevels'] ?? '', true) ?: [];
+    $courseids = array_merge(array_keys($levels['courses'] ?? []), $levels['hidden'] ?? []);
+    foreach (json_decode($settings['landingcards'] ?? '', true) ?: [] as $cards) {
+        foreach (is_array($cards) ? $cards : [] as $card) {
+            if (is_array($card) && !empty($card['course'])) {
+                $courseids[] = $card['course'];
+            }
+        }
+    }
+    $userids = array_unique(array_map('intval', $userids));
+    $courseids = array_unique(array_map('intval', $courseids));
+    return [
+        'settings' => $settings,
+        'users' => $userids ? $DB->get_records_list('user', 'id', $userids, '', 'id, email') : [],
+        'courses' => $courseids ? $DB->get_records_list('course', 'id', $courseids, '', 'id, shortname') : [],
+    ];
+}
+
+/**
+ * Applies exported landing page content: people and courses become this site's (same email, same short name), the
+ * others are left out.
+ *
+ * @param array $landing landing.json
+ * @param array|null $meta courses.json: the source's address, whose links are made to point here
+ */
+function sitesettings_landing_import(array $landing, ?array $meta = null): void {
+    global $CFG, $DB;
+    $users = [];
+    foreach ($landing['users'] ?? [] as $id => $user) {
+        $email = is_array($user) ? ($user['email'] ?? '') : (string) $user;
+        if ($email !== '' && ($here = $DB->get_field_select('user', 'id', 'LOWER(email) = LOWER(?) AND deleted = 0',
+                [$email], IGNORE_MULTIPLE))) {
+            $users[(int) $id] = (int) $here;
+        }
+    }
+    $courses = [];
+    foreach ($landing['courses'] ?? [] as $id => $course) {
+        $shortname = is_array($course) ? ($course['shortname'] ?? '') : (string) $course;
+        if ($shortname !== '' && ($here = $DB->get_field('course', 'id', ['shortname' => $shortname]))) {
+            $courses[(int) $id] = (int) $here;
+        }
+    }
+    $settings = $landing['settings'] ?? [];
+    $people = 0;
+    foreach (['landingfaculty', 'landingstudents'] as $name) {
+        if (isset($settings[$name])) {
+            $mapped = [];
+            foreach (json_decode($settings[$name], true) ?: [] as $id => $person) {
+                if (isset($users[(int) $id])) {
+                    $mapped[$users[(int) $id]] = $person;
+                }
+            }
+            $people += count($mapped);
+            $settings[$name] = json_encode($mapped, JSON_UNESCAPED_UNICODE);
+        }
+    }
+    if (isset($settings['courselevels'])) {
+        $levels = json_decode($settings['courselevels'], true) ?: [];
+        $mapped = [];
+        foreach ($levels['courses'] ?? [] as $id => $level) {
+            if (isset($courses[(int) $id])) {
+                $mapped[$courses[(int) $id]] = $level;
+            }
+        }
+        $levels['courses'] = $mapped;
+        $levels['hidden'] = array_values(array_filter(array_map(fn($id) => $courses[(int) $id] ?? null,
+            $levels['hidden'] ?? [])));
+        $settings['courselevels'] = json_encode($levels, JSON_UNESCAPED_UNICODE);
+    }
+    if (isset($settings['landingcards'])) {
+        $saved = json_decode($settings['landingcards'], true) ?: [];
+        foreach ($saved as $section => $cards) {
+            if (!is_array($cards) || array_is_list($cards) === false) {
+                continue; // separate, levels, starters.
+            }
+            $kept = [];
+            foreach ($cards as $card) {
+                if (is_array($card) && !empty($card['course'])) {
+                    if (!isset($courses[(int) $card['course']])) {
+                        continue; // A course this site does not have: its cards are left out.
+                    }
+                    $card['course'] = $courses[(int) $card['course']];
+                }
+                $kept[] = $card;
+            }
+            $saved[$section] = $kept;
+        }
+        $settings['landingcards'] = json_encode($saved, JSON_UNESCAPED_UNICODE);
+    }
+    // Links to the source site's address (plain, and JSON-escaped inside the JSON settings) point to this site.
+    $source = rtrim((string) ($meta['wwwroot'] ?? ''), '/');
+    $here = rtrim($CFG->wwwroot, '/');
+    if ($source !== '' && $source !== $here) {
+        $search = [$source, str_replace('/', '\\/', $source)];
+        $replace = [$here, str_replace('/', '\\/', $here)];
+        $settings = array_map(fn($value) => is_string($value) ? str_replace($search, $replace, $value) : $value, $settings);
+    }
+    foreach (SITESETTINGS_OWN as $name) {
+        if (array_key_exists($name, $settings)) {
+            set_config($name, $settings[$name], 'theme_eadtraining');
+        }
+    }
+    echo "Landing page content: " . count($settings) . " settings; " . $people . " of " . count($landing['users'] ?? []) .
+        " people and " . count($courses) . " of " . count($landing['courses'] ?? []) . " courses found on this site.\n";
 }
 
 /**
@@ -356,6 +497,14 @@ function sitesettings_import(): void {
     }
 
     $transaction->allow_commit();
+
+    if (!empty($GLOBALS['options']['withlanding'])) {
+        if (!is_readable(SITESETTINGS_DIR . '/landing.json')) {
+            cli_error('No landing.json in ' . SITESETTINGS_DIR . ': export with --withlanding first. The other settings ' .
+                'were imported.');
+        }
+        sitesettings_landing_import($read('landing.json'), $meta);
+    }
 
     theme_reset_all_caches();
     purge_all_caches();
