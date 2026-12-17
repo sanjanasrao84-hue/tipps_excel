@@ -7,6 +7,10 @@
 //   php tenants.php prepare                          makes the blank tenant that create copies; the first create does this
 //                                                    by itself (once; `each admin/cli/upgrade.php` keeps it current)
 //   php tenants.php delete <slug> [--yes]            drops the tenant's database and dataroot (asks to confirm)
+//   php tenants.php rename <old> <new> [--fullname="Site name"]  moves a tenant to <new>.<basedomain> with all its data
+//                                                    (database, data folder, links to the old address)
+//   php tenants.php relink <slug> <old address>     after copying a tenant's database from another machine: its links
+//                                                    to that machine's address (e.g. http://tipps.localhost/tipps_excel) point here
 //   php tenants.php deactivate <slug>                blocks the tenant's site without touching its data
 //   php tenants.php activate <slug>                  un-blocks a deactivated tenant
 //   php tenants.php resetpassword <slug> <newpassword> [username]  reset a user's password (default username: admin)
@@ -183,6 +187,32 @@ foreach ($argv as $i => $arg) {
 $argv = array_values($argv);
 
 /**
+ * Replaces a text in a tenant's database: in content with Moodle's search and replace (admin/tool/replace), and in
+ * the settings tables, which that leaves out (landing page links, for one).
+ *
+ * @param mysqli $db
+ * @param string $slug
+ * @param string $search
+ * @param string $replace
+ * @return bool false when the content part failed
+ */
+function replace_links(mysqli $db, string $slug, string $search, string $replace): bool {
+    global $CFG;
+    $shorten = strlen($replace) > strlen($search) ? ['--shorten'] : [];
+    $ok = run_for($slug, [__DIR__ . '/public/admin/tool/replace/cli/replace.php', "--search=$search", "--replace=$replace",
+        '--non-interactive', ...$shorten]) === 0;
+    if (!$ok) {
+        echo "Warning: content still holds '$search'; run admin/tool/replace/cli/replace.php for '$slug'.\n";
+    }
+    foreach (['config', 'config_plugins'] as $table) {
+        $db->query("UPDATE `tipps_$slug`.`{$CFG->prefix}$table` SET value = REPLACE(value, '" .
+            $db->real_escape_string($search) . "', '" . $db->real_escape_string($replace) . "') WHERE value LIKE '%" .
+            $db->real_escape_string(addcslashes($search, '%_\\')) . "%'");
+    }
+    return $ok;
+}
+
+/**
  * A connection that may create and drop tenant databases: the --dbadmin account if given, else Moodle's own.
  *
  * @return mysqli
@@ -324,6 +354,118 @@ if ($cmd === 'list') {
     rmtree($dir);
     echo "Deleted tenant '$slug'.\n";
 
+} else if ($cmd === 'rename' && isset($argv[3])) {
+    // php tenants.php rename <old> <new> [--fullname="Site name"]: the tenant moves to <new>.<basedomain>, with all its
+    // data. Data folder first (nothing has changed if a file in it is locked), then every table into database
+    // tipps_<new> in one RENAME TABLE (atomic), then stored links to the old address, then the site name.
+    [, , $old, $new] = $argv;
+    $fullname = null;
+    foreach ($argv as $arg) {
+        if (str_starts_with($arg, '--fullname=')) {
+            $fullname = trim(substr($arg, 11));
+        }
+    }
+    if (!preg_match('/^[a-z0-9]{1,30}$/', $old) || !is_dir("$tenantsroot/$old") || $old === BLANK_TENANT) {
+        fail("No tenant '$old'.");
+    }
+    if (!preg_match('/^[a-z0-9]{1,30}$/', $new) || $new === BLANK_TENANT) {
+        fail('The new slug must be 1-30 lowercase letters/digits.');
+    }
+    if (file_exists("$tenantsroot/$new")) {
+        fail("Tenant '$new' already exists.");
+    }
+    $db = db_admin();
+    $exists = fn(string $name) => (bool) $db->query("SELECT 1 FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = '" .
+        $db->real_escape_string($name) . "'")->num_rows;
+    if (!$exists("tipps_$old")) {
+        fail("No database tipps_$old.");
+    }
+    if ($exists("tipps_$new")) {
+        fail("Database tipps_$new already exists: nothing changed.");
+    }
+
+    // 1. The data folder.
+    if (!@rename("$tenantsroot/$old", "$tenantsroot/$new")) {
+        fail("Could not rename $tenantsroot/$old (a file in it may be in use: stop Apache and try again). Nothing changed.");
+    }
+
+    // 2. The database: same character set, Moodle's account may use it, every table moved at once.
+    try {
+        $charset = $db->query("SELECT DEFAULT_CHARACTER_SET_NAME, DEFAULT_COLLATION_NAME FROM information_schema.SCHEMATA " .
+            "WHERE SCHEMA_NAME = 'tipps_$old'")->fetch_row();
+        $db->query("CREATE DATABASE `tipps_$new` CHARACTER SET {$charset[0]} COLLATE {$charset[1]}");
+        if ($dbadminuser && $dbadminuser !== $CFG->dbuser) {
+            $app = new mysqli($CFG->dbhost, $CFG->dbuser, $CFG->dbpass, '', $CFG->dboptions['dbport']);
+            [$appuser, $apphost] = explode('@', $app->query('SELECT CURRENT_USER()')->fetch_row()[0], 2);
+            $db->query("GRANT ALL PRIVILEGES ON `tipps_$new`.* TO '" . $db->real_escape_string($appuser) . "'@'" .
+                $db->real_escape_string($apphost) . "'");
+        }
+        $tables = array_map(fn($row) => $row[0], $db->query("SHOW TABLES FROM `tipps_$old`")->fetch_all());
+        if ($tables) {
+            $db->query('RENAME TABLE ' . implode(', ', array_map(fn($table) => "`tipps_$old`.`$table` TO `tipps_$new`.`$table`",
+                $tables)));
+        }
+        $db->query("DROP DATABASE `tipps_$old`"); // Empty now.
+    } catch (mysqli_sql_exception $e) {
+        try {
+            if ($exists("tipps_$new") && !$db->query("SHOW TABLES FROM `tipps_$new`")->num_rows) {
+                $db->query("DROP DATABASE `tipps_$new`");
+            }
+        } catch (mysqli_sql_exception $ignored) {
+            // Left for the admin to look at.
+        }
+        @rename("$tenantsroot/$new", "$tenantsroot/$old");
+        fail("Could not move the database: " . $e->getMessage() .
+            ($dbadminuser ? '' : "\nIf Moodle's database account may not create databases, add --dbadmin=root.") .
+            "\nThe tenant is still '$old'" . (is_dir("$tenantsroot/$old") ? '.' : ": check $tenantsroot/$new."));
+    }
+    echo "Moved database tipps_$old to tipps_$new (" . count($tables) . " tables) and the data folder.\n";
+
+    // 3. Links to the old address in content (Moodle's search and replace) and in settings, which that skips (landing
+    // page links, for one). The host only, so http, https and JSON-escaped links are all found.
+    $oldhost = "$old.$basedomain";
+    $newhost = "$new.$basedomain";
+    replace_links($db, $new, $oldhost, $newhost);
+
+    // 4. The site name.
+    if ($fullname !== null && $fullname !== '') {
+        $stmt = $db->prepare("UPDATE `tipps_$new`.`{$CFG->prefix}course` SET fullname = ?, shortname = ? WHERE id = 1");
+        $stmt->bind_param('ss', $fullname, $new);
+        $stmt->execute();
+        echo "Site name: $fullname\n";
+    }
+    run_for($new, [__DIR__ . '/admin/cli/purge_caches.php']);
+    if (is_file(__DIR__ . '/config-local.php') && str_contains(file_get_contents(__DIR__ . '/config-local.php'), "'$old'")) {
+        echo "Note: config-local.php mentions '$old' (e.g. \$gumlettenants): change it to '$new' there.\n";
+    }
+    echo "Renamed tenant '$old' to '$new': " . sprintf($urlpattern, $newhost) . "\n" .
+        "Users log in again there (the old address no longer works).\n";
+
+} else if ($cmd === 'relink' && isset($argv[3])) {
+    // php tenants.php relink <slug> <old address>: after a tenant's database was copied here from another machine, its
+    // links to that machine's address (e.g. http://tipps.localhost/tipps_excel) point to this one's instead. Plain and
+    // JSON-escaped (http:\/\/...), with either scheme.
+    [, , $slug, $from] = $argv;
+    if (!preg_match('/^[a-z0-9]{1,30}$/', $slug) || !is_dir("$tenantsroot/$slug")) {
+        fail("No tenant '$slug'.");
+    }
+    $from = rtrim($from, '/');
+    if (!preg_match('~^https?://[^/\s]+~', $from)) {
+        fail('The old address must start with http:// or https://, e.g. http://tipps.localhost/tipps_excel');
+    }
+    $to = rtrim(sprintf($urlpattern, "$slug.$basedomain"), '/');
+    if ($from === $to) {
+        fail('That is already this tenant\'s address.');
+    }
+    $db = db_admin();
+    $rest = preg_replace('~^https?://~', '', $from);
+    foreach (['http://', 'https://'] as $scheme) {
+        replace_links($db, $slug, $scheme . $rest, $to);
+        replace_links($db, $slug, str_replace('/', '\\/', $scheme . $rest), str_replace('/', '\\/', $to));
+    }
+    run_for($slug, [__DIR__ . '/admin/cli/purge_caches.php']);
+    echo "Links to $from now point to $to.\n";
+
 } else if ($cmd === 'setvideo' && isset($argv[3])) {
     [, , $slug, $file] = $argv;
     if (!preg_match('/^[a-z0-9]{1,30}$/', $slug) || !is_dir("$tenantsroot/$slug")) {
@@ -437,6 +579,6 @@ if ($cmd === 'list') {
 
 } else {
     fail('Usage: php tenants.php create <slug> <adminpass> [full name] | prepare | delete <slug> | deactivate <slug> | ' .
-        'activate <slug> | setvideo <slug> <json file> | resetpassword <slug> <newpassword> [username] | seed <slug> [XS|S|M] [userpass] | ' .
+        'activate <slug> | rename <old> <new> [--fullname=..] | relink <slug> <old address> | setvideo <slug> <json file> | resetpassword <slug> <newpassword> [username] | seed <slug> [XS|S|M] [userpass] | ' .
         'syncdesign [slug] | colortheme <slug|main> [key] | list | each <cli script> [args...]');
 }

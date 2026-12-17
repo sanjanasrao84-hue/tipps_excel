@@ -7,7 +7,7 @@
 //   - switches the VdoCipher filter on, and warns when its API secret is missing;
 //   - purges the caches, so the players show at once.
 //
-//   set TENANT=mindcare
+//   set TENANT=tipps
 //   php lecturevideos.php --id=d2c2bae4279e4abc89b6787849c82f5b             one video for all of them
 //   php lecturevideos.php --id=<id>,<id>,<id>                               several, used in turn
 //   php lecturevideos.php --id=<id> --dry-run                               show what would change

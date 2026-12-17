@@ -98,8 +98,8 @@ if ($loginthemename === "teal-glass") {
     // signup.php, which validates and creates the account. Only when signup.php would show the
     // form straight away: if it first asks for age/location or policy consent, the button goes
     // to signup.php instead (where the dialog opens on its own).
-    // Mindcare: the "Start Free Trial" form instead (full name, email, profession; trial.php), whatever would gate
-    // the standard form. signup.php itself sends mindcare here (hook_callbacks::before_http_headers).
+    // TIPPS: the "Start Free Trial" form instead (full name, email, profession; trial.php), whatever would gate
+    // the standard form. signup.php itself sends tipps here (hook_callbacks::before_http_headers).
     $templatecontext["trialform"] = false;
     if ($pagetype === "login-index" && $authplugin && !isloggedin() && \theme_eadtraining\local\trial_signup::enabled()) {
         $templatecontext["trialform"] = [
@@ -249,7 +249,7 @@ if ($loginthemename === "teal-glass") {
             // Every text of the preview card is hidden (landing_texts::HIDDEN): no empty card either.
             $html = preg_replace('~<div class="tipps-work">.*(?=</div>\s*</section>)~s', "", $html);
         }
-        if ($model === "tipps-stage" && $CFG->dbname !== "tipps_mindcare") {
+        if ($model === "tipps-stage" && !\theme_eadtraining\local\landing_texts::is_tipps()) {
             $html = str_replace(['aria-hidden="true">PG<', 'aria-hidden="true">MD<', 'aria-hidden="true">Ψ<'],
                 ['aria-hidden="true">1<', 'aria-hidden="true">2<', 'aria-hidden="true">3<'], $html);
         }
@@ -474,8 +474,8 @@ if ($loginthemename === "teal-glass") {
     } catch (\Throwable $e) {
         debugging("Landing page footer: " . $e->getMessage(), DEBUG_DEVELOPER);
     }
-    // The TIPPS Excel logo is mindcare's. Every other site has its own logo, or its name.
-    if ($CFG->dbname !== "tipps_mindcare") {
+    // The TIPPS Excel logo belongs to the tipps site. Every other site has its own logo, or its name.
+    if (!\theme_eadtraining\local\landing_texts::is_tipps()) {
         $logourl = $OUTPUT->get_logo_url();
         $logo = $logourl ? '<img class="tipps-logo__image" src="' . s($logourl->out(false)) . '" alt="">'
             : '<span class="tl-brand-mark" aria-hidden="true"><svg width="20" height="20"><use href="#tl-i-cap"/></svg></span>' .

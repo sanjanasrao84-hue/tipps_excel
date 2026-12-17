@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Receives mindcare's "Start Free Trial" form (layout/login.php): creates the account and emails the set-password
+ * Receives the tipps site's "Start Free Trial" form (layout/login.php): creates the account and emails the set-password
  * link (see theme_eadtraining\local\trial_signup).
  *
  * The form posts here with fetch (ajax=1) and gets JSON back: {ok: true} or {ok: false, errors: {field: message}}.

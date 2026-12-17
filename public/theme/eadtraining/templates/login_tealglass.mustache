@@ -310,7 +310,7 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
 .tl-page .tl-signup h1 { font-size: 26px; font-weight: 800; padding-right: 40px; margin-bottom: var(--tl-space-5); }
 .tl-signup .mform .form-control, .tl-signup .mform .form-select { min-height: 44px; border-radius: var(--tl-radius-sm); }
 .tl-signup .mform .form-select { width: 100%; }
-/* Mindcare's "Start Free Trial" dialog (trialform). */
+/* The tipps site's "Start Free Trial" dialog (trialform). */
 .tl-trial .tl-card { border-top: 5px solid var(--tl-brand-500); }
 .tl-trial-badge { display: inline-block; margin-bottom: var(--tl-space-2); padding: 3px 12px; border-radius: var(--tl-radius-pill); background: color-mix(in srgb, var(--tl-brand-500) 12%, transparent); color: var(--tl-p-highlight, var(--g-highlight)); font-size: 13px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
 .tl-page .tl-trial .tl-login-head h2 { font-size: 26px; font-weight: 800; margin-bottom: var(--tl-space-2); }
@@ -753,7 +753,7 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
     </dialog>
 {{/signupformhtml}}
 
-{{! Mindcare's "Start Free Trial" (local\trial_signup, trial.php): full name, email and profession only. }}
+{{! The tipps site's "Start Free Trial" (local\trial_signup, trial.php): full name, email and profession only. }}
 {{#trialform}}
     <dialog class="tl-dialog tl-trial" id="tl-dialog-signup" aria-labelledby="tl-trial-title">
         <div class="tl-card tl-signup">
@@ -947,7 +947,7 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
         });
     });
 
-    /* ---------- Mindcare's "Start Free Trial" form (trialform): sent with fetch, answers JSON (trial.php). ---------- */
+    /* ---------- The tipps site's "Start Free Trial" form (trialform): sent with fetch, answers JSON (trial.php). ---------- */
     (function () {
         var trialForm = document.getElementById('tl-trial-form');
         if (!trialForm || !window.fetch || !window.FormData) {

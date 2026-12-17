@@ -3,7 +3,7 @@
 // imported with Upload users (CSV column profile_field_<shortname>). Fields that already exist (same short name)
 // are left as they are.
 //
-//   set TENANT=mindcare
+//   set TENANT=tipps
 //   php learnerfields.php            lists what would be created, changes nothing
 //   php learnerfields.php --apply    creates the missing categories and fields
 //

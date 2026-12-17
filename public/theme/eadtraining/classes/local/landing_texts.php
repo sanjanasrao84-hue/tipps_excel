@@ -367,35 +367,38 @@ class landing_texts {
         global $CFG;
         $stringlang = [];
         require($CFG->dirroot . '/theme/eadtraining/_editor/model/_assets/lang/en.php');
-        if (self::is_mindcare()) {
+        if (self::is_tipps()) {
             return $stringlang;
         }
-        // Without mindcare's samples: its guidelines, manuals, questions and people.
+        // Without the tipps site's samples: its guidelines, manuals, questions and people.
         $samples = '/^tipps_(?:guides|therapyhub|manuals|faq|faculty)_\d+_/';
         $stringlang = array_filter($stringlang, fn($key) => !preg_match($samples, $key), ARRAY_FILTER_USE_KEY);
         return array_merge($stringlang, self::defaults('texts'));
     }
+
+    /** @var string Slug of the tenant the texts and samples in the code were written for (database tipps_<slug>). */
+    const SLUG = 'tipps';
 
     /**
      * Whether this is the site that the texts and samples in the code were written for.
      *
      * @return bool
      */
-    public static function is_mindcare(): bool {
+    public static function is_tipps(): bool {
         global $CFG;
-        return $CFG->dbname === 'tipps_mindcare';
+        return $CFG->dbname === 'tipps_' . self::SLUG;
     }
 
     /**
      * What the landing page of every other site starts with, until its admin saves something else.
      *
      * @param string $what texts (key => text), or what is not shown: hiddentexts, sections or tabs (keys)
-     * @return array empty on mindcare
+     * @return array empty on tipps
      */
     public static function defaults(string $what): array {
         global $CFG;
         static $defaults = null;
-        if (self::is_mindcare()) {
+        if (self::is_tipps()) {
             return [];
         }
         $defaults ??= require($CFG->dirroot . '/theme/eadtraining/_editor/model/tipps-defaults.php');

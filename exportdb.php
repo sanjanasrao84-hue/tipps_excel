@@ -3,7 +3,9 @@
 //
 //   php exportdb.php                  main site
 //   php exportdb.php --all            main site + every tenant, one file each
-//   php exportdb.php --dir=D:\backup  save somewhere else
+//   php exportdb.php --dir=D:\backup  save somewhere else
+//   php exportdb.php --formysql        for a MySQL server (from XAMPP's MariaDB): drops MariaDB's first "sandbox" line,
+//                                      which MySQL refuses, and its own collations (utf8mb4_uca1400_*)
 //
 // Set TENANT=<slug> for one tenant. The file holds user data and password hashes: keep it private.
 
@@ -17,7 +19,34 @@ function fail(string $message): void {
     exit(1);
 }
 
-$opts = getopt('', ['all', 'dir:', 'mysqldump:']);
+/**
+ * Makes a MariaDB dump load on MySQL: without the "sandbox" first line, with utf8mb4_unicode_ci (what Moodle uses) for
+ * MariaDB-only collations. Line by line, so a big file needs little memory.
+ */
+function for_mysql(string $file): bool {
+    $in = fopen($file, 'rb');
+    $out = fopen("$file.tmp", 'wb');
+    if (!$in || !$out) {
+        return false;
+    }
+    $first = true;
+    while (($line = fgets($in)) !== false) {
+        if ($first && str_starts_with($line, '/*M!999999')) {
+            $first = false;
+            continue;
+        }
+        $first = false;
+        if (str_contains($line, 'uca1400')) {
+            $line = preg_replace('/utf8mb4_uca1400_[a-z_]+/', 'utf8mb4_unicode_ci', $line);
+        }
+        fwrite($out, $line);
+    }
+    fclose($in);
+    fclose($out);
+    return unlink($file) && rename("$file.tmp", $file);
+}
+
+$opts = getopt('', ['all', 'dir:', 'mysqldump:', 'formysql']);
 
 // Only the settings are needed, so Moodle itself is not loaded.
 $CFG = new stdClass();
@@ -78,6 +107,12 @@ foreach ($databases as $database) {
         // A partial dump must not be mistaken for a good one.
         @unlink($file);
         fwrite(STDERR, "FAILED: $database was not exported.\n");
+        $failed = true;
+        continue;
+    }
+    if (isset($opts['formysql']) && !for_mysql($file)) {
+        @unlink($file);
+        fwrite(STDERR, "FAILED: could not make $database's file fit MySQL.\n");
         $failed = true;
         continue;
     }

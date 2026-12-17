@@ -17,9 +17,9 @@
 namespace theme_eadtraining\local;
 
 /**
- * The "Start Free Trial" signup of mindcare: full name, email and profession only.
+ * The "Start Free Trial" signup of tipps: full name, email and profession only.
  *
- * It replaces the standard signup form on mindcare (layout/login.php, trial.php). The account is created
+ * It replaces the standard signup form on tipps (layout/login.php, trial.php). The account is created
  * unconfirmed with a random password, and an email with a link to trialpassword.php lets the person choose a
  * password: that confirms the account and logs them in. The profession is saved in the profile field
  * FIELD. The trial gives no course access by itself: what they can open is decided by the plans.
@@ -47,14 +47,14 @@ class trial_signup {
     ];
 
     /**
-     * Whether this site uses the trial signup: mindcare, with self-registration enabled.
+     * Whether this site uses the trial signup: tipps, with self-registration enabled.
      *
      * @return bool
      */
     public static function enabled(): bool {
         global $CFG;
         require_once($CFG->libdir . '/authlib.php');
-        return landing_texts::is_mindcare() && signup_is_enabled() !== false;
+        return landing_texts::is_tipps() && signup_is_enabled() !== false;
     }
 
     /**
@@ -96,7 +96,7 @@ class trial_signup {
             'locked' => 0,
             'visible' => PROFILE_VISIBLE_PRIVATE,
             'forceunique' => 0,
-            // Not on the standard signup form: mindcare does not show that form (hook_callbacks::before_http_headers).
+            // Not on the standard signup form: tipps does not show that form (hook_callbacks::before_http_headers).
             'signup' => 0,
             'defaultdata' => self::PROFESSIONS[0],
             'defaultdataformat' => FORMAT_HTML,

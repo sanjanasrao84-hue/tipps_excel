@@ -1,16 +1,16 @@
 <?php
-// Puts the TIPPS Excel header and hero (section model "tipps-hero") at the top of mindcare's landing page.
+// Puts the TIPPS Excel header and hero (section model "tipps-hero") at the top of the tipps site's landing page.
 //
-//   php mindcarelanding.php --dry-run          only report
-//   php mindcarelanding.php                    do it
-//   php mindcarelanding.php --enable-builder   also turn the landing page builder on, if it is off
+//   php tippslanding.php --dry-run          only report
+//   php tippslanding.php                    do it
+//   php tippslanding.php --enable-builder   also turn the landing page builder on, if it is off
 //
-// Always works on the mindcare tenant, whatever TENANT is set to: no other site is changed. Safe to run again: the
+// Always works on the tipps tenant, whatever TENANT is set to: no other site is changed. Safe to run again: the
 // section is added once and keeps texts edited by the admin. Visitors see the new section, logged-in users keep their
 // Home page (theme/eadtraining/_editor/model/tipps-hero/style.css).
 
 define('CLI_SCRIPT', true);
-putenv('TENANT=mindcare');
+putenv('TENANT=tipps');
 
 require(__DIR__ . '/config.php');
 require_once($CFG->libdir . '/clilib.php');
@@ -19,11 +19,11 @@ use theme_eadtraining\section_manager;
 
 [$options, $unknown] = cli_get_params(['dry-run' => false, 'enable-builder' => false, 'help' => false], ['h' => 'help']);
 if ($options['help'] || $unknown) {
-    echo "Usage: php mindcarelanding.php [--dry-run] [--enable-builder]\n";
+    echo "Usage: php tippslanding.php [--dry-run] [--enable-builder]\n";
     exit($unknown ? 1 : 0);
 }
-if ($CFG->dbname !== 'tipps_mindcare') {
-    cli_error("Expected the database tipps_mindcare, got {$CFG->dbname}: nothing changed.");
+if ($CFG->dbname !== 'tipps_tipps') {
+    cli_error("Expected the database tipps_tipps, got {$CFG->dbname}: nothing changed.");
 }
 $dry = (bool) $options['dry-run'];
 $template = 'tipps-hero';
@@ -39,7 +39,7 @@ if (!section_manager::get_template_info($template)) {
 if (!get_config('theme_eadtraining', 'homemode')) {
     if (!$options['enable-builder']) {
         cli_error("The landing page builder is off, so sections are not shown. Turning it on also changes the Home page of\n" .
-            "logged-in users. To do that, run: php mindcarelanding.php --enable-builder\nNothing changed.");
+            "logged-in users. To do that, run: php tippslanding.php --enable-builder\nNothing changed.");
     }
     echo ($dry ? '[dry run] would turn' : 'Turning') . " the landing page builder on.\n";
     if (!$dry) {

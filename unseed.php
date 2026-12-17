@@ -22,7 +22,7 @@
 // Psychiatry) are deleted when nothing is left in them. Logs of the removed courses and users go too.
 //
 // Not removed here:
-//   - the demo tenants of seedtenants.php: delete each with  php tenants.php delete <slug>  (mindcare, bizacademy,
+//   - the demo tenants of seedtenants.php: delete each with  php tenants.php delete <slug>  (tipps, bizacademy,
 //     techskills) if you want them gone completely;
 //   - the homepage of samples/install_psychiatry_homepage.php (site settings, not data): undo it with that script's
 //     --restore option.

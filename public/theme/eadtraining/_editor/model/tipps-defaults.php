@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * What the landing page starts with on every site but mindcare, whose own texts and samples are in _assets/lang/en.php:
+ * What the landing page starts with on every site but tipps, whose own texts and samples are in _assets/lang/en.php:
  * texts that suit any subject, and what is not shown until the admin ticks it. Read by landing_texts::defaults().
  *
  * @package    theme_eadtraining

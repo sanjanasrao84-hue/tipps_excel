@@ -30,12 +30,12 @@ See `TENANTS.md` for the full operator guide.
   php tenants.php create <slug> <adminpass> ["Full name"]   # CREATE DATABASE + install_database.php, rolls back on failure
   php tenants.php seed <slug> [XS|S|M] [userpass]           # tool_generator test data (test tenants only)
   php tenants.php syncdesign [slug]                         # main site's look + landing page -> every tenant (or one)
-  php seedtenants.php --dbadmin=root                        # 3 demo tenants (mindcare, bizacademy, techskills): full
+  php seedtenants.php --dbadmin=root                        # 3 demo tenants (tipps, bizacademy, techskills): full
                                                             # cleanup, then seed.php --reset --teacherroles=practitioner,
                                                             # psychologist --category=..: 3 courses in one category,
                                                             # 10 students/practitioners/psychologists each in two courses,
                                                             # 3 plans (one per course) giving all three roles
-                                                            # mindcare: --teacherroles=practitioner,psychiatrist,
+                                                            # tipps: --teacherroles=practitioner,psychiatrist,
                                                             # 2 categories (2 + 1 courses), --plantypes: Single /
                                                             # Bundle / All access plans, each a pair of roles
   # create/delete accept --dbadmin=<user> [--dbadminpass=..] (or $dbadminuser in config-local.php) when the
@@ -44,6 +44,10 @@ See `TENANTS.md` for the full operator guide.
   php tenants.php prepare                                   # run by the first create: hidden 'blanktenant' that create copies (newtenant.php
                                                             # gives the copy its own name, password, keys); new secrets
                                                             # a plugin stores at install must be reset there too
+  php tenants.php rename <old> <new> [--fullname=..]       # tenant to <new>.<basedomain>: data folder, database tipps_<new>
+                                                            # (RENAME TABLE), links to the old address, site name
+  php tenants.php relink <slug> <old address>               # after copying a tenant's database from another machine
+                                                            # (exportdb.php --formysql for a MySQL server): its links point here
   php tenants.php list | delete <slug>
   php tenants.php each <cli script> [args]                  # run for main site + every tenant
   ```
@@ -57,7 +61,7 @@ See `TENANTS.md` for the full operator guide.
 - The landing page (`login/index.php` with the `teal-glass` login canvas: `theme_eadtraining/layout/login.php`, `classes/local/landing_*.php`,
   section models `_editor/model/tipps-*`) is the same code on every site. What an admin enters for it (Appearance > Landing page
   texts and faculty, Landing page students, Course levels) is data of that site, in `theme_eadtraining` config (`landing*`, `courselevels`).
-  Mindcare's texts, samples and logo are built in for mindcare only; every other site starts with `_editor/model/tipps-defaults.php` (`landing_texts::defaults()`).
+  The tipps site's texts, samples and logo are built in for tipps only; every other site starts with `_editor/model/tipps-defaults.php` (`landing_texts::defaults()`).
   `sitesettings.php` / `syncdesign` never copy it (`SITESETTINGS_OWN`): add new landing page settings to that list.
 - After any code change that bumps a plugin `version.php`, upgrade every site:
   `php tenants.php each admin/cli/upgrade.php --non-interactive`. Purge caches with

@@ -3,7 +3,7 @@
 // prints the result or the full error (with debug info). Changes nothing (except the tracker's 5-minute cache,
 // which it clears for that user first so the stats are computed fresh).
 //
-//   set TENANT=mindcare
+//   set TENANT=tipps
 //   php trackercheck.php                      as the main admin
 //   php trackercheck.php --user=varun.joshi   as another user
 //   php trackercheck.php --courseid=5         the block on a course page

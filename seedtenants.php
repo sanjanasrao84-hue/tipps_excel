@@ -1,7 +1,7 @@
 <?php
 // Demo data for three tenants, each with its own subjects, so their landing pages show different courses:
 //
-//   mindcare    MindCare Institute       PSY101, PSY210 in Clinical Psychiatry, PSY180 in Counselling and Wellbeing
+//   tipps    TIPPS       PSY101, PSY210 in Clinical Psychiatry, PSY180 in Counselling and Wellbeing
 //   bizacademy  Business Skills Academy  XLS110, COM120, MKT130   category Business Skills
 //   techskills  TechSkills Academy       CS140,  ACC150, PM170    category Technology and Finance
 //
@@ -20,7 +20,7 @@
 //   - exactly three subscription plans, one per course, each giving the combination of roles Student, Practitioner
 //     and Psychologist (whoever buys one gets all three in that course); subscribers who paid for them, and a
 //     pending and a failed payment.
-// mindcare differs (seed.php --teacherroles=practitioner,psychiatrist --plantypes): 10 students, 10 practitioners and
+// tipps differs (seed.php --teacherroles=practitioner,psychiatrist --plantypes): 10 students, 10 practitioners and
 // 10 psychiatrists; two categories (two courses in one, one in the other); and three plans of the three kinds, each
 // giving a pair of roles:
 //   Single course  Counselling Skills for Beginners       Student + Practitioner
@@ -31,7 +31,7 @@
 // these courses. The Practitioner and Psychologist roles come from local_rolerequest: run the upgrade first.
 //
 //   php seedtenants.php --dbadmin=root                 XAMPP: root may create databases, Moodle's account may not
-//   php seedtenants.php --only=mindcare --dbadmin=root one of the three
+//   php seedtenants.php --only=tipps --dbadmin=root one of the three
 //   php seedtenants.php --adminpass=Admin#Pass123 --password=Admin@123
 //
 // --adminpass: password of each NEW tenant's admin (existing tenants keep theirs). --password: the seeded accounts.
@@ -44,7 +44,7 @@ if (PHP_SAPI !== 'cli') {
 // slug => [name, course codes, random seed, category (two, comma separated: courses 1-2 and course 3),
 //          staff roles besides Student, further seed.php options].
 const SEED_TENANTS = [
-    'mindcare' => ['MindCare Institute', 'PSY101,PSY210,PSY180', 20261211, 'Clinical Psychiatry,Counselling and Wellbeing',
+    'tipps' => ['TIPPS', 'PSY101,PSY210,PSY180', 20261211, 'Clinical Psychiatry,Counselling and Wellbeing',
         'practitioner,psychiatrist', ['--plantypes', '--planroles=student+practitioner,student+psychiatrist,practitioner+psychiatrist']],
     'bizacademy' => ['Business Skills Academy', 'XLS110,COM120,MKT130', 20261212, 'Business Skills',
         'practitioner,psychologist', []],

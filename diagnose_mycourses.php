@@ -2,7 +2,7 @@
 // Read-only check of what a user's "My courses" page (my/courses.php) depends on. Changes nothing.
 //
 //   php diagnose_mycourses.php <username>          main site (TENANT=<slug> for a tenant)
-//   cmd:  set TENANT=mindcare && php diagnose_mycourses.php aryan.naidu
+//   cmd:  set TENANT=tipps && php diagnose_mycourses.php aryan.naidu
 
 define('CLI_SCRIPT', true);
 

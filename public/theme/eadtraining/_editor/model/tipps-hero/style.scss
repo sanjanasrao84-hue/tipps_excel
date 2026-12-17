@@ -77,7 +77,7 @@ body.notloggedin:has(.tipps-header) #page.drawers { margin-top: 0 !important; pa
 .tipps-hero .tipps-header__trial { padding: 11px 24px; border-radius: 999px; background: var(--tipps-grad); box-shadow: 0 10px 24px color-mix(in srgb, var(--tipps-deep) 28%, transparent); color: var(--tl-p-ontext, var(--g-on-teal, #fff)); font-size: 15px; font-weight: 600; line-height: 22px; white-space: nowrap; }
 .tipps-hero .tipps-header__trial:hover { background: var(--tipps-grad); box-shadow: 0 14px 30px color-mix(in srgb, var(--tipps-deep) 34%, transparent); color: var(--tl-p-ontext, var(--g-on-teal, #fff)); }
 
-/* Every site but mindcare: its own logo, or its name. */
+/* Every site but tipps: its own logo, or its name. */
 .tipps-logo__image { display: block; width: auto; max-width: 200px; height: 48px; object-fit: contain; }
 .tipps-logo__name { overflow: hidden; max-width: 240px; color: var(--tipps-text, #0f172a); font-size: 20px; font-weight: 800; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 575.98px) { .tipps-logo__image { max-width: 130px; height: 36px; } .tipps-logo__name { max-width: 120px; font-size: 16px; } }

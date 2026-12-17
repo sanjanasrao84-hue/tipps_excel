@@ -65,7 +65,7 @@ class landing_faculty extends landing_people {
      */
     public static function export(array $text): ?array {
         $people = [];
-        // Nobody picked yet: the sample people, which only mindcare has (landing_texts::model_texts()).
+        // Nobody picked yet: the sample people, which only tipps has (landing_texts::model_texts()).
         if (self::selection() === null) {
             for ($i = 1; isset($text["tipps_faculty_{$i}_name"]); $i++) {
                 $person = ['initials' => self::initials($text["tipps_faculty_{$i}_name"])];
