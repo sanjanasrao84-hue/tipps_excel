@@ -437,12 +437,12 @@ section.block_gcal_calendar.card {
     min-width: 0;
 }
 
+/* The whole title, on more lines when the day is narrow (it was cut with "..."). */
 .lgc-calendar .fc-daygrid-event .fc-event-title {
     display: block;
-    overflow: hidden;
     font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 /* Month view: events as pills (a coloured dot, the title in full width; the time is in the details, Week / Day
@@ -454,7 +454,7 @@ section.block_gcal_calendar.card {
     margin: 1px 5px 3px;
     padding: 2px 9px 2px 7px;
     border: 1px solid color-mix(in srgb, var(--lgc-c, var(--lgc-teal)) 30%, #fff);
-    border-radius: 999px;
+    border-radius: 10px; /* Not a pill: a title on two lines stays readable. */
     background: color-mix(in srgb, var(--lgc-c, var(--lgc-teal)) 12%, #fff);
     font-size: .74rem;
     line-height: 1.35;

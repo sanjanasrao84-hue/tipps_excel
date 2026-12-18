@@ -287,8 +287,8 @@ class hook_callbacks {
 
     /**
      * "Back" link at the top of every page (theme_eadtraining/back_link), except the home, Dashboard, My courses and
-     * login pages, the layouts without the site's navigation (popups, secure exams, SCORM player...) and a running
-     * quiz attempt.
+     * login pages, the layouts without the site's navigation (popups, secure exams, SCORM player...), the course page and
+     * activity pages (they have the breadcrumb and Previous / Next).
      *
      * @return void
      */
@@ -296,7 +296,15 @@ class hook_callbacks {
         global $PAGE;
 
         $layouts = ['base', 'standard', 'course', 'coursecategory', 'incourse', 'admin', 'mypublic', 'report'];
-        if (!in_array($PAGE->pagelayout, $layouts) || $PAGE->pagetype === 'mod-quiz-attempt') {
+        if (!in_array($PAGE->pagelayout, $layouts)) {
+            return;
+        }
+        // The course page and activity pages have the breadcrumb and Previous / Next: no Back there.
+        if (str_starts_with($PAGE->pagetype, 'course-view') || str_starts_with($PAGE->pagetype, 'mod-')) {
+            return;
+        }
+        // Adding / editing an activity: its header card has its own "Back to course" (output\form_header).
+        if (class_exists(\theme_eadtraining\output\form_header::class) && \theme_eadtraining\output\form_header::applies($PAGE)) {
             return;
         }
         // One level up, for when there is no previous page: the activity, its course, else the Dashboard.

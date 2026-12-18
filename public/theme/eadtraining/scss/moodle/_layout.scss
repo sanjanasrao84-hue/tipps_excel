@@ -320,6 +320,11 @@ body {
     }
 }
 
+// While the Install pill shows, room under the page so it never covers the last buttons (Previous / Next, Save).
+body:has(.theme-eadtraining-installbar:not([hidden])) #page-content {
+    padding-bottom: 5rem !important; /* stylelint-disable-line declaration-no-important */
+}
+
 // "Install <site>" (amd/src/pwa.js): a small floating pill, bottom centre on phones, bottom right on larger screens,
 // above the footer's round ? button (and the communication button) where the page has them; above page content, below
 // dialogs.

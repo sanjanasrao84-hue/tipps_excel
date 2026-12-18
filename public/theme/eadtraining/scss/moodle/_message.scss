@@ -725,3 +725,50 @@ $message-day-color: color-contrast($message-app-bg) !default;
         }
     }
 }
+
+// Messages page (message/index.php): core's grey square box. A glass card with rounded corners, like the theme's other
+// panels; section headings (Starred, Group, Private) and the list rows without underlines or the hard focus box.
+#page-message-index .message-app.main {
+    overflow: hidden;
+    border: 1px solid var(--g-glass-border) !important; /* stylelint-disable-line declaration-no-important */ // .border
+    border-radius: var(--g-r-lg);
+    background: var(--g-glass) !important; /* stylelint-disable-line declaration-no-important */ // .bg-light
+    box-shadow: var(--g-shadow-sm);
+
+    .border-end,
+    .border-bottom,
+    .border-top {
+        border-color: var(--g-line) !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    .btn-link {
+        text-decoration: none;
+
+        &:focus:not(:focus-visible) {
+            border-color: transparent;
+            box-shadow: none;
+        }
+    }
+
+    [data-region="view-overview"] .btn-link[data-bs-toggle="collapse"],
+    [data-region="view-overview"] .btn-link[data-toggle="collapse"] {
+        border-radius: var(--g-r-sm) !important; /* stylelint-disable-line declaration-no-important */ // .rounded-0
+        color: var(--g-ink-2);
+        font-weight: 600;
+
+        &:hover {
+            background: var(--g-teal-tint);
+        }
+    }
+
+    a.list-group-item,
+    .list-group-item-action {
+        border-radius: var(--g-r-sm);
+        text-decoration: none;
+    }
+
+    .simplesearchform .form-control,
+    [data-region="view-overview-search-input"] {
+        border-radius: 999px;
+    }
+}

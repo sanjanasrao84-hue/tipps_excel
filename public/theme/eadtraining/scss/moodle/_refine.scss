@@ -40,8 +40,9 @@ body:not(.homemode-editor):not(.pagelayout-mydashboard):not(.pagelayout-mycourse
 }
 
 // backdrop-filter makes the panel the containing block of fixed elements, which pinned Moodle's sticky footer
-// (grader report, bulk actions, ...) inside the panel instead of the bottom of the screen. No blur there.
-#page.drawers div[role="main"]:has(.stickyfooter, #sticky-footer) {
+// (grader report, bulk actions, ...) inside the panel instead of the bottom of the screen, and misplaced the gradebook's
+// action menus, which are placed on the window there (amd/src/dropdown_boundary.js). No blur there.
+#page.drawers div[role="main"]:has(.stickyfooter, #sticky-footer, .gradeparent) {
     -webkit-backdrop-filter: none !important; /* stylelint-disable-line declaration-no-important */
     backdrop-filter: none !important; /* stylelint-disable-line declaration-no-important */
 }
@@ -741,9 +742,29 @@ $ui-text-buttons: ".btn-primary, .btn-secondary, .btn-light, .btn-dark, .btn-inf
 
 // Responsive audit (320-430px phones): shared fixes for rows that widened the page.
 @include media-breakpoint-down(md) {
-    // Breadcrumbs outside the page header (the quiz header card) scroll in place, as #page-navbar's do.
+    // Breadcrumbs outside the page header (the quiz header card) scroll in place.
     .breadcrumb:not(:empty) {
         overflow-x: auto;
+    }
+
+    // The quiz / activity form header card: the path wraps and names are shown in full, as in #page-navbar (core cuts
+    // each name with "..." on small screens).
+    .tq-header__crumbs .breadcrumb:not(:empty) {
+        flex-wrap: wrap;
+        overflow: visible;
+
+        .breadcrumb-item {
+            min-width: 0;
+            max-width: 100%;
+            overflow: visible;
+        }
+
+        .breadcrumb-item a,
+        .breadcrumb-item span {
+            overflow: visible;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
     }
 
     .tq-header > * {
@@ -809,5 +830,73 @@ $ui-text-buttons: ".btn-primary, .btn-secondary, .btn-light, .btn-dark, .btn-inf
     #page-grade-edit-tree-index #region-main .btn-icon {
         min-width: 36px;
         min-height: 36px;
+    }
+}
+
+// Preferences (user/preferences.php, also opened for another user by admins): core's plain cards of text links. Glass
+// cards with an accent heading, each link a full-width row with a chevron, like the theme's menus.
+#page-user-preferences [role="main"] .card {
+    border: 1px solid var(--g-glass-border);
+    border-radius: var(--g-r-lg);
+    background: var(--g-glass);
+    box-shadow: var(--g-shadow-sm);
+
+    .card-title {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        margin-bottom: .5rem;
+        padding-bottom: .6rem;
+        border-bottom: 1px solid var(--g-line);
+        font-size: 1.05rem;
+
+        &::before {
+            content: "";
+            width: 4px;
+            height: 1.1em;
+            border-radius: 2px;
+            background: var(--g-grad-data);
+        }
+    }
+
+    .card-text {
+        margin: 0 -.5rem;
+
+        li {
+            margin: 0 !important; /* stylelint-disable-line declaration-no-important */ // .mb-1
+        }
+
+        a {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: .5rem;
+            min-height: 44px;
+            padding: .5rem;
+            border-radius: var(--g-r-sm);
+            color: var(--g-ink-2);
+            font-weight: 500;
+            text-decoration: none;
+
+            &::after {
+                content: "\203A"; // ›
+                flex: none;
+                color: var(--g-muted);
+                font-size: 1.2rem;
+                line-height: 1;
+                opacity: .6;
+            }
+
+            &:hover,
+            &:focus-visible {
+                background: var(--g-teal-tint);
+                color: var(--g-highlight);
+
+                &::after {
+                    opacity: 1;
+                    color: var(--g-highlight);
+                }
+            }
+        }
     }
 }

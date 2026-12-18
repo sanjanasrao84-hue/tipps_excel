@@ -57,6 +57,8 @@
     }
 
     .usernavigation {
+        position: relative;
+        isolation: isolate;
         display: flex;
         flex: 0 0 auto;
         align-items: center;
@@ -64,6 +66,24 @@
         min-height: 48px;
         padding: 2px 6px;
         border-radius: 999px;
+        // The glass is on a layer behind the icons: a backdrop-filter on the group itself would make it the box of the
+        // notifications panel, which phones and tablets show as a fixed full-screen sheet; it then had no height and
+        // the bell seemed not to respond.
+        background: transparent;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            border-radius: inherit;
+            background: var(--g-glass, rgba(255, 255, 255, .72));
+            -webkit-backdrop-filter: var(--g-blur, blur(14px));
+            backdrop-filter: var(--g-blur, blur(14px));
+            pointer-events: none;
+        }
     }
 
     // The bar's own pieces are gone: no dividers or fading background.

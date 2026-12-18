@@ -17,9 +17,12 @@
     border-radius: 8px;
     background: #ecf3fa;
 
+    // Text box only: a checkbox in the form (Glossary: Search full text) was stretched into a 120px grey bar.
+    $text-input: 'input:not([type="checkbox"], [type="radio"])';
+
     @media (max-width: 600px) {
-        input,
-        input:focus {
+        #{$text-input},
+        #{$text-input}:focus {
             width: auto !important; /* stylelint-disable-line declaration-no-important */
             flex: 1 1 auto;
             min-width: 0;
@@ -30,7 +33,7 @@
         flex-wrap: nowrap !important;
     }
 
-    input {
+    #{$text-input} {
         border: none;
         background: transparent;
         color: #86888c;

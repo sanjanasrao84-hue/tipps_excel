@@ -25,6 +25,7 @@
         "firstname": "Sam",
         "greeting": "Good morning, Sam",
         "greetings": {"morning": "Good morning, Sam", "afternoon": "Good afternoon, Sam", "evening": "Good evening, Sam"},
+        "tips": {"morning": "Mornings are great for learning something new.", "afternoon": "Keep going.", "evening": "End your day with one small win.", "anytime": "Practice makes progress."},
         "learner": {
             "continue": {"url": "#", "coursename": "Course", "activity": {"name": "Quiz", "modname": "Quiz", "iconurl": "#"},
                 "image": "#", "fresh": false, "hasprogress": true, "progress": 40},
@@ -48,6 +49,7 @@
             <div>
                 <h2 class="gd-hero__title" data-region="gd-greeting" data-morning="{{greetings.morning}}" data-afternoon="{{greetings.afternoon}}" data-evening="{{greetings.evening}}">{{greeting}}</h2>
                 <p class="gd-hero__subtitle">{{#str}}gd_teach_subtitle, theme_eadtraining{{/str}}</p>
+                <p class="gd-hero__tip" data-region="gd-tip" data-morning="{{tips.morning}}" data-afternoon="{{tips.afternoon}}" data-evening="{{tips.evening}}" data-anytime="{{tips.anytime}}" hidden></p>
             </div>
         </div>
         <div class="gd-chips">
@@ -173,6 +175,7 @@
             <div>
                 <h2 class="gd-hero__title" data-region="gd-greeting" data-morning="{{greetings.morning}}" data-afternoon="{{greetings.afternoon}}" data-evening="{{greetings.evening}}">{{greeting}}</h2>
                 <p class="gd-hero__subtitle">{{#str}}gd_subtitle, theme_eadtraining{{/str}}</p>
+                <p class="gd-hero__tip" data-region="gd-tip" data-morning="{{tips.morning}}" data-afternoon="{{tips.afternoon}}" data-evening="{{tips.evening}}" data-anytime="{{tips.anytime}}" hidden></p>
             </div>
         </div>
         <div class="gd-chips">
@@ -402,6 +405,19 @@ document.querySelectorAll('[data-region="gd-greeting"]').forEach(function(headin
     var text = heading.getAttribute(hour < 12 ? 'data-morning' : (hour < 18 ? 'data-afternoon' : 'data-evening'));
     if (text) {
         heading.textContent = text;
+    }
+});
+// A learning tip under the greeting: one at random from the time of day's lines and the "any time" ones.
+document.querySelectorAll('[data-region="gd-tip"]').forEach(function(tip) {
+    var hour = new Date().getHours();
+    var part = hour < 12 ? 'data-morning' : (hour < 18 ? 'data-afternoon' : 'data-evening');
+    var lines = ((tip.getAttribute(part) || '') + '\n' + (tip.getAttribute('data-anytime') || '')).split('\n')
+        .map(function(line) {
+            return line.trim();
+        }).filter(Boolean);
+    if (lines.length) {
+        tip.textContent = lines[Math.floor(Math.random() * lines.length)];
+        tip.hidden = false;
     }
 });
 {{/js}}

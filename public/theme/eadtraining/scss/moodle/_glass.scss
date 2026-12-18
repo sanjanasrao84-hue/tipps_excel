@@ -2274,6 +2274,14 @@ label {
     color: var(--g-muted);
 }
 
+// Learning tip under the greeting (templates/glass_dashboard.mustache).
+.gd-hero__tip {
+    margin: 6px 0 0;
+    color: var(--g-highlight);
+    font-size: .9rem;
+    font-style: italic;
+}
+
 .gd-chips {
     display: flex;
     flex-wrap: wrap;

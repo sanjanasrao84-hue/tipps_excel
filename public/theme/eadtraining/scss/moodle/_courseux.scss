@@ -268,7 +268,7 @@ $cux-target: 44px; // Smallest click/touch target (WCAG 2.5.5).
 }
 
 // ---------------------------------------------------------------------------
-// Breadcrumbs: wrap on small screens instead of overflowing; long names are cut with "...".
+// Breadcrumbs: wrap instead of overflowing; names are shown in full, never cut with "...".
 // ---------------------------------------------------------------------------
 .breadcrumb {
     flex-wrap: wrap;
@@ -280,10 +280,7 @@ $cux-target: 44px; // Smallest click/touch target (WCAG 2.5.5).
         a,
         span {
             display: inline-block;
-            max-width: 32ch;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
+            max-width: 100%;
             vertical-align: bottom;
         }
     }
@@ -391,9 +388,8 @@ $cux-target: 44px; // Smallest click/touch target (WCAG 2.5.5).
     box-shadow: none;
     color: var(--ui-link);
     font-weight: 600;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    text-align: start;
+    white-space: normal; // The whole activity name, on two lines if it is long.
 
     &:hover,
     &:focus-visible {
@@ -407,6 +403,24 @@ $cux-target: 44px; // Smallest click/touch target (WCAG 2.5.5).
 .activity-navigation.up-next .up-next__btn--main {
     border-color: rgba(var(--g-teal-rgb), .55);
     color: var(--g-highlight);
+}
+
+// Phones: one full-width button per row, long activity names wrap instead of being cut.
+@include media-breakpoint-down(sm) {
+    .activity-navigation.up-next {
+        > a,
+        > form {
+            flex: 1 1 100%;
+            margin: 0 !important; /* stylelint-disable-line declaration-no-important */ // .me-auto
+        }
+
+        .up-next__btn {
+            width: 100%;
+            justify-content: center;
+            text-align: center;
+            white-space: normal;
+        }
+    }
 }
 
 // Course section page (course/section.php): no card behind the previous / next section links. The content panel's
@@ -624,14 +638,32 @@ body.single-section-page #page.drawers #region-main div[role="main"] {
             padding: .75rem;
         }
 
+        // No row gap: the grid has up to 8 rows, most of them empty, and each one added a gap (a tall blank card).
+        // The parts below the name get their own space instead.
         .activity-grid {
-            row-gap: .5rem;
+            row-gap: 0;
+
+            > :is(.activity-altcontent, .activity-afterlink, .activity-badges, .activity-dates, .activity-availability):not(:empty) {
+                margin-top: .5rem;
+            }
         }
 
         .activity-completion {
             width: 100%;
         }
     }
+}
+
+@include media-breakpoint-down(sm) {
+    // Phones: group mode and completion move under the name too.
+    #region-main .course-content .activity-grid > :is(.activity-groupmode-info, .activity-completion):not(:empty) {
+        margin-top: .5rem;
+    }
+}
+
+// A section's info block with nothing in it (only an empty availability holder) took 3rem above its first activity.
+.course-content [data-for="sectioninfo"]:not(:has(> :not(.section_availability), .section_availability > *)) {
+    display: none;
 }
 
 // Activity pages: the description and dates are cards themselves (.activity-header above), so the grey box Moodle
@@ -642,155 +674,15 @@ body.path-mod .activity-header:not(:empty) {
     background: transparent;
 }
 
-// Linear course navigation (core_courseformat, Moodle 5.x): the "Previous / Next / Back to course" bar fixed at the
-// bottom of activity pages. A frosted bar with the links as pill buttons, and room under the content so the bar never
-// covers its last lines.
+// Core's linear course navigation (Moodle 5.x sticky bar with Previous / Next at the bottom of activity pages) is not
+// used: its links go through /r.php, which can fail on servers without the router set up. The theme's "Up next" bar
+// (core_renderer::activity_navigation()) links directly, after the content.
 .stickyfooter:has(.course-linear-navigation-footer-content) {
-    border-top: 1px solid var(--g-line);
-    background: var(--g-glass-strong);
-    -webkit-backdrop-filter: var(--g-blur);
-    backdrop-filter: var(--g-blur);
-    box-shadow: 0 -10px 30px -22px rgba(16, 40, 74, .45);
-}
-
-.course-linear-navigation-footer-content {
-    gap: 12px;
-    padding-left: var(--ui-gutter) !important; /* stylelint-disable-line declaration-no-important */ // .px-sm-0
-    padding-right: var(--ui-gutter) !important; /* stylelint-disable-line declaration-no-important */
-
-    // The theme's own buttons (moodle/_glass.scss .btn-secondary / .btn-primary), in the colours of the active colour
-    // theme (the site's, or the one the user picked) and of dark mode.
-    // "Previous": a secondary button.
-    .course-linear-navigation-link {
-        min-height: 42px;
-        padding: 0 1.25rem;
-        border: 1px solid var(--g-line-strong);
-        border-radius: var(--g-r-pill, 999px);
-        background: rgba(255, 255, 255, .78);
-        box-shadow: var(--g-shadow-sm);
-        color: var(--g-ink);
-        font-weight: 600;
-        letter-spacing: .005em;
-        white-space: nowrap;
-        transition: transform .16s var(--g-ease), box-shadow .2s var(--g-ease), background .2s ease, color .2s ease,
-            border-color .2s ease;
-
-        &:hover,
-        &:focus-visible {
-            border-color: rgba(var(--g-teal-rgb), .35);
-            background: #fff;
-            box-shadow: var(--g-shadow);
-            color: var(--g-ink);
-        }
-
-        &:active {
-            transform: translateY(1px);
-        }
-
-        .icon {
-            margin: 0;
-            color: inherit;
-        }
-    }
-
-    // "Next" (or "Back to course" after the last activity): the main way on, a primary button.
-    [data-for="course-linear-navigation-footer"] > .course-linear-navigation-link {
-        border: 0;
-        background: var(--g-grad-primary);
-        box-shadow: var(--g-glow);
-        color: var(--g-on-teal, #fff);
-
-        &:hover,
-        &:focus-visible {
-            background: linear-gradient(180deg, rgba(255, 255, 255, .3) 0%, rgba(255, 255, 255, .1) 48%,
-                rgba(255, 255, 255, 0) 52%), linear-gradient(135deg, var(--g-teal-deep) -20%, var(--g-teal-bright) 120%);
-            box-shadow: 0 12px 26px -10px rgba(var(--g-teal-rgb), .65);
-            color: var(--g-on-teal, #fff);
-            transform: translateY(-1px);
-        }
-
-        &:active {
-            transform: translateY(1px);
-        }
-
-        // White text and arrow in every state: general link and icon colours of the theme must not win here.
-        &,
-        &:hover,
-        &:focus,
-        &:focus-visible,
-        &:active,
-        &:visited,
-        span,
-        .icon {
-            color: var(--g-on-teal, #fff) !important; /* stylelint-disable-line declaration-no-important */
-        }
-    }
-
-    // Keyboard focus: the theme's focus ring.
-    .course-linear-navigation-link:focus-visible {
-        outline: 0;
-        box-shadow: var(--ui-focus);
-    }
-
-    .vr {
-        opacity: .25;
-    }
-}
-
-// Activity pages: the linear navigation (Previous / completion / Next) sits below the page header card
-// (core_renderer::linear_navigation(), templates/drawers.mustache), with no bar behind it; core's sticky bar at the
-// bottom of the screen is hidden when the page has it there.
-.theme-linear-nav {
-    margin: 0 0 var(--ui-gap);
-
-    .course-linear-navigation-footer-content {
-        padding-left: 0 !important; /* stylelint-disable-line declaration-no-important */ // .px-2 .px-sm-0
-        padding-right: 0 !important; /* stylelint-disable-line declaration-no-important */
-    }
-}
-
-body:has(.theme-linear-nav) .stickyfooter:has(.course-linear-navigation-footer-content) {
     display: none;
-}
-
-body.hasstickyfooter:has(.stickyfooter .course-linear-navigation-footer-content):not(:has(.theme-linear-nav)) #page-content {
-    padding-bottom: calc(var(--sticky-footer-total-height, 4rem) + 1.5rem) !important; /* stylelint-disable-line declaration-no-important */
 }
 
 // Pages with a video player (VdoCipher, Gumlet, Moodle media): no frosted glass. A blurred bar or panel over a playing video
 // makes the browser blur it again for every frame, which makes playback stutter; the glass stays, without the blur.
 html:has(.vdocipher-player, .gumlet-player, iframe[src*="player.vdocipher.com"], video) {
     --g-blur: none;
-}
-
-// Dark mode: "Previous" like the theme's dark secondary buttons (moodle/_appearance.scss).
-html[data-bs-theme="dark"] .course-linear-navigation-footer-content > .course-linear-navigation-link {
-    border-color: var(--g-line-strong);
-    background: rgba(255, 255, 255, .08);
-    color: var(--g-ink);
-
-    &:hover,
-    &:focus-visible {
-        background: rgba(255, 255, 255, .14);
-        color: #fff;
-    }
-}
-
-// Small screens: Previous / Done / Next did not fit a 360px phone and widened the page. Tighter, and wrapping if still
-// too wide.
-@include media-breakpoint-down(sm) {
-    .course-linear-navigation-footer-content {
-        flex-wrap: wrap;
-        gap: 8px;
-
-        > .d-flex {
-            gap: .5rem !important; /* stylelint-disable-line declaration-no-important */ // .gap-4
-        }
-
-        .course-linear-navigation-link {
-            min-height: 38px;
-            padding: 0 .85rem;
-            font-size: .9rem;
-        }
-    }
 }

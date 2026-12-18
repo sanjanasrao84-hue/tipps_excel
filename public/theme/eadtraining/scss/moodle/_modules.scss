@@ -89,6 +89,42 @@ select {
 }
 
 // Forum module
+// Phones and tablets: the forum's search box takes the whole row, so its placeholder ("Search forums") is not cut.
+@include media-breakpoint-down(md) {
+    // min-width 0 down to the input: otherwise the row is at least as wide as the input's natural width and the
+    // search button ends up outside the panel.
+    .path-mod-forum .tertiary-navigation .navitem:has(.simplesearchform) {
+        display: flex;
+        flex: 1 1 100%;
+        align-items: center;
+        min-width: 0;
+        max-width: 100%;
+
+        .simplesearchform,
+        .simplesearchform .input-group {
+            flex: 1 1 auto;
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .simplesearchform input {
+            width: auto !important; /* stylelint-disable-line declaration-no-important */ // _search.scss: width inherit
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+
+        .simplesearchform .search-icon {
+            flex: 0 0 auto;
+        }
+    }
+}
+
+// Discussion list: the author's name in full (core cuts it with "..." in its narrow column).
+.path-mod-forum .discussion-list .text-truncate {
+    overflow: visible;
+    white-space: normal;
+}
+
 .path-mod-forum .forumsearch {
     input,
     .helptooltip {
@@ -1560,6 +1596,266 @@ $popout-header-height: 4rem;
     z-index: 1;
 }
 
+// Assignment grader (mod/assign/view.php?action=grader, embedded layout): the theme's glass look. Core's
+// mod/assign/styles.css places the panels (side by side on larger screens, stacked on phones); only their look changes.
+.path-mod-assign.pagelayout-embedded {
+    // Header: course, assignment and "View all submissions"; the student; previous / next and the user menu.
+    [data-region="grading-navigation-panel"] {
+        border-bottom: 1px solid var(--g-glass-border);
+        background: var(--g-glass-strong);
+        box-shadow: var(--g-shadow-sm);
+    }
+
+    [data-region="assignment-info"] {
+        line-height: 1.6;
+
+        a {
+            color: var(--g-ink-2);
+            font-weight: 600;
+            text-decoration: none;
+
+            &:hover,
+            &:focus-visible {
+                color: var(--g-highlight);
+            }
+        }
+    }
+
+    [data-region="user-info"] {
+        a {
+            color: var(--g-ink);
+            text-decoration: none;
+        }
+
+        .img-rounded {
+            border-radius: 50%;
+            box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(var(--g-teal-rgb), .25);
+        }
+
+        small {
+            color: var(--g-muted);
+        }
+    }
+
+    [data-region="user-selector"] {
+        a {
+            text-decoration: none;
+        }
+
+        // Previous, the user menu and next on one row (core's fixed 250px menu pushed "next" onto the row below),
+        // then the count, filter and "Reset table preferences" on the next one.
+        .alignment {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: .35rem .5rem;
+            width: min(100%, 320px);
+
+            // A flex row ignores <br>: an empty full-width item between the two rows instead.
+            &::before {
+                content: "";
+                flex-basis: 100%;
+                order: 2;
+            }
+
+            > * {
+                order: 3;
+            }
+
+            > [data-action="previous-user"],
+            > [data-region="input-field"],
+            > [data-action="next-user"] {
+                order: 1;
+            }
+        }
+
+        [data-region="input-field"] {
+            flex: 1 1 0;
+            min-width: 0;
+
+            .form-autocomplete-input,
+            input {
+                width: 100%;
+                max-width: 100%;
+            }
+        }
+
+        [data-action="next-user"] {
+            margin-left: 0;
+        }
+
+        [data-action="previous-user"],
+        [data-action="next-user"] {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.25rem;
+            height: 2.25rem;
+            border: 1px solid var(--g-line-strong);
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .85);
+            box-shadow: var(--g-shadow-sm);
+            color: var(--g-ink);
+            vertical-align: middle;
+
+            &:hover,
+            &:focus-visible {
+                border-color: rgba(var(--g-teal-rgb), .45);
+                color: var(--g-highlight);
+            }
+        }
+
+        [data-region="user-count"] {
+            color: var(--g-muted);
+        }
+    }
+
+    // Tablets and small laptops (panels side by side, three header columns): the 85px header was too short for the
+    // assignment links, the student and the user menu, so they ran over each other. A taller header, panels below it.
+    @media (min-width: 768px) and (max-width: 1199.98px) {
+        [data-region="grading-navigation-panel"] {
+            height: 136px;
+        }
+
+        [data-region="review-panel"],
+        [data-region="grade-panel"] {
+            top: 136px;
+        }
+
+        [data-region="assignment-info"] {
+            white-space: normal;
+            font-size: .9rem;
+            line-height: 1.5;
+        }
+    }
+
+    // Grade panel and the Save bar at the bottom.
+    [data-region="grade-panel"] {
+        background: rgba(255, 255, 255, .55);
+    }
+
+    [data-region="grade-panel"] .fitem.has-popout {
+        border: 1px solid var(--g-glass-border);
+        border-radius: var(--g-r-lg);
+        background: var(--g-glass);
+        box-shadow: var(--g-shadow-sm);
+    }
+
+    [data-region="grade-actions-panel"] {
+        border-top: 1px solid var(--g-glass-border);
+        background: var(--g-glass-strong);
+        box-shadow: 0 -10px 30px -22px rgba(16, 40, 74, .45);
+    }
+
+    // PDF annotation toolbar: white button groups with rounded corners; the theme's larger selects and buttons made
+    // "Page 1 of 1" overflow its group, so they keep the toolbar's own size.
+    .assignfeedback_editpdf_widget .pageheader {
+        border-bottom: 1px solid var(--g-line);
+        background: rgba(var(--g-teal-rgb), .05);
+
+        .navigation,
+        .navigation-search,
+        .navigation-expcol,
+        .toolbar {
+            overflow: hidden;
+            border: 1px solid var(--g-line-strong);
+            border-radius: var(--g-r-sm);
+            box-shadow: var(--g-shadow-sm);
+        }
+
+        button,
+        select {
+            min-height: 0;
+            height: 30px;
+            box-shadow: none;
+            line-height: 30px;
+        }
+
+        select {
+            width: auto;
+            max-width: 9rem;
+            border: 0;
+            border-radius: 0;
+            font-size: .85rem;
+        }
+
+        button:hover {
+            background: var(--g-teal-tint);
+        }
+
+        button.assignfeedback_editpdf_selectedbutton,
+        button.assignfeedback_editpdf_selectedbutton:hover {
+            background: rgba(var(--g-teal-rgb), .16);
+        }
+    }
+
+    // Phones (panels stacked): header centred in rows, the toolbar groups wrap neatly, the PDF gets more height.
+    @include media-breakpoint-down(sm) {
+        [data-region="grading-navigation-panel"] {
+            padding: .5rem 0;
+        }
+
+        [data-region="assignment-info"] {
+            white-space: normal;
+            border-bottom-color: var(--g-line);
+        }
+
+        [data-region="user-info"] {
+            height: auto;
+            margin-top: .75rem;
+
+            .img-rounded {
+                float: none;
+                display: inline-block;
+                margin: 0 0 .35rem;
+            }
+        }
+
+        [data-region="user-selector"] .alignment {
+            margin-top: .5rem;
+        }
+
+        .assignfeedback_editpdf_widget .pageheader {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 8px;
+
+            .navigation,
+            .navigation-search,
+            .navigation-expcol,
+            .toolbar,
+            .toolbar_group {
+                float: none;
+                display: inline-flex;
+                flex-wrap: wrap;
+                margin: 0;
+            }
+
+            .toolbar_group {
+                gap: 6px;
+            }
+
+            .clearfix {
+                display: none;
+            }
+        }
+
+        .assignfeedback_editpdf_widget .drawingregion {
+            max-height: 60vh;
+        }
+
+        [data-region="grade-actions"] form:not(.hide) {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: .5rem;
+        }
+    }
+}
+
 /**
  * Mod LTI.
  */
@@ -1745,5 +2041,101 @@ $popout-header-height: 4rem;
                 content: ' ► ';
             }
         }
+    }
+}
+
+// Book: core puts the chapter arrows 50px into the side margins (mod/book/styles.css), wider than the page on tablets
+// and phones, so the page scrolled sideways. Closer in there.
+@include media-breakpoint-down(lg) {
+    .path-mod-book #mod_book-chaptersnavigation {
+        margin: 0 -.75rem;
+    }
+}
+
+// Workshop: core's phase planner is a grey table of five 20% columns (one narrow column on phones) with the current
+// phase in lime. Phase cards in a grid instead (side by side on desktop, two on tablets, stacked on phones); the
+// current one in the theme's highlight.
+.path-mod-workshop .userplan {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: .75rem;
+    overflow: visible;
+    border: 0;
+    font-size: .875rem;
+
+    dl {
+        display: flex;
+        flex-direction: column;
+        width: auto;
+        float: none;
+        margin: 0;
+        overflow: hidden;
+        border: 1px solid var(--g-glass-border);
+        border-radius: var(--g-r);
+        background: var(--g-glass);
+        box-shadow: var(--g-shadow-sm);
+
+        &:has(dt.active) {
+            border-color: var(--g-highlight);
+            background: var(--g-teal-tint);
+        }
+    }
+
+    dt,
+    dt.active,
+    dd,
+    dd.active {
+        width: auto;
+        float: none;
+        min-height: 0;
+        margin: 0;
+        padding: .65rem .8rem;
+        border: 0;
+        background: transparent;
+    }
+
+    dt {
+        border-bottom: 1px solid var(--g-line);
+        color: var(--g-ink-2);
+        font-weight: 600;
+    }
+
+    dt.active .phasetitle {
+        font-size: 1.05rem;
+    }
+
+    dd {
+        flex: 1 1 auto;
+    }
+}
+
+// Scheduler: its tabs (My appointments, All appointments, ...) as the theme's pills, and its grey boxes as panels.
+.path-mod-scheduler {
+    [role="main"] > .nav-tabs {
+        flex-wrap: wrap;
+        gap: .4rem;
+        border: 0;
+
+        .nav-link {
+            border: 1px solid var(--g-glass-border);
+            border-radius: 999px;
+            background: var(--g-glass);
+            font-weight: 600;
+
+            &.active {
+                border-color: transparent;
+                background: var(--g-grad-primary);
+                color: #fff;
+            }
+        }
+    }
+
+    .commandbar,
+    .maildisplay {
+        margin-bottom: 1rem;
+        padding: .85rem 1rem;
+        border: 1px solid var(--g-glass-border);
+        border-radius: var(--g-r);
+        background: var(--g-glass);
     }
 }

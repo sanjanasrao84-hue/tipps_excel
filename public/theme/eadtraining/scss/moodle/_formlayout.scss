@@ -641,6 +641,29 @@ html[data-bs-theme="dark"] .ce-date {
     }
 }
 
+// The "Install" pill above the save bar, not on its buttons (phones: higher, below).
+body:has(#region-main form.mform > fieldset.collapsible) .theme-eadtraining-installbar {
+    bottom: calc(.75rem + #{$stickyfooter-height});
+}
+
+// Radio choices with the button inside the label (Completion conditions: None / Students must manually mark... / Add
+// requirements): core's -1.5em margin put the circles on the card's edge, and a second line wrapped under them.
+#region-main form.mform .form-check.left-indented {
+    padding-left: 0;
+
+    .form-check-label {
+        display: flex;
+        align-items: flex-start;
+        gap: .5rem;
+    }
+
+    .form-check-input {
+        flex: none;
+        float: none;
+        margin: .2em 0 0;
+    }
+}
+
 // Phones: the nested boxes (page panel, form, section card) each kept their own side padding and left the fields about
 // 60% of the screen. Less of it, smaller save buttons, so the form gets the width.
 @include media-breakpoint-down(sm) {
@@ -654,15 +677,50 @@ html[data-bs-theme="dark"] .ce-date {
         }
     }
 
+    // The save bar has a fixed height, but its buttons (each with core's bottom margin) wrap onto two rows on a phone
+    // and stuck out of it. The bar grows with them; the buttons share the rows; room under the form for the taller bar.
     body:has(#region-main form.mform > fieldset.collapsible) #sticky-footer {
+        height: auto !important; /* stylelint-disable-line declaration-no-important */
+        min-height: 0;
+
+        .sticky-footer-content-wrapper,
+        .sticky-footer-content {
+            height: auto !important; /* stylelint-disable-line declaration-no-important */
+        }
+
+        .sticky-footer-content {
+            /* stylelint-disable-next-line declaration-no-important */
+            padding: .5rem .75rem calc(.5rem + env(safe-area-inset-bottom)) !important;
+
+            > .fitem {
+                width: 100%;
+            }
+        }
+
+        .fitem {
+            flex: 1 1 auto;
+            margin-bottom: 0 !important; /* stylelint-disable-line declaration-no-important */ // .mb-3
+        }
+
         .d-flex {
             gap: .4rem;
+            justify-content: center;
         }
 
         .btn {
-            padding: .4rem .75rem;
+            width: 100%;
+            padding: .55rem .6rem;
             font-size: .875rem;
         }
+    }
+
+    body:has(#region-main form.mform > fieldset.collapsible) #page-content {
+        padding-bottom: 9rem !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    // The taller save bar.
+    body:has(#region-main form.mform > fieldset.collapsible) .theme-eadtraining-installbar {
+        bottom: 8rem;
     }
 }
 

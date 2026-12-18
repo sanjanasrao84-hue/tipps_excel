@@ -75,41 +75,14 @@ class core_renderer extends \core_renderer {
         return $this->render_from_template("core/navbar", $newnav);
     }
 
-    /** @var string|null The linear navigation, once rendered (linear_navigation()). */
-    private ?string $linearnavigation = null;
-
     /** @var bool Whether the page has its own header card with Previous / Next (quiz_header), set by the layout. */
     private bool $ownactivityheader = false;
 
     /**
-     * The page shows its own header card with Previous / Next (quiz_header): no linear navigation or "Up next" bar.
+     * The page shows its own header card with Previous / Next (quiz_header): no "Up next" bar.
      */
     public function set_own_activity_header(): void {
         $this->ownactivityheader = true;
-        $this->linearnavigation = '';
-    }
-
-    /**
-     * Core's linear course navigation (Previous / completion / Next) on activity pages, shown by the theme below the
-     * page header instead of in core's sticky bar at the bottom of the screen (hidden in scss/moodle/_courseux.scss).
-     * Same rules as core (core_courseformat\hook_listener::add_course_navigation_sticky_footer()). Empty when core
-     * would not show it.
-     *
-     * @return string
-     */
-    public function linear_navigation(): string {
-        if ($this->linearnavigation === null) {
-            $this->linearnavigation = '';
-            $settings = '\core_courseformat\local\linearnavigationsettings';
-            $content = '\core_courseformat\output\local\linearnavigation\footer_content';
-            if (class_exists($settings) && class_exists($content) && $settings::show_navigation_footer($this->page)) {
-                $this->linearnavigation = \html_writer::tag('nav', $this->render(new $content($this->page->cm)), [
-                    'class' => 'theme-linear-nav d-print-none',
-                    'aria-label' => get_string('activitynavigation', 'course'),
-                ]);
-            }
-        }
-        return $this->linearnavigation;
     }
 
     /**
@@ -128,10 +101,8 @@ class core_renderer extends \core_renderer {
         }
         $core = parent::activity_navigation();
         $page = $this->page;
-        // With core's linear navigation, Previous / Next are already shown below the page header (linear_navigation()).
-        if ($this->linear_navigation() !== '') {
-            return $core;
-        }
+        // Core's linear navigation is not shown (its bar is hidden in scss/moodle/_courseux.scss): its links go through
+        // /r.php, which fails on servers without the router set up, and it put Next at the top. This bar links directly.
         if ($core !== '' || $page->pagelayout !== 'incourse' || $page->context->contextlevel != CONTEXT_MODULE
                 || !preg_match('/^mod-[a-z0-9_]+-view$/', $page->pagetype) || !isloggedin() || isguestuser()
                 || $page->cm->is_stealth()) {

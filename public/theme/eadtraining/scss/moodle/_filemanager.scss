@@ -1269,3 +1269,62 @@ a.ygtvspacer:hover {
         display: none;
     }
 }
+
+// File upload box on narrow screens: the toolbar squeezed "Add" / "Create folder" on top of each other and stretched
+// the view buttons to that height; the drop box had a fixed height, so its wrapped text pushed the arrow out; the
+// "Maximum file size..." line was pinned over it. One row of buttons, a drop box as tall as its content, the limits as
+// a plain line (see below).
+.filemanager {
+    .fp-navbar {
+        flex-wrap: wrap;
+        gap: 6px;
+
+        .filemanager-toolbar {
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .fp-viewbar {
+            float: none;
+            align-items: center;
+
+            a.btn {
+                align-self: center;
+            }
+        }
+    }
+
+    .fp-toolbar {
+        display: flex;
+        flex: none;
+        gap: 6px;
+
+        > div {
+            float: none;
+        }
+    }
+
+    &.fm-noitems .filemanager-container .fm-empty-container {
+        position: static;
+        margin: 10px;
+        padding: 10px 12px;
+    }
+}
+
+// The same for the single-file picker (group picture, ...): its drop box had a fixed height too.
+.filepicker-filelist .filepicker-container {
+    position: static;
+    margin: 10px;
+    padding: 10px 12px;
+}
+
+// "Maximum file size..." as a plain line above the box: pinned under it, it lay on top of "Accepted file types".
+.filemanager .fp-restrictions {
+    position: static;
+    padding: 6px 2px 0;
+    text-align: start;
+
+    span {
+        margin-left: 0;
+    }
+}

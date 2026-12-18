@@ -891,6 +891,24 @@ $string['defaultmode_desc'] = 'Used for users who have not chosen their own. Aut
 $string['gd_morning'] = 'Good morning, {$a}';
 $string['gd_afternoon'] = 'Good afternoon, {$a}';
 $string['gd_evening'] = 'Good evening, {$a}';
+// One line picked at random under the greeting, by the time of day on the user's device; one tip per line.
+$string['gd_tips_morning'] = 'A fresh start: one lesson today makes a difference.
+Mornings are great for learning something new.
+Small steps every day lead to big results.
+Start your day by finishing one activity.';
+$string['gd_tips_afternoon'] = 'Keep going, you\'re making progress.
+A short break, then one more lesson?
+Learning a little every day beats cramming.
+You\'re closer to your goal than yesterday.';
+$string['gd_tips_evening'] = 'Wind down with a quick review of today\'s topic.
+End your day with one small win.
+Reviewing before sleep helps you remember.
+Great work today. Rest well and continue tomorrow.';
+$string['gd_tips_anytime'] = 'Every expert was once a beginner.
+Consistency matters more than speed.
+Curiosity is the best teacher.
+Practice makes progress.
+Your future self will thank you for learning today.';
 $string['gd_celebrate'] = 'You completed {$a}. Brilliant work!';
 $string['gd_continue_label'] = 'Continue where you left off';
 $string['gd_continue_fresh'] = 'Ready to start';

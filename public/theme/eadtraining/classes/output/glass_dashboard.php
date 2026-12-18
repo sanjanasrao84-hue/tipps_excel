@@ -71,6 +71,13 @@ class glass_dashboard implements renderable, templatable {
                 'afternoon' => get_string('gd_afternoon', 'theme_eadtraining', format_string($this->user->firstname)),
                 'evening' => get_string('gd_evening', 'theme_eadtraining', format_string($this->user->firstname)),
             ],
+            // Learning tips, one per line; the template's JS shows one at random for the time of day, or any time.
+            'tips' => [
+                'morning' => get_string('gd_tips_morning', 'theme_eadtraining'),
+                'afternoon' => get_string('gd_tips_afternoon', 'theme_eadtraining'),
+                'evening' => get_string('gd_tips_evening', 'theme_eadtraining'),
+                'anytime' => get_string('gd_tips_anytime', 'theme_eadtraining'),
+            ],
         ];
         // Faculty (Course creator) get "Add a new course" on the Dashboard instead of hunting for it in the
         // Courses page's "More" menu. Same link core uses there (course/classes/output/category_action_bar.php).

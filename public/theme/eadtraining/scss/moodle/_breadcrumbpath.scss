@@ -93,26 +93,27 @@ body {
         }
     }
 
-    // Small screens: one scrolling row instead of wrapping lines.
-    @include media-breakpoint-down(sm) {
+    // Phones and tablets: the path wraps onto more lines (a sideways-scrolling row looked cut off); names are never cut.
+    @include media-breakpoint-down(md) {
         #page-navbar {
             width: 100%;
         }
 
         #page-navbar .breadcrumb:not(:empty) {
             display: flex;
-            flex-wrap: nowrap;
-            overflow-x: auto;
-            scrollbar-width: none;
+            flex-wrap: wrap;
+            overflow: visible;
+            border-radius: 1.25rem;
 
             .breadcrumb-item {
-                flex: 0 0 auto;
-                overflow: visible;
+                min-width: 0;
+                max-width: 100%;
             }
 
             .breadcrumb-item > a,
             .breadcrumb-item > span {
-                overflow: visible;
+                white-space: normal;
+                overflow-wrap: anywhere;
             }
         }
     }
@@ -176,31 +177,5 @@ body {
         font-family: "Font Awesome 6 Free", "FontAwesome";
         font-weight: 900;
         color: var(--g-highlight, #000);
-    }
-}
-
-// Wider screens: the path stays on one line; the middle items shorten with "..." (the first and the current page keep
-// their full text), so a long activity name no longer pushes the path onto a second line.
-@include media-breakpoint-up(md) {
-    body #page-navbar .breadcrumb:not(:empty) {
-        flex-wrap: nowrap;
-
-        .breadcrumb-item {
-            flex: 0 1 auto;
-            min-width: 0;
-
-            > a,
-            > span {
-                min-width: 0;
-                max-width: 100%;
-                overflow: hidden;
-                text-overflow: ellipsis;
-            }
-
-            &:first-child,
-            &:last-child {
-                flex: none;
-            }
-        }
     }
 }
