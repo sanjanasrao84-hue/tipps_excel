@@ -12,11 +12,16 @@
 }
 
 /* "Where should this show?" in the form of an announcement or update. */
+/* min-width 0: a fieldset is at least as wide as its content by default, which pushed the cards off a phone screen. */
 .bcu-places {
+    min-width: 0;
     margin: 0 0 1.25rem;
 }
 
+/* The heading on its own line above the cards, whatever the theme does with legends (float, label column). */
 .bcu-places__legend {
+    float: none;
+    width: 100%;
     margin-bottom: .5rem;
     font-size: 1rem;
     font-weight: 600;
@@ -24,12 +29,13 @@
 
 .bcu-places__list {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
     gap: .75rem;
 }
 
 .bcu-places__item {
     display: flex;
+    min-width: 0;
     gap: .75rem;
     align-items: flex-start;
     margin: 0;

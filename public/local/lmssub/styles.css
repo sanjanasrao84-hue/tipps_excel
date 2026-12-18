@@ -357,7 +357,7 @@
 /* Duration tiles: wide enough that prices never wrap. */
 .lmssub-plans .lmssub-durations {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(130px, 100%), 1fr));
     gap: .625rem;
 }
 

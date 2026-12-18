@@ -716,7 +716,7 @@
 .block-activitytracker .bat-course__figures,
 .bat-recapmodal__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
     gap: 12px;
     margin: 0;
 }
@@ -957,7 +957,7 @@
 
 .bat-teachstats__figures {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(110px, 100%), 1fr));
     gap: 6px 12px;
     margin: 0;
 }

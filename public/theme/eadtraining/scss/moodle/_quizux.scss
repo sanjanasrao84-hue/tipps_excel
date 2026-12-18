@@ -89,7 +89,7 @@ body[id^="page-mod-"][id$="-mod"] #region-main form.mform > fieldset > .fcontain
 // Long or described choices: cards.
 .tq-cards {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
     gap: .6rem;
 }
 
@@ -657,7 +657,7 @@ body[id^="page-mod-"][id$="-mod"] #region-main form.mform > fieldset > .fcontain
 
         tbody {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr));
             gap: .75rem;
         }
 
@@ -1179,7 +1179,7 @@ input[type="checkbox"].tq-switch {
 // Small screens: smaller buttons and cards, as many a row as fit (2 or 3 on a phone) instead of one a line.
 @include media-breakpoint-down(sm) {
     .tq-cards {
-        grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(min(8rem, 100%), 1fr));
         gap: .45rem;
     }
 
@@ -1203,7 +1203,7 @@ input[type="checkbox"].tq-switch {
     // An even grid: as many equal cards a row as fit.
     .tq-pages {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(min(4.5rem, 100%), 1fr));
         gap: .4rem;
     }
 

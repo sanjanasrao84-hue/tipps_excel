@@ -900,3 +900,217 @@ $ui-text-buttons: ".btn-primary, .btn-secondary, .btn-light, .btn-dark, .btn-inf
         }
     }
 }
+
+// Course > More > Reports (report/view.php): core's plain list of links. A grid of glass cards, one per report, with a
+// chevron. The page has the course page's body id, so it is matched by its structure (heading, then the link list).
+.path-course-view [role="main"] > h2 + .container-fluid > div > ul.list-unstyled {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
+    gap: .75rem;
+    margin: 0;
+    padding: 0;
+
+    a {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .5rem;
+        min-height: 3.25rem;
+        padding: .75rem 1rem;
+        border: 1px solid var(--g-glass-border);
+        border-radius: var(--g-r);
+        background: var(--g-glass);
+        box-shadow: var(--g-shadow-sm);
+        color: var(--g-ink);
+        font-weight: 600;
+        text-decoration: none;
+
+        &::after {
+            content: "\203A"; // ›
+            flex: none;
+            color: var(--g-muted);
+            font-size: 1.3rem;
+            line-height: 1;
+        }
+
+        &:hover,
+        &:focus-visible {
+            background: var(--g-teal-tint);
+            color: var(--g-highlight);
+        }
+    }
+}
+
+// Course reuse: Backup / Import / Restore. The step line ("1. Initial settings ▶ 2. ...") as pills (done ones ticked,
+// the current one highlighted), the settings in a glass card, the include checkboxes in columns.
+.path-backup .backup_progress {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem;
+    margin: 0 0 1.25rem;
+
+    .arrow.sep {
+        display: none;
+    }
+
+    .backup_stage {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        padding: .3rem .8rem;
+        border: 1px solid var(--g-line);
+        border-radius: 2rem;
+        background: var(--g-glass);
+        color: var(--g-muted);
+        font-size: .82rem;
+        font-weight: 600;
+
+        &.backup_stage_complete {
+            color: var(--g-ink);
+
+            &::before {
+                content: "\2713"; // ✓
+                color: var(--g-highlight);
+            }
+        }
+
+        &.backup_stage_current {
+            border-color: var(--g-highlight);
+            background: var(--g-teal-tint);
+            color: var(--g-highlight);
+            font-weight: 700;
+        }
+    }
+}
+
+.path-backup [role="main"] form.mform > fieldset,
+#page-backup-restorefile [role="main"] > h2 + div > form.mform {
+    margin: 0 0 1rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--g-glass-border);
+    border-radius: var(--g-r);
+    background: var(--g-glass);
+    box-shadow: var(--g-shadow-sm);
+}
+
+.path-backup #id_rootsettingscontainer {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+    column-gap: 1.5rem;
+
+    > :not(.root_setting) {
+        grid-column: 1 / -1;
+    }
+}
+
+// Restore: the Course / User private backup areas, each set apart by a line instead of running into the button above.
+#page-backup-restorefile [role="main"] {
+    > h3,
+    > h2.mt-6 {
+        margin-top: 2rem !important; /* stylelint-disable-line declaration-no-important */
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--g-line);
+    }
+
+    > .table-responsive {
+        margin-bottom: .75rem;
+    }
+}
+
+// Permissions / Define role / Check permissions: no internal capability codes ("gradereport/grader:view") under each
+// permission name (they kept the table wider than the page), and the roles that have a permission as small pills with
+// their remove icon, instead of a run of text that wrapped mid-name.
+.path-admin .rolecap .cap-name {
+    display: none;
+}
+
+.path-admin-roles :is(span.allowed, span.forbidden) {
+    display: inline-flex;
+    align-items: center;
+    gap: .15rem;
+    margin: 0 .3rem .35rem 0;
+    padding: .15rem .25rem .15rem .65rem;
+    border: 1px solid var(--g-line);
+    border-radius: 2rem;
+    background: var(--g-glass);
+    font-size: .82rem;
+    white-space: nowrap;
+
+    a {
+        padding: .1rem .2rem;
+        color: var(--g-muted);
+    }
+}
+
+// List boxes (a <select> showing several rows: Check permissions, Assign roles, Enrol users, Group members...): the
+// theme's dropdown look (filled, ▾ arrow) made them read like a paragraph. A plain bordered list, one person per row,
+// group headings (Enrolled users, Potential users) in small capitals, the chosen row highlighted.
+select:is([multiple], [size]:not([size="1"], [size="0"])) {
+    height: auto;
+    padding: .35rem !important; /* stylelint-disable-line declaration-no-important */
+    border: 1px solid var(--g-line);
+    border-radius: var(--g-r);
+    background-color: var(--g-glass);
+    background-image: none !important; /* stylelint-disable-line declaration-no-important */
+    scrollbar-color: var(--g-line-strong) transparent;
+    scrollbar-width: thin;
+
+    optgroup {
+        padding: .35rem .25rem .15rem;
+        color: var(--g-muted);
+        font-size: .78rem;
+        font-style: normal;
+        font-weight: 700;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+    }
+
+    option {
+        margin: .1rem 0;
+        padding: .4rem .65rem;
+        border-radius: calc(var(--g-r) * .6);
+        color: var(--g-ink);
+        font-size: .9rem;
+        font-weight: 400;
+        letter-spacing: 0;
+        text-transform: none;
+
+        &:checked {
+            background: var(--g-teal-tint) linear-gradient(0deg, var(--g-teal-tint), var(--g-teal-tint));
+            color: var(--g-highlight);
+            font-weight: 600;
+        }
+    }
+}
+
+// Report lists' Filters panel (Badges, Participants, Users, Cohorts... every report builder list) on phones: it floated
+// over the page, but the glass card keeps it in a layer below the footer, so the footer was drawn across it. On a phone
+// it opens in the page instead, full width under the Filters button, and pushes the page down.
+@include media-breakpoint-down(sm) {
+    .filters-dropdown.dropdown-menu.show {
+        position: static !important; /* stylelint-disable-line declaration-no-important */
+        inset: auto !important; /* stylelint-disable-line declaration-no-important */
+        transform: none !important; /* stylelint-disable-line declaration-no-important */
+        flex: 1 0 100%;
+        width: 100%;
+        max-width: none;
+        margin: .5rem 0 0 !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    :has(> .filters-dropdown.show) {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+}
+
+// Question bank (a quiz's Questions bank, question/edit.php): its table (14 columns, ~1700px) pushed the whole page
+// sideways. It scrolls inside its card instead; the status dropdown ("Ready") wide enough for its words.
+#region-main .question_table {
+    max-width: 100%;
+    overflow-x: auto;
+
+    select {
+        min-width: 7.5rem;
+    }
+}

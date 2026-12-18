@@ -724,3 +724,27 @@ body:has(#region-main form.mform > fieldset.collapsible) .theme-eadtraining-inst
     }
 }
 
+
+// Form buttons are <input> elements, which never wrap their text by default: a long one ("Save and return to question
+// bank list") was cut at the edge of a phone. They wrap onto a second line instead, on every page.
+#region-main input.btn:is([type="submit"], [type="button"], [type="reset"]) {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+// The bottom bar with Save and return / Save and display / Cancel (and other pages' bottom bars) on phones: Moodle
+// slides it down while scrolling down (theme_boost/sticky-footer), by its desktop height (80px). Ours is taller on a
+// phone (the buttons stack), so part of it stayed peeking up and the buttons looked like they were sinking off the
+// screen. It stays in place on phones. Bars that a page turns on only when needed (data-disable: bulk edit) still wait.
+@include media-breakpoint-down(sm) {
+    .stickyfooter:not([data-disable]),
+    .hasstickyfooter .stickyfooter {
+        bottom: 0;
+    }
+}
+
+// A bottom bar with nothing in it (the user report's previous / next user, with a single student): no empty white bar.
+.stickyfooter:not(:has(a, button, input, select)) {
+    display: none;
+}

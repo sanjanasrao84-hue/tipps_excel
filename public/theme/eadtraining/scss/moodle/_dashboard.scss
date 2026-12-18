@@ -227,7 +227,7 @@ $dashboard-control-height: 40px;
     // Course grid: same column widths everywhere, adapts to the available width.
     .card-grid {
         display: grid !important; /* stylelint-disable-line declaration-no-important */
-        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
         gap: 1.5rem;
         margin: 0 !important; /* stylelint-disable-line declaration-no-important */
 

@@ -144,3 +144,9 @@
 #core-search-areas .lastcol li > i {
     text-indent: 0;
 }
+
+// The "Search users" box of the grade reports and other course pages (core comboboxsearch) is a simplesearchform too,
+// so it got the 120px width above and showed "Search us…". Wide enough for its words (it still widens when typing in).
+.comboboxsearch .simplesearchform input:not([type="checkbox"], [type="radio"]):not(:focus) {
+    width: 10.5rem !important; /* stylelint-disable-line declaration-no-important */
+}

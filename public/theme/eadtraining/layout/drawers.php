@@ -108,7 +108,9 @@ $regionmainsettingsmenu = $buildregionmainsettings ? $OUTPUT->region_main_settin
 // Other pages keep theme_eadtraining/back_link.
 $backurl = null;
 $adminpath = $PAGE->has_set_url() ? $PAGE->url->get_path() : '';
-$siteadminpage = preg_match('~/admin/~', $adminpath)
+// Not a course's own page under /admin/ (Competencies: admin/tool/lp/coursecompetencies.php, the course Recycle bin):
+// those get the course Back (theme_eadtraining/back_link), as Site administration would be "Access denied" to teachers.
+$siteadminpage = (preg_match('~/admin/~', $adminpath) && $PAGE->course->id == SITEID)
     || ($PAGE->pagelayout === 'admin' && in_array($PAGE->context->contextlevel, [CONTEXT_SYSTEM, CONTEXT_COURSECAT]));
 // Any other page whose breadcrumb starts at Site administration, whatever its layout (site reports, user lists...).
 if (!$siteadminpage) {

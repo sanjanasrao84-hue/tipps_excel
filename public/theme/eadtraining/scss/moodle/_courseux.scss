@@ -686,3 +686,115 @@ body.path-mod .activity-header:not(:empty) {
 html:has(.vdocipher-player, .gumlet-player, iframe[src*="player.vdocipher.com"], video) {
     --g-blur: none;
 }
+
+// Bulk edit on the course page: core moved each activity 32px right (plus 12px padding) and floated its select box into
+// that gap, so on a phone the cards lost a quarter of the width and the box sat outside them. The box inside the card,
+// top left (above the drag handle); the card keeps its full width.
+.bulkenabled #region-main .course-content {
+    li.activity {
+        margin-left: 0;
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .activity-item {
+        padding-left: 2.75rem;
+
+        [data-for="cmBulkSelect"] {
+            position: absolute;
+            z-index: 1;
+            top: .85rem;
+            left: .6rem;
+            float: none;
+            margin: 0;
+        }
+    }
+}
+
+// Move activity / Move section windows (course page, editing): core's plain underlined links. Each section a rounded
+// row (its activities indented below it when opened), no underlines, full names (never cut), highlight on hover; the
+// item being moved stays muted.
+#destination-selector {
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+
+    a {
+        color: var(--g-ink);
+        text-decoration: none;
+    }
+
+    .text-truncate {
+        overflow: visible;
+        white-space: normal;
+    }
+
+    a.disabled {
+        color: var(--g-muted);
+    }
+
+    .dragicon {
+        display: none;
+    }
+
+    // Move activity: sections that open to list their activities.
+    [data-for="sectionnode"],
+    > .collapse-list-item {
+        border: 1px solid var(--g-line);
+        border-radius: var(--g-r);
+        background: var(--g-glass);
+        overflow: hidden;
+    }
+
+    [data-for="section_item"] {
+        align-items: center;
+        gap: .25rem;
+        padding: .55rem .75rem;
+
+        &:has(a[data-for="section"]:hover) {
+            background: var(--g-teal-tint);
+        }
+    }
+
+    a[data-for="section"] {
+        flex: 1 1 auto;
+        font-weight: 700;
+    }
+
+    [data-for="cmlist"] {
+        margin: 0;
+        padding: 0 .5rem .5rem 2.1rem;
+        list-style: none;
+
+        > li {
+            padding: 0;
+        }
+    }
+
+    a[data-for="cm"] {
+        display: block;
+        width: 100%;
+        padding: .4rem .65rem;
+        border-radius: calc(var(--g-r) * .6);
+    }
+
+    // Move section: one row per section.
+    > .collapse-list-item {
+        padding: 0;
+
+        > a {
+            display: block;
+            width: 100%;
+            padding: .6rem .9rem;
+        }
+    }
+
+    :is(a[data-for="section"], a[data-for="cm"]):not(.disabled):is(:hover, :focus-visible) {
+        color: var(--g-highlight);
+    }
+
+    a[data-for="cm"]:not(.disabled):is(:hover, :focus-visible),
+    > .collapse-list-item > a:not(.disabled):is(:hover, :focus-visible) {
+        background: var(--g-teal-tint);
+    }
+}

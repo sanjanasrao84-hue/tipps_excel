@@ -295,3 +295,9 @@ $gr-tint-strong: #{"color-mix(in srgb, var(--bs-primary) 11%, var(--bs-body-bg))
         min-height: 42px;
     }
 }
+
+// A table row or cell with an open ⋮ menu comes above the sticky bar at the bottom ("Show 20"): the grader report's
+// rows have their own layer (z-index 20), so their menus slid under the bar and the lower options could not be tapped.
+#region-main :is(tr, th, td):has(.dropdown-menu.show) {
+    z-index: 1040 !important; /* stylelint-disable-line declaration-no-important */
+}
