@@ -251,6 +251,9 @@ pick one of five themes in the **Colour theme** section of their profile.
 a landing page with **Get started**, **Log in** and **Create new account**; the login and signup forms open in a
 window.
 
+The **Updates** menu link opens a page with the newest announcements and updates (up to 30 of each). The
+**Guidelines** link opens the guidelines page, which says **Coming Soon** while no guideline is shown.
+
 Also under Themes: **Theme Settings Center**, **Homepage sections** (banners on the home page) and
 **Accessibility reports**.
 

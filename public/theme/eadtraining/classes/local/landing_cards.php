@@ -308,6 +308,29 @@ class landing_cards {
         if (!$cards && $section !== 'videos' && !(in_array($section, self::LISTS_COURSES, true) && self::level($section))) {
             return null;
         }
+        return self::context($section, $cards, $text);
+    }
+
+    /**
+     * Context of a section that has nothing to show yet: its page says that it is coming soon.
+     *
+     * @param string $section
+     * @param array $text strings of the section models, with the admin's changes
+     * @return array as export()
+     */
+    public static function coming_soon(string $section, array $text): array {
+        return self::context($section, [], $text);
+    }
+
+    /**
+     * The cards and the texts of a section.
+     *
+     * @param string $section
+     * @param array $cards
+     * @param array $text strings of the section models, with the admin's changes
+     * @return array as export()
+     */
+    protected static function context(string $section, array $cards, array $text): array {
         $context = ['cards' => $cards, 'hascards' => (bool) $cards];
         foreach ($text as $key => $value) {
             if (preg_match("/^tipps_{$section}_([a-z_]+)$/", $key, $match)) {

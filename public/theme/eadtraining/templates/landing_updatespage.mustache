@@ -1,0 +1,43 @@
+{{!
+    @template theme_eadtraining/landing_updatespage
+
+    The announcements and updates of the landing page on a page of their own (layout/login.php, ?tlpage=updates).
+    Context: theme_eadtraining\local\landing_updates::export(). Titles and course names are already formatted.
+
+    Example context (json):
+    {
+        "kicker": "From our courses", "title": "Stay current", "text": "What is new.",
+        "lists": [{"heading": "Announcements", "empty": "", "allurl": "#", "all": "View all",
+            "items": [{"title": "Welcome", "url": "#", "course": "Psychiatry", "date": "16 December 2026", "tag": "Added", "kind": "Quiz"}]}]
+    }
+}}
+<section class="tipps-cards tipps-cards--updates" id="tipps-updates" aria-labelledby="tipps-updates-title">
+    <div class="tipps-cards__wrap">
+        <div class="tipps-cards__head">
+            <div>
+                <span class="tipps-cards__kicker">{{kicker}}</span>
+                <h2 id="tipps-updates-title">{{title}}</h2>
+                <p>{{text}}</p>
+            </div>
+        </div>
+        <div class="tipps-cards__news">
+            {{#lists}}
+            <div class="tipps-panel__card tipps-news">
+                <div class="tipps-panel__cardhead">
+                    <h3>{{heading}}</h3>
+                    {{#allurl}}<a href="{{allurl}}" data-tl-loginnext>{{all}}</a>{{/allurl}}
+                </div>
+                {{#empty}}<p>{{empty}}</p>{{/empty}}
+                <ul>
+                    {{#items}}
+                    <li>
+                        <a href="{{url}}" data-tl-loginnext>{{{title}}}</a>
+                        <span>{{#tag}}<b>{{tag}}</b> {{#kind}}{{kind}} &middot; {{/kind}}{{/tag}}{{{course}}} &middot; {{date}}</span>
+                    </li>
+                    {{/items}}
+                </ul>
+            </div>
+            {{/lists}}
+        </div>
+    </div>
+</section>

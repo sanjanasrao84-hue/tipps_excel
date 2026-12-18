@@ -130,7 +130,7 @@ return [
         'tipps_guides_intro' => 'Short guides for quick reference.',
         'tipps_guides_search' => 'Search guides...',
         'tipps_guides_nomatch' => 'No guide matches your search.',
-        'tipps_guides_nocourses' => 'Guides are coming soon.',
+        'tipps_guides_nocourses' => 'We are preparing our guides. Please check back soon.',
         'tipps_guides_protocol' => 'In short:',
         'tipps_guides_pearl_label' => 'Tip:',
         'tipps_therapyhub_kicker' => 'Practical training',

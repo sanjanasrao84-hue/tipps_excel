@@ -916,7 +916,8 @@ $stringlang['tipps_guides_4_tag'] = 'IPS • ASAM';
 $stringlang['tipps_guides_4_text'] = 'Symptom-triggered Benzodiazepines (Lorazepam/Chlordiazepoxide via CIWA-Ar) + Parenteral Thiamine BEFORE glucose.';
 $stringlang['tipps_guides_4_pearl'] = 'Prefer Lorazepam or Oxazepam in patients with hepatic dysfunction to avoid active metabolite accumulation.';
 $stringlang['tipps_guides_4_button'] = 'Download Full PDF Algorithm';
-$stringlang['tipps_guides_nocourses'] = 'Guidelines for these courses are coming soon.';
+$stringlang['tipps_guides_soon'] = 'Coming Soon';
+$stringlang['tipps_guides_nocourses'] = 'We are preparing our clinical practice guidelines. Please check back soon.';
 $stringlang['tipps_guides_general'] = 'For All Courses';
 // For the courses of seed.php: the beginning of the short name | the name of the course.
 $stringlang['tipps_guides_5_course'] = 'PSY101|Foundations of Clinical Psychology';

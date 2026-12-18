@@ -233,6 +233,7 @@ class landing_texts {
                 'tipps_guides_intro' => 'text',
                 'tipps_guides_search' => 'search',
                 'tipps_guides_nomatch' => 'emptylist',
+                'tipps_guides_soon' => 'emptylist',
                 'tipps_guides_nocourses' => 'emptylist',
                 'tipps_guides_general' => 'listheading',
                 'tipps_guides_protocol' => 'cardtag',

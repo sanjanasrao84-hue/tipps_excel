@@ -42,6 +42,9 @@ class landing_updates {
     /** @var int Items of the same course per list, as long as other courses can fill it. */
     const PER_COURSE = 2;
 
+    /** @var int Items per list on the page of the updates (layout/login.php, ?tlpage=updates), whatever their course. */
+    const PAGE_LIMIT = 30;
+
     /** @var int Candidates read per list, before the visibility checks. */
     const CANDIDATES = 200;
 
@@ -59,20 +62,21 @@ class landing_updates {
      *
      * @param int[] $courseids the courses the landing page lists (visible to visitors)
      * @param array $text strings of the section models (_editor/model/_assets/lang)
+     * @param bool $page for the page of the updates, with more of them than the tab
      * @return array
      */
-    public static function export(array $courseids, array $text): array {
+    public static function export(array $courseids, array $text, bool $page = false): array {
         $courseids = array_values(array_diff(array_map('intval', $courseids), [SITEID]));
         sort($courseids);
 
         $cache = \cache::make_from_params(\cache_store::MODE_APPLICATION, 'theme_eadtraining', 'landingupdates');
-        $key = sha1(implode(',', $courseids) . current_language());
+        $key = sha1(implode(',', $courseids) . current_language() . ($page ? 'page' : ''));
         $lists = $cache->get($key);
         if (!is_array($lists) || $lists['time'] < time() - self::CACHE_TTL) {
             $lists = [
                 'time' => time(),
-                'announcements' => $courseids ? self::announcements($courseids) : [],
-                'updates' => $courseids ? self::updates($courseids) : [],
+                'announcements' => $courseids ? self::announcements($courseids, $page) : [],
+                'updates' => $courseids ? self::updates($courseids, $page) : [],
             ];
             $cache->set($key, $lists);
         }
@@ -108,9 +112,10 @@ class landing_updates {
      * The newest course announcements for all participants.
      *
      * @param int[] $courseids
+     * @param bool $page
      * @return array
      */
-    protected static function announcements(array $courseids): array {
+    protected static function announcements(array $courseids, bool $page): array {
         global $DB;
 
         [$insql, $params] = $DB->get_in_or_equal($courseids, SQL_PARAMS_NAMED, 'course');
@@ -132,7 +137,7 @@ class landing_updates {
            ORDER BY sorttime DESC, d.id DESC", $params, 0, self::CANDIDATES);
 
         $items = [];
-        foreach (self::pick($rows) as [$row, $cm]) {
+        foreach (self::pick($rows, $page) as [$row, $cm]) {
             $items[] = self::item($cm, (int) $row->sorttime) + [
                 'title' => format_string($row->name, true, ['context' => context_module::instance($cm->id)]),
                 'url' => self::page('/mod/forum/discuss.php', ['d' => $row->id]),
@@ -145,9 +150,10 @@ class landing_updates {
      * The activities and resources added or changed last, and the written updates with Landing page ticked.
      *
      * @param int[] $courseids
+     * @param bool $page
      * @return array
      */
-    protected static function updates(array $courseids): array {
+    protected static function updates(array $courseids, bool $page): array {
         global $DB;
 
         // Announcement forums are in the other list, and every course gets one by itself. Nor the Updates forum, which
@@ -186,7 +192,7 @@ class landing_updates {
         uasort($rows, fn($a, $b) => [(int) $b->sorttime, (int) $b->cmid] <=> [(int) $a->sorttime, (int) $a->cmid]);
 
         $items = [];
-        foreach (self::pick($rows) as [$row, $cm]) {
+        foreach (self::pick($rows, $page) as [$row, $cm]) {
             if (isset($row->discussionid)) {
                 $items[] = self::item($cm, (int) $row->sorttime) + [
                     'title' => format_string($row->name, true, ['context' => context_module::instance($cm->id)]),
@@ -243,18 +249,21 @@ class landing_updates {
      * The first rows anyone may know about, at most PER_COURSE of a course unless the list would stay short.
      *
      * @param \stdClass[] $rows newest first, with cmid, courseid and sorttime
+     * @param bool $page for the page of the updates
      * @return array list of [row, cm_info], newest first
      */
-    protected static function pick(array $rows): array {
+    protected static function pick(array $rows, bool $page): array {
+        $limit = $page ? self::PAGE_LIMIT : self::LIMIT;
+        $most = $page ? self::PAGE_LIMIT : self::PER_COURSE;
         $picked = [];
         $spare = [];
         $percourse = [];
         foreach (array_values($rows) as $i => $row) {
-            if (count($picked) >= self::LIMIT) {
+            if (count($picked) >= $limit) {
                 break;
             }
-            $full = ($percourse[$row->courseid] ?? 0) >= self::PER_COURSE;
-            if ($full && count($spare) >= self::LIMIT) {
+            $full = ($percourse[$row->courseid] ?? 0) >= $most;
+            if ($full && count($spare) >= $limit) {
                 continue;
             }
             $cm = get_fast_modinfo($row->courseid)->cms[$row->cmid] ?? null;
@@ -268,7 +277,7 @@ class landing_updates {
                 $percourse[$row->courseid] = ($percourse[$row->courseid] ?? 0) + 1;
             }
         }
-        $picked += array_slice($spare, 0, self::LIMIT - count($picked), true);
+        $picked += array_slice($spare, 0, $limit - count($picked), true);
         ksort($picked);
         return array_values($picked);
     }

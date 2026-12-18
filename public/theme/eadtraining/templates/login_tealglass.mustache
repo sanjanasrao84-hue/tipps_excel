@@ -924,9 +924,6 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
         if (e.target.closest('[data-tl-loginnext]')) {
             try { sessionStorage.setItem('tl-loginnext', '1'); } catch (err) {}
         }
-        /* "Updates" in the menu: show that tab of the section it scrolls to. */
-        var updatesTab = e.target.closest('a[href$="#tipps-updates"]') && document.getElementById('tipps-pillar-updates');
-        if (updatesTab) { updatesTab.checked = true; }
         var opener = e.target.closest('[data-tl-open]');
         if (opener && openDialog(opener.getAttribute('data-tl-open'))) {
             e.preventDefault();

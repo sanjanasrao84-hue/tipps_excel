@@ -182,7 +182,7 @@ if ($loginthemename === "teal-glass") {
     }
     // Video academy, clinical guidelines, psychotherapy hub and exam manuals: cards the admin manages (landingfaculty.php). Each is a part
     // of the landing page or a page of its own: this page with ?tlpage=guides, which has the header, that section and the
-    // footer only.
+    // footer only. So are the updates, with more of them than in their tab (?tlpage=updates).
     $landingurl = "{$CFG->wwwroot}/login/index.php";
     $tlpage = "";
     $cards = $cardurls = [];
@@ -193,6 +193,11 @@ if ($loginthemename === "teal-glass") {
         foreach (array_keys(\theme_eadtraining\local\landing_cards::SECTIONS) as $key) {
             $context = isset($hidden[$key]) ? null : \theme_eadtraining\local\landing_cards::export($key, $stringlang);
             $separate = \theme_eadtraining\local\landing_cards::is_separate($key);
+            if ($key === "guides" && !$context) {
+                // None yet, or hidden: a page that says they are coming soon, instead of a search without results.
+                $context = \theme_eadtraining\local\landing_cards::coming_soon($key, $stringlang);
+                $separate = true;
+            }
             // No part of the landing page without videos, or with only courses to show when its course list is hidden.
             if (!$context || (!$context["hascards"] && !$separate && ($key === "videos" || isset($hidden["courses"])))) {
                 continue;
@@ -208,12 +213,17 @@ if ($loginthemename === "teal-glass") {
                 $pagecontext = $context;
             }
         }
+        if ($asked === "updates" && $hasupdates) {
+            $tlpage = $asked;
+        }
         if ($tlpage !== "") {
-            $cards = [$tlpage => $pagecontext];
+            $cards = $tlpage === "updates" ? [] : [$tlpage => $pagecontext];
             $cardurls = array_map(fn($url) => $url[0] === "#" ? $landingurl . $url : $url, $cardurls);
-            $hidden = array_fill_keys(array_diff(\theme_eadtraining\local\landing_sections::SECTIONS, [$tlpage]), true);
+            $hidden = array_fill_keys(array_diff(\theme_eadtraining\local\landing_sections::SECTIONS, [$tlpage]), true)
+                + $hidden;
             $added = [];
-            $PAGE->set_title(\theme_eadtraining\local\landing_sections::name($tlpage));
+            $PAGE->set_title($tlpage === "updates" ? $stringlang["tipps_pillars_updates_tab"]
+                : \theme_eadtraining\local\landing_sections::name($tlpage));
         }
     } catch (\Throwable $e) {
         debugging("Landing page cards: " . $e->getMessage(), DEBUG_DEVELOPER);
@@ -253,6 +263,12 @@ if ($loginthemename === "teal-glass") {
             $html = str_replace(['aria-hidden="true">PG<', 'aria-hidden="true">MD<', 'aria-hidden="true">Ψ<'],
                 ['aria-hidden="true">1<', 'aria-hidden="true">2<', 'aria-hidden="true">3<'], $html);
         }
+        if ($model === "tipps-stage" && \theme_eadtraining\local\landing_texts::is_tipps()) {
+            // Explore PG Track, Open Guidelines and Explore Psychotherapy Hub: the pages of these sections ($fixlinks below).
+            foreach (["pg" => "videos", "md" => "guides", "psy" => "therapyhub"] as $stage => $goto) {
+                $html = preg_replace("~data-courses=\"tipps-courses-{$stage}\" href=\"[^\"]*\"~", "href=\"#tipps-{$goto}\"", $html);
+            }
+        }
         if ($model === "tipps-pillars") {
             // Even when the section is hidden: its tabs may have been moved to another one.
             try {
@@ -287,11 +303,11 @@ if ($loginthemename === "teal-glass") {
     }
     $templatecontext["tippsverify"] = $stringlang["tipps_verify"];
 
-    // The courses of each role card, shown by its button. With the course list hidden there are no courses on this page:
+    // The courses of each role card, shown by its button (on the TIPPS sites it opens a page instead). With the course list hidden there are no courses on this page:
     // the button is the link of the markup, to the course search.
     $stagehtml = "";
     try {
-        if (!isset($hidden["stage"]) && !isset($hidden["courses"])) {
+        if (!isset($hidden["stage"]) && !isset($hidden["courses"]) && !\theme_eadtraining\local\landing_texts::is_tipps()) {
             $stagehtml = $OUTPUT->render_from_template("theme_eadtraining/landing_stagecourses", [
                 "stages" => \theme_eadtraining\local\course_levels::by_stage($templatecontext["tlgroups"]),
                 "none" => $stringlang["tipps_stage_none"],
@@ -336,6 +352,10 @@ if ($loginthemename === "teal-glass") {
                 $cardshtml .= $OUTPUT->render_from_template("theme_eadtraining/landing_{$key}", $cards[$key]);
             }
             $cardshtml .= "<!-- tipps-after-{$key} -->";
+        }
+        if ($tlpage === "updates") {
+            $cardshtml = $OUTPUT->render_from_template("theme_eadtraining/landing_updatespage",
+                \theme_eadtraining\local\landing_updates::export(array_column($templatecontext["tlcourses"], "id"), $stringlang, true));
         }
         $templatecontext["tippscss"][] = "{$CFG->wwwroot}/theme/eadtraining/_editor/model/tipps-cards/style.css?v=" .
             filemtime("{$modeldir}/tipps-cards/style.css");
@@ -425,15 +445,17 @@ if ($loginthemename === "teal-glass") {
         $templatecontext[$place] = preg_replace_callback('/<!-- tipps-after-(\w+) -->/',
             fn($match) => $added[$match[1]] ?? "", $templatecontext[$place]);
     }
-    // No Updates link in the menu without the updates on the page.
     $page = $templatecontext["tippshero"] . $templatecontext["tippsend"];
     foreach (["courses", "features", "how"] as $key) {
         $page .= (isset($hidden[$key]) ? "" : $blocks[$key] ?? "") . ($added[$key] ?? "");
     }
-    if ($tlpage !== "" && $hasupdates) {
-        $templatecontext["tippshero"] = str_replace('<a href="#tipps-updates">', "<a href=\"{$landingurl}#tipps-updates\">",
+    // The Updates link of the menu opens their page; there is none when the admin hid them.
+    if ($hasupdates) {
+        $cardurls["updates"] = \theme_eadtraining\local\landing_cards::page_url("updates");
+        $current = $tlpage === "updates" ? ' aria-current="page"' : "";
+        $templatecontext["tippshero"] = str_replace('<a href="#tipps-updates">', "<a href=\"{$cardurls["updates"]}\"{$current}>",
             $templatecontext["tippshero"]);
-    } else if (!str_contains($page, 'id="tipps-updates"')) {
+    } else {
         $templatecontext["tippshero"] = preg_replace('/<a href="#tipps-updates">.*?<\/a>/s', "", $templatecontext["tippshero"]);
     }
     // The menu goes to the sections made of cards, wherever they are, and otherwise searches the courses, as in the markup.
@@ -460,7 +482,7 @@ if ($loginthemename === "teal-glass") {
     try {
         $footer = $OUTPUT->render_from_template("theme_eadtraining/landing_footer",
             \theme_eadtraining\local\landing_footer::export($stringlang));
-        if (!$hasupdates || ($tlpage === "" && !str_contains($page, 'id="tipps-updates"'))) {
+        if (!$hasupdates) {
             $footer = preg_replace('~<li><a href="#tipps-updates">.*?</a></li>~s', "", $footer);
         }
         $footer = $fixlinks($footer);

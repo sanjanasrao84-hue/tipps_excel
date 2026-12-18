@@ -294,7 +294,7 @@ class landing_tabs {
             unset($tab);
             $blocks[$section] = [
                 'label' => $names[$section] ?? landing_sections::name($section),
-                // The Updates link of the menu goes there.
+                // For links to the updates on the landing page: the menu opens their own page (layout/login.php).
                 'anchor' => in_array('tipps-pillar-updates', array_column($tabs, 'inputid'), true) ? 'tipps-updates' : '',
                 'tabs' => $tabs,
             ];

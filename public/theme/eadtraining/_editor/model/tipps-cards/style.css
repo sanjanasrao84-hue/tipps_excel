@@ -27,6 +27,16 @@
 .tipps-cards .tipps-cards__print:hover { border-color: var(--tipps-primary); color: var(--tl-p-highlight, var(--g-highlight)); }
 .tipps-cards .tipps-cards__search { display: block; width: 100%; max-width: 560px; height: 52px; margin: -8px 0 36px; padding: 0 20px; border: 1px solid #cbd5e1; border-radius: 16px; background: #fff; color: var(--tipps-text); font: inherit; font-size: 16px; }
 .tipps-cards .tipps-cards__search:focus { border-color: var(--tipps-primary); outline: 3px solid color-mix(in srgb, var(--tipps-bright) 35%, transparent); }
+/* Nothing to show yet (templates/landing_guides.mustache). */
+.tipps-cards__soon { padding: 64px 24px; border: 1px solid var(--tipps-line); border-radius: 24px; background: #fff; box-shadow: 0 8px 24px rgba(15, 23, 42, .05); text-align: center; }
+.tipps-cards__soon span { display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; margin-bottom: 20px; border-radius: 50%; background: var(--tipps-grad); color: var(--tl-p-ontext, var(--g-on-teal, #fff)); }
+.tipps-cards .tipps-cards__soon h3 { margin: 0 0 8px; color: var(--tipps-text); font-size: 28px; font-weight: 800; line-height: 1.25; }
+.tipps-cards .tipps-cards__soon p { margin: 0 auto; max-width: 520px; color: var(--tipps-muted); font-size: 17px; line-height: 1.6; }
+/* The page of the updates (templates/landing_updatespage.mustache); its lists are those of tipps-pillars. */
+.tipps-cards__news { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 24px; }
+.tipps-cards .tipps-cards__news .tipps-panel__cardhead h3 { margin: 0; color: var(--tipps-text); font-size: 20px; font-weight: 700; line-height: 1.4; }
+.tipps-cards .tipps-cards__news p { margin: 8px 0 0; color: var(--tipps-muted); font-size: 15px; }
+@media (max-width: 767.98px) { .tipps-cards__news { grid-template-columns: minmax(0, 1fr); } .tipps-cards__soon { padding: 44px 20px; } }
 .tipps-cards .tipps-cards__nomatch { margin: 0; color: var(--tipps-muted); font-size: 16px; }
 
 .tipps-cards__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
