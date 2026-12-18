@@ -308,6 +308,11 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
 .tl-page .tl-dialog-close:hover { background: var(--tl-divider); color: var(--tl-text); }
 .tl-page .tl-dialog-close:focus-visible { border-radius: var(--tl-radius-pill); }
 .tl-dialog .tl-login-head { padding-right: 40px; }
+.tl-dialog .tl-soon { padding-top: var(--tl-space-7); text-align: center; }
+.tl-soon-icon { display: inline-grid; place-items: center; width: 72px; height: 72px; margin-bottom: var(--tl-space-4); border-radius: 50%; background: var(--tl-brand-grad); color: var(--tl-p-ontext, var(--g-on-teal, #fff)); }
+.tl-page .tl-soon h2 { font-size: 28px; font-weight: 800; }
+.tl-page .tl-soon p { margin-bottom: var(--tl-space-5); color: var(--tl-text-muted); }
+.tl-page .tl-soon .tl-btn { min-width: 140px; }
 .tl-page .tl-signup h1 { font-size: 26px; font-weight: 800; padding-right: 40px; margin-bottom: var(--tl-space-5); }
 .tl-signup .mform .form-control, .tl-signup .mform .form-select { min-height: 44px; border-radius: var(--tl-radius-sm); }
 .tl-signup .mform .form-select { width: 100%; }
@@ -713,6 +718,21 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
     {{/tippsend}}
 </main>
 
+{{! Opened by View Subscription Plans in the top banner (layout/login.php). }}
+{{#planssoon}}
+    <dialog class="tl-dialog" id="tl-dialog-plans" aria-labelledby="tl-plans-title" aria-describedby="tl-plans-text">
+        <div class="tl-card tl-soon">
+            <button class="tl-dialog-close" type="button" data-tl-close aria-label="{{#cleanstr}} closebuttontitle {{/cleanstr}}">
+                <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#tl-i-close"/></svg>
+            </button>
+            <span class="tl-soon-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            <h2 id="tl-plans-title">{{#str}} planssoon_title, theme_eadtraining {{/str}}</h2>
+            <p id="tl-plans-text">{{#str}} planssoon_text, theme_eadtraining {{/str}}</p>
+            <button class="tl-btn tl-btn-primary" type="button" data-tl-close>{{#str}} ok {{/str}}</button>
+        </div>
+    </dialog>
+{{/planssoon}}
+
 {{#haslogindialog}}
     <dialog class="tl-dialog" id="tl-dialog-login" aria-labelledby="tl-login-title">
         <div class="tl-card" id="tl-login-card">
@@ -894,7 +914,7 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
     }
 
     /* ---------- Log in / Create account dialogs ---------- */
-    /* Buttons with data-tl-open="login|signup" open #tl-dialog-<name>. When this page has no
+    /* Buttons with data-tl-open="login|signup|plans" open #tl-dialog-<name>. When this page has no
        such dialog, the button is a normal link (to the login or signup page). */
     function getDialog(name) {
         var d = document.getElementById('tl-dialog-' + name);

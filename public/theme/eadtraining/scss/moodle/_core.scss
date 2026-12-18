@@ -3194,7 +3194,12 @@ body.dragging {
     margin-right: -1px;
 }
 
-// "First name" / "Last name" letter filters (participants, grader report...): the label is a fixed-width column, so
+// No A-Z letters for the first and last name on the Participants page of a course: its filters search by name.
+#page-course-view-participants .initialbar {
+    display: none !important; /* stylelint-disable-line declaration-no-important */ // The markup has .d-flex.
+}
+
+// "First name" / "Last name" letter filters (grader report...): the label is a fixed-width column, so
 // the letters of both bars start at the same place; the letters are evenly spaced, rounded buttons.
 .initialbar {
     align-items: center;

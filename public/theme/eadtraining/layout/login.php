@@ -239,6 +239,9 @@ if ($loginthemename === "teal-glass") {
     $templatecontext["tlhidden"] = $hidden;
     $templatecontext["tladded"] = $added;
 
+    // TIPPS: View Subscription Plans in the top banner says that they are coming soon, in a dialog (#tl-dialog-plans).
+    $templatecontext["planssoon"] = $templatecontext["islanding"] && \theme_eadtraining\local\landing_texts::is_tipps();
+
     $sections = ["tippshero" => "", "tippsend" => ""];
     $templatecontext["tippscss"] = [];
     if ($added) {
@@ -262,6 +265,13 @@ if ($loginthemename === "teal-glass") {
         if ($model === "tipps-stage" && !\theme_eadtraining\local\landing_texts::is_tipps()) {
             $html = str_replace(['aria-hidden="true">PG<', 'aria-hidden="true">MD<', 'aria-hidden="true">Ψ<'],
                 ['aria-hidden="true">1<', 'aria-hidden="true">2<', 'aria-hidden="true">3<'], $html);
+        }
+        if ($model === "tipps-hero" && $templatecontext["planssoon"]) {
+            $html = str_replace('href="/local/lmssub/index.php" data-tl-loginnext',
+                'href="/local/lmssub/index.php" data-tl-open="plans" aria-haspopup="dialog"', $html);
+            // Explore Free Samples: the video academy ($fixlinks below).
+            $html = str_replace('<a class="tipps-btn tipps-btn--red" href="/course/index.php">',
+                '<a class="tipps-btn tipps-btn--red" href="#tipps-videos">', $html);
         }
         if ($model === "tipps-stage" && \theme_eadtraining\local\landing_texts::is_tipps()) {
             // Explore PG Track, Open Guidelines and Explore Psychotherapy Hub: the pages of these sections ($fixlinks below).

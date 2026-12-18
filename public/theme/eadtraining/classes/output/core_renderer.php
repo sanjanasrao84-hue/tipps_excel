@@ -960,6 +960,18 @@ class core_renderer extends \core_renderer {
     }
 
     /**
+     * The dropdown of the Participants page, with the names of participants_action_bar.
+     *
+     * @param object $course
+     * @param string|null $renderedbuttons
+     * @return string
+     */
+    public function render_participants_tertiary_nav(object $course, ?string $renderedbuttons = null) {
+        $actionbar = new participants_action_bar($course, $this->page, $renderedbuttons);
+        return $this->render_from_template('core_course/participants_actionbar', $actionbar->export_for_template($this)) ?: "";
+    }
+
+    /**
      * A block. On a teacher's Dashboard the learner course blocks are hidden (see local\teaching).
      *
      * Hidden, not left out: the block has already queued its JavaScript (get_content() runs before this), and that
