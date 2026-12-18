@@ -73,8 +73,8 @@
     --tl-brand-500: var(--tl-p-bright);
     /* Buttons carry white text: from deep to primary, like the buttons after login. */
     --tl-brand-grad: linear-gradient(135deg, var(--tl-p-deep) 0%, var(--tl-p-primary) 100%);
-    --tl-bg: #ffffff;
-    --tl-bg-2: #ffffff;
+    --tl-bg: var(--tl-p-page, #ffffff);
+    --tl-bg-2: var(--tl-p-page, #ffffff);
     --tl-bg-accent-1: transparent;
     --tl-bg-accent-2: transparent;
     --tl-surface: #ffffff;
@@ -116,7 +116,7 @@
     --tl-nav-h: 68px;
     --tl-ease: cubic-bezier(.2, .7, .2, 1);
     /* White hero: dark text, the colour theme only for accents. */
-    --tl-hero-grad: #ffffff;
+    --tl-hero-grad: var(--tl-p-page, #ffffff);
     --tl-hero-text: var(--tl-text);
     --tl-hero-text-muted: var(--tl-text-muted);
     --tl-hero-chip-bg: color-mix(in srgb, var(--tl-p-primary) 8%, #fff);
@@ -129,7 +129,8 @@
 }
 
 /* ---------- Base ---------- */
-body.pagelayout-login { margin: 0; background: #fff; }
+/* The colours again: <body> is outside .tl-page, which has them as its own. */
+body.pagelayout-login { {{palettestyle}}; margin: 0; background: var(--tl-p-page, #fff); }
 .tl-page, .tl-page *, .tl-page *::before, .tl-page *::after { box-sizing: border-box; }
 .tl-page {
     min-height: 100vh;

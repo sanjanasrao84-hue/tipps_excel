@@ -312,6 +312,55 @@ body:not(.single-section-page).editing #{$cb-sections}.cb-target:not(.current) >
     }
 }
 
+// Add announcement / Add update, above the sections.
+.cb-post {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-bottom: 1rem;
+
+    &__btn {
+        display: grid;
+        flex: 1 1 14rem;
+        grid-template-columns: auto minmax(0, 1fr);
+        column-gap: .75rem;
+        align-items: center;
+        padding: .85rem 1rem;
+        border: 1px solid $cb-line;
+        border-radius: 14px;
+        background: var(--bs-body-bg);
+        color: var(--bs-body-color);
+        line-height: 1.3;
+        text-decoration: none;
+
+        &::before {
+            content: "\f0a1"; // Bullhorn.
+            grid-row: 1 / span 2;
+            color: var(--g-highlight, #000);
+            font-family: "Font Awesome 6 Free", "FontAwesome";
+            font-size: 1.15rem;
+            font-weight: 900;
+        }
+
+        &--update::before {
+            content: "\f0e7"; // Bolt.
+        }
+
+        span {
+            color: var(--bs-secondary-color);
+            font-size: .8125rem;
+        }
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--bs-primary);
+            background: $cb-tint;
+            color: var(--bs-body-color);
+            text-decoration: none;
+        }
+    }
+}
+
 // "Add week" / "Add section" at the end: a dashed bar too.
 .editing #region-main .course-content .changenumsections .add-section,
 .editing #region-main .course-content .btn.add-section {

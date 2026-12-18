@@ -68,14 +68,16 @@ class feed {
      * @param bool $mixed First page only: the newest update of each kind first (as many kinds as fit), so a short
      *     list shows different kinds rather than, say, five forum posts. Still shown newest first.
      * @param int|null $seen Updates after this time are unread; null: after the user's last visit to each course.
+     * @param string $place dashboard, course (the course page) or all (the View all page): updates and announcements
+     *     whose author unticked that place (display) are left out.
      * @return array ['items' => template data, 'total' => int, 'courses' => [['id', 'name'], ...] with updates]
      */
     public static function fetch(int $courseid = 0, int $limit = 10, int $offset = 0, bool $mixed = false,
-            ?int $seen = null): array {
+            ?int $seen = null, string $place = 'dashboard'): array {
         if (!isloggedin() || isguestuser()) {
             return ['items' => [], 'total' => 0, 'courses' => []];
         }
-        $all = self::all($courseid);
+        $all = self::all($courseid, $place);
 
         $courses = [];
         foreach ($all as $item) {
@@ -96,15 +98,16 @@ class feed {
      * Every update the user may see (cached for a few minutes), newest first.
      *
      * @param int $courseid One course, or 0 for all the user's courses.
+     * @param string $place As in fetch().
      * @return array
      */
-    protected static function all(int $courseid): array {
+    protected static function all(int $courseid, string $place): array {
         global $USER;
         $cache = \cache::make('block_courseupdates', 'feed');
-        $key = 'u' . $USER->id . '_c' . $courseid . '_' . preg_replace('/[^a-zA-Z0-9_]/', '_', current_language());
+        $key = 'u' . $USER->id . '_c' . $courseid . '_' . $place . '_' . preg_replace('/[^a-zA-Z0-9_]/', '_', current_language());
         $all = $cache->get($key);
         if ($all === false) {
-            $all = self::build($courseid);
+            $all = self::build($courseid, $place);
             $cache->set($key, $all);
         }
         return $all;
@@ -149,7 +152,7 @@ class feed {
             return 0;
         }
         $now = time();
-        return count(array_filter(self::all($courseid),
+        return count(array_filter(self::all($courseid, 'course'),
             fn($item) => $item['sorttime'] > $seen && $item['sorttime'] <= $now));
     }
 
@@ -241,9 +244,10 @@ class feed {
      * Builds the user's updates (before paging).
      *
      * @param int $courseid One course, or 0 for all.
+     * @param string $place As in fetch().
      * @return array Items, newest first.
      */
-    protected static function build(int $courseid): array {
+    protected static function build(int $courseid, string $place): array {
         global $CFG, $USER;
         require_once($CFG->dirroot . '/course/lib.php');
 
@@ -259,7 +263,7 @@ class feed {
         $since = time() - $days * DAYSECS;
 
         $items = array_merge(
-            logstore::collect($viewers, $since),
+            logstore::collect($viewers, $since, $place, $courseid > 0),
             calendar::collect($viewers, $since)
         );
         usort($items, fn($a, $b) => [$b['sorttime'], $b['key']] <=> [$a['sorttime'], $a['key']]);

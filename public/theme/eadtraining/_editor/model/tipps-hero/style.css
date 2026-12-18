@@ -17,7 +17,7 @@
     padding: var(--tipps-header-h) 0 0;
     background:
         radial-gradient(760px 560px at 100% 0%, color-mix(in srgb, var(--tipps-bright) 16%, transparent), transparent),
-        color-mix(in srgb, var(--tipps-bright) 12%, #fff);
+        var(--tl-p-page, color-mix(in srgb, var(--tipps-bright) 12%, #fff));
     color: var(--tipps-muted);
     font-family: inherit;
     font-size: 16px;
@@ -194,8 +194,8 @@ body.notloggedin:has(.tipps-header) #page.drawers { margin-top: 0 !important; pa
 }
 
 /* The landing page and its separate pages: the colour of the hero behind everything, white cards on it. */
-body.pagelayout-login:has(.tipps-hero), .tl-page:has(.tipps-hero) { background: color-mix(in srgb, var(--tl-p-bright, #14b8a6) 12%, #fff); }
+body.pagelayout-login:has(.tipps-hero), .tl-page:has(.tipps-hero) { background: var(--tl-p-page, #fff); }
 .tl-page:has(.tipps-hero) :is(.tipps-plans, .tipps-faculty, .tipps-students, .tipps-faq, .tipps-custom, .tipps-cards--therapyhub) { background: transparent; }
 .tl-page:has(.tipps-hero) .tipps-pillars__box { background: rgba(255, 255, 255, .55); }
 .tl-page:has(.tipps-hero) .tipps-pillars__tabs label:not(:hover) input:not(:checked) + span { background: #fff; }
-.tl-page:has(.tipps-hero) .tipps-plans__switch { background: color-mix(in srgb, var(--tl-p-bright, #14b8a6) 24%, #fff); }
+.tl-page:has(.tipps-hero) .tipps-plans__switch { background: color-mix(in srgb, var(--tl-p-primary) 22%, #fff); }

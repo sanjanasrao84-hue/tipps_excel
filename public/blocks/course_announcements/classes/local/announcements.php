@@ -66,6 +66,11 @@ class announcements {
             return $empty;
         }
         [$where, $params] = $filter;
+        // Not the ones written for other places only (block_courseupdates, "Where should this show?").
+        $display = '\block_courseupdates\local\display';
+        if (class_exists($display)) {
+            $where = "($where) AND " . $display::sql_not_hidden('d.id', 'dashboard');
+        }
 
         $ctxfields = context_helper::get_preload_record_columns_sql('ctx');
         $namefields = \core_user\fields::for_name()->get_sql('u', false, '', '', false)->selects;

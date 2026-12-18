@@ -25,6 +25,7 @@
         "uniqid": "bcu1",
         "limit": 10,
         "courseid": 0,
+        "place": "dashboard",
         "incourse": false,
         "full": false,
         "filter": true,
@@ -36,7 +37,7 @@
     }
 }}
 <div class="block-courseupdates{{#incourse}} bcu--course{{/incourse}}{{#full}} bcu--full{{/full}}" id="{{uniqid}}"
-     data-region="bcu-widget" data-limit="{{limit}}" data-seen="{{seen}}" data-courseid="{{courseid}}" data-full="{{#full}}1{{/full}}{{^full}}0{{/full}}" data-mixed="{{#full}}0{{/full}}{{^full}}1{{/full}}">
+     data-region="bcu-widget" data-limit="{{limit}}" data-seen="{{seen}}" data-place="{{place}}" data-courseid="{{courseid}}" data-full="{{#full}}1{{/full}}{{^full}}0{{/full}}" data-mixed="{{#full}}0{{/full}}{{^full}}1{{/full}}">
     {{#filter}}
         <div class="bcu-filter" data-region="bcu-filter"{{#filled}} data-filled="1"{{/filled}}{{^showfilter}} hidden{{/showfilter}}>
             <label for="{{uniqid}}-course" class="visually-hidden">{{#str}} filtercourse, block_courseupdates {{/str}}</label>

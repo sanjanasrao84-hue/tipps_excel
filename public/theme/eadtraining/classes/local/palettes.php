@@ -48,7 +48,8 @@ class palettes {
      * (page canvas). Only colours differ between themes; the design is the same.
      *
      * Every theme is lightened (light()): its primary and deep colours get the lightness of LIGHT_PRIMARY_CONTRAST /
-     * LIGHT_DEEP_CONTRAST, so buttons, active items and the landing page use light colours rather than dark ones.
+     * LIGHT_DEEP_CONTRAST, so buttons and active items use light colours rather than dark ones. The landing page has
+     * the dark shades of the same theme: landing().
      *
      * @return array[]
      */
@@ -97,6 +98,62 @@ class palettes {
         // Binary search on lightness: the higher it is, the lower the contrast with white.
         $low = $l;
         $high = 1.0;
+        for ($i = 0; $i < 24; $i++) {
+            $mid = ($low + $high) / 2;
+            if (self::contrast_with_white(self::from_hsl($h, $s, $mid)) >= $contrast) {
+                $low = $mid;
+            } else {
+                $high = $mid;
+            }
+        }
+        return self::from_hsl($h, $s, $low);
+    }
+
+    /** @var float Contrast of white text on the landing page's main colour (buttons, icons): a dark shade of the theme. */
+    const LANDING_PRIMARY_CONTRAST = 7.0;
+
+    /** @var float The same for the dark end of the landing page's gradients, its footer and dark cards. */
+    const LANDING_DEEP_CONTRAST = 10.0;
+
+    /** @var float Contrast of white with the landing page's background: a clear tint of the theme, for black text. */
+    const LANDING_PAGE_CONTRAST = 1.3;
+
+    /**
+     * The site's colour theme for the landing page (layout/login.php): dark shades of its colour with white text on them,
+     * and 'page', the page background in a light tint of the same colour. The pages after login keep active().
+     *
+     * @return array
+     */
+    public static function landing(): array {
+        $palette = self::active();
+        $theme = self::all()[self::active_key()];
+        // The clear colour of the theme: its own primary is nearly grey. A brand colour the admin set comes first.
+        $base = strcasecmp($palette['primary'], $theme['primary']) === 0 ? $theme['chart1'] : $palette['primary'];
+        if (strlen($base) === 4) {
+            $base = '#' . $base[1] . $base[1] . $base[2] . $base[2] . $base[3] . $base[3];
+        }
+        $palette['primary'] = self::darken($base, self::LANDING_PRIMARY_CONTRAST);
+        $palette['deep'] = self::darken($base, self::LANDING_DEEP_CONTRAST);
+        $palette['ontext'] = '#ffffff';
+        // Softer for a vivid brand colour: the whole page in it would glare.
+        [$h, $s, $l] = self::hsl($base);
+        $palette['page'] = self::lighten(self::from_hsl($h, min($s, 0.45), $l), self::LANDING_PAGE_CONTRAST);
+        return $palette;
+    }
+
+    /**
+     * The lightest colour of the same hue and saturation, not lighter than $hex, that white text has $contrast on.
+     *
+     * @param string $hex #rrggbb
+     * @param float $contrast
+     * @return string #rrggbb
+     */
+    public static function darken(string $hex, float $contrast): string {
+        if (self::contrast_with_white($hex) >= $contrast) {
+            return strtolower($hex);
+        }
+        [$h, $s, $high] = self::hsl($hex);
+        $low = 0.0;
         for ($i = 0; $i < 24; $i++) {
             $mid = ($low + $high) / 2;
             if (self::contrast_with_white(self::from_hsl($h, $s, $mid)) >= $contrast) {

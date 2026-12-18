@@ -17,6 +17,7 @@
  * Course page while editing, as a course builder (_coursepage.scss):
  * - an empty section shows a drop zone with one-click buttons for common types;
  * - a Quick add panel (wide screens) adds to the chosen section; clicking in a section chooses it.
+ * - Add announcement and Add update buttons above the sections (block_courseupdates/add.php).
  * Every button is a shortcut to what Moodle already does: the type buttons go to the standard add form
  * (course/modedit.php?add=..), "More" / "All activities and resources" click the section's own Add content button.
  * A section's own page (course/section.php) gets the same for its one section; out of editing, an empty one says so.
@@ -37,7 +38,8 @@ const addButton = (li) => [...li.querySelectorAll(
 )].filter((b) => b.closest('li.course-section') === li).pop() || null;
 
 /**
- * @param {Object} cfg courseid, types [{mod, name}], strings: emptytitle, emptyhint, more, quickadd, to, all, tip.
+ * @param {Object} cfg courseid, types [{mod, name}], posts [{type, name, hint}],
+ *     strings: emptytitle, emptyhint, more, quickadd, to, all, tip, post.
  */
 export const init = (cfg) => {
     // A section's own page has its section in a second list, and the usual one empty.
@@ -78,8 +80,28 @@ export const init = (cfg) => {
         return b;
     };
 
-    // Quick add panel.
     const content = list.closest('.course-content');
+
+    // Announcements and updates, for the whole course.
+    if (cfg.posts?.length) {
+        const bar = document.createElement('div');
+        bar.className = 'cb-post';
+        bar.setAttribute('role', 'group');
+        bar.setAttribute('aria-label', str.post);
+        cfg.posts.forEach((p) => {
+            const a = link(`cb-post__btn cb-post__btn--${p.type}`, '', `${M.cfg.wwwroot}/blocks/courseupdates/add.php` +
+                `?courseid=${cfg.courseid}&type=${p.type}&sesskey=${M.cfg.sesskey}`);
+            const title = document.createElement('strong');
+            title.textContent = p.name;
+            const hint = document.createElement('span');
+            hint.textContent = p.hint;
+            a.append(title, hint);
+            bar.append(a);
+        });
+        content.before(bar);
+    }
+
+    // Quick add panel.
     const aside = document.createElement('aside');
     aside.className = 'cb-quick';
     aside.setAttribute('aria-label', str.quickadd);

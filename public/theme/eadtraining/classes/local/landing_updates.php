@@ -78,7 +78,7 @@ class landing_updates {
         }
 
         foreach ($lists['updates'] as &$item) {
-            $item['tag'] = $text[$item['changed'] ? 'tipps_updates_changed' : 'tipps_updates_added'];
+            $item['tag'] ??= $text[$item['changed'] ? 'tipps_updates_changed' : 'tipps_updates_added'];
         }
         unset($item);
         return [
@@ -115,6 +115,9 @@ class landing_updates {
 
         [$insql, $params] = $DB->get_in_or_equal($courseids, SQL_PARAMS_NAMED, 'course');
         $now = time();
+        // Not the ones whose author unticked Landing page (block_courseupdates, "Where should this show?").
+        $display = '\block_courseupdates\local\display';
+        $shown = class_exists($display) ? $display::sql_not_hidden('d.id', 'landing') : '1 = 1';
         $params += ['news' => 'news', 'forum' => 'forum', 'now1' => $now, 'now2' => $now];
         $rows = $DB->get_records_sql(
             "SELECT d.id, d.name, f.course AS courseid, cm.id AS cmid,
@@ -125,7 +128,7 @@ class landing_updates {
                JOIN {course_modules} cm ON cm.instance = f.id
                JOIN {modules} m ON m.id = cm.module AND m.name = :forum
               WHERE f.type = :news AND f.course $insql AND cm.visible = 1 AND d.groupid = -1 AND p.deleted = 0
-                    AND d.timestart <= :now1 AND (d.timeend = 0 OR d.timeend > :now2)
+                    AND d.timestart <= :now1 AND (d.timeend = 0 OR d.timeend > :now2) AND $shown
            ORDER BY sorttime DESC, d.id DESC", $params, 0, self::CANDIDATES);
 
         $items = [];
@@ -139,7 +142,7 @@ class landing_updates {
     }
 
     /**
-     * The activities and resources added or changed last.
+     * The activities and resources added or changed last, and the written updates with Landing page ticked.
      *
      * @param int[] $courseids
      * @return array
@@ -147,13 +150,15 @@ class landing_updates {
     protected static function updates(array $courseids): array {
         global $DB;
 
-        // Announcement forums are in the other list, and every course gets one by itself.
+        // Announcement forums are in the other list, and every course gets one by itself. Nor the Updates forum, which
+        // "Add update" creates (block_courseupdates\local\poster::IDNUMBER).
         [$insql, $params] = $DB->get_in_or_equal($courseids, SQL_PARAMS_NAMED, 'course');
         $notnews = "NOT EXISTS (SELECT 1
                                   FROM {forum} f
                                   JOIN {modules} m ON m.name = :forum
-                                 WHERE m.id = cm.module AND f.id = cm.instance AND f.type = :news)";
-        $params += ['forum' => 'forum', 'news' => 'news'];
+                                 WHERE m.id = cm.module AND f.id = cm.instance AND f.type = :news)
+                    AND (cm.idnumber IS NULL OR cm.idnumber <> :updatesforum)";
+        $params += ['forum' => 'forum', 'news' => 'news', 'updatesforum' => 'courseupdates'];
         $rows = $DB->get_records_sql(
             "SELECT cm.id AS cmid, cm.course AS courseid, cm.added, cm.added AS sorttime
                FROM {course_modules} cm
@@ -175,10 +180,23 @@ class landing_updates {
                 $rows[$cmid] = $row;
             }
         }
+        foreach (self::written($courseids) as $row) {
+            $rows['d' . $row->discussionid] = $row;
+        }
         uasort($rows, fn($a, $b) => [(int) $b->sorttime, (int) $b->cmid] <=> [(int) $a->sorttime, (int) $a->cmid]);
 
         $items = [];
         foreach (self::pick($rows) as [$row, $cm]) {
+            if (isset($row->discussionid)) {
+                $items[] = self::item($cm, (int) $row->sorttime) + [
+                    'title' => format_string($row->name, true, ['context' => context_module::instance($cm->id)]),
+                    'url' => self::page('/mod/forum/discuss.php', ['d' => $row->discussionid]),
+                    'tag' => get_string('type_courseupdate', 'block_courseupdates'),
+                    'kind' => '',
+                    'changed' => false,
+                ];
+                continue;
+            }
             $items[] = self::item($cm, (int) $row->sorttime) + [
                 'title' => $cm->get_formatted_name(),
                 'url' => $cm->url->out(false),
@@ -187,6 +205,38 @@ class landing_updates {
             ];
         }
         return $items;
+    }
+
+    /**
+     * Updates written with "Add update" whose author ticked Landing page (block_courseupdates), for all participants.
+     *
+     * @param int[] $courseids
+     * @return \stdClass[]
+     */
+    protected static function written(array $courseids): array {
+        global $DB;
+
+        $display = '\block_courseupdates\local\display';
+        if (!class_exists($display) || !$display::is_ready()) {
+            return [];
+        }
+        [$insql, $params] = $DB->get_in_or_equal($courseids, SQL_PARAMS_NAMED, 'course');
+        $now = time();
+        return $DB->get_records_sql(
+            "SELECT d.id AS discussionid, d.name, f.course AS courseid, cm.id AS cmid,
+                    CASE WHEN d.timestart > p.created THEN d.timestart ELSE p.created END AS sorttime
+               FROM {block_courseupdates_display} bcud
+               JOIN {forum_discussions} d ON d.id = bcud.discussionid
+               JOIN {forum} f ON f.id = d.forum
+               JOIN {forum_posts} p ON p.id = d.firstpost
+               JOIN {modules} m ON m.name = :forum
+               JOIN {course_modules} cm ON cm.module = m.id AND cm.instance = f.id
+              WHERE bcud.onlanding = 1 AND cm.idnumber = :updatesforum AND f.course $insql AND cm.visible = 1
+                    AND d.groupid = -1 AND p.deleted = 0
+                    AND d.timestart <= :now1 AND (d.timeend = 0 OR d.timeend > :now2)
+           ORDER BY sorttime DESC, d.id DESC",
+            $params + ['forum' => 'forum', 'updatesforum' => 'courseupdates', 'now1' => $now, 'now2' => $now],
+            0, self::CANDIDATES);
     }
 
     /**

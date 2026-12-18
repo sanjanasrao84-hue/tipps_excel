@@ -53,6 +53,8 @@ class get_updates extends external_api {
             'mixed' => new external_value(PARAM_BOOL, 'Short list: different kinds of update first', VALUE_DEFAULT, false),
             'seen' => new external_value(PARAM_INT,
                 'Updates after this time are unread (-1: after the user\'s last visit to each course)', VALUE_DEFAULT, -1),
+            'place' => new external_value(PARAM_ALPHA, 'Where they show: dashboard, course (its page) or all',
+                VALUE_DEFAULT, 'dashboard'),
         ]);
     }
 
@@ -64,18 +66,24 @@ class get_updates extends external_api {
      * @param int $offset
      * @param bool $mixed
      * @param int $seen
+     * @param string $place
      * @return array
      */
     public static function execute(int $courseid = 0, int $limit = 10, int $offset = 0, bool $mixed = false,
-            int $seen = -1): array {
+            int $seen = -1, string $place = 'dashboard'): array {
         $params = self::validate_parameters(self::execute_parameters(),
-            ['courseid' => $courseid, 'limit' => $limit, 'offset' => $offset, 'mixed' => $mixed, 'seen' => $seen]);
+            ['courseid' => $courseid, 'limit' => $limit, 'offset' => $offset, 'mixed' => $mixed, 'seen' => $seen,
+                'place' => $place]);
+        if (!in_array($params['place'], ['dashboard', 'course', 'all'])) {
+            throw new \invalid_parameter_exception('Unknown place');
+        }
         $courseid = $params['courseid'];
         self::validate_context($courseid ? context_course::instance($courseid) : context_system::instance());
 
         $limit = max(1, min(self::MAX_LIMIT, $params['limit']));
         $offset = max(0, $params['offset']);
-        $result = feed::fetch($courseid, $limit, $offset, $params['mixed'], $params['seen'] >= 0 ? $params['seen'] : null);
+        $result = feed::fetch($courseid, $limit, $offset, $params['mixed'],
+            $params['seen'] >= 0 ? $params['seen'] : null, $params['place']);
         return [
             'items' => $result['items'],
             'total' => $result['total'],

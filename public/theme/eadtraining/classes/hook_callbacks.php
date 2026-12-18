@@ -422,8 +422,23 @@ class hook_callbacks {
             foreach (['emptytitle', 'emptyhint', 'more', 'quickadd', 'to', 'all', 'tip'] as $key) {
                 $strings[$key] = get_string('cb_' . $key, 'theme_eadtraining');
             }
+            // Add announcement / Add update, for those who may post them (block_courseupdates/add.php).
+            $posts = [];
+            $poster = '\block_courseupdates\local\poster';
+            if ($PAGE->user_is_editing() && class_exists($poster)) {
+                $strings['post'] = get_string('cb_post', 'theme_eadtraining');
+                foreach ([$poster::ANNOUNCEMENT, $poster::UPDATE] as $type) {
+                    if ($poster::can_add($type, \context_course::instance($PAGE->course->id))) {
+                        $posts[] = [
+                            'type' => $type,
+                            'name' => get_string('cb_post_' . $type, 'theme_eadtraining'),
+                            'hint' => get_string('cb_post_' . $type . '_hint', 'theme_eadtraining'),
+                        ];
+                    }
+                }
+            }
             $PAGE->requires->js_call_amd('theme_eadtraining/course_builder', 'init',
-                [['courseid' => (int) $PAGE->course->id, 'types' => $types, 'strings' => $strings]]);
+                [['courseid' => (int) $PAGE->course->id, 'types' => $types, 'posts' => $posts, 'strings' => $strings]]);
         }
     }
 

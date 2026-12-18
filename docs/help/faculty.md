@@ -83,9 +83,25 @@ Students see a progress bar (**Completed X%**) in the course index, and their pr
 
 ## 6. Post announcements
 
-Each course has an **Announcements** forum. Open it, click **Add discussion topic**, write the message and post.
+Open the course with **Edit mode** on. Above the sections there are two buttons:
 
-- Students see it in the **Announcements** part of their Dashboard and in **All course announcements**.
+- **Add announcement**: students see it under **Announcements** and, depending on their settings, get it by email.
+- **Add update**: a short note students see under **Latest updates**. No email is sent unless a student subscribes.
+
+Write the message and post. Each course keeps them in its **Announcements** and **Updates** forums (the Updates forum is
+created with the first update), where you can edit or delete them.
+
+Under the message, **Where should this show?** has three checkboxes; tick one or more:
+
+- **Dashboard**: the Announcements or Latest updates part of the Dashboard.
+- **Course page**: at the top of the course page.
+- **Landing page**: the site's public page. Visitors see the title only. Not ticked for updates unless you tick it.
+
+You can change them later: open the post and click **Edit**.
+
+For announcements:
+
+- Students see them in the **Announcements** part of their Dashboard and in **All course announcements**.
 - Pin important posts so they stay on top (**Pinned**).
 - Group and timed-post settings of the forum are respected.
 

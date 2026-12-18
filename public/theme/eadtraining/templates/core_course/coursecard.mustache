@@ -19,7 +19,7 @@
 
     The course card used everywhere: home page, course catalogue and search, My courses, starred and
     recently accessed courses. Rendered in PHP (theme_eadtraining\output\course_card::export()) and in
-    JavaScript (core course_summary_exporter data). Only the "menu" block can be overridden.
+    JavaScript (core course_summary_exporter data). Only the "menu" and "manage" blocks can be overridden.
 
     Context variables:
     * id, fullname, viewurl, courseimage, coursecategory, summary, visible, isfavourite - course data
@@ -94,5 +94,6 @@
                 </a>
             {{/action}}
         </div>
+        {{$manage}}{{/manage}}
     </div>
 </article>

@@ -41,7 +41,8 @@ class block_myoverview_renderer extends \block_myoverview\output\renderer {
     public function render_main(main $main) {
         global $USER;
 
-        if (!count(enrol_get_all_users_courses($USER->id, true))) {
+        $courses = enrol_get_all_users_courses($USER->id, true);
+        if (!$courses) {
             return parent::render_main($main);
         }
 
@@ -52,6 +53,22 @@ class block_myoverview_renderer extends \block_myoverview\output\renderer {
         // Courses always show as cards: the List and Summary views and the display selector are not offered.
         $data['view'] = BLOCK_MYOVERVIEW_VIEW_CARD;
         $data['displaydropdown'] = false;
+        // Buttons on the cards (block_myoverview/view-cards). Add content: whoever may add activities to the course
+        // (teachers, managers, admins). Edit: managers and admins only; teachers also have moodle/course:update, so
+        // moodle/category:manage, which they do not have, tells them apart.
+        $add = [];
+        $edit = [];
+        foreach ($courses as $course) {
+            $context = \context_course::instance($course->id);
+            if (has_capability('moodle/course:manageactivities', $context)) {
+                $add[] = (int) $course->id;
+                if (has_all_capabilities(['moodle/course:update', 'moodle/category:manage'], $context)) {
+                    $edit[] = (int) $course->id;
+                }
+            }
+        }
+        $data['addcontentcourses'] = json_encode($add);
+        $data['editcourses'] = json_encode($edit);
         return $this->render_from_template('block_myoverview/main', $data);
     }
 }

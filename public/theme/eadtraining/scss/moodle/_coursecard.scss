@@ -267,6 +267,11 @@ $coursecard-shadow: var(--g-shadow) !default;
             width: auto;
         }
     }
+
+    // My courses: Add content (teachers, managers, admins) and Edit (managers, admins), under the first row of buttons.
+    &--manage {
+        margin-top: 8px;
+    }
 }
 
 .psy-course__btn {

@@ -84,10 +84,10 @@ if ($loginthemename === "teal-glass") {
     // One group without a heading, until they are put by level (below).
     $templatecontext["tlgroups"] = [["level" => null, "tlcourses" => $templatecontext["tlcourses"]]];
 
-    // Same colours as the pages after login and the front page: the colour theme the admin picked (palettes), as CSS
-    // variables.
+    // The colour theme the admin picked, in its dark shades and with a page background of the same colour (only here:
+    // the pages after login have its light ones), as CSS variables.
     $palettevars = [];
-    foreach (\theme_eadtraining\local\palettes::active() as $name => $value) {
+    foreach (\theme_eadtraining\local\palettes::landing() as $name => $value) {
         if (is_string($value) && preg_match('/^#[A-Fa-f0-9]{3,8}$/', $value)) {
             $palettevars[] = "--tl-p-{$name}: {$value}";
         }

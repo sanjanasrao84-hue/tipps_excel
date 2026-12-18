@@ -42,6 +42,27 @@
             {{> block_myoverview/course-action-menu }}
         </div>
     {{/menu}}
+    {{$manage}}
+        {{! Per course (functions in M.cfg, set by block_myoverview/main). Teachers, managers and admins: the course page
+            with editing turned on, where content is added. Managers and admins: the course settings, which come back
+            here when saved. }}
+        {{#globals.config.canaddcontent}}
+            <div class="psy-course__footer psy-course__footer--manage">
+                <a class="psy-course__btn"
+                   href="{{globals.config.wwwroot}}/course/view.php?id={{id}}&amp;edit=1&amp;sesskey={{globals.config.sesskey}}"
+                   aria-label="{{#str}} addcontent {{/str}}: {{fullname}}">
+                    <i class="fa fa-plus me-1" aria-hidden="true"></i>{{#str}} addcontent {{/str}}
+                </a>
+                {{#globals.config.caneditcourse}}
+                <a class="psy-course__btn"
+                   href="{{globals.config.wwwroot}}/course/edit.php?id={{id}}&amp;returnto=url&amp;returnurl=%2Fmy%2Fcourses.php&amp;sesskey={{globals.config.sesskey}}"
+                   aria-label="{{#str}} edit {{/str}}: {{fullname}}">
+                    <i class="fa fa-pen me-1" aria-hidden="true"></i>{{#str}} edit {{/str}}
+                </a>
+                {{/globals.config.caneditcourse}}
+            </div>
+        {{/globals.config.canaddcontent}}
+    {{/manage}}
     {{$progress}}
         {{#hasprogress}}
             <div class="course-card-progress">

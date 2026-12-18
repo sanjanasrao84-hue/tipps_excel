@@ -53,6 +53,42 @@ final class feed_test extends \advanced_testcase {
     }
 
     /**
+     * Updates written with "Add update": listed as such for learners and their author; only teachers can post them.
+     */
+    public function test_written_update(): void {
+        $gen = $this->getDataGenerator();
+        $course = $gen->create_course();
+        $student = $gen->create_and_enrol($course, 'student');
+        $teacher = $gen->create_and_enrol($course, 'editingteacher');
+
+        $this->setUser($teacher);
+        $forumid = poster::forum_id(poster::UPDATE, $course);
+        $this->assertSame($forumid, poster::forum_id(poster::UPDATE, $course));
+        $discussion = (object) ['course' => $course->id, 'forum' => $forumid, 'name' => 'Week 2 is open',
+            'message' => 'Text', 'messageformat' => FORMAT_HTML, 'messagetrust' => 0, 'mailnow' => 0, 'groupid' => -1];
+        $discussion->id = forum_add_discussion($discussion);
+        $cm = get_coursemodule_from_instance('forum', $forumid);
+        $context = \context_module::instance($cm->id);
+        \mod_forum\event\discussion_created::create(['context' => $context, 'objectid' => $discussion->id,
+            'other' => ['forumid' => $forumid]])->trigger();
+
+        $this->assertTrue(has_capability('mod/forum:startdiscussion', $context, $teacher));
+        $this->assertFalse(has_capability('mod/forum:startdiscussion', $context, $student));
+        foreach ([$teacher, $student] as $user) {
+            $this->setUser($user);
+            $this->assertSame(['Week 2 is open'], $this->titles());
+            $this->assertSame('courseupdate', feed::fetch(0, 50)['items'][0]['type']);
+        }
+
+        // Only on the course page.
+        display::save($discussion->id, ['course']);
+        \cache::make('block_courseupdates', 'feed')->purge();
+        $this->assertSame(0, feed::fetch(0, 50)['total']);
+        $this->assertSame(1, feed::fetch((int) $course->id, 50, 0, false, null, 'course')['total']);
+        $this->assertSame(['course'], display::get($discussion->id));
+    }
+
+    /**
      * Learners see new content of their own courses only, and not hidden activities; teachers do.
      */
     public function test_course_and_visibility(): void {

@@ -30,6 +30,9 @@
  * @return bool
  */
 function xmldb_block_courseupdates_upgrade($oldversion) {
+    global $DB;
+    $dbman = $DB->get_manager();
+
     if ($oldversion < 2026120900) {
         // Announcements have their own section on the Dashboard (block_course_announcements): no longer also listed
         // under Latest updates. An admin can tick them again in the block settings.
@@ -39,6 +42,31 @@ function xmldb_block_courseupdates_upgrade($oldversion) {
             set_config('types', implode(',', $kept), 'block_courseupdates');
         }
         upgrade_block_savepoint(true, 2026120900, 'courseupdates');
+    }
+    if ($oldversion < 2026121800) {
+        // New kind: updates written by teachers and admins ("Add update" on the course page). Shown on existing sites
+        // too, unless the admin turned every kind off.
+        $types = (string) get_config('block_courseupdates', 'types');
+        if ($types !== '') {
+            $types = array_unique(array_merge(explode(',', $types), ['courseupdate']));
+            set_config('types', implode(',', $types), 'block_courseupdates');
+        }
+        upgrade_block_savepoint(true, 2026121800, 'courseupdates');
+    }
+    if ($oldversion < 2026121801) {
+        // Where each announcement or update shows (local\display).
+        $table = new xmldb_table('block_courseupdates_display');
+        $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
+        $table->add_field('discussionid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+        $table->add_field('ondashboard', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '1');
+        $table->add_field('oncourse', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '1');
+        $table->add_field('onlanding', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '0');
+        $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+        $table->add_key('discussionid', XMLDB_KEY_FOREIGN_UNIQUE, ['discussionid'], 'forum_discussions', ['id']);
+        if (!$dbman->table_exists($table)) {
+            $dbman->create_table($table);
+        }
+        upgrade_block_savepoint(true, 2026121801, 'courseupdates');
     }
     return true;
 }

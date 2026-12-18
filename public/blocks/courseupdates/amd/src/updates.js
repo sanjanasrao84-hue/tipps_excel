@@ -130,7 +130,8 @@ const load = async(widget, append = false) => {
         const [request] = Ajax.call([{
             methodname: 'block_courseupdates_get_updates',
             args: {courseid, limit, offset, mixed: widget.dataset.mixed === '1',
-                seen: parseInt(widget.dataset.seen, 10) >= 0 ? parseInt(widget.dataset.seen, 10) : -1},
+                seen: parseInt(widget.dataset.seen, 10) >= 0 ? parseInt(widget.dataset.seen, 10) : -1,
+                place: widget.dataset.place || 'dashboard'},
         }]);
         const data = await request;
         if (!courseid) {

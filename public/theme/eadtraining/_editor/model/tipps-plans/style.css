@@ -57,7 +57,7 @@
 .tipps-plans .tipps-plan--popular .tipps-plan__subtitle, .tipps-plans .tipps-plan--popular .tipps-plan__price { color: rgba(255, 255, 255, .84); }
 .tipps-plan--popular li svg { color: color-mix(in srgb, var(--tipps-bright) 75%, #fff); }
 .tipps-plan--popular .tipps-plan__saving { background: rgba(255, 255, 255, .16); color: #fff; }
-.tipps-plans .tipps-plan--popular .tipps-plan__btn, .tipps-plans .tipps-plan--popular .tipps-plan__btn:hover { border-color: transparent; background: var(--tipps-grad) border-box; color: var(--tl-p-ontext, var(--g-on-teal, #fff)); }
+.tipps-plans .tipps-plan--popular .tipps-plan__btn, .tipps-plans .tipps-plan--popular .tipps-plan__btn:hover { border-color: transparent; background: #fff; color: #000; }
 
 @media (max-width: 1099.98px) {
     .tipps-plan { flex-basis: calc((100% - 30px) / 2); padding: 32px 28px; }

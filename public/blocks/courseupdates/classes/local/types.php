@@ -34,6 +34,7 @@ class types {
         'newresource' => 'fa-file-lines',
         'contentupdated' => 'fa-pen-to-square',
         'announcement' => 'fa-bullhorn',
+        'courseupdate' => 'fa-bolt',
         'forumpost' => 'fa-comments',
         'deadline' => 'fa-calendar-day',
         'quizopened' => 'fa-circle-question',

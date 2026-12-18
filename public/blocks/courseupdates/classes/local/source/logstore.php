@@ -16,7 +16,9 @@
 
 namespace block_courseupdates\local\source;
 
+use block_courseupdates\local\display;
 use block_courseupdates\local\feed;
+use block_courseupdates\local\poster;
 use block_courseupdates\local\types;
 use block_courseupdates\local\viewer;
 use core\event\base as event;
@@ -42,7 +44,7 @@ class logstore {
     const EVENTS = [
         '\core\event\course_module_created' => ['newactivity', 'newresource'],
         '\core\event\course_module_updated' => ['contentupdated'],
-        '\mod_forum\event\discussion_created' => ['announcement', 'forumpost'],
+        '\mod_forum\event\discussion_created' => ['announcement', 'courseupdate', 'forumpost'],
         '\mod_forum\event\post_created' => ['forumpost'],
         '\core\event\user_graded' => ['gradeposted'],
         '\mod_assign\event\assessable_submitted' => ['submission'],
@@ -69,9 +71,11 @@ class logstore {
      *
      * @param viewer[] $viewers By course id.
      * @param int $since
+     * @param string $place dashboard, course or all (feed::fetch()).
+     * @param bool $onecourse Updates of one course only.
      * @return array
      */
-    public static function collect(array $viewers, int $since): array {
+    public static function collect(array $viewers, int $since, string $place = 'dashboard', bool $onecourse = false): array {
         $events = self::read($viewers, $since);
         if (!$events) {
             return [];
@@ -122,11 +126,36 @@ class logstore {
                     $item = self::course_item($event, $viewer);
                     break;
             }
-            if ($item && types::is_enabled($item['type'])) {
+            if ($item && self::shows($item, $place, $onecourse)) {
+                unset($item['places']);
                 $items[] = $item;
             }
         }
         return $items;
+    }
+
+    /**
+     * Whether an item is listed: its kind is shown on this site and, for an announcement or update whose author chose
+     * where it shows, it is for this place.
+     *
+     * @param array $item With 'places' when the author chose.
+     * @param string $place
+     * @param bool $onecourse
+     * @return bool
+     */
+    protected static function shows(array $item, string $place, bool $onecourse): bool {
+        $enabled = types::is_enabled($item['type']);
+        if (!isset($item['places'])) {
+            return $enabled;
+        }
+        $ondashboard = $place !== 'course' && in_array('dashboard', $item['places']);
+        $oncourse = $place !== 'dashboard' && in_array('course', $item['places']);
+        if ($item['type'] === 'announcement') {
+            // On the course page also when the site does not list this kind (the default, as the Dashboard has a section
+            // of its own for announcements): it was ticked.
+            return ($oncourse && $onecourse) || ($enabled && ($ondashboard || $oncourse));
+        }
+        return $enabled && ($ondashboard || $oncourse);
     }
 
     /**
@@ -169,8 +198,25 @@ class logstore {
         $where = "courseid $coursesql AND anonymous = 0 AND timecreated >= :since AND eventname $eventsql";
         $params['since'] = $since;
 
-        // Not the user's own actions, except the grades they received; other people's grades never.
-        $where .= " AND ((eventname = :graded AND relateduserid = :me1) OR (eventname <> :graded2 AND userid <> :me2))";
+        // Not the user's own actions, except the grades they received and the announcements and updates they wrote (so
+        // that they see them posted); other people's grades never.
+        $ownupdates = '';
+        $forums = $DB->get_fieldset_sql(
+            "SELECT cm.id
+               FROM {course_modules} cm
+               JOIN {modules} m ON m.id = cm.module AND m.name = :forum
+               JOIN {forum} f ON f.id = cm.instance
+              WHERE cm.course $coursesql AND (f.type = :news OR cm.idnumber = :updatesforum)",
+            array_diff_key($params, $eventparams, ['since' => 0])
+                + ['forum' => 'forum', 'news' => 'news', 'updatesforum' => poster::IDNUMBER]);
+        if ($forums) {
+            [$forumsql, $forumparams] = $DB->get_in_or_equal($forums, SQL_PARAMS_NAMED, 'uf');
+            $ownupdates = " OR (eventname = :ownupdate AND contextlevel = :modulelevel AND contextinstanceid $forumsql)";
+            $params += $forumparams + ['ownupdate' => '\mod_forum\event\discussion_created',
+                'modulelevel' => CONTEXT_MODULE];
+        }
+        $where .= " AND ((eventname = :graded AND relateduserid = :me1) OR (eventname <> :graded2 AND userid <> :me2)
+                         $ownupdates)";
         $params += ['graded' => '\core\event\user_graded', 'graded2' => '\core\event\user_graded',
             'me1' => $USER->id, 'me2' => $USER->id];
 
@@ -201,7 +247,8 @@ class logstore {
      */
     protected static function module_item(event $event, viewer $viewer, array $created): ?array {
         $cm = $viewer->cm((int) $event->objectid);
-        if (!$cm || in_array($cm->modname, self::SKIP_MODULES)) {
+        // The Updates forum itself is no update: what is posted in it is.
+        if (!$cm || in_array($cm->modname, self::SKIP_MODULES) || $cm->idnumber === poster::IDNUMBER) {
             return null;
         }
         $isnew = $event->eventname === '\core\event\course_module_created';
@@ -259,15 +306,24 @@ class logstore {
         }
 
         $forumtype = $data['forums'][$discussion->forum]->type ?? '';
-        $type = $isdiscussion && $forumtype === 'news' ? 'announcement' : 'forumpost';
+        $type = 'forumpost';
+        if ($isdiscussion && $forumtype === 'news') {
+            $type = 'announcement';
+        } else if ($isdiscussion && $cm->idnumber === poster::IDNUMBER) {
+            $type = 'courseupdate';
+        }
         $url = new moodle_url('/mod/forum/discuss.php', ['d' => $discussion->id]);
         if (!$isdiscussion) {
             $url->set_anchor('p' . $post->id);
         }
         $sorttime = max((int) $event->timecreated, (int) $discussion->timestart);
-        return feed::item('post' . $post->id, $type, $viewer, $sorttime,
+        $item = feed::item('post' . $post->id, $type, $viewer, $sorttime,
             format_string($discussion->name, true, ['context' => $context]),
             s(feed::excerpt((string) $post->message, (int) $post->messageformat, $context)), $url, (int) $event->userid);
+        if ($type !== 'forumpost' && isset($data['display'][$discussion->id])) {
+            $item['places'] = display::places($data['display'][$discussion->id]);
+        }
+        return $item;
     }
 
     /**
@@ -373,10 +429,10 @@ class logstore {
     }
 
     /**
-     * The forums, discussions and posts the forum events refer to, in three queries.
+     * The forums, discussions and posts the forum events refer to, and where they show, in four queries.
      *
      * @param event[] $events
-     * @return array ['forums' => by id, 'discussions' => by id, 'posts' => by id]
+     * @return array ['forums' => by id, 'discussions' => by id, 'posts' => by id, 'display' => by discussion id]
      */
     protected static function load_forum_data(array $events): array {
         global $DB;
@@ -391,7 +447,7 @@ class logstore {
                 $discussionids[] = (int) ($event->other['discussionid'] ?? 0);
             }
         }
-        $data = ['forums' => [], 'discussions' => [], 'posts' => []];
+        $data = ['forums' => [], 'discussions' => [], 'posts' => [], 'display' => []];
         $discussionids = array_unique(array_filter($discussionids));
         if (!$discussionids) {
             return $data;
@@ -409,6 +465,10 @@ class logstore {
         $forumids = array_unique(array_column($data['discussions'], 'forum'));
         if ($forumids) {
             $data['forums'] = $DB->get_records_list('forum', 'id', $forumids, '', 'id, type');
+        }
+        if (display::is_ready()) {
+            $data['display'] = $DB->get_records_list(display::TABLE, 'discussionid', $discussionids, '',
+                'discussionid, ondashboard, oncourse, onlanding');
         }
         return $data;
     }

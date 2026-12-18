@@ -11,6 +11,59 @@
     color: var(--bcu-ink);
 }
 
+/* "Where should this show?" in the form of an announcement or update. */
+.bcu-places {
+    margin: 0 0 1.25rem;
+}
+
+.bcu-places__legend {
+    margin-bottom: .5rem;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.bcu-places__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: .75rem;
+}
+
+.bcu-places__item {
+    display: flex;
+    gap: .75rem;
+    align-items: flex-start;
+    margin: 0;
+    padding: .85rem 1rem;
+    border: 1px solid var(--line, var(--bs-border-color));
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.bcu-places__item:has(:checked) {
+    border-color: var(--accent, var(--bs-primary));
+    background: var(--accent-soft, rgba(var(--bs-primary-rgb), .1));
+}
+
+.bcu-places__item .form-check-input {
+    flex: 0 0 auto;
+    margin-top: .2rem;
+}
+
+.bcu-places__item strong,
+.bcu-places__item small {
+    display: block;
+}
+
+.bcu-places__item small,
+.bcu-places__note {
+    color: var(--muted-strong, var(--bs-secondary-color));
+    font-size: .8125rem;
+}
+
+.bcu-places__note {
+    margin: .5rem 0 0;
+}
+
 .block-courseupdates .bcu-filter {
     margin-bottom: .75rem;
 }

@@ -51,7 +51,7 @@ class widget {
         // the Dashboard widget's JS fills it on its first load.
         $options = [];
         if ($full) {
-            foreach (feed::fetch(0, 1)['courses'] as $course) {
+            foreach (feed::fetch(0, 1, 0, false, null, 'all')['courses'] as $course) {
                 $options[] = $course + ['selected' => $course['id'] == $courseid];
             }
         }
@@ -61,6 +61,7 @@ class widget {
             'seen' => $seen ?? -1,
             'courseid' => $full ? 0 : $courseid,
             'incourse' => $courseid > 0 && !$full,
+            'place' => $full ? 'all' : ($courseid ? 'course' : 'dashboard'),
             'full' => $full,
             'filter' => !$courseid || $full,
             'options' => $options,

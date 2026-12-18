@@ -1567,7 +1567,7 @@ $step('Students: activities opened in both their courses (something to resume)',
 // Latest updates lists course work: new pages and resources, new quizzes and assignments, updated content, deadlines,
 // quizzes opening and grades. Announcements and forum posts have the Announcements section of the Dashboard.
 if (core_component::get_component_directory('block_courseupdates')) {
-    set_config('types', 'newactivity,newresource,contentupdated,deadline,quizopened,gradeposted', 'block_courseupdates');
+    set_config('types', 'newactivity,newresource,contentupdated,courseupdate,deadline,quizopened,gradeposted', 'block_courseupdates');
     cli_writeln('  OK    Latest updates shows new pages, quizzes, assignments and resources, updates and deadlines');
 }
 

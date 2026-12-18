@@ -1,0 +1,42 @@
+{{!
+    @template block_courseupdates/places
+
+    "Where should this show?" checkboxes of an announcement or update (hook_callbacks::before_footer()). Fields of
+    mod_forum's post form through form="mformforum"; the JavaScript puts them under the message.
+
+    Example context (json):
+    {
+        "note": "It can always be read in Announcements.",
+        "places": [{"place": "dashboard", "label": "Dashboard", "hint": "Under Announcements", "checked": true}]
+    }
+}}
+<fieldset class="bcu-places" data-region="bcu-places">
+    <legend class="bcu-places__legend">{{#str}} places, block_courseupdates {{/str}}</legend>
+    <input type="hidden" name="bcu_display" value="1" form="mformforum">
+    <div class="bcu-places__list">
+        {{#places}}
+            <label class="bcu-places__item" for="bcu-place-{{place}}">
+                <input type="checkbox" class="form-check-input" id="bcu-place-{{place}}" name="bcu_places[]"
+                       value="{{place}}" form="mformforum"{{#checked}} checked{{/checked}}>
+                <span><strong>{{label}}</strong><small>{{hint}}</small></span>
+            </label>
+        {{/places}}
+    </div>
+    <p class="bcu-places__note">{{{note}}}</p>
+</fieldset>
+{{#js}}
+(function() {
+    var places = document.querySelector('[data-region="bcu-places"]');
+    var form = document.getElementById('mformforum');
+    if (!form) {
+        places.remove();
+        return;
+    }
+    var message = form.querySelector('#fitem_id_message');
+    if (message) {
+        message.after(places);
+    } else {
+        form.prepend(places);
+    }
+})();
+{{/js}}
