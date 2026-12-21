@@ -17,8 +17,8 @@
 {{!
     @template core_admin/settings
 
-    Admin settings form, theme_eadtraining version: the Save changes button sits at the top right of the form,
-    on the title's line, instead of below the last setting.
+    Admin settings form, theme_eadtraining version: the Save changes button is in the shared form bar at the
+    bottom of the screen (scss/moodle/_formsystem.scss).
 
     Context variables required for this template:
     * actionurl - url to submit to
@@ -46,20 +46,13 @@
         <input type="hidden" name="sesskey" value="{{sesskey}}">
         <input type="hidden" name="return" value="{{return}}">
         {{#title}}
-            <div class="admin-savebar d-flex flex-wrap align-items-center justify-content-between gap-2">
-                <h2 class="mb-0">{{title}}</h2>
-                {{#showsave}}
-                    <button type="submit" class="btn btn-primary ms-auto">{{#str}}savechanges, admin{{/str}}</button>
-                {{/showsave}}
-            </div>
-        {{/title}}
-        {{^title}}
-            {{#showsave}}
-                <div class="admin-savebar d-flex justify-content-end">
-                    <button type="submit" class="btn btn-primary">{{#str}}savechanges, admin{{/str}}</button>
-                </div>
-            {{/showsave}}
+            <h2>{{title}}</h2>
         {{/title}}
         {{{settings}}}
+        {{#showsave}}
+            <div class="fs-bar">
+                <button type="submit" class="btn btn-primary fs-primary">{{#str}}savechanges, admin{{/str}}</button>
+            </div>
+        {{/showsave}}
     </div>
 </form>

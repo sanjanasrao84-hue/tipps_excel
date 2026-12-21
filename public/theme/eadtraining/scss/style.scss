@@ -139,7 +139,6 @@ $fa-version: "6.3.0" !default;
 @import "moodle/calendar";
 @import "moodle/contentbank";
 @import "moodle/course";
-@import "moodle/coursemanagement";
 @import "moodle/courselisting";
 @import "moodle/courseoverview";
 @import "moodle/modchooser";
@@ -237,7 +236,6 @@ $warning-outline: #a6670e;
 @import "moodle/timeline";
 @import "moodle/profilepopup";
 @import "moodle/siteadmin";
-@import "moodle/managecourses";
 @import "moodle/formlayout";
 @import "moodle/courseedit";
 @import "moodle/breadcrumbpath";
@@ -270,6 +268,12 @@ $warning-outline: #a6670e;
 
 // Navbar on every page: no overlaps on small screens, targets, focus, current tab (after courseux).
 @import "moodle/navbarux";
+
+// Course and category management page (course/management.php), after the design system.
+@import "moodle/course-management";
+
+// The shared form system (after every other form style).
+@import "moodle/formsystem";
 
 // One even page colour instead of the coloured glows (must stay last).
 @import "moodle/canvas";

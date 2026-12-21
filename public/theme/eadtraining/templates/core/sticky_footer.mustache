@@ -65,6 +65,11 @@
 </div>
 {{#js}}
     require(["theme_boost/sticky-footer"], function(footer) {
+        // Form buttons stay at the end of the form (scss/moodle/_sticky-footer.scss): no room kept for a fixed bar.
+        var bar = document.getElementById("sticky-footer");
+        if (bar && (bar.querySelector(".fitem") || document.body.id === "page-grade-report-singleview-index")) {
+            return;
+        }
         footer.init();
     });
 {{/js}}

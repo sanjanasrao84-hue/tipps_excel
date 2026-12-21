@@ -16,13 +16,13 @@
 /**
  * Settings forms on every page (any form in the main region with collapsible sections):
  *  - a sticky row of section chips above the form, with scroll spy, and a tick or error marker per section;
- *  - a Required/Optional badge (and, if given, a one-line description) in every section header;
- *  - each date kept on one line from md up (core lets it wrap, which can drop the calendar icon below).
+ *  - a Required/Optional badge (and, if given, a one-line description) in every section header.
  *
  * Works on top of the unmodified core form: it only adds things around the existing fields and never moves the form
  * itself (moving it would reload the editor iframes). The styles are in scss/moodle/_formlayout.scss.
  *
- * theme_eadtraining/course_edit uses enhance() with its own icons and descriptions on the course settings page.
+ * Called through enhance(): by theme_eadtraining/forms on every form, and by theme_eadtraining/course_edit, with its own
+ * icons and descriptions, on the course settings page.
  *
  * @module     theme_eadtraining/form_layout
  * @copyright  2026
@@ -75,7 +75,6 @@ export const ICONS = {
 export const DEFAULT_ICON = 'fa-sliders';
 
 const INVALID = '.is-invalid, .has-danger';
-const FORMS = '#region-main form.mform';
 
 /**
  * Create an element.
@@ -297,7 +296,7 @@ const buildNavigator = (form, sections, icons, strings) => {
                 }
             });
         }
-        nav.style.setProperty('--ce-top', `${Math.max(Math.ceil(bottom), 0)}px`);
+        [nav, form].forEach((n) => n.style.setProperty('--ce-top', `${Math.max(Math.ceil(bottom), 0)}px`));
     };
     if (topbar) {
         new MutationObserver(setTop).observe(topbar, {attributes: true, attributeFilter: ['class']});
@@ -361,9 +360,10 @@ const buildNavigator = (form, sections, icons, strings) => {
  * @param {HTMLFormElement} form
  * @param {object[]} sections
  * @param {object} strings
+ * @param {boolean} counts Show how many required fields are still empty.
  * @returns {Function} refresh
  */
-const trackStatus = (form, sections, strings) => {
+const trackStatus = (form, sections, strings, counts) => {
     const filled = (field) => (field.value || '').trim() !== '';
     const refresh = () => {
         for (const s of sections) {
@@ -380,6 +380,11 @@ const trackStatus = (form, sections, strings) => {
                 s.status.append(faIcon('fa-circle-exclamation'));
             } else if (ok) {
                 s.status.append(faIcon('fa-check'));
+            } else if (counts && s.required.length) {
+                const missing = s.required.filter((field) => !filled(field)).length;
+                const badge = el('span', 'ce-nav-count', String(missing));
+                badge.setAttribute('aria-hidden', 'true');
+                s.status.append(badge, el('span', 'visually-hidden', strings.formnav_missing.replace('{$a}', missing)));
             }
         }
     };
@@ -399,9 +404,10 @@ const trackStatus = (form, sections, strings) => {
  * @param {object} [options]
  * @param {object} [options.icons] Section id (without "id_") => fa-* icon.
  * @param {object} [options.descriptions] Section id => one-line description.
+ * @param {boolean} [options.counts] Chips show how many required fields are still empty.
  * @returns {Promise<{refresh: Function}|null>} null when the form was already done or has no sections.
  */
-export const enhance = async(form, {icons = ICONS, descriptions = {}} = {}) => {
+export const enhance = async(form, {icons = ICONS, descriptions = {}, counts = false} = {}) => {
     if (!form || form.dataset.ceInit) {
         return null;
     }
@@ -413,11 +419,8 @@ export const enhance = async(form, {icons = ICONS, descriptions = {}} = {}) => {
     }
     form.dataset.ceInit = '1';
 
-    // Dates on one line from md up.
-    form.querySelectorAll('.fdate_time_selector.flex-wrap, .fdate_selector.flex-wrap')
-        .forEach((row) => row.classList.add('flex-md-nowrap'));
-
-    const keys = ['formnav_sections', 'formnav_required', 'formnav_optional', 'formnav_hasissues'];
+    const keys = ['formnav_sections', 'formnav_required', 'formnav_optional', 'formnav_hasissues',
+        'formnav_missing'];
     let strings;
     try {
         const list = await getStrings([...keys.map((key) => ({key, component: 'theme_eadtraining'})),
@@ -442,7 +445,7 @@ export const enhance = async(form, {icons = ICONS, descriptions = {}} = {}) => {
     if (sections.length > 1) {
         buildNavigator(form, sections, icons, strings);
     }
-    const refresh = trackStatus(form, sections, strings);
+    const refresh = trackStatus(form, sections, strings, counts);
 
     // A page that came back with errors: bring the first one into view.
     // The editors and other parts above it load afterwards and push it down: keep it in view while they do, for a few
@@ -462,11 +465,4 @@ export const enhance = async(form, {icons = ICONS, descriptions = {}} = {}) => {
     }
 
     return {refresh};
-};
-
-/**
- * Lay out every settings form on the page.
- */
-export const init = () => {
-    document.querySelectorAll(FORMS).forEach((form) => enhance(form));
 };

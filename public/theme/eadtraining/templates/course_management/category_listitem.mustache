@@ -17,74 +17,56 @@
 {{!
     @template theme_eadtraining/course_management/category_listitem
 
+    A category in the tree of course/management.php. Core's management JS relies on the li's attributes, on
+    li > div (drop target for courses), a.categoryname, .course-count span and the expand / collapse link.
+
     Example context (json):
     {
-        "attributes": "class=\"category-list-item py-2\" data-category-id=\"12\"",
-        "showcheckbox": true,
+        "attributes": "class=\"listitem listitem-category\" data-id=\"12\" data-expandable=\"0\" data-selected=\"0\"",
         "id": 12,
-
-        "icon": "<span class=\"me-2\"><i class=\"icon fa fa-folder-open\" aria-hidden=\"true\"></i></span>",
-
-        "viewurl": "/course/index.php?categoryid=12",
-        "nameclass": "fw-semibold",
-        "arialabel": "Abrir categoria Matemática",
-        "name": "Matemática",
-
+        "showcheckbox": true,
+        "icon": "",
+        "viewurl": "https://example.com/course/management.php?categoryid=12",
+        "nameclass": "categoryname aalink",
+        "arialabel": "",
+        "name": "Mathematics",
         "idnumber": "MAT-01",
-
         "hasactions": true,
-        "actionshtml": "<div class=\"ms-2 dropdown\">...</div>",
-
-        "countid": "categorycoursecount12",
+        "actionshtml": "",
+        "countid": "course-count-12",
         "coursecount": 8,
-        "courseicon": "<i class=\"icon fa fa-graduation-cap ms-1\" aria-hidden=\"true\"></i>",
-
-        "expanded": true,
-        "childrenhtml": "<li class=\"category-list-item\" data-category-id=\"21\">...</li>"
+        "expanded": false,
+        "childrenhtml": ""
     }
 }}
 <li {{{attributes}}}>
-    <div class="clearfix">
-
-        <div class="float-start {{^showcheckbox}}d-none{{/showcheckbox}}">
-            <div class="custom-control custom-checkbox me-1"
+    <div class="cm-cat">
+        {{{icon}}}
+        {{#showcheckbox}}
+            <div class="custom-control custom-checkbox"
                  title="{{#str}}managecourses_tickcategory, theme_eadtraining{{/str}}">
                 <input id="categorylistitem{{id}}"
-                        type="checkbox"
-                        name="bcat[]"
-                        value="{{id}}"
-                        class="bulk-action-checkbox custom-control-input"
-                        data-action="select">
-                <label class="custom-control-label" for="categorylistitem{{id}}">
-                    <span class="sr-only">
-                        {{#str}}bulkactionselect, moodle, {{{name}}}{{/str}}
-                    </span>
+                       type="checkbox"
+                       name="bcat[]"
+                       value="{{id}}"
+                       class="bulk-action-checkbox form-check-input"
+                       data-action="select">
+                <label for="categorylistitem{{id}}">
+                    <span class="visually-hidden">{{#str}}bulkactionselect, moodle, {{{name}}}{{/str}}</span>
                 </label>
             </div>
+        {{/showcheckbox}}
+        <i class="fa fa-folder cm-folder" aria-hidden="true"></i>
+        <div class="cm-cat-text">
+            <a href="{{{viewurl}}}" class="{{nameclass}}"{{#arialabel}} aria-label="{{arialabel}}"{{/arialabel}}>{{{name}}}</a>
+            {{#idnumber}}<span class="idnumber">{{idnumber}}</span>{{/idnumber}}
         </div>
-
-        {{{icon}}}
-
-        <div class="d-flex flex-rows">
-            <a href="{{{viewurl}}}" class="{{nameclass}}"{{#arialabel}} aria-label="{{arialabel}}"{{/arialabel}}>
-                {{{name}}}
-            </a>
-            <div class="float-end d-flex">
-            <span class="text-muted idnumber">{{idnumber}}</span>
-
-            {{#hasactions}}
-                {{{actionshtml}}}
-            {{/hasactions}}
-
-            <span class="course-count text-muted" aria-labelledby="{{countid}}">
-                <span>{{coursecount}}</span>
-                <span class="accesshide" id="{{countid}}">{{#str}}courses, core{{/str}}</span>
-                {{{courseicon}}}
-            </span>
-        </div>
-        </div>
+        <span class="course-count cm-count">
+            <span>{{coursecount}}</span>
+            <span class="visually-hidden" id="{{countid}}">{{#str}}courses, core{{/str}}</span>
+        </span>
+        {{#hasactions}}{{{actionshtml}}}{{/hasactions}}
     </div>
-
     {{#expanded}}
         <ul class="ml" role="group" id="subcategoryof{{id}}">
             {{{childrenhtml}}}

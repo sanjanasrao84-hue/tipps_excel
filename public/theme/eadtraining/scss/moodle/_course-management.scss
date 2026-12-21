@@ -1,0 +1,1309 @@
+// "Manage courses and categories" (course/management.php): everything about the page's look is in this file.
+// Markup: theme_eadtraining_core_course_management_renderer (renderers.php) and templates/course_management/.
+// Core's management JS (drag and drop, AJAX show / hide / move / expand, bulk actions) relies on the ids, on .listitem and
+// its data-* attributes, a.coursename, a.categoryname, .drag-handle and .item-actions: keep them.
+
+// The page's colours. Fixed here: they do not follow the site's colour theme.
+#page-course-management {
+    --cm-primary: #6b4fbb;
+    --cm-primary-hover: #5a3fa8;
+    --cm-accent: var(--cm-primary); // Icons, link hover and focus ring.
+    --cm-tint: #efeafa;
+    --cm-tint-border: #cfc3ee;
+    --cm-dark: #3f2a85;
+    --cm-text: #1f1b2d;
+    --cm-muted: #5c5870;
+    --cm-line: #ebe7f3;
+    --cm-line-strong: #ddd6ee;
+    --cm-card: #fff;
+    --cm-box: #faf9fd;
+    --cm-danger: #b42318;
+    --cm-danger-tint: #fdeceb;
+    --cm-ok: #1d6b3b;
+    --cm-ok-tint: #e3f4e9;
+    --cm-off-tint: #eceaf1;
+    --cm-shadow: 0 1px 2px rgba(60, 40, 120, .06), 0 8px 24px rgba(60, 40, 120, .05);
+    --cm-gap: 24px;
+}
+
+html[data-bs-theme="dark"] #page-course-management {
+    --cm-primary-hover: #7d62cb;
+    --cm-accent: #b8a6f3;
+    --cm-tint: #2b2447;
+    --cm-tint-border: #57479a;
+    --cm-dark: #cfc3f5;
+    --cm-text: #e8eef3;
+    --cm-muted: #a9b4be;
+    --cm-line: rgba(255, 255, 255, .1);
+    --cm-line-strong: rgba(255, 255, 255, .2);
+    --cm-card: #16202a;
+    --cm-box: #1b2631;
+    --cm-danger: #ff9a90;
+    --cm-danger-tint: #3b2020;
+    --cm-ok: #8fdcab;
+    --cm-ok-tint: #173425;
+    --cm-off-tint: #2a3541;
+    --cm-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .3);
+}
+
+#page-course-management #page.drawers {
+    // Header, breadcrumb and cards share one centred column.
+    #topofscroll {
+        max-width: 1184px;
+        margin-inline: auto;
+    }
+
+    // The cards sit on the page itself, not in one more panel.
+    div[role="main"] {
+        padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        color: var(--cm-text);
+    }
+
+    // The category's name: the breadcrumb and the course card's title have it.
+    #page-header .page-header-headings {
+        display: none;
+    }
+}
+
+// #region-main as well: the theme's rules for links, cards and buttons in the content (_refine.scss) have two ids.
+#page-course-management #page.drawers #region-main {
+    // -----------------------------------------------------------------------
+    // Shared pieces: buttons, icon buttons, count badges, icon tiles, focus.
+    // -----------------------------------------------------------------------
+    // !important: so are the theme's (one filled style for every button).
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        margin: 0;
+        padding: 0 18px;
+        border: 1px solid var(--cm-line-strong) !important; /* stylelint-disable-line declaration-no-important */
+        border-radius: 12px;
+        background: var(--cm-card) !important; /* stylelint-disable-line declaration-no-important */
+        color: var(--cm-text) !important; /* stylelint-disable-line declaration-no-important */
+        font-size: .9375rem;
+        font-weight: 600;
+        box-shadow: none;
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible,
+        &.show {
+            border-color: var(--cm-tint-border) !important; /* stylelint-disable-line declaration-no-important */
+            background: var(--cm-tint) !important; /* stylelint-disable-line declaration-no-important */
+            color: var(--cm-dark) !important; /* stylelint-disable-line declaration-no-important */
+        }
+
+        &:disabled {
+            opacity: .55;
+        }
+
+        .icon {
+            margin: 0;
+            color: inherit;
+        }
+    }
+
+    .btn-primary {
+        border-color: var(--cm-primary) !important; /* stylelint-disable-line declaration-no-important */
+        background: var(--cm-primary) !important; /* stylelint-disable-line declaration-no-important */
+        color: #fff !important; /* stylelint-disable-line declaration-no-important */
+
+        &:hover,
+        &:focus-visible,
+        &.show {
+            border-color: var(--cm-primary-hover) !important; /* stylelint-disable-line declaration-no-important */
+            background: var(--cm-primary-hover) !important; /* stylelint-disable-line declaration-no-important */
+            color: #fff !important; /* stylelint-disable-line declaration-no-important */
+        }
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    ul:focus-visible,
+    [role="button"]:focus-visible {
+        outline: 3px solid var(--cm-accent);
+        outline-offset: 2px;
+        box-shadow: none;
+    }
+
+    .form-control,
+    .form-select {
+        min-height: 44px;
+        border: 1px solid var(--cm-line-strong);
+        border-radius: 12px;
+        background-color: var(--cm-card);
+        color: var(--cm-text);
+    }
+
+    .form-control::placeholder {
+        color: var(--cm-muted);
+        opacity: 1;
+    }
+
+    a:hover {
+        box-shadow: none;
+    }
+
+    a.categoryname:hover,
+    a.coursename:hover,
+    .cm-crumb a:hover,
+    .cm-pair a:hover {
+        background: transparent;
+        text-decoration: underline;
+    }
+
+    h2,
+    h3,
+    h4 {
+        font-family: var(--bs-font-sans-serif);
+    }
+
+    .input-group {
+        background: transparent;
+    }
+
+    .cm-iconbtn {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        margin-left: auto;
+        border-radius: 10px;
+        background: var(--cm-tint);
+        color: var(--cm-dark);
+        text-decoration: none;
+
+        &:hover {
+            background: var(--cm-primary);
+            color: #fff;
+        }
+    }
+
+    .cm-count {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        min-width: 28px;
+        height: 24px;
+        padding: 0 8px;
+        border-radius: 999px;
+        background: var(--cm-tint);
+        color: var(--cm-dark);
+        font-size: .8125rem;
+        font-weight: 600;
+    }
+
+    .cm-tile {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: var(--cm-tint);
+        color: var(--cm-accent);
+        font-size: 1.05rem;
+    }
+
+    .cm-none {
+        color: var(--cm-muted);
+    }
+
+    // -----------------------------------------------------------------------
+    // Top of the page.
+    // -----------------------------------------------------------------------
+    .cm-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px 24px;
+        margin-bottom: var(--cm-gap);
+    }
+
+    .cm-header-text {
+        flex: 1 1 320px;
+        min-width: 0;
+    }
+
+    .cm-title {
+        margin: 0;
+        color: var(--cm-text);
+        font-size: 1.75rem;
+        font-weight: 700;
+        line-height: 1.25;
+    }
+
+    .cm-subtitle {
+        margin: 4px 0 0;
+        color: var(--cm-muted);
+    }
+
+    .cm-header-tools {
+        display: flex;
+        flex: 0 1 auto;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+
+        > .simplesearchform {
+            flex: 1 1 auto;
+            width: 280px;
+            max-width: 100%;
+        }
+
+        form {
+            width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        .input-group {
+            flex-wrap: nowrap;
+            width: 100%;
+        }
+
+        .input-group .form-control {
+            min-width: 0;
+            border-radius: 12px 0 0 12px;
+        }
+
+        .input-group > label {
+            display: contents;
+        }
+
+        .input-group .btn {
+            width: 48px;
+            padding: 0;
+            border-radius: 0 12px 12px 0;
+        }
+    }
+
+    .cm-header-views {
+        display: flex;
+        flex: 1 0 100%;
+        flex-wrap: wrap;
+        gap: 12px;
+
+        &:not(:has(*)) {
+            display: none;
+        }
+
+        .urlselect,
+        form {
+            max-width: 100%;
+            margin: 0;
+        }
+
+        .form-select {
+            width: auto;
+            max-width: 100%;
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Layout: categories and courses side by side, equally tall; the selected course below, over the full width.
+    // The order on screen is the order in the page, so the keyboard follows it.
+    // -----------------------------------------------------------------------
+    #coursecat-management {
+        container: cm-page / inline-size; // The room next to the side bar counts, not the window's width.
+    }
+
+    #course-category-listings {
+        display: grid !important; /* stylelint-disable-line declaration-no-important */ // .d-flex is !important
+        grid-template-columns: minmax(0, 1fr);
+        align-items: stretch;
+        gap: var(--cm-gap);
+        margin: 0;
+
+        > .grid_column_start {
+            width: auto;
+            min-width: 0;
+            max-width: none;
+            margin: 0 !important; /* stylelint-disable-line declaration-no-important */
+            padding: 0 !important; /* stylelint-disable-line declaration-no-important */
+        }
+
+        > #course-detail {
+            grid-column: 1 / -1;
+        }
+
+        h3 {
+            margin: 0;
+            padding: 0;
+            color: var(--cm-text);
+        }
+    }
+
+    @container cm-page (min-width: 900px) {
+        #course-category-listings:has(> #category-listing):has(> #course-listing) {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        }
+    }
+
+    .category-listing,
+    .course-listing,
+    .course-detail,
+    .select-a-category {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        min-width: 0;
+        padding: 24px;
+        border: 0;
+        border-radius: 20px;
+        background: var(--cm-card);
+        box-shadow: var(--cm-shadow);
+        color: var(--cm-text);
+    }
+
+    .category-listing > .card-body,
+    .course-listing > .card-body {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-width: 0;
+        padding: 0;
+    }
+
+    .cm-card-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 36px;
+        margin-bottom: 16px;
+    }
+
+    .cm-card-title,
+    .course-listing > h3 {
+        min-width: 0;
+        font-size: 1.125rem;
+        font-weight: 700;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+    }
+
+    .course-listing > h3 {
+        margin-bottom: 16px !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    // Sort, per page, "Request a course", pending requests.
+    .listing-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 16px !important; /* stylelint-disable-line declaration-no-important */
+
+        // "Create new course": the button at the top of the page does the same.
+        &.course-listing-actions > a.btn {
+            display: none;
+        }
+
+        > a,
+        .dropdown-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 34px;
+            padding: 0 12px;
+            border: 1px solid var(--cm-line-strong);
+            border-radius: 999px;
+            background: var(--cm-card);
+            color: var(--cm-text);
+            font-size: .875rem;
+            text-decoration: none;
+
+            &:hover {
+                background: var(--cm-tint);
+                color: var(--cm-dark);
+            }
+        }
+    }
+
+    // Lists.
+    .category-list,
+    .course-listing ul.list-group {
+        margin: 0 !important; /* stylelint-disable-line declaration-no-important */
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        list-style: none;
+    }
+
+    .listitem {
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--cm-text);
+
+        // An open "..." menu stays above the rows below it.
+        &:has(.dropdown-menu.show) {
+            position: relative;
+            z-index: 3;
+        }
+    }
+
+    .idnumber,
+    .cm-shortname,
+    .cm-incategory {
+        color: var(--cm-muted);
+        font-size: .8125rem;
+        overflow-wrap: anywhere;
+    }
+
+    .custom-checkbox {
+        display: inline-flex;
+        flex: none;
+        margin: 0;
+        padding: 0;
+        line-height: 1;
+
+        .form-check-input {
+            float: none;
+            width: 18px;
+            height: 18px;
+            margin: 0;
+            border: 1.5px solid #8a84a3;
+            cursor: pointer;
+
+            &:checked {
+                border-color: var(--cm-primary);
+                background-color: var(--cm-primary);
+            }
+        }
+
+        label {
+            margin: 0;
+        }
+    }
+
+    // One of Hide / Show, whichever applies (core's JS flips data-visible).
+    .listitem:not([data-visible="0"]) > div .item-actions .action-show,
+    .listitem[data-visible="0"] > div .item-actions .action-hide,
+    // No Move up on the first row, no Move down on the last.
+    #category-listing .listitem:first-child > div .item-actions .action-moveup,
+    #category-listing .listitem:last-child > div .item-actions .action-movedown,
+    #course-listing > .firstpage .listitem:first-child > div .item-actions .action-moveup,
+    #course-listing > .lastpage .listitem:last-child > div .item-actions .action-movedown {
+        display: none;
+    }
+
+    // -----------------------------------------------------------------------
+    // Categories.
+    // -----------------------------------------------------------------------
+    .category-list {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .cm-cat {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 6px 8px;
+        border-radius: 12px;
+
+        &:hover {
+            background: var(--cm-box);
+        }
+
+        // Expand / collapse. core/yui management JS puts its plus / minus icon back in after each click, so the
+        // chevron comes from the link's state.
+        > a[data-action],
+        > span.float-start {
+            display: inline-flex;
+            flex: none;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 28px;
+            border-radius: 8px;
+            color: var(--cm-muted);
+            text-decoration: none;
+
+            .tree-icon {
+                display: none;
+            }
+        }
+
+        > a[data-action]:hover {
+            background: var(--cm-line);
+        }
+
+        > a[data-action]::before {
+            content: "\f054"; // Chevron right.
+            font-family: "Font Awesome 6 Free", "FontAwesome";
+            font-size: .75rem;
+            font-weight: 900;
+        }
+
+        > a[data-action="collapse"]::before {
+            content: "\f078"; // Chevron down.
+        }
+
+        .cm-folder {
+            flex: none;
+            color: var(--cm-accent);
+        }
+    }
+
+    .cm-cat-text {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    a.categoryname {
+        width: auto;
+        margin: 0;
+        color: var(--cm-text);
+        font-weight: 500;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+        text-decoration: none;
+
+        &:hover {
+            color: var(--cm-accent);
+        }
+    }
+
+    .category-item-actions {
+        flex: none;
+        margin: 0;
+
+        .dropdown-toggle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            min-height: 0;
+            padding: 0;
+            border: 0 !important; /* stylelint-disable-line declaration-no-important */
+            border-radius: 8px;
+            background: transparent !important; /* stylelint-disable-line declaration-no-important */
+            color: var(--cm-muted) !important; /* stylelint-disable-line declaration-no-important */
+
+            &::after {
+                display: none;
+            }
+
+            .icon {
+                margin: 0;
+            }
+
+            &:hover {
+                background: var(--cm-line) !important; /* stylelint-disable-line declaration-no-important */
+                color: var(--cm-dark) !important; /* stylelint-disable-line declaration-no-important */
+            }
+        }
+    }
+
+    .listitem-category {
+        &[data-visible="0"] > .cm-cat {
+            .categoryname {
+                color: var(--cm-muted);
+            }
+
+            .cm-folder {
+                opacity: .5;
+            }
+        }
+
+        // A course is dragged over it.
+        &.highlight > .cm-cat {
+            background: var(--cm-tint);
+            box-shadow: inset 0 0 0 2px var(--cm-primary);
+        }
+
+        &[data-selected="1"] > .cm-cat {
+            background: var(--cm-tint);
+
+            .categoryname {
+                color: var(--cm-dark);
+                font-weight: 700;
+            }
+
+            .cm-count {
+                background: var(--cm-card);
+            }
+
+            .idnumber {
+                color: var(--cm-dark);
+            }
+        }
+
+        &.collapsed > ul.ml {
+            display: none;
+        }
+
+        > ul.ml {
+            margin: 2px 0 2px 19px;
+            padding: 0 0 0 8px;
+            border-left: 1px solid var(--cm-line-strong);
+            list-style: none;
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Courses.
+    // -----------------------------------------------------------------------
+    .course-listing ul.list-group {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(#{"min(100%, 270px)"}, 1fr));
+        gap: 12px;
+
+        &:empty {
+            display: none;
+        }
+
+        // No courses: core's message under the list, as an empty state.
+        &:empty ~ .listing-pagination-totals {
+            margin: 0;
+            padding: 40px 16px;
+            border: 1.5px dashed var(--cm-line-strong);
+            border-radius: 16px;
+            background: var(--cm-box);
+        }
+    }
+
+    .listitem-course {
+        display: flex;
+        border: 1.5px solid var(--cm-line);
+        border-radius: 16px;
+        background: var(--cm-card);
+        transition: border-color .15s ease, box-shadow .15s ease;
+
+        &:hover {
+            border-color: var(--cm-tint-border);
+            background: var(--cm-card);
+            box-shadow: var(--cm-shadow);
+        }
+
+        &[data-selected="1"] {
+            border-color: var(--cm-tint-border);
+            background: var(--cm-tint);
+
+            .cm-tile {
+                background: var(--cm-card);
+            }
+
+            .cm-shortname,
+            .idnumber {
+                color: var(--cm-dark);
+            }
+        }
+
+        // Hidden: the icon at 60%, the text in the muted colour rather than see-through, so it stays readable (AA).
+        &[data-visible="0"] {
+            border-style: dashed;
+
+            .cm-tile {
+                opacity: .6;
+            }
+
+            a.coursename {
+                color: var(--cm-muted);
+            }
+        }
+
+        &:not([data-visible="0"]) .cm-pill--hidden {
+            display: none;
+        }
+    }
+
+    .cm-course {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+        padding: 14px;
+    }
+
+    .cm-course-main {
+        display: flex;
+        flex: 1 1 auto;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .cm-course-text {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    a.coursename {
+        margin: 0;
+        padding: 0;
+        color: var(--cm-text);
+        font-weight: 600;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+        text-decoration: none;
+
+        &:hover {
+            color: var(--cm-accent);
+        }
+    }
+
+    .cm-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-top: 4px;
+    }
+
+    .cm-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: var(--cm-off-tint);
+        color: var(--cm-muted);
+        font-size: .75rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .cm-pill--selected {
+        background: var(--cm-primary);
+        color: #fff;
+    }
+
+    .cm-course-tools {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 32px;
+
+        &:not(:has(*)) {
+            display: none;
+        }
+
+        .drag-handle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 30px;
+            color: var(--cm-muted);
+            cursor: grab;
+
+            .icon {
+                margin: 0;
+                font-size: .875rem;
+
+                // The four arrows looked like an "add" button: a grip instead.
+                &::before {
+                    content: "\f58e";
+                }
+            }
+        }
+    }
+
+    .course-item-actions {
+        display: flex;
+        gap: 2px;
+        margin: 0 0 0 auto !important; /* stylelint-disable-line declaration-no-important */
+
+        a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            margin: 0;
+            padding: 0;
+            border-radius: 8px;
+            color: var(--cm-muted);
+            text-decoration: none;
+
+            .icon {
+                margin: 0;
+                color: inherit;
+                font-size: .875rem;
+            }
+
+            &:hover {
+                background: var(--cm-tint);
+                color: var(--cm-dark);
+            }
+
+            &.action-delete:hover {
+                background: var(--cm-danger-tint);
+                color: var(--cm-danger);
+            }
+        }
+    }
+
+    [data-selected="1"] .course-item-actions a {
+        color: var(--cm-dark);
+
+        &:hover {
+            background: var(--cm-card);
+        }
+    }
+
+    // Pages of the list.
+    .listing-pagination {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        margin: 0 0 12px;
+
+        .yui3-button {
+            min-height: 36px;
+            margin: 0;
+            padding: 0 13px;
+            border: 1px solid var(--cm-line-strong);
+            border-radius: 10px;
+            background: var(--cm-card);
+            color: var(--cm-text);
+            font-size: .875rem;
+
+            &:hover {
+                background: var(--cm-tint);
+            }
+
+            &.active-page {
+                border-color: var(--cm-primary);
+                background: var(--cm-primary);
+                color: #fff;
+            }
+        }
+    }
+
+    ul ~ .listing-pagination {
+        margin: 12px 0 0;
+    }
+
+    .listing-pagination-totals {
+        margin: 14px 0 0;
+        color: var(--cm-muted);
+        font-size: .875rem;
+        text-align: center;
+    }
+
+    // Bulk actions ("Sorting", "Move selected ... to"): at the bottom of the card.
+    .bulk-actions {
+        margin: auto 0 0;
+        padding-top: 20px;
+
+        &:not(:has(.detail-pair)) {
+            display: none;
+        }
+
+        .detail-pair {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 0;
+            padding: 14px;
+            border: 1px solid var(--cm-line);
+            border-radius: 16px;
+            background: var(--cm-box);
+
+            & + .detail-pair {
+                margin-top: 12px;
+            }
+        }
+
+        .pair-key,
+        .pair-value {
+            width: 100%;
+            max-width: none;
+            padding: 0;
+        }
+
+        .pair-key {
+            color: var(--cm-text);
+            font-size: .875rem;
+            font-weight: 600;
+        }
+
+        .pair-value > div {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+
+            > div {
+                flex: 1 1 100%;
+            }
+        }
+
+        .form-select {
+            flex: 1 1 180px;
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+            margin: 0 !important; /* stylelint-disable-line declaration-no-important */
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // The selected course.
+    // -----------------------------------------------------------------------
+    .course-detail {
+        gap: 24px;
+        padding: 28px;
+
+        &:not([data-visible="0"]) .cm-status--hidden,
+        &[data-visible="0"] .cm-status--visible,
+        &:not([data-visible="0"]) .cm-action-show,
+        &[data-visible="0"] .cm-action-hide {
+            display: none;
+        }
+    }
+
+    .cm-detail-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 20px 24px;
+    }
+
+    .cm-detail-heading {
+        flex: 1 1 340px;
+        min-width: 0;
+
+        #course-detail-title {
+            margin: 6px 0 12px;
+            font-size: 1.75rem;
+            font-weight: 700;
+            line-height: 1.25;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    .cm-crumb {
+        color: var(--cm-muted);
+        font-size: .875rem;
+
+        .fa {
+            margin-right: 4px;
+            color: var(--cm-accent);
+        }
+
+        a {
+            color: var(--cm-muted);
+
+            &:hover {
+                color: var(--cm-accent);
+            }
+        }
+    }
+
+    .cm-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .cm-badge,
+    .cm-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 28px;
+        padding: 3px 12px;
+        border-radius: 999px;
+        background: var(--cm-tint);
+        color: var(--cm-dark);
+        font-size: .8125rem;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .cm-status--visible {
+        background: var(--cm-ok-tint);
+        color: var(--cm-ok);
+    }
+
+    .cm-status--hidden {
+        background: var(--cm-off-tint);
+        color: var(--cm-muted);
+    }
+
+    .cm-actions {
+        display: flex;
+        flex: 0 1 auto;
+        flex-wrap: wrap;
+        gap: 10px;
+
+        .dropdown-menu {
+            min-width: 210px;
+            padding: 8px;
+            border: 1px solid var(--cm-line);
+            border-radius: 14px;
+            background: var(--cm-card);
+            box-shadow: 0 12px 32px rgba(60, 40, 120, .16);
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 40px;
+            padding: 0 12px;
+            border-radius: 10px;
+            color: var(--cm-text);
+
+            .fa {
+                width: 18px;
+                text-align: center;
+            }
+
+            &::before {
+                display: none;
+            }
+
+            &:hover,
+            &:focus {
+                background: var(--cm-tint);
+                color: var(--cm-dark);
+            }
+
+            &.cm-action-delete {
+                color: var(--cm-danger);
+
+                &:hover,
+                &:focus {
+                    background: var(--cm-danger-tint);
+                }
+            }
+        }
+
+        .dropdown-divider {
+            margin: 8px 4px;
+            border-color: var(--cm-line-strong);
+        }
+    }
+
+    .cm-facts {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(#{"min(100%, 380px)"}, 1fr));
+        gap: 24px;
+        align-items: stretch;
+    }
+
+    .cm-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+        gap: 12px;
+    }
+
+    .cm-stat {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+        padding: 16px;
+        border: 1px solid var(--cm-line);
+        border-radius: 16px;
+
+        .cm-tile {
+            width: 38px;
+            height: 38px;
+            margin-bottom: 8px;
+        }
+    }
+
+    .cm-stat-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .cm-stat-label {
+        font-size: .875rem;
+        font-weight: 600;
+    }
+
+    .cm-stat-note {
+        color: var(--cm-muted);
+        font-size: .8125rem;
+        overflow-wrap: anywhere;
+    }
+
+    .cm-pairs {
+        margin: 0;
+    }
+
+    .cm-pair {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        gap: 16px;
+        padding: 11px 0;
+        border-bottom: 1px solid var(--cm-line);
+
+        &:last-child {
+            border-bottom: 0;
+        }
+
+        dt {
+            color: var(--cm-muted);
+            font-weight: 500;
+        }
+
+        dd {
+            margin: 0;
+            font-weight: 500;
+            overflow-wrap: anywhere;
+        }
+
+        a {
+            color: var(--cm-accent);
+        }
+    }
+
+    .cm-boxes {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(#{"min(100%, 270px)"}, 1fr));
+        gap: 16px;
+
+        &:not(:has(*)) {
+            display: none;
+        }
+    }
+
+    .cm-box {
+        min-width: 0;
+        padding: 18px;
+        border: 1px solid var(--cm-line);
+        border-radius: 16px;
+        background: var(--cm-box);
+
+        h4 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 24px;
+            margin: 0 0 12px;
+            padding: 0;
+            color: var(--cm-text);
+            font-size: .9375rem;
+            font-weight: 700;
+        }
+    }
+
+    .cm-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    // Many sections: the list scrolls in its box, so the three boxes keep a sensible height.
+    .cm-chips--sections {
+        max-height: 232px;
+        overflow-y: auto;
+        scrollbar-width: thin;
+    }
+
+    .cm-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        max-width: 100%;
+        min-height: 32px;
+        padding: 4px 11px;
+        border: 1px solid var(--cm-line-strong);
+        border-radius: 10px;
+        background: var(--cm-card);
+        color: var(--cm-text);
+        font-size: .875rem;
+        overflow-wrap: anywhere;
+
+        img {
+            width: 16px;
+            height: 16px;
+        }
+    }
+
+    .cm-num {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        min-width: 22px;
+        height: 22px;
+        padding: 0 5px;
+        border-radius: 7px;
+        background: var(--cm-tint);
+        color: var(--cm-dark);
+        font-size: .75rem;
+        font-weight: 700;
+    }
+
+    @media (max-width: 575.98px) {
+        .category-listing,
+        .course-listing,
+        .course-detail {
+            padding: 18px;
+        }
+
+        .cm-header-tools,
+        .cm-header-tools > .btn,
+        .cm-actions {
+            width: 100%;
+        }
+
+        .cm-header-tools {
+            flex: 1 1 100%;
+        }
+
+        .cm-actions > .btn,
+        .cm-actions > .dropdown,
+        .cm-actions > .dropdown > .btn {
+            flex: 1 1 auto;
+            width: 100%;
+        }
+    }
+}
+
+html[data-bs-theme="dark"] #page-course-management .cm-chip img {
+    filter: invert(1);
+}
+
+// A course being dragged: the original fades, the copy under the pointer (added to the body by YUI) shows its name.
+.course-being-dragged {
+    opacity: .5;
+}
+
+.course-being-dragged-proxy {
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 12px;
+    background: #efeafa;
+    color: #3f2a85;
+    font-weight: 600;
+}

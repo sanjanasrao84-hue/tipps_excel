@@ -225,80 +225,6 @@ const reviewTable = (form, tickall) => {
 };
 
 /**
- * @param {Object} descriptions Per dropdown name: description per option value.
- * @param {String} tickall "Select all" label.
- * @param {String} heading Side panel heading.
- */
-/**
- * Dates and durations with an "Enable" box (open / due / close dates, time limit...) as a question with No / Yes
- * buttons: "Is there a due date?"; the date or duration shows under it after Yes. The buttons only tick or untick the
- * core checkbox (hidden, still submitted), so disabledIf / hideIf and saving work as before.
- *
- * @param {HTMLFormElement} form
- * @param {Object} when Strings: questions {fieldname: text}, any (with {$a} for the field's name), yes, no.
- */
-const whenQuestions = (form, when) => {
-    form.querySelectorAll(':scope > fieldset .felement:is([data-fieldtype="date_time_selector"], '
-        + '[data-fieldtype="date_selector"], [data-fieldtype="duration"])').forEach((felement) => {
-        const box = felement.querySelector('input[type="checkbox"][name$="[enabled]"]');
-        const fitem = felement.closest('.fitem');
-        const labelcol = fitem?.querySelector(':scope > .col-form-label');
-        const label = labelcol?.querySelector('label, .col-form-label, p') || labelcol;
-        if (!box || !labelcol) {
-            return;
-        }
-        const field = box.name.replace(/\[enabled\]$/, '');
-        const text = (when.questions[field] || when.any).replace('{$a}', label.textContent.trim());
-
-        const question = document.createElement('div');
-        question.className = 'tq-ask__q';
-        question.id = `tq_ask_${box.id}`;
-        question.textContent = text;
-
-        const group = document.createElement('div');
-        group.className = 'tq-seg tq-ask__seg';
-        group.setAttribute('role', 'radiogroup');
-        group.setAttribute('aria-labelledby', question.id);
-        const radios = [[false, when.no], [true, when.yes]].map(([on, caption]) => {
-            const item = document.createElement('label');
-            item.className = 'tq-seg__item';
-            const radio = document.createElement('input');
-            radio.type = 'radio';
-            radio.name = `tq_${box.id}`;
-            radio.className = 'tq-choice__input';
-            radio.setAttribute('form', 'tq-none');
-            const span = document.createElement('span');
-            span.className = 'tq-choice__title';
-            span.textContent = caption;
-            item.append(radio, span);
-            group.append(item);
-            radio.addEventListener('change', () => {
-                if (box.checked !== on) {
-                    box.click(); // Core's own handlers (disabledIf, date fields) run as on a real click.
-                }
-            });
-            return {radio, on};
-        });
-
-        const sync = () => {
-            radios.forEach(({radio, on}) => {
-                radio.checked = box.checked === on;
-                radio.disabled = box.disabled;
-            });
-            fitem.classList.toggle('is-off', !box.checked);
-        };
-        box.addEventListener('change', sync);
-        new MutationObserver(sync).observe(box, {attributes: true, attributeFilter: ['disabled']});
-
-        label.classList.add('visually-hidden');
-        labelcol.append(question, group);
-        box.closest('.form-check')?.classList.add('d-none');
-        fitem.classList.add('tq-ask');
-        sync();
-    });
-};
-
-/**
  * Buttons (or picture cards) for the common values of a long dropdown, and "More…" for the rest: the dropdown itself
  * shows then. The dropdown stays what is submitted; the buttons only set it and fire its change event.
  *
@@ -478,19 +404,22 @@ const gradeLayout = (form, s) => {
     update();
 };
 
-export const init = (descriptions, tickall, heading, when, gl) => {
+/**
+ * @param {Object} descriptions Per dropdown name: description per option value.
+ * @param {String} tickall "Select all" label.
+ * @param {String} heading Side panel heading.
+ * @param {Object} gl Strings of the quiz's Grade and Layout sections.
+ */
+export const init = (descriptions, tickall, heading, gl) => {
     const form = document.querySelector(FORM);
     if (!form || form.dataset.tqSettings) {
         return;
     }
     form.dataset.tqSettings = 1;
-    form.querySelectorAll(':scope > fieldset .felement[data-fieldtype="select"] > select, '
-        + ':scope > fieldset .felement[data-fieldtype="selectyesno"] > select')
+    // Yes / No dropdowns become switches (form_system).
+    form.querySelectorAll(':scope > fieldset .felement[data-fieldtype="select"] > select')
         .forEach((select) => choices(select, descriptions[select.name] || {}));
     reviewTable(form, tickall);
-    if (when) {
-        whenQuestions(form, when);
-    }
     if (gl) {
         gradeLayout(form, gl);
     }

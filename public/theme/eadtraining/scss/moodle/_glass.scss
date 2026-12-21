@@ -176,6 +176,9 @@ $g-active-palette: map-get($g-palettes, $g-palette-key);
     --ui-link-hover-bg: rgba(var(--g-teal-rgb), .1);
     --ui-focus: 0 0 0 3px rgba(var(--g-teal-rgb), .35);
     --ui-dur: .18s;
+    // Forms (_formsystem.scss): the height of a field, and its border, at least 3:1 on the card behind it.
+    --ui-field-h: 48px;
+    --ui-field-line: color-mix(in srgb, var(--g-ink) 50%, transparent);
     --ui-line-height: 1.6;
 }
 

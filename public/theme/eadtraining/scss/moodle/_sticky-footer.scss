@@ -53,6 +53,62 @@ body {
     bottom: 0;
 }
 
+// Form buttons (Save changes, Save and display, Cancel...): at the end of the form, in the page, not in a bar fixed to
+// the bottom of the screen. Every form that asks core for a sticky footer (set_sticky_footer(),
+// add_sticky_action_buttons()) gets it: its buttons are form rows (.fitem) in there. The gradebook's Single view and
+// setup pages build theirs by hand, so they are named. The toolbars that belong to a long table or to a selection
+// (bulk actions, paging of the grader report and of assignment submissions) stay at the bottom of the screen.
+// templates/core/sticky_footer.mustache leaves out the script that reserves room for the bar.
+#sticky-footer:has(.fitem),
+#page-grade-report-singleview-index #sticky-footer,
+#page-grade-edit-tree-index #sticky-footer:not(:has([data-type="bulkactions"])) {
+    position: static;
+    z-index: auto;
+    height: auto;
+    margin: 1.5rem 0 1rem;
+    border: 0 !important; /* stylelint-disable-line declaration-no-important */
+    background: transparent !important; /* stylelint-disable-line declaration-no-important */
+    box-shadow: none;
+    transition: none;
+
+    .sticky-footer-content-wrapper {
+        height: auto !important; /* stylelint-disable-line declaration-no-important */
+        margin: 0;
+        padding: 0;
+    }
+
+    .sticky-footer-content {
+        flex-wrap: wrap;
+        gap: .5rem;
+        max-width: none;
+        height: auto;
+        padding: 0 !important; /* stylelint-disable-line declaration-no-important */
+        overflow: visible;
+    }
+
+    // The form row around the buttons: no empty label column, no margins of its own.
+    .fitem {
+        margin: 0 !important; /* stylelint-disable-line declaration-no-important */
+
+        > .col-md-3 {
+            display: none !important; /* stylelint-disable-line declaration-no-important */
+        }
+    }
+
+    .felement {
+        justify-content: flex-end;
+        gap: .5rem;
+        width: auto;
+        max-width: none;
+        padding: 0;
+    }
+}
+
+// The setup page keeps the script (its bulk actions need the bar), so the room it reserves goes here.
+#page-grade-edit-tree-index:not(:has([data-type="bulkactions"])) #page.drawers.hasstickyfooter {
+    margin-bottom: 0;
+}
+
 /* Standard components fixes for sticky footer. */
 .stickyfooter ul.pagination {
     margin-bottom: map-get($spacers, 1);

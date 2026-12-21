@@ -20,9 +20,10 @@
  * adds what only the course form has:
  *  - an intro under the title and a one-line description in every section header;
  *  - a short name suggested from the full name while the user has not typed one (new courses only);
- *  - a Show/Hide toggle in place of the course visibility select (the select stays in the form and is submitted);
  *  - a plain dropdown for the course category in place of core's autocomplete;
- *  - the Course ID number right after the visibility.
+ *  - the names of its fields for the shared form system (theme_eadtraining/form_system): the visibility as Show/Hide,
+ *    the dates as one Schedule block, the Course ID number and other rarely used fields under Advanced;
+ *  - a side column with a live preview of the course card and a "Before you save" list.
  *
  * The page styles are in scss/moodle/_courseedit.scss.
  *
@@ -34,6 +35,7 @@
 import {getStrings} from 'core/str';
 import {unhide} from 'core/aria';
 import {enhance, el, faIcon, ICONS} from 'theme_eadtraining/form_layout';
+import * as System from 'theme_eadtraining/form_system';
 
 /** Course sections that have a description string (theme_eadtraining courseedit_desc_<id>). */
 const DESCRIBED = ['general', 'descriptionhdr', 'courseformathdr', 'appearancehdr', 'filehdr', 'completionhdr', 'groups',
@@ -110,17 +112,77 @@ const plainCategorySelect = (form) => {
 };
 
 /**
- * The Course ID number right after the visibility, so they share a row (moved in the DOM, not just visually, so the
- * tab order follows what is on screen).
+ * The side column: the course as people will see it in the course list, and what is still missing.
  *
  * @param {HTMLFormElement} form
+ * @param {object} strings
+ * @returns {Function} Brings both up to date.
  */
-const arrangeFields = (form) => {
-    const idnumber = form.querySelector('#fitem_id_idnumber');
-    const visibility = form.querySelector('#fitem_id_visible');
-    if (idnumber && visibility && idnumber.parentElement === visibility.parentElement) {
-        visibility.after(idnumber);
+const sideColumn = (form, strings) => {
+    const FILES = '#fitem_id_overviewfiles_filemanager';
+    const field = (id) => form.querySelector(`#id_${id}`);
+    const summary = form.querySelector('textarea[name="summary_editor[text]"]');
+    const picture = () => form.querySelector(`${FILES} .fp-content .fp-file img`);
+    const text = (id) => {
+        const node = field(id);
+        return ((node?.tagName === 'SELECT' ? node.selectedOptions[0]?.textContent : node?.value) || '').trim();
+    };
+
+    const card = el('section', 'fs-card fs-preview');
+    const image = el('div', 'fs-preview__image');
+    const category = el('p', 'fs-preview__category');
+    const name = el('p', 'fs-preview__name');
+    const short = el('p', 'fs-preview__short');
+    const about = el('p', 'fs-preview__about');
+    const dates = el('p', 'fs-preview__dates');
+    const state = el('span', 'fs-chip');
+    const body = el('div', 'fs-preview__body');
+    body.append(category, name, short, about, dates, state);
+    const box = el('div', 'fs-preview__card');
+    box.append(image, body);
+    card.append(el('h3', 'fs-card__title', strings.formsys_preview), box);
+
+    const list = System.checklist(strings.formsys_beforesave, [
+        {text: strings.formsys_check_fullname, done: () => text('fullname')},
+        {text: strings.formsys_check_shortname, done: () => text('shortname')},
+        {text: strings.formsys_check_category, done: () => !field('category') || text('category')},
+        summary && {text: strings.formsys_check_summary, optional: strings.formnav_optional,
+            done: () => System.editorText(summary)},
+        form.querySelector(FILES) && {text: strings.formsys_check_image, optional: strings.formnav_optional, done: picture},
+    ].filter(Boolean));
+
+    const refresh = () => {
+        const src = picture()?.src;
+        if (src) {
+            const img = el('img');
+            img.src = src;
+            img.alt = '';
+            image.replaceChildren(img);
+        } else {
+            image.replaceChildren(faIcon('fa-image'));
+        }
+        category.textContent = text('category').split(' / ').pop();
+        name.textContent = text('fullname') || strings.formsys_preview_name;
+        name.classList.toggle('is-empty', !text('fullname'));
+        short.textContent = text('shortname');
+        const words = summary ? System.editorText(summary) : '';
+        about.textContent = words.length > 110 ? `${words.slice(0, 110)}…` : words;
+        dates.textContent = Array.from(form.querySelectorAll('.fs-schedule .ce-date')).map(System.dateText)
+            .filter(Boolean).join(' → ');
+        const visible = !field('visible') || field('visible').value === '1';
+        state.className = `fs-chip ${visible ? 'fs-chip--ok' : 'fs-chip--muted'}`;
+        state.replaceChildren(faIcon(visible ? 'fa-eye' : 'fa-eye-slash'), el('span', '',
+            visible ? strings.formsys_preview_shown : strings.formsys_preview_hidden));
+        list.refresh(strings.formsys_done, strings.formsys_todo);
+    };
+    System.sideColumn(form, [card, list.card]);
+    // Files come and go without a change event on the form.
+    const files = form.querySelector(`${FILES} .fp-content`);
+    if (files) {
+        new MutationObserver(refresh).observe(files, {childList: true, subtree: true});
     }
+    refresh();
+    return refresh;
 };
 
 /** The top bar's floating buttons, which reach lower than the bar itself. */
@@ -262,27 +324,33 @@ export const init = async() => {
 
     const keys = [
         'courseedit_intro_new', 'courseedit_intro_edit', 'courseedit_shortname_suggested', 'courseedit_visible_0',
-        'courseedit_visible_1',
+        'courseedit_visible_1', 'formnav_optional',
+        ...['advanced', 'preview', 'preview_name', 'preview_shown', 'preview_hidden', 'beforesave', 'check_fullname',
+            'check_shortname', 'check_category', 'check_summary', 'check_image', 'done', 'todo', 'status_new', 'status_saved',
+            'status_unsaved'].map((key) => `formsys_${key}`),
         ...DESCRIBED.map((id) => `courseedit_desc_${id}`),
     ];
     let strings;
+    let system;
     try {
+        system = await System.loadStrings();
         const list = await getStrings(keys.map((key) => ({key, component: 'theme_eadtraining'})));
         strings = Object.fromEntries(keys.map((key, i) => [key, list[i]]));
     } catch (e) {
         return;
     }
 
-    // Before enhance(), which places the section chips right before the form.
-    arrangeFields(form);
+    form.classList.add('fs-form');
+    const chip = el('span', 'fs-chip');
     const heading = Array.from(form.parentElement.children).find((n) => /^H[12]$/.test(n.tagName));
     if (heading) {
         heading.classList.add('ce-title');
         heading.after(el('p', 'ce-intro', isnew ? strings.courseedit_intro_new : strings.courseedit_intro_edit));
+        heading.append(chip);
     }
 
     const descriptions = Object.fromEntries(DESCRIBED.map((id) => [id, strings[`courseedit_desc_${id}`]]));
-    const layout = await enhance(form, {icons: {...ICONS, ...COURSE_ICONS}, descriptions});
+    const layout = await enhance(form, {icons: {...ICONS, ...COURSE_ICONS}, descriptions, counts: true});
     const refresh = layout ? layout.refresh : () => null;
 
     // New course: the section chips take the place of the tabs bar above the page (its only tab there is the
@@ -323,52 +391,39 @@ export const init = async() => {
 
     plainCategorySelect(form);
 
-    // Visibility: Show/Hide toggle in place of the select.
+    // The shared form system, with this form's own fields.
+    const row = (name) => form.querySelector(`#fitem_id_${name}, #fgroup_id_${name}`);
     const visible = form.querySelector('select#id_visible');
-    if (visible && !visible.disabled && visible.options.length === 2) {
-        const group = el('div', 'ce-segmented');
-        group.setAttribute('role', 'radiogroup');
-        const label = document.getElementById('id_visible_label');
-        if (label) {
-            group.setAttribute('aria-labelledby', 'id_visible_label');
-        }
-        const help = el('div', 'ce-field-hint ce-visibility-hint');
-        const buttons = Array.from(visible.options)
-            .sort((a, b) => Number(b.value) - Number(a.value)) // Show first.
-            .map((opt) => {
-                const btn = el('button', 'ce-segment');
-                btn.type = 'button';
-                btn.dataset.value = opt.value;
-                btn.setAttribute('role', 'radio');
-                btn.append(faIcon(opt.value === '1' ? 'fa-eye' : 'fa-eye-slash'), document.createTextNode(` ${opt.text}`));
-                btn.addEventListener('click', () => {
-                    visible.value = opt.value;
-                    visible.dispatchEvent(new Event('change', {bubbles: true}));
-                });
-                group.append(btn);
-                return btn;
-            });
-        const sync = () => {
-            buttons.forEach((b) => {
-                const on = b.dataset.value === visible.value;
-                b.classList.toggle('active', on);
-                b.setAttribute('aria-checked', on ? 'true' : 'false');
-                b.tabIndex = on ? 0 : -1;
-            });
-            help.textContent = strings[`courseedit_visible_${visible.value === '1' ? 1 : 0}`];
-        };
-        group.addEventListener('keydown', (e) => {
-            if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
-                return;
-            }
-            e.preventDefault();
-            const next = buttons.find((b) => b.dataset.value !== visible.value);
-            next.click();
-            next.focus();
+    if (visible && visible.options.length === 2) {
+        System.segmented(visible, {
+            icons: {1: 'fa-eye', 0: 'fa-eye-slash'},
+            hints: {1: strings.courseedit_visible_1, 0: strings.courseedit_visible_0},
+            sort: (a, b) => Number(b.value) - Number(a.value), // Show first.
         });
-        visible.addEventListener('change', sync);
-        visible.classList.add('d-none');
-        visible.after(group, help);
-        sync();
     }
+    System.schedule(form, 'startdate', 'enddate', system);
+    System.disclosure([row('idnumber'), row('downloadcontent'), row('relativedatesmodegroup')], strings.formsys_advanced);
+    System.switches(form);
+    System.segments(form);
+    System.dropAreas(form, system, ['overviewfiles_filemanager']);
+    System.validateOnBlur(form, system, refresh);
+    const summaries = System.sections(form, system);
+    System.actionBar(form, system, (dirty) => {
+        chip.textContent = isnew ? strings.formsys_status_new : strings[`formsys_status_${dirty ? 'unsaved' : 'saved'}`];
+        chip.className = `fs-chip ${isnew || dirty ? 'fs-chip--warn' : 'fs-chip--muted'}`;
+    });
+    const side = sideColumn(form, strings);
+
+    // The summaries and the side column follow what is typed.
+    let pending = 0;
+    const update = () => {
+        clearTimeout(pending);
+        pending = setTimeout(() => {
+            summaries();
+            side();
+        }, 80);
+    };
+    System.compactEditors(form, system, update);
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
 };

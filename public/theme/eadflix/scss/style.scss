@@ -138,7 +138,6 @@ $fa-version: "6.3.0" !default;
 @import "../../eadtraining/scss/moodle/calendar";
 @import "../../eadtraining/scss/moodle/contentbank";
 @import "../../eadtraining/scss/moodle/course";
-@import "../../eadtraining/scss/moodle/coursemanagement";
 @import "../../eadtraining/scss/moodle/courselisting";
 @import "../../eadtraining/scss/moodle/courseoverview";
 @import "../../eadtraining/scss/moodle/modchooser";
@@ -183,7 +182,7 @@ $fa-version: "6.3.0" !default;
 @import "../../eadtraining/scss/moodle/acctoolbar";
 @import "../../eadtraining/scss/moodle/minicolors";
 @import "../../eadtraining/scss/moodle/format-block";
-@import "../../eadtraining/scss/moodle/managecourses";
+@import "../../eadtraining/scss/moodle/course-management";
 @import "../../eadtraining/scss/moodle/formlayout";
 @import "../../eadtraining/scss/moodle/courseedit";
 @import "../../eadtraining/scss/moodle/breadcrumbpath";
@@ -208,6 +207,36 @@ $fa-version: "6.3.0" !default;
 
 // EadFlix Dark
 @import "eadflix/dark";
+
+// The shared form system (after every other form style). Its tokens come from the parent theme's glass design, which this
+// theme does not use: here they are Bootstrap's own colours.
+body:has(form:is(.mform, #adminsettings)) {
+    --g-ink: var(--bs-body-color);
+    --g-ink-2: var(--bs-body-color);
+    --g-muted: var(--bs-secondary-color);
+    --g-teal: var(--bs-primary);
+    --g-teal-deep: var(--bs-primary);
+    --g-teal-rgb: var(--bs-primary-rgb);
+    --g-on-teal: #fff;
+    --g-amber: #f59e0b;
+    --g-pearl: var(--bs-body-bg);
+    --g-line-strong: var(--bs-border-color);
+    --g-glow1-rgb: var(--bs-primary-rgb);
+    --g-glow2-rgb: var(--bs-primary-rgb);
+    --g-r: 12px;
+    --g-r-sm: 9px;
+    --g-r-lg: 18px;
+    --g-ease: ease;
+    --ui-dur: .18s;
+    --ui-gap: 20px;
+    --ui-card-r: 18px;
+    --ui-card-bg: var(--bs-body-bg);
+    --ui-shadow-card: 0 1px 2px rgba(16, 40, 74, .05);
+    --ui-field-h: 48px;
+    --ui-field-line: color-mix(in srgb, var(--g-ink) 50%, transparent);
+}
+
+@import "../../eadtraining/scss/moodle/formsystem";
 
 //
 // Preset CSS

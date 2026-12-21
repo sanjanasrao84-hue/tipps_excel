@@ -548,7 +548,7 @@ $ce-dates: "date_time_selector", "date_selector";
     margin: .15rem 0 .4rem 3.1rem;
 }
 
-// Save bar: core moves the form buttons into its sticky footer (#sticky-footer); restyle them for these forms.
+// Save buttons at the end of the form (#sticky-footer, made static in _sticky-footer.scss).
 // (Not body:has(#{$ce-form}): :has() cannot be nested.)
 body:has(#region-main form.mform > fieldset.collapsible) #sticky-footer {
     .d-flex {
@@ -625,6 +625,32 @@ body.theme-form-header #region-main [role="main"] > h2.main:first-of-type {
     }
 }
 
+// Its own line, with the "Enable" box of an optional date (or duration) under it.
+:is(.fdate_time_selector, .fdate_selector):has(> .ce-date) {
+    flex-wrap: wrap !important; /* stylelint-disable-line declaration-no-important */ // .flex-md-nowrap
+    row-gap: .5rem;
+
+    > .ce-date {
+        flex: 1 1 100%;
+        min-width: 0;
+        max-width: 26rem;
+    }
+
+    > .form-check {
+        flex: 0 0 100%;
+    }
+}
+
+.felement[data-fieldtype="duration"] .form-check:has(> [name$="[enabled]"], > label > [name$="[enabled]"]) {
+    flex: 0 0 100%;
+    margin-top: .5rem;
+}
+
+.ce-date:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
 // The date picker popup in dark mode (the browser draws it, from the field's colour scheme).
 html[data-bs-theme="dark"] .ce-date {
     color-scheme: dark;
@@ -639,11 +665,6 @@ html[data-bs-theme="dark"] .ce-date {
             font-size: 16px;
         }
     }
-}
-
-// The "Install" pill above the save bar, not on its buttons (phones: higher, below).
-body:has(#region-main form.mform > fieldset.collapsible) .theme-eadtraining-installbar {
-    bottom: calc(.75rem + #{$stickyfooter-height});
 }
 
 // Radio choices with the button inside the label (Completion conditions: None / Students must manually mark... / Add
@@ -677,29 +698,14 @@ body:has(#region-main form.mform > fieldset.collapsible) .theme-eadtraining-inst
         }
     }
 
-    // The save bar has a fixed height, but its buttons (each with core's bottom margin) wrap onto two rows on a phone
-    // and stuck out of it. The bar grows with them; the buttons share the rows; room under the form for the taller bar.
+    // The save buttons share the rows.
     body:has(#region-main form.mform > fieldset.collapsible) #sticky-footer {
-        height: auto !important; /* stylelint-disable-line declaration-no-important */
-        min-height: 0;
-
-        .sticky-footer-content-wrapper,
-        .sticky-footer-content {
-            height: auto !important; /* stylelint-disable-line declaration-no-important */
-        }
-
-        .sticky-footer-content {
-            /* stylelint-disable-next-line declaration-no-important */
-            padding: .5rem .75rem calc(.5rem + env(safe-area-inset-bottom)) !important;
-
-            > .fitem {
-                width: 100%;
-            }
+        .sticky-footer-content > .fitem {
+            width: 100%;
         }
 
         .fitem {
             flex: 1 1 auto;
-            margin-bottom: 0 !important; /* stylelint-disable-line declaration-no-important */ // .mb-3
         }
 
         .d-flex {
@@ -713,17 +719,7 @@ body:has(#region-main form.mform > fieldset.collapsible) .theme-eadtraining-inst
             font-size: .875rem;
         }
     }
-
-    body:has(#region-main form.mform > fieldset.collapsible) #page-content {
-        padding-bottom: 9rem !important; /* stylelint-disable-line declaration-no-important */
-    }
-
-    // The taller save bar.
-    body:has(#region-main form.mform > fieldset.collapsible) .theme-eadtraining-installbar {
-        bottom: 8rem;
-    }
 }
-
 
 // Form buttons are <input> elements, which never wrap their text by default: a long one ("Save and return to question
 // bank list") was cut at the edge of a phone. They wrap onto a second line instead, on every page.

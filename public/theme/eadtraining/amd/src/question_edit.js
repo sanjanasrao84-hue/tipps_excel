@@ -21,7 +21,7 @@
  *  - each answer choice as a row headed by its number (a. b. c., as the numbering setting says), a tick to mark it
  *    as the correct answer (100%), and Correct / Wrong / Other grade buttons ("Other" shows core's full list);
  *  - empty feedback folded behind "+ Add feedback";
- *  - short dropdowns as buttons, the shuffle box as a switch.
+ *  - short dropdowns as buttons.
  *
  * Presentation only. Core's fields are what is submitted: the buttons and ticks only set core's dropdowns and fire
  * their change event. Text editors are never moved (moving one breaks it); only rows without an editor move into the
@@ -242,13 +242,11 @@ export const init = (str) => {
     }
     form.dataset.tqQuestion = 1;
 
-    // Short dropdowns as buttons; the shuffle box as a switch.
+    // Short dropdowns as buttons.
     form.querySelectorAll(':scope > fieldset .felement[data-fieldtype="select"] > select, '
         + ':scope > fieldset .felement[data-fieldtype="selectyesno"] > select')
         // Not the choices' grade lists: they get Correct / Wrong / Other grade below.
         .forEach((select) => !select.name.startsWith('fraction[') && choices(select));
-    form.querySelectorAll('input[type="checkbox"][name="shuffleanswers"]')
-        .forEach((box) => box.classList.add('tq-switch'));
 
     // Choices.
     const refresh = [...form.querySelectorAll('select[name^="fraction["]')]

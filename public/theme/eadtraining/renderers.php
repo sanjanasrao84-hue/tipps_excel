@@ -49,7 +49,265 @@ class theme_eadtraining_core_course_management_renderer extends core_course_mana
         $this->page->requires->js_init_code(
             'M.str.core = M.str.core || {}; Object.assign(M.str.core, ' . json_encode($strings) . ');'
         );
-        return parent::category_listing($category);
+        $html = parent::category_listing($category);
+
+        // The "+" (new category) sits next to the title.
+        $cancreate = ($category && $category->can_create_subcategory()) || core_course_category::can_create_top_level_category();
+        $add = '';
+        if ($cancreate) {
+            $label = get_string('createnewcategory');
+            $parent = $category ?? core_course_category::top();
+            $add = html_writer::link(
+                new moodle_url('/course/editcategory.php', ['parent' => $parent->id]),
+                '<i class="fa fa-plus" aria-hidden="true"></i>' . html_writer::span($label, 'visually-hidden'),
+                ['class' => 'cm-iconbtn', 'title' => $label]
+            );
+        }
+        return $this->card_header($html, 'category-listing-title', get_string('categories'), $add);
+    }
+
+    /**
+     * Puts the title of a core listing card in a header row with something at its end (a button, a badge).
+     *
+     * Core builds the whole card in one method; only its h3 is swapped, so the rest stays core's.
+     *
+     * @param string $html The card.
+     * @param string $id The id of its h3.
+     * @param string $title HTML of the new title.
+     * @param string $extra HTML after the title.
+     * @return string
+     */
+    protected function card_header(string $html, string $id, string $title, string $extra = ''): string {
+        $pattern = '~<h3\b[^>]*\bid="' . preg_quote($id, '~') . '"[^>]*>.*?</h3>~s';
+        $header = html_writer::div(
+            html_writer::tag('h3', $title, ['id' => $id, 'class' => 'cm-card-title', 'tabindex' => '-1']) . $extra,
+            'cm-card-header'
+        );
+        return preg_replace_callback($pattern, fn() => $header, $html, 1) ?? $html;
+    }
+
+    /**
+     * Actions above the category tree: "Create new category" is the "+" in the card header (category_listing()).
+     *
+     * @param core_course_category|null $category The currently selected category if there is one.
+     * @return string
+     */
+    public function category_listing_actions(?core_course_category $category = null) {
+        if (!core_course_category::can_approve_course_requests()) {
+            return '';
+        }
+        $link = html_writer::link(new moodle_url('/course/pending.php'), get_string('coursespending'));
+        return html_writer::div($link, 'listing-actions category-listing-actions');
+    }
+
+    /**
+     * A category's actions, all of them in its "..." menu (core shows hide and move as separate icons before it).
+     *
+     * @param core_course_category $category
+     * @param array|null $actions
+     * @return string
+     */
+    public function category_listitem_actions(core_course_category $category, ?array $actions = null) {
+        $actions = $actions ?? helper::get_category_listitem_actions($category);
+        if (!$actions) {
+            return '';
+        }
+        $label = get_string('actionsmenu');
+        $menu = new action_menu();
+        $menu->set_menu_trigger(
+            $this->output->pix_icon('t/edit_menu', '') . html_writer::span($label, 'visually-hidden'),
+            'iconsmall actionmenu'
+        );
+        $menu->triggerattributes['title'] = $label;
+        $menu->attributes['class'] .= ' category-item-actions item-actions';
+        $menu->attributes['role'] = 'menubar';
+        foreach ($actions as $key => $action) {
+            $menu->add(new action_menu_link_secondary(
+                $action['url'],
+                $action['icon'],
+                $action['string'],
+                ['data-action' => $key, 'class' => 'action-' . $key]
+            ));
+        }
+        return $this->render($menu);
+    }
+
+    /**
+     * Renders the course listing with "Courses in <category>" and the number of courses in its header.
+     *
+     * @param core_course_category|null $category The currently selected category.
+     * @param core_course_list_element|null $course The currently selected course.
+     * @param int $page The page being displayed.
+     * @param int $perpage The number of courses per page.
+     * @param string|null $viewmode The view mode the page is in.
+     * @return string
+     */
+    public function course_listing(
+        ?core_course_category $category = null,
+        ?core_course_list_element $course = null,
+        $page = 0,
+        $perpage = 20,
+        $viewmode = 'default'
+    ) {
+        $html = parent::course_listing($category, $course, $page, $perpage, $viewmode);
+        if ($category === null) {
+            return $html;
+        }
+        return $this->card_header(
+            $html,
+            'course-listing-title',
+            get_string('managecourses_coursesin', 'theme_eadtraining', $category->get_formatted_name()),
+            html_writer::span($category->get_courses_count(), 'cm-count')
+        );
+    }
+
+    /**
+     * The top of the page: title, subtitle, view selector, course search and "Add a new course".
+     *
+     * @param \core_course\output\manage_categories_action_bar $actionbar
+     * @return string
+     */
+    public function render_action_bar(\core_course\output\manage_categories_action_bar $actionbar): string {
+        $data = $actionbar->export_for_template($this);
+        $category = core_course_category::get((int) $this->page->url->get_param('categoryid'), IGNORE_MISSING);
+        if (!$category || !$category->can_create_course()) {
+            $category = core_course_category::get_nearest_editable_subcategory(core_course_category::top(), ['create']);
+        }
+        if ($category && $category->id) {
+            $url = new moodle_url('/course/edit.php', ['category' => $category->id, 'returnto' => 'catmanage']);
+            $data['addcourseurl'] = $url->out(false);
+        }
+        $data['issearch'] = $this->page->url->get_param('search') !== null;
+        return $this->output->render_from_template('theme_eadtraining/course_management/header', $data);
+    }
+
+    /**
+     * Renders the details of the selected course.
+     *
+     * What is shown, and to whom, is decided by core's helper: each detail and action is there only if the user may
+     * see or do it.
+     *
+     * @param core_course_list_element $course The course to display details for.
+     * @return string
+     */
+    public function course_detail(core_course_list_element $course) {
+        global $DB;
+
+        $details = helper::get_course_detail_array($course);
+        // Core joins the entries of a list with line breaks.
+        $lines = fn(string $key): array => array_values(array_filter(
+            preg_split('~<br\s*/?>~', $details[$key]['value'] ?? ''),
+            fn($line) => trim($line) !== ''
+        ));
+
+        $stats = [];
+        foreach (['groupings' => 'fa-layer-group', 'groups' => 'fa-users'] as $key => $icon) {
+            if (isset($details[$key])) {
+                $stats[] = ['icon' => $icon, 'label' => $details[$key]['key'], 'value' => $details[$key]['value']];
+            }
+        }
+        if (isset($details['roleassignments'])) {
+            $stats[] = [
+                'icon' => 'fa-user-tie',
+                'label' => $details['roleassignments']['key'],
+                'value' => $DB->count_records('role_assignments', ['contextid' => $course->get_context()->id]),
+                'note' => implode(', ', $lines('roleassignments')),
+            ];
+        }
+
+        $modules = [];
+        if (isset($details['modulesused'])) {
+            foreach (get_fast_modinfo($course->id)->get_used_module_names() as $modname => $name) {
+                $modules[] = [
+                    'name' => (string) $name,
+                    'icon' => $this->output->image_url('monologo', 'mod_' . $modname)->out(false),
+                ];
+            }
+        }
+        $sections = [];
+        foreach ($lines('sections') as $i => $name) {
+            $sections[] = ['number' => $i + 1, 'name' => $name];
+        }
+
+        // The rest as label / value pairs, whatever core adds to them.
+        $elsewhere = ['fullname', 'shortname', 'groupings', 'groups', 'roleassignments', 'enrolmentmethods', 'sections',
+            'modulesused'];
+        $pairs = [];
+        foreach (array_diff_key($details, array_flip($elsewhere)) as $key => $detail) {
+            $pairs[] = ['class' => $key, 'label' => $detail['key'], 'value' => $detail['value']];
+        }
+
+        $data = [
+            'courseid' => $course->id,
+            'visible' => $course->visible ? '1' : '0',
+            'fullname' => $details['fullname']['value'],
+            'shortname' => $details['shortname']['value'],
+            'category' => $details['category']['value'],
+            'actions' => $this->course_detail_actions($course),
+            'hasstats' => (bool) $stats,
+            'stats' => $stats,
+            'pairs' => $pairs,
+            'enrolment' => isset($details['enrolmentmethods']) ? ['methods' => $lines('enrolmentmethods')] : null,
+            'modules' => isset($details['modulesused']) ? ['items' => $modules] : null,
+            'sections' => isset($details['sections']) ? ['count' => count($sections), 'items' => $sections] : null,
+        ];
+
+        // Hiding or showing the course in the list (AJAX) also changes the status and the menu entry here.
+        $this->page->requires->js_amd_inline(<<<'JS'
+(function() {
+    var detail = document.querySelector('.course-detail[data-id]');
+    var item = detail && document.querySelector('.listitem-course[data-id="' + detail.dataset.id + '"]');
+    if (item) {
+        new MutationObserver(function() {
+            detail.dataset.visible = item.dataset.visible;
+        }).observe(item, {attributes: true, attributeFilter: ['data-visible']});
+    }
+})();
+JS
+        );
+        return $this->output->render_from_template('theme_eadtraining/course_management/course_detail', $data);
+    }
+
+    /**
+     * Renders the actions of the course details: View, Edit and Enrolled users as buttons, the rest in a "More" menu.
+     *
+     * @param core_course_list_element $course The course to display actions for.
+     * @return string
+     */
+    public function course_detail_actions(core_course_list_element $course) {
+        $actions = helper::get_course_detail_actions($course);
+        if (!$actions) {
+            return '';
+        }
+        // Core gives only the one that applies now; both are there so the menu can follow the list (course_detail()).
+        foreach (['hide' => 'show', 'show' => 'hide'] as $has => $other) {
+            if (isset($actions[$has])) {
+                $actions[$other] = [
+                    'url' => new moodle_url($actions[$has]['url'], ['action' => $other . 'course']),
+                    'string' => get_string($other),
+                ];
+                break;
+            }
+        }
+        $icons = [
+            'view' => 'fa-arrow-up-right-from-square', 'edit' => 'fa-pen', 'enrolledusers' => 'fa-users',
+            'hide' => 'fa-eye-slash', 'show' => 'fa-eye', 'backup' => 'fa-box-archive',
+            'restore' => 'fa-clock-rotate-left', 'delete' => 'fa-trash-can',
+        ];
+        $items = [];
+        foreach (array_intersect_key($icons, $actions) + $actions as $key => $unused) {
+            $items[$key] = [
+                'key' => $key,
+                'url' => $actions[$key]['url']->out(false),
+                'label' => $actions[$key]['string'],
+                'icon' => $icons[$key] ?? 'fa-circle',
+            ];
+        }
+        $data = array_intersect_key($items, array_flip(['view', 'edit', 'enrolledusers', 'delete']));
+        $data['more'] = array_values(array_diff_key($items, $data));
+        $data['divider'] = isset($data['delete']) && $data['more'];
+        $data['hasmore'] = isset($data['delete']) || $data['more'];
+        return $this->output->render_from_template('theme_eadtraining/course_management/course_detail_actions', $data);
     }
 
     /**
@@ -218,13 +476,6 @@ JS
 
         $nameclass = $hasactions ? "float-start categoryname aalink" : "float-start categoryname without-actions";
 
-        $courseicon = $this->output->pix_icon(
-            "i/course",
-            get_string("courses"),
-            "core",
-            ["class" => "ps-1"]
-        );
-
         $childrenhtml = "";
         if ($isexpanded) {
             $catatlevel = helper::get_expanded_categories($category->path);
@@ -259,12 +510,11 @@ JS
             "showcheckbox" => $showcheckbox,
 
             // Right side.
-            "idnumber" => $category->idnumber ? s($category->idnumber) : null,
+            "idnumber" => (string) $category->idnumber,
             "hasactions" => $hasactions,
             "actionshtml" => $hasactions ? $this->category_listitem_actions($category, $actions) : "",
             "coursecount" => $category->get_courses_count(),
             "countid" => $countid,
-            "courseicon" => $courseicon,
 
             // Left icon.
             "icon" => $icon,
@@ -291,32 +541,53 @@ JS
         core_course_list_element $course,
         $selectedcourse
     ) {
-        $coursename = $course->get_formatted_name();
-        $viewcourseurl = new moodle_url($this->page->url, ["courseid" => $course->id]);
-
-        $data = [
-            "courseid" => $course->id,
-            "dataselected" => ($selectedcourse == $course->id) ? "1" : "0",
-            "datavisible" => !empty($course->visible) ? "1" : "0",
-
-            "coursename" => $coursename,
-            "viewcourseurl" => $viewcourseurl->out(false),
-
+        return $this->course_card($course, $selectedcourse, [
             "canresort" => $category->can_resort_courses(),
             "moveicon" => $this->output->pix_icon("i/move_2d", get_string("dndcourse")),
-
             "showcheckbox" => $category->has_manage_capability(),
             "checkboxid" => "courselistitem" . $course->id,
-            "checkboxname" => "bc[]",
-            "checkboxvalue" => $course->id,
-            "bulkactionlabel" => get_string("bulkactionselect", "moodle", $coursename),
-
-            "hasidnumber" => !empty($course->idnumber),
-            "idnumber" => !empty($course->idnumber) ? s($course->idnumber) : "",
-
             "actions" => $this->course_listitem_actions($category, $course),
-        ];
+        ]);
+    }
 
-        return $this->output->render_from_template("theme_eadtraining/course_management/course_listitem", $data);
+    /**
+     * Renders a course in the search results: the same card, with the name of its category.
+     *
+     * @param core_course_list_element $course The course to produce HTML for.
+     * @param int $selectedcourse The id of the currently selected course.
+     * @return string
+     */
+    public function search_listitem(core_course_list_element $course, $selectedcourse) {
+        $category = core_course_category::get($course->category);
+        return $this->course_card($course, $selectedcourse, [
+            "showcheckbox" => $category->can_move_courses_out_of(),
+            "checkboxid" => "coursesearchlistitem" . $course->id,
+            "categoryname" => $category->get_formatted_name(),
+            "actions" => $this->search_listitem_actions($course),
+        ]);
+    }
+
+    /**
+     * Renders a course card of the listing or of the search results.
+     *
+     * @param core_course_list_element $course The course.
+     * @param int $selectedcourse The id of the currently selected course.
+     * @param array $extra What differs between the two lists.
+     * @return string
+     */
+    protected function course_card(core_course_list_element $course, $selectedcourse, array $extra): string {
+        $coursename = $course->get_formatted_name();
+        $deleting = $course->deletioninprogress == helper::COURSE_DELETION_IN_PROGRESS;
+        return $this->output->render_from_template("theme_eadtraining/course_management/course_listitem", $extra + [
+            "courseid" => $course->id,
+            "selected" => $selectedcourse == $course->id,
+            "datavisible" => !empty($course->visible) ? "1" : "0",
+            "coursename" => $coursename,
+            "viewcourseurl" => (new moodle_url($this->page->url, ["courseid" => $course->id]))->out(false),
+            "shortname" => $course->get_formatted_shortname(),
+            "idnumber" => (string) $course->idnumber,
+            "bulkactionlabel" => get_string("bulkactionselect", "moodle", $coursename),
+            "deletionbadge" => $deleting ? $this->render_course_scheduled_for_deletion_badge() : "",
+        ]);
     }
 }

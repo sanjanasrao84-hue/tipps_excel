@@ -19,9 +19,9 @@
  * minute dropdowns and their small calendar icon.
  *
  * The dropdowns stay in the form, hidden, and are still what is submitted; the picker only sets them, so saving and
- * validation are core's. An optional date's picker shows only while its "Enable" box is ticked. Only fields where core
- * shows its own calendar icon are changed: core shows it only for the Gregorian calendar, which is the only one the
- * browser's picker speaks. Forms added later (dialogs, AJAX filters) are picked up too.
+ * validation are core's. An optional date's picker is greyed out until its "Enable" box, under it, is ticked. Only
+ * fields where core shows its own calendar icon are changed: core shows it only for the Gregorian calendar, which is
+ * the only one the browser's picker speaks. Forms added later (dialogs, AJAX filters) are picked up too.
  *
  * Styles: .ce-date in scss/moodle/_formlayout.scss.
  *
@@ -71,9 +71,8 @@ const enhance = (field) => {
     const fromSelects = () => {
         const date = `${year.value}-${pad(month.value)}-${pad(day.value)}`;
         input.value = withtime ? `${date}T${pad(hour.value)}:${pad(minute.value)}` : date;
-        // An optional date not enabled: no picker at all, just its "Enable" box.
+        // An optional date not enabled: greyed out, above its "Enable" box.
         input.disabled = day.disabled;
-        input.classList.toggle('d-none', day.disabled);
     };
     input.addEventListener('change', () => {
         const m = input.value.match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);

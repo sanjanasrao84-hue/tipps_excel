@@ -1,0 +1,1248 @@
+// The shared form system: one look for every settings form. Built only from the theme's tokens (_glass.scss: --g-*,
+// --ui-*), so it follows the colour theme, dark mode and high contrast. The parts come from theme_eadtraining/form_system,
+// on top of the cards, chips and grid of _formlayout.scss.
+//
+// Every Moodle form in the page and in dialogs, and Site administration's settings pages (theme_eadtraining/forms has the
+// same list). Not the grading panel of assignments: too narrow. The class .fs-form is there once the scripts have run.
+
+// #page twice: over the ids in _formlayout.scss.
+$fs-form: ":is(#page#page #region-main, .modal-dialog) form:is(.mform, #adminsettings):not([data-region=\"grade-panel\"] form)";
+$fs-side-w: 320px;
+$fs-side-from: 1200px;
+$fs-target: 44px;
+
+@mixin fs-focus {
+    outline: 2px solid var(--g-ink);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px rgba(var(--g-teal-rgb), .45);
+}
+
+// ---------------------------------------------------------------------------
+// Page header: the status chip beside the title. Chips are used in the preview too.
+// ---------------------------------------------------------------------------
+.fs-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .25rem .7rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-family: var(--bs-font-sans-serif);
+    font-size: .8125rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+
+    .icon {
+        margin: 0;
+        font-size: .75rem;
+    }
+}
+
+.fs-chip--ok {
+    background: rgba(var(--bs-success-rgb), .14);
+    color: var(--g-ink);
+}
+
+.fs-chip--warn {
+    border-color: rgba(245, 158, 11, .5); // --g-amber.
+    background: rgba(245, 158, 11, .16);
+    color: var(--g-ink);
+}
+
+.fs-chip--muted {
+    border-color: var(--g-line-strong);
+    background: var(--bs-tertiary-bg);
+    color: var(--g-ink-2);
+}
+
+#region-main .ce-title:has(> .fs-chip) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem .9rem;
+}
+
+// The number of required fields still empty, on a section's chip.
+.ce-nav-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding: 0 .3rem;
+    border-radius: 999px;
+    background: var(--bs-danger);
+    color: #fff;
+    font-size: .75rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+// Pills, 44px tall. (Ids: over the theme's own rule for links in the content, _refine.scss.)
+.ce-nav:has(+ .fs-form):not(.is-stuck) {
+    background: transparent; // Only needs its solid background while the form scrolls under it.
+}
+
+#page#page#page .ce-nav:has(+ .fs-form),
+#page#page#page .ce-nav-host {
+    a.ce-nav-link:not(.btn):not(.nav-link) {
+        min-height: $fs-target;
+        padding-inline: .8rem;
+        border-radius: 999px;
+        color: var(--g-ink);
+
+        &:focus-visible {
+            outline: 2px solid var(--g-ink);
+            outline-offset: -3px;
+        }
+    }
+
+    a.ce-nav-link.active:not(.btn):not(.nav-link) {
+        border-color: var(--g-ink);
+        background: var(--g-teal);
+        color: var(--g-on-teal, #fff);
+    }
+
+    a.ce-nav-link.active .ce-nav-status {
+        color: inherit;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// The form.
+// ---------------------------------------------------------------------------
+#{$fs-form} {
+    position: relative;
+    margin-top: 1rem;
+
+    // Labels above the fields, in forms without sections too (_formlayout.scss does those with).
+    .fitem.row {
+        margin-inline: 0;
+
+        // Not flex-basis 100%: an activity's description is a column, as high as the panel beside it (_quizux.scss).
+        > :is(.col-md-3, .col-md-9) {
+            flex: 0 0 auto;
+            width: 100%;
+            max-width: 100%;
+            padding-inline: 0;
+        }
+
+        > .col-form-label {
+            justify-content: flex-start;
+            padding-top: 0;
+            text-align: start;
+
+            .form-label-addon {
+                margin-inline-start: .35rem;
+            }
+
+            &:not(:has(label, p, span, .btn, .icon)) {
+                display: none !important; /* stylelint-disable-line declaration-no-important */ // .d-flex
+            }
+        }
+    }
+
+    .tq-has-side > #fitem_id_introeditor > .felement {
+        flex: 1 1 auto;
+    }
+
+    // Forms without sections: fields of one width instead of one per field.
+    > .fitem > .felement > :is(input[type="text"].form-control, input[type="email"].form-control, select.form-select) {
+        width: 100%;
+        max-width: 40rem;
+    }
+
+    > .fitem > .felement > :is(.fs-segmented, .ce-date) {
+        max-width: 40rem;
+    }
+
+    // Buttons outside the bar: "Show report", "Add 3 more choices"...
+    .felement > .btn,
+    .felement > [data-fieldtype="submit"] .btn {
+        min-height: $fs-target;
+    }
+
+    // Sections as cards.
+    > fieldset:has(> .fcontainer) {
+        min-width: 0;
+        margin-bottom: var(--ui-gap);
+        // A section jumped to stops right under the tabs (html has scroll-padding-top: the top bar and 12px).
+        scroll-margin-top: calc(var(--ce-top, 0px) + var(--ce-nav-h, 60px) + 12px - var(--topbar-offset, #{$navbar-height}));
+        padding: 28px;
+        border: 1px solid var(--g-line-strong);
+        border-radius: var(--ui-card-r);
+        background: var(--ui-card-bg);
+        box-shadow: var(--ui-shadow-card);
+
+        > .fcontainer {
+            padding-top: 1.25rem;
+        }
+
+        &:not(:has(> .fcontainer.show, > .fcontainer.collapsing)) {
+            padding-block: 20px;
+
+            // Closed: the summary takes the place of the description.
+            > .ce-section-desc {
+                display: none;
+            }
+        }
+
+        &:has(> .fcontainer.show, > .fcontainer.collapsing) > .fs-summary {
+            display: none;
+        }
+
+        > legend + div {
+            margin-bottom: 0 !important; /* stylelint-disable-line declaration-no-important */ // .mb-2
+        }
+
+        > legend + div a.fheader {
+            background: rgba(var(--g-teal-rgb), .22);
+            color: var(--g-ink);
+        }
+
+        > legend + div h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+    }
+
+    .ce-section-desc,
+    .fs-summary {
+        margin: .1rem 0 0 3rem;
+        color: var(--g-muted);
+        font-size: .875rem;
+    }
+
+    .fs-summary {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    // Two fields per row at most, one on phones.
+    // Not the panel layout of activities' first section nor the question editor's choices (_quizux.scss).
+    > fieldset > .fcontainer:is(.show, .collapsing):not(.tq-has-side, :has(> .tq-ans)),
+    .fs-advanced__body {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem 1.5rem;
+
+        > .fitem {
+            grid-column: 1 / -1;
+            margin-bottom: 0 !important; /* stylelint-disable-line declaration-no-important */ // .mb-3
+        }
+
+        > :not(.fitem) {
+            grid-column: 1 / -1;
+        }
+
+        @include media-breakpoint-up(md) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+
+            @each $type in "select", "selectyesno", "choicedropdown", "autocomplete", "text" {
+                > .fitem:has(> .felement[data-fieldtype="#{$type}"]) {
+                    grid-column: auto / span 1;
+                }
+            }
+
+            > .fitem:has(> .felement[data-fieldtype="text"] > input:is([size="40"], [size="45"], [size="48"], [size="50"],
+            [size="60"], [size="64"], [size="70"], [size="80"], [size="100"])),
+            > .fitem.tq-choice-row:has(.tq-cards, .tq-pages, .tq-quick__select) {
+                grid-column: 1 / -1;
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Fields
+    // -----------------------------------------------------------------------
+    .fitem.row > .col-form-label {
+        padding-bottom: .5rem;
+
+        label,
+        p,
+        > span {
+            color: var(--g-ink);
+            font-size: .9375rem;
+            font-weight: 600;
+        }
+
+        // Core's "required" mark is a small round icon: a red asterisk.
+        .text-danger .icon {
+            display: none;
+        }
+
+        .text-danger::before {
+            content: "*";
+            font-size: 1.05rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        // The help button: a full-size target that does not push the label's line apart.
+        .btn-link {
+            position: relative;
+            color: var(--g-ink-2);
+
+            &::after {
+                content: "";
+                position: absolute;
+                inset: -10px;
+            }
+        }
+    }
+
+    input.form-control:not([type="file"]),
+    select.form-select:not([multiple], [size]),
+    .ce-date {
+        height: var(--ui-field-h);
+        min-height: var(--ui-field-h);
+        padding-block: 0;
+        font-size: .9375rem;
+    }
+
+    #fitem_id_fullname input.form-control {
+        min-height: var(--ui-field-h);
+        font-size: .9375rem;
+    }
+
+    input.form-control:not([type="file"]),
+    select.form-select,
+    textarea.form-control,
+    .ce-date {
+        max-width: 100%;
+        border: 1.5px solid var(--ui-field-line);
+        border-radius: var(--g-r);
+        background-color: var(--ui-card-bg);
+        color: var(--g-ink);
+
+        &:hover {
+            border-color: var(--g-ink);
+        }
+
+        &:focus {
+            border-color: var(--g-ink);
+            box-shadow: 0 0 0 4px rgba(var(--g-teal-rgb), .45);
+        }
+
+        &:disabled {
+            border-color: var(--g-line-strong);
+            background-color: var(--bs-tertiary-bg);
+        }
+
+        &.is-invalid,
+        &.is-invalid:focus {
+            border-color: var(--bs-danger);
+        }
+
+        &.is-invalid:focus {
+            box-shadow: 0 0 0 4px rgba(var(--bs-danger-rgb), .2);
+        }
+    }
+
+    // The arrow of a dropdown, dark on dark otherwise.
+    html[data-bs-theme="dark"] & select.form-select {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23dee2e6' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+    }
+
+    .has-danger .tox.tox-tinymce {
+        border-color: var(--bs-danger);
+    }
+
+    .form-control-feedback.invalid-feedback {
+        margin-top: .4rem;
+        font-size: .8125rem;
+        font-weight: 600;
+
+        &:not(:empty)::before {
+            content: "\f06a"; // Exclamation mark in a circle: not by colour alone.
+            margin-right: .35rem;
+            font-family: "Font Awesome 6 Free", FontAwesome;
+            font-weight: 900;
+        }
+    }
+
+    .fs-hint,
+    .ce-field-hint {
+        flex: 0 0 100%;
+        margin-top: .4rem;
+        color: var(--g-muted);
+        font-size: .8125rem;
+    }
+
+    // -----------------------------------------------------------------------
+    // Segmented control and switch
+    // -----------------------------------------------------------------------
+    // Buttons of activity settings (quiz_settings): as tall and as clear.
+    .tq-seg {
+        gap: 0;
+        min-height: var(--ui-field-h);
+        overflow: hidden;
+        padding: 0;
+        border: 1.5px solid var(--ui-field-line);
+        border-radius: var(--g-r);
+        background: var(--bs-body-bg);
+    }
+
+    .tq-seg__item {
+        min-height: $fs-target;
+        border-radius: 0;
+        color: var(--g-ink);
+
+        &:has(> .tq-choice__input:checked) {
+            background: var(--g-teal);
+            color: var(--g-on-teal, #fff);
+            box-shadow: none;
+        }
+
+        &:has(> .tq-choice__input:focus-visible) {
+            outline: 3px solid var(--g-ink);
+            outline-offset: -5px;
+        }
+    }
+
+    .fs-segmented {
+        display: flex;
+        width: 100%;
+        min-height: var(--ui-field-h);
+        overflow: hidden;
+        border: 1.5px solid var(--ui-field-line);
+        border-radius: var(--g-r);
+        background: var(--bs-body-bg);
+    }
+
+    .fs-segment {
+        flex: 1 1 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .4rem;
+        min-width: 0;
+        padding: 0 .75rem;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: var(--g-ink-2);
+        font-size: .9375rem;
+        font-weight: 500;
+        transition: background-color var(--ui-dur) var(--g-ease);
+
+        .icon {
+            margin: 0;
+        }
+
+        &:hover {
+            background: rgba(var(--g-teal-rgb), .16);
+        }
+
+        &.active {
+            background: var(--g-teal);
+            color: var(--g-on-teal, #fff);
+            font-weight: 700;
+        }
+
+        // Inside: the control clips what is outside its round corners.
+        &:focus-visible {
+            outline: 3px solid var(--g-ink);
+            outline-offset: -5px;
+        }
+
+        &:disabled {
+            opacity: .55;
+        }
+    }
+
+    .fs-switch {
+        display: inline-flex;
+        align-items: center;
+        gap: .7rem;
+        min-width: 48px;
+        min-height: $fs-target;
+        padding: 0;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--g-ink);
+        font-size: .9375rem;
+
+        &:focus-visible {
+            outline: 0;
+
+            .fs-switch__track {
+                @include fs-focus;
+            }
+        }
+
+        &:disabled {
+            opacity: .55;
+        }
+    }
+
+    .fs-switch__track {
+        position: relative;
+        flex: none;
+        width: 48px;
+        height: 28px;
+        border: 1.5px solid var(--ui-field-line);
+        border-radius: 999px;
+        background: var(--bs-tertiary-bg);
+        transition: background-color var(--ui-dur) var(--g-ease), border-color var(--ui-dur) var(--g-ease);
+
+        &::after {
+            content: "";
+            position: absolute;
+            top: 3.5px;
+            left: 4px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--ui-field-line);
+            transition: transform var(--ui-dur) var(--g-ease), background-color var(--ui-dur) var(--g-ease);
+        }
+    }
+
+    .fs-switch[aria-checked="true"] .fs-switch__track {
+        border-color: var(--g-ink);
+        background: var(--g-teal);
+
+        &::after {
+            background: var(--g-on-teal, #fff);
+            transform: translateX(19px);
+        }
+    }
+
+    .fs-switch-row {
+        display: inline-flex;
+        align-items: center;
+        gap: .6rem;
+        margin: 0;
+        padding: 0;
+
+        label {
+            display: inline-flex;
+            align-items: center;
+            gap: .6rem;
+            margin: 0;
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Schedule
+    // -----------------------------------------------------------------------
+    .fs-schedule {
+        grid-column: 1 / -1;
+        padding: 20px;
+        border: 1px solid var(--g-line-strong);
+        border-radius: var(--g-r-lg);
+        background: rgba(var(--g-teal-rgb), .07);
+    }
+
+    .fs-schedule__title {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        margin-bottom: 1rem;
+        color: var(--g-ink);
+        font-weight: 700;
+
+        .icon {
+            margin: 0;
+        }
+    }
+
+    .fs-schedule__row {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+
+        > .fitem {
+            flex: 1 1 0;
+            min-width: 0;
+            margin-bottom: 0 !important; /* stylelint-disable-line declaration-no-important */ // .mb-3
+        }
+
+        fieldset {
+            width: 100%;
+        }
+
+        // Both dates fill their half.
+        .ce-date {
+            max-width: none;
+        }
+    }
+
+    .fs-schedule__arrow {
+        display: grid;
+        place-items: center;
+        height: var(--ui-field-h);
+        margin-top: 1.95rem;
+        color: var(--g-ink-2);
+
+        .icon {
+            margin: 0;
+        }
+    }
+
+    .fs-schedule__note {
+        margin: 0;
+        color: var(--bs-danger);
+        font-size: .8125rem;
+        font-weight: 600;
+
+        &:not(:empty) {
+            margin-top: .6rem;
+        }
+    }
+
+    .fs-schedule__presets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+        margin-top: 1rem;
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    .fs-preset,
+    .fs-moretools {
+        min-height: $fs-target;
+        padding: 0 1rem;
+        border: 1.5px solid var(--ui-field-line);
+        border-radius: 999px;
+        background: var(--bs-body-bg);
+        color: var(--g-ink);
+        font-size: .875rem;
+        font-weight: 600;
+
+        &:hover {
+            background: rgba(var(--g-teal-rgb), .2);
+        }
+
+        &:focus-visible {
+            @include fs-focus;
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Advanced
+    // -----------------------------------------------------------------------
+    .fs-advanced {
+        grid-column: 1 / -1;
+        border-top: 1px solid var(--g-line-strong);
+    }
+
+    .fs-advanced__toggle {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        width: fit-content;
+        min-height: $fs-target;
+        margin-top: .5rem;
+        padding: 0 .75rem 0 .25rem;
+        border-radius: var(--g-r-sm);
+        color: var(--g-ink);
+        font-size: .9375rem;
+        font-weight: 600;
+        list-style: none;
+        cursor: pointer;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        .icon {
+            margin: 0;
+            font-size: .8rem;
+            transition: transform var(--ui-dur) var(--g-ease);
+        }
+
+        &:hover {
+            background: rgba(var(--g-teal-rgb), .12);
+        }
+
+        &:focus-visible {
+            @include fs-focus;
+        }
+    }
+
+    .fs-advanced[open] {
+        > .fs-advanced__toggle .icon {
+            transform: rotate(90deg);
+        }
+
+        > .fs-advanced__body {
+            padding-top: .75rem;
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Text editors
+    // -----------------------------------------------------------------------
+    .tox.tox-tinymce {
+        border: 1.5px solid var(--ui-field-line);
+        border-radius: var(--g-r);
+
+        &:focus-within {
+            border-color: var(--g-ink);
+            box-shadow: 0 0 0 4px rgba(var(--g-teal-rgb), .45);
+        }
+    }
+
+    .tox.fs-compact {
+        .tox-menubar,
+        .tox-toolbar__group:not(.fs-basic),
+        .tox-toolbar__group.fs-basic [data-mce-name]:not(.fs-basic),
+        .tox-toolbar__overflow {
+            display: none;
+        }
+    }
+
+    .fs-moretools {
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+        width: fit-content;
+        margin: 0 0 .5rem auto;
+
+        .icon {
+            margin: 0;
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Files: a dashed drop area
+    // -----------------------------------------------------------------------
+    .felement:has(> .filemanager, > * > .filemanager) > *,
+    .filemanager {
+        width: 100%;
+    }
+
+    .fs-drop {
+        .filemanager-container {
+            min-height: 0;
+            border: 2px dashed var(--ui-field-line);
+            border-radius: var(--g-r);
+            background: rgba(var(--g-teal-rgb), .05);
+        }
+
+        .fp-restrictions {
+            color: var(--g-muted);
+            font-size: .8125rem;
+            text-align: left;
+        }
+
+        // Nothing in it yet: only the drop area, no toolbar.
+        &.fm-noitems {
+            .fp-navbar {
+                display: none;
+            }
+
+            .fm-empty-container {
+                position: static;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: .75rem;
+                width: auto;
+                height: auto;
+                margin: 0;
+                padding: 28px 20px;
+                border: 0;
+                text-align: center;
+            }
+
+            .fp-content {
+                display: none;
+            }
+
+            .dndupload-message {
+                display: block;
+                position: static;
+                width: auto;
+                margin: 0;
+                padding: 0;
+                border: 0;
+                color: var(--g-ink-2);
+                font-size: .875rem;
+            }
+        }
+
+        .dndupload-message .dndupload-arrow,
+        .dndupload-message br {
+            display: none !important; /* stylelint-disable-line declaration-no-important */ // .d-flex
+        }
+    }
+
+    .fs-drop__icon {
+        display: grid;
+        place-items: center;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: rgba(var(--g-teal-rgb), .3);
+        color: var(--g-ink);
+
+        .icon {
+            margin: 0;
+            font-size: 1.4rem;
+        }
+    }
+
+    .fs-drop__button {
+        min-height: $fs-target;
+        padding: 0 1.25rem;
+        border: 1.5px solid var(--g-ink);
+        border-radius: var(--g-r);
+        background: var(--bs-body-bg);
+        color: var(--g-ink);
+        font-weight: 600;
+
+        &:hover {
+            background: rgba(var(--g-teal-rgb), .2);
+        }
+
+        &:focus-visible {
+            @include fs-focus;
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Buttons: a bar pinned to the bottom of the screen while the form is in view. Sticky, not fixed: it takes its place
+    // at the end of the form, so it never covers the last field or the page's footer.
+    // -----------------------------------------------------------------------
+    .fs-bar {
+        position: sticky;
+        bottom: 0;
+        z-index: 6;
+        margin: 0 0 1rem !important; /* stylelint-disable-line declaration-no-important */
+        padding: 12px 20px !important; /* stylelint-disable-line declaration-no-important */
+        padding-bottom: calc(12px + env(safe-area-inset-bottom)) !important; /* stylelint-disable-line declaration-no-important */
+        border: 1px solid var(--g-line-strong) !important; /* stylelint-disable-line declaration-no-important */
+        border-radius: var(--ui-card-r);
+        // Solid: the form scrolls under it.
+        background: linear-gradient(var(--ui-card-bg), var(--ui-card-bg)), var(--g-pearl) !important; /* stylelint-disable-line declaration-no-important */
+        box-shadow: 0 -8px 24px -14px rgba(16, 40, 74, .35);
+
+        .sticky-footer-content {
+            gap: .75rem 1rem;
+            justify-content: space-between !important; /* stylelint-disable-line declaration-no-important */
+        }
+
+        // Without core's sticky footer around it, the bar is the row of buttons itself.
+        &:not(#sticky-footer) {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: .5rem 1rem;
+
+            > :is(.col-md-3, .col-form-label) {
+                display: none !important; /* stylelint-disable-line declaration-no-important */ // .d-flex
+            }
+
+            > :is(.col-md-9, .felement, .btn, .offset-sm-3) {
+                flex: 0 1 auto;
+                width: auto;
+                max-width: none;
+                margin-inline: auto 0;
+            }
+        }
+
+        .felement,
+        .felement fieldset > div {
+            align-items: center;
+            justify-content: flex-end;
+            gap: .5rem;
+        }
+
+        .fs-bar__first {
+            order: -1;
+        }
+
+        .btn {
+            min-height: $fs-target;
+            padding: 0 1.25rem;
+            border-radius: var(--g-r);
+            font-size: .9375rem;
+            font-weight: 600;
+
+            &:focus-visible {
+                @include fs-focus;
+            }
+        }
+
+        // The theme fills every button alike (_refine.scss): here only the main one is filled.
+        /* stylelint-disable declaration-no-important */
+        .btn.fs-primary {
+            border: 1.5px solid var(--g-teal) !important;
+            background: var(--g-teal) !important;
+            color: var(--g-on-teal, #fff) !important;
+        }
+
+        .btn.fs-secondary {
+            border: 1.5px solid var(--ui-field-line) !important;
+            background: var(--bs-body-bg) !important;
+            color: var(--g-ink) !important;
+            box-shadow: none;
+        }
+
+        .btn.fs-text {
+            border: 1.5px solid transparent !important;
+            background: transparent !important;
+            color: var(--g-ink) !important;
+            box-shadow: none;
+            text-decoration: underline;
+            text-underline-offset: .2em;
+        }
+
+        .btn:is(.fs-secondary, .fs-text):hover {
+            background: rgba(var(--g-teal-rgb), .2) !important;
+        }
+
+        .btn.fs-primary:hover {
+            background: var(--g-teal-deep) !important;
+        }
+        /* stylelint-enable declaration-no-important */
+    }
+
+    .fs-bar__status {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        margin: 0;
+        color: var(--g-ink-2);
+        font-size: .875rem;
+
+        &::before {
+            content: "";
+            width: 9px;
+            height: 9px;
+            border: 1.5px solid var(--ui-field-line);
+            border-radius: 50%;
+        }
+
+        &.is-dirty {
+            color: var(--g-ink);
+            font-weight: 600;
+
+            &::before {
+                border-color: var(--g-amber);
+                background: var(--g-amber);
+            }
+        }
+    }
+
+    > .fdescription.required {
+        margin: 0 0 1rem;
+
+        .icon {
+            display: none;
+        }
+
+        &::before {
+            content: "* ";
+            color: var(--bs-danger);
+            font-weight: 700;
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Side column
+    // -----------------------------------------------------------------------
+    .fs-side__inner {
+        display: grid;
+        gap: var(--ui-gap);
+        margin-bottom: var(--ui-gap);
+    }
+
+    @media (min-width: $fs-side-from) {
+        &.fs-has-side {
+            display: flex;
+            flex-direction: column;
+            // At least as tall as the column beside it, plus the bar.
+            min-height: calc(var(--fs-side-h, 0px) + 120px);
+            padding-right: calc(#{$fs-side-w} + var(--ui-gap));
+
+            > .fs-bar {
+                width: calc(100% + #{$fs-side-w} + var(--ui-gap));
+                margin-right: calc(-1 * (#{$fs-side-w} + var(--ui-gap))) !important; /* stylelint-disable-line declaration-no-important */
+            }
+        }
+
+        .fs-side {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 100px;
+            width: $fs-side-w;
+        }
+
+        .fs-side__inner {
+            position: sticky;
+            top: calc(var(--ce-top, var(--topbar-offset, 60px)) + var(--ce-nav-h, 60px) + 24px);
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Site administration's settings pages
+    // -----------------------------------------------------------------------
+    fieldset:has(> .form-item) {
+        min-width: 0;
+        margin-bottom: var(--ui-gap);
+        padding: 12px 28px;
+        border: 1px solid var(--g-line-strong);
+        border-radius: var(--ui-card-r);
+        background: var(--ui-card-bg);
+        box-shadow: var(--ui-shadow-card);
+    }
+
+    .form-item.row {
+        padding-block: 1.25rem;
+
+        > :is(.form-label, .form-setting) {
+            flex: 0 0 100%;
+            width: 100%;
+            max-width: 100%;
+            padding-inline: 0;
+            text-align: start !important; /* stylelint-disable-line declaration-no-important */ // .text-sm-end
+        }
+
+        > .form-label {
+            margin-bottom: .5rem;
+
+            :is(label, p) {
+                margin: 0;
+                color: var(--g-ink);
+                font-size: .9375rem;
+                font-weight: 600;
+            }
+        }
+
+        .form-text,
+        .form-shortname,
+        .form-defaultinfo {
+            color: var(--g-muted) !important; /* stylelint-disable-line declaration-no-important */ // .text-muted
+            font-size: .8125rem;
+        }
+
+        .form-setting :is(input[type="text"].form-control, select.form-select) {
+            width: 100%;
+            max-width: 40rem;
+        }
+
+        .fs-segmented {
+            width: 18rem;
+            max-width: 100%;
+        }
+    }
+
+    .fs-card {
+        padding: 20px;
+        border: 1px solid var(--g-line-strong);
+        border-radius: var(--ui-card-r);
+        background: var(--ui-card-bg);
+        box-shadow: var(--ui-shadow-card);
+    }
+
+    .fs-card__title {
+        margin: 0 0 .9rem;
+        color: var(--g-ink);
+        font-size: 1rem;
+        font-weight: 700;
+    }
+
+    .fs-preview__card {
+        overflow: hidden;
+        border: 1px solid var(--g-line-strong);
+        border-radius: var(--g-r);
+        background: var(--bs-body-bg);
+    }
+
+    .fs-preview__image {
+        display: grid;
+        place-items: center;
+        height: 120px;
+        background: linear-gradient(135deg, rgba(var(--g-glow1-rgb), .9), rgba(var(--g-glow2-rgb), .9));
+        color: var(--g-ink-2);
+
+        img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+        }
+
+        .icon {
+            margin: 0;
+            font-size: 1.6rem;
+            opacity: .6;
+        }
+    }
+
+    html[data-bs-theme="dark"] & .fs-preview__image {
+        background: rgba(var(--g-teal-rgb), .2);
+    }
+
+    .fs-preview__body {
+        padding: 14px 16px 16px;
+
+        p {
+            margin: 0 0 .35rem;
+            font-size: .8125rem;
+            overflow-wrap: anywhere;
+
+            &:empty {
+                display: none;
+            }
+        }
+
+        .fs-preview__name {
+            color: var(--g-ink);
+            font-size: 1.05rem;
+            font-weight: 700;
+
+            &.is-empty {
+                font-weight: 500;
+                font-style: italic;
+            }
+        }
+
+        .fs-chip {
+            margin-top: .35rem;
+        }
+    }
+
+    .fs-checklist__list {
+        display: grid;
+        gap: .65rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        li {
+            display: flex;
+            align-items: flex-start;
+            gap: .6rem;
+            color: var(--g-ink);
+            font-size: .875rem;
+        }
+
+        small {
+            color: var(--g-muted);
+            font-size: .75rem;
+
+            &::before {
+                content: "(";
+            }
+
+            &::after {
+                content: ")";
+            }
+        }
+    }
+
+    .fs-checklist__mark {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 22px;
+        height: 22px;
+        border: 1.5px solid var(--ui-field-line);
+        border-radius: 50%;
+
+        .icon {
+            margin: 0;
+            font-size: .7rem;
+        }
+    }
+
+    .is-done > .fs-checklist__mark {
+        border-color: var(--g-ink);
+        background: var(--g-teal);
+        color: var(--g-on-teal, #fff);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        * {
+            transition: none !important; /* stylelint-disable-line declaration-no-important */
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Phones
+    // -----------------------------------------------------------------------
+    @include media-breakpoint-down(md) {
+        .fs-schedule__row {
+            flex-direction: column;
+            align-items: stretch;
+
+            > .fitem {
+                flex: none;
+            }
+        }
+
+        .fs-schedule__arrow {
+            height: auto;
+            margin: 0;
+            transform: rotate(90deg);
+        }
+    }
+
+    @include media-breakpoint-down(sm) {
+        > fieldset:has(> .fcontainer),
+        fieldset:has(> .form-item),
+        .fs-schedule {
+            padding: 16px;
+        }
+
+        .ce-section-desc,
+        .fs-summary {
+            margin-left: 0;
+        }
+
+        .fs-summary {
+            white-space: normal;
+        }
+
+        .fs-bar {
+            margin-inline: 0 !important; /* stylelint-disable-line declaration-no-important */
+            padding: 8px 10px !important; /* stylelint-disable-line declaration-no-important */
+            padding-bottom: calc(8px + env(safe-area-inset-bottom)) !important; /* stylelint-disable-line declaration-no-important */
+
+            .fs-bar__status {
+                width: 100%;
+                justify-content: center;
+                font-size: .8125rem;
+            }
+
+            // All three on one line.
+            .felement > div,
+            .felement > div > div {
+                flex: 1 1 100%;
+                flex-wrap: nowrap !important; /* stylelint-disable-line declaration-no-important */ // .flex-wrap
+                gap: .35rem;
+            }
+
+            .felement .fitem {
+                flex: 1 1 auto;
+                width: auto;
+            }
+
+            .btn {
+                min-width: 0;
+                padding: .2rem .4rem;
+                font-size: .8125rem;
+                line-height: 1.2;
+                white-space: normal;
+                overflow-wrap: normal; // Between words only (_formlayout.scss: anywhere).
+            }
+        }
+    }
+}
+
+// Tablets and phones: the round drawer buttons stay above the bar.
+@include media-breakpoint-down(md) {
+    #page.fs-has-bar .drawer-toggles .drawer-toggler {
+        top: calc(99dvh - (#{$navbar-height} * 2.5) - 80px);
+    }
+}

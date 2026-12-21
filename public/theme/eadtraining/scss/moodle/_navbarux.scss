@@ -51,7 +51,8 @@ html {
     align-items: center;
     gap: .5rem;
 
-    > .navigation {
+    > .navigation,
+    > .ce-nav {
         flex: 1 1 auto;
         min-width: 0;
     }
@@ -248,12 +249,6 @@ $nux-drawer-w: min(320px, 82vw);
 #page-course-edit {
     .navbar.fixed-top.navbar-hidden {
         transform: none;
-    }
-
-    // Pinned by course_edit.js, not sticky (see .ce-nav-host below).
-    .ce-nav {
-        position: relative;
-        transition: none;
     }
 
     &.course-1 .secondary-navigation [data-region="morebutton"] {

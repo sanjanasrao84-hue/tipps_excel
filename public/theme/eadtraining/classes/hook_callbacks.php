@@ -42,13 +42,9 @@ use moodle_url;
  */
 class hook_callbacks {
 
-    /** @var string[] Date and time limit fields of activity settings asked as their own question (whenq_* strings). */
     /** @var string[] Strings of the quiz's Grade and Layout sections (theme_eadtraining/quiz_settings), quizgl_<key>. */
     private const QUIZ_GL = ['more', 'other', 'pages0', 'pages1', 'pagesn', 'outof', 'overmax', 'passat', 'nopass',
         'unlimited', 'one', 'n', 'navigation'];
-
-    private const WHEN_FIELDS = ['timeopen', 'timeclose', 'timelimit', 'allowsubmissionsfromdate', 'duedate', 'cutoffdate',
-        'gradingduedate'];
 
     /** @var int */
     private static $hasicons;
@@ -299,8 +295,10 @@ class hook_callbacks {
         if (!in_array($PAGE->pagelayout, $layouts)) {
             return;
         }
-        // The course page and activity pages have the breadcrumb and Previous / Next: no Back there.
-        if (str_starts_with($PAGE->pagetype, 'course-view') || str_starts_with($PAGE->pagetype, 'mod-')) {
+        // The course page and activity pages have the breadcrumb and Previous / Next: no Back there. The course settings
+        // form has Cancel in its bar of buttons (theme_eadtraining/form_system).
+        if (str_starts_with($PAGE->pagetype, 'course-view') || str_starts_with($PAGE->pagetype, 'mod-')
+                || $PAGE->pagetype === 'course-edit') {
             return;
         }
         // Adding / editing an activity: its header card has its own "Back to course" (output\form_header).
@@ -332,20 +330,14 @@ class hook_callbacks {
     }
 
     /**
-     * Settings forms (any form in the main region with collapsible sections): section chips, Required/Optional badges
-     * (theme_eadtraining/form_layout, styles in scss/moodle/_formlayout.scss). The course settings form
-     * (course/edit.php) gets theme_eadtraining/course_edit instead, which does the same plus its own extras.
+     * Every form: the shared form system (theme_eadtraining/forms, styles in scss/moodle/_formsystem.scss). The course
+     * settings form (course/edit.php) gets theme_eadtraining/course_edit, which does the same plus its own extras.
      *
      * @return void
      */
     private static function settings_forms(): void {
         global $PAGE;
 
-        if ($PAGE->pagetype === 'course-edit') {
-            $PAGE->requires->js_call_amd('theme_eadtraining/course_edit', 'init');
-        } else {
-            $PAGE->requires->js_call_amd('theme_eadtraining/form_layout', 'init');
-        }
         // Grader report: a message when there is no one to grade.
         if ($PAGE->pagetype === 'grade-report-grader-index') {
             $PAGE->requires->js_call_amd('theme_eadtraining/grader_report', 'init', [[
@@ -382,16 +374,15 @@ class hook_callbacks {
                 'grademethod' => array_combine(['1', '2', '3', '4'], array_map(fn($v) => get_string('quizchoice_' . $v,
                     'theme_eadtraining'), ['gradehighest', 'gradeaverage', 'attemptfirst', 'attemptlast'])),
                 'navmethod' => $describe(['free', 'sequential']),
-            ] : []), get_string('selectall'), get_string('activitysidepanel', 'theme_eadtraining'), [
-                // Dates and time limits with an "Enable" box, asked as questions (No / Yes).
-                'questions' => array_combine(self::WHEN_FIELDS, array_map(
-                    fn($f) => get_string('whenq_' . $f, 'theme_eadtraining'), self::WHEN_FIELDS)),
-                'any' => get_string('whenq_any', 'theme_eadtraining'),
-                'yes' => get_string('yes'),
-                'no' => get_string('no'),
-            ], array_combine(self::QUIZ_GL, array_map(fn($k) => get_string('quizgl_' . $k, 'theme_eadtraining'),
+            ] : []), get_string('selectall'), get_string('activitysidepanel', 'theme_eadtraining'),
+                array_combine(self::QUIZ_GL, array_map(fn($k) => get_string('quizgl_' . $k, 'theme_eadtraining'),
                 self::QUIZ_GL))]);
         }
+        // Last: works on what the scripts above made of the form.
+        if ($PAGE->pagetype === 'course-edit') {
+            $PAGE->requires->js_call_amd('theme_eadtraining/course_edit', 'init');
+        }
+        $PAGE->requires->js_call_amd('theme_eadtraining/forms', 'init');
     }
 
     /**
