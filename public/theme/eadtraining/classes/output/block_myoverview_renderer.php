@@ -39,7 +39,7 @@ class block_myoverview_renderer extends \block_myoverview\output\renderer {
      * @return string HTML string
      */
     public function render_main(main $main) {
-        global $USER;
+        global $DB, $USER;
 
         $courses = enrol_get_all_users_courses($USER->id, true);
         if (!$courses) {
@@ -54,15 +54,25 @@ class block_myoverview_renderer extends \block_myoverview\output\renderer {
         $data['view'] = BLOCK_MYOVERVIEW_VIEW_CARD;
         $data['displaydropdown'] = false;
         // Buttons on the cards (block_myoverview/view-cards). Add content: whoever may add activities to the course
-        // (teachers, managers, admins). Edit: managers and admins only; teachers also have moodle/course:update, so
-        // moodle/category:manage, which they do not have, tells them apart.
+        // (teachers, Practitioners, Psychologists, managers, admins). Edit (the course settings): managers and admins
+        // (moodle/category:manage, which teachers do not have) and the Practitioner, Psychologist and Psychiatrist of
+        // the course (local_rolerequest\teacher_roles); plain Teachers keep Add content only.
+        $staffroles = [];
+        foreach (['practitioner', 'psychologist', 'psychiatrist'] as $shortname) {
+            if ($roleid = $DB->get_field('role', 'id', ['shortname' => $shortname])) {
+                $staffroles[] = (int) $roleid;
+            }
+        }
         $add = [];
         $edit = [];
         foreach ($courses as $course) {
             $context = \context_course::instance($course->id);
             if (has_capability('moodle/course:manageactivities', $context)) {
                 $add[] = (int) $course->id;
-                if (has_all_capabilities(['moodle/course:update', 'moodle/category:manage'], $context)) {
+                $canedit = has_capability('moodle/course:update', $context) && (has_capability('moodle/category:manage', $context)
+                    || ($staffroles
+                        && array_intersect($staffroles, array_column(get_user_roles($context, $USER->id, false), 'roleid'))));
+                if ($canedit) {
                     $edit[] = (int) $course->id;
                 }
             }

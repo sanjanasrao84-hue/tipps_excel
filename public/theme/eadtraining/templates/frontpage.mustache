@@ -136,7 +136,14 @@
                                 </div>
                             {{/course_summary}}
 
-                            {{{ output.main_content }}}
+                            {{#homeupdates}}
+                                {{> theme_eadtraining/home_feed }}
+                                {{! Core needs the main content printed; the site home's own content is not shown. }}
+                                <div hidden>{{{ output.main_content }}}</div>
+                            {{/homeupdates}}
+                            {{^homeupdates}}
+                                {{{ output.main_content }}}
+                            {{/homeupdates}}
                             {{{ output.activity_navigation }}}
                             {{{ output.course_content_footer }}}
 

@@ -155,6 +155,9 @@ php -r '$s=json_decode(file_get_contents("lib/plugins.json"),true)["standard"];$
   signup form. Faculty and Admin only create a pending request (observer on `user_created`, self-signups only); site
   admins approve it on Users > Accounts > Role requests, which assigns the role mapped in its settings (defaults:
   Course creator, Manager) in the system context. Nothing is granted at signup.
+  Site staff (`classes/staff_enrolment.php`): site admins and users with a Manager role on the site are enrolled
+  (manual, course Manager role) in every course: on course creation, on getting the site Manager role, by the 2026122200
+  upgrade and by `public/local/rolerequest/cli/enrolstaff.php`. Nobody is unenrolled.
 - **Dashboard.** `block_course_announcements` collects the announcements (news forum posts) of the courses the session
   user is enrolled in (all courses for site admins), in `classes/local/announcements.php`. The AJAX web service
   `block_course_announcements_get_announcements` serves them, and `output/widget` + `amd/src/announcements.js` show them.

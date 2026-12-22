@@ -57,5 +57,11 @@ function xmldb_local_rolerequest_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026121700, 'local', 'rolerequest');
     }
 
+    if ($oldversion < 2026122200) {
+        // Site administrators and site managers enrolled in every course (new courses: db/events.php).
+        \local_rolerequest\staff_enrolment::sync_all();
+        upgrade_plugin_savepoint(true, 2026122200, 'local', 'rolerequest');
+    }
+
     return true;
 }

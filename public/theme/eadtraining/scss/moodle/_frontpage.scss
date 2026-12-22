@@ -95,3 +95,824 @@
         aspect-ratio: 16 / 9;
     }
 }
+
+// Home for a logged-in user (templates/home_feed, home_card): "Today on <site>", course chips, the latest updates as
+// article cards and "Recommended for you" (courses to subscribe to) beside them on wide screens, a row above otherwise.
+.hf {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.hf-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+}
+
+.hf-write {
+    min-height: 44px;
+}
+
+.hf-filters {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 12px;
+}
+
+.hf-filters__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+}
+
+.hf-course .form-select {
+    min-width: 14rem;
+    min-height: 44px;
+    border-radius: 999px;
+}
+
+.hf-title {
+    margin: 0;
+    color: var(--g-ink);
+    font-size: #{"clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem)"};
+    font-weight: 800;
+    letter-spacing: -.02em;
+}
+
+.hf-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+// Phones: each row of filters on one line, scrolled sideways, so the cards start near the top.
+@include media-breakpoint-down(md) {
+    .hf-chips {
+        flex-wrap: nowrap;
+        min-width: 0;
+        max-width: 100%;
+        margin-inline: -4px;
+        padding: 2px 4px 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+
+        .hf-chip {
+            flex: none;
+        }
+    }
+
+    .hf-filters__row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .hf-course .form-select {
+        width: 100%;
+    }
+}
+
+.hf-chip {
+    min-height: 44px;
+    padding: 8px 20px;
+    border: 1px solid var(--g-line-strong);
+    border-radius: 999px;
+    background: var(--ui-card-bg);
+    color: var(--g-ink);
+    font-weight: 600;
+    transition: background-color .15s ease, border-color .15s ease;
+
+    &:hover {
+        border-color: var(--g-teal);
+    }
+
+    &[aria-pressed="true"] {
+        border-color: var(--g-teal);
+        background: var(--g-teal);
+        color: var(--g-on-teal, #000);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--g-teal);
+        outline-offset: 2px;
+    }
+}
+
+// Type of update: smaller buttons under the topics.
+.hf-chips--small .hf-chip {
+    min-height: 40px;
+    padding: 6px 16px;
+    font-size: .875rem;
+}
+
+.hf-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+
+    // Below wide screens the courses come first, as a row that scrolls sideways (the updates never end).
+    > .hf-side {
+        order: -1;
+    }
+
+    @include media-breakpoint-up(xl) {
+        &.hf-layout--side {
+            grid-template-columns: minmax(0, 1fr) 20rem;
+        }
+
+        > .hf-side {
+            position: sticky;
+            top: calc(var(--topbar-offset, 60px) + 16px);
+            order: 0;
+        }
+    }
+}
+
+.hf-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 20px;
+    margin-bottom: 16px;
+
+    h3 {
+        margin: 0;
+        color: var(--g-ink);
+        font-size: 1.5rem;
+        font-weight: 800;
+    }
+}
+
+.hf-viewall {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-weight: 600;
+    text-decoration: none;
+
+    .fa {
+        font-size: .75em;
+    }
+}
+
+.hf-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: 20px;
+}
+
+// One update: the whole card opens it (the title's link covers it).
+.hf-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid var(--g-line);
+    border-radius: var(--ui-card-r, 16px);
+    background: var(--ui-card-bg);
+    box-shadow: var(--ui-shadow-card);
+    transition: box-shadow .18s ease, transform .18s ease;
+
+    &:hover {
+        box-shadow: var(--g-shadow-md, var(--ui-shadow-card));
+        transform: translateY(-2px);
+    }
+
+    &:focus-within {
+        outline: 2px solid var(--g-teal);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+
+        &:hover {
+            transform: none;
+        }
+    }
+}
+
+.hf-card[hidden] {
+    display: none;
+}
+
+// Kind and topics: small labels above the title, like a news section name.
+.hf-card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.hf-card__type,
+.hf-card__topic {
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 700;
+}
+
+.hf-card__type {
+    background: rgba(var(--g-teal-rgb), .16);
+    color: var(--g-ink);
+}
+
+.hf-card__type--news {
+    background: var(--g-teal);
+    color: var(--g-on-teal, #000);
+}
+
+.hf-card__topic {
+    border: 1px solid var(--g-line-strong);
+    color: var(--g-muted);
+}
+
+.hf-card__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--bs-danger, #d33);
+}
+
+.hf .hf-card__title {
+    // Dark like a headline: the theme's link colour (_refine.scss: #page.drawers #region-main a, var(--ui-link)) is
+    // meant for links in text.
+    --ui-link: var(--g-ink);
+
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 0;
+    font-size: 1.1875rem;
+    font-weight: 700;
+    line-height: 1.3;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+
+    a,
+    a:hover {
+        color: var(--g-ink);
+        text-decoration: none;
+
+        &::after {
+            position: absolute;
+            inset: 0;
+            content: "";
+        }
+
+        &:focus-visible {
+            outline: none;
+        }
+    }
+}
+
+.hf .hf-card--unread .hf-card__title {
+    font-weight: 800;
+}
+
+.hf-card__source {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    margin: 0;
+    color: var(--g-muted);
+    font-size: .875rem;
+}
+
+.hf-card__course {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.hf-card__desc {
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 0;
+    color: var(--g-ink);
+    font-size: .875rem;
+    opacity: .85;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.hf-card__img {
+    display: block;
+    width: 100%;
+    margin-top: auto;
+    border-radius: 12px;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}
+
+.hf-empty {
+    padding: 48px 24px;
+    border: 1px dashed var(--g-line-strong);
+    border-radius: var(--ui-card-r, 16px);
+    color: var(--g-muted);
+    text-align: center;
+
+    .fa {
+        margin-bottom: 12px;
+        font-size: 2rem;
+    }
+
+    p {
+        max-width: 40ch;
+        margin: 0 auto;
+    }
+}
+
+.hf-more {
+    margin-top: 24px;
+    text-align: center;
+
+    .btn {
+        min-height: 44px;
+    }
+}
+
+.hf[aria-busy="true"] .hf-grid {
+    opacity: .6;
+}
+
+// Recommended for you.
+.hf-panel {
+    padding: 20px;
+    border: 1px solid var(--g-line);
+    border-radius: var(--ui-card-r, 16px);
+    background: var(--ui-card-bg);
+    box-shadow: var(--ui-shadow-card);
+}
+
+.hf-panel__title {
+    margin: 0 0 12px;
+    color: var(--g-ink);
+    font-size: .9375rem;
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.hf-rec {
+    display: flex;
+    flex-direction: column;
+    margin: 0 0 12px;
+    padding: 0;
+    list-style: none;
+}
+
+.hf-rec__item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+
+    & + & {
+        border-top: 1px solid var(--g-line);
+    }
+}
+
+.hf-rec__img {
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+    border-radius: 12px;
+    object-fit: cover;
+}
+
+.hf-rec__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
+
+    p {
+        margin: 0;
+    }
+}
+
+.hf-rec__name {
+    color: var(--g-ink);
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.hf-rec__summary {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--g-muted);
+    font-size: .8125rem;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.hf-rec__price {
+    color: var(--g-ink);
+    font-size: .8125rem;
+    font-weight: 600;
+}
+
+.hf-rec__btn {
+    min-height: 40px;
+    margin-top: 4px;
+    padding-inline: 18px;
+}
+
+// Below wide screens: a row of course cards that scrolls sideways.
+@include media-breakpoint-down(lg) {
+    .hf-rec {
+        flex-direction: row;
+        gap: 12px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        scroll-snap-type: x mandatory;
+    }
+
+    .hf-rec__item {
+        flex: 0 0 min(17rem, 80%);
+        padding: 12px;
+        border: 1px solid var(--g-line);
+        border-radius: 12px;
+        scroll-snap-align: start;
+
+        & + & {
+            border-top: 1px solid var(--g-line);
+        }
+    }
+}
+
+// Home (layout/frontpage.php: body.home-updates-page): no top bar where the side menu is shown (large screens, side
+// menu open), which holds the user's links. On phones and tablets, or with the side menu closed, the top bar keeps the
+// only button that opens the menu, so it stays.
+@include media-breakpoint-up(lg) {
+    html:not([data-sidebar="closed"]) body.home-updates-page:has(.glass-sidebar) .navbar.fixed-top {
+        display: none;
+    }
+}
+
+// An update opened from Home (layout/drawers.php: body.hf-read-page): its page on its own. Without the page header
+// (course name, breadcrumb), the course tabs, Previous / Next and the drawer buttons. "Back to Home" is at the right
+// of the title row in the content card (.hf-titlebar).
+/* stylelint-disable declaration-no-important */
+body.hf-read-page {
+    #page-header,
+    .activity-navigation,
+    .secondary-navigation,
+    .drawer-toggles {
+        display: none !important;
+    }
+}
+/* stylelint-enable declaration-no-important */
+
+// Without the page header, the content card starts where it did: wide screens, below the floating icons at the top
+// right (as #page-header, moodle/_refine.scss); narrower ones, below the top bar.
+body.hf-read-page #page-content {
+    margin-top: max(0px, calc(var(--topbar-offset, 60px) - var(--ui-page-top, 0px) + 12px));
+
+    @include media-breakpoint-up(lg) {
+        margin-top: calc(var(--ui-pill-bottom, 92px) - var(--ui-page-top, 0px) + 6px);
+    }
+}
+
+.hf-titlebar {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 16px;
+    min-width: 0;
+
+    > :is(h1, h2) {
+        flex: 1 1 16rem;
+        min-width: 0;
+        margin-bottom: 0;
+    }
+
+    &:not(:has(h1, h2)) {
+        justify-content: flex-end;
+        margin-bottom: 16px;
+    }
+}
+
+.hf-backhome {
+    flex: none;
+    margin-inline-start: auto;
+    min-height: 44px;
+    white-space: nowrap;
+}
+
+// Under an update opened from Home (templates/home_related): courses to subscribe to, as a row of cards.
+.hf-related {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--g-line);
+
+    .hf-head {
+        margin-bottom: 16px;
+    }
+
+    .hf-head h3 {
+        margin: 0;
+        font-size: 1.25rem;
+    }
+}
+
+.hf-related__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hf-related__card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--g-line);
+    border-radius: var(--ui-card-r, 16px);
+    background: var(--ui-card-bg);
+    box-shadow: var(--ui-shadow-card);
+}
+
+.hf-related__img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}
+
+.hf-related__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 16px;
+}
+
+.hf-related__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    &:not(:has(span)) {
+        display: none;
+    }
+}
+
+.hf-related__level {
+    padding: 2px 10px;
+    border: 1px solid var(--g-line-strong);
+    border-radius: 999px;
+    color: var(--g-muted);
+    font-size: .75rem;
+    font-weight: 700;
+}
+
+.hf-related__match {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: rgba(var(--g-teal-rgb), .16);
+    color: var(--g-ink);
+    font-size: .75rem;
+    font-weight: 700;
+}
+
+.hf-related__name {
+    margin: 0;
+    color: var(--g-ink);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.hf-related__name a,
+.hf-rec__name a {
+    --ui-link: var(--g-ink);
+    color: var(--g-ink);
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+        text-decoration: underline;
+    }
+}
+
+.hf-related__summary {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    color: var(--g-muted);
+    font-size: .875rem;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.hf-related__price {
+    margin: 0;
+    color: var(--g-ink);
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.hf-related__btn {
+    min-height: 44px;
+    margin-top: auto;
+}
+
+// A course's details (courseinfo.php, templates/courseinfo): picture and facts, description, plans and roles.
+// The course name is in the card: not again in the page header (its Back stays).
+body.theme-eadtraining-courseinfo #page-header .page-header-headings {
+    display: none;
+}
+
+.ci {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.ci-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+
+    @include media-breakpoint-down(md) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.ci-hero__img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--ui-card-r, 16px);
+    object-fit: cover;
+}
+
+.ci-hero__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+}
+
+.ci-title {
+    margin: 0;
+    color: var(--g-ink);
+}
+
+.ci-tags,
+.ci-roles,
+.ci-teachers,
+.ci-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin: 0;
+}
+
+.ci-tag,
+.ci-role {
+    padding: 2px 10px;
+    border: 1px solid var(--g-line-strong);
+    border-radius: 999px;
+    color: var(--g-muted);
+    font-size: .8rem;
+    font-weight: 700;
+}
+
+.ci-tag--level,
+.ci-role {
+    border-color: transparent;
+    background: rgba(var(--g-teal-rgb), .16);
+    color: var(--g-ink);
+}
+
+.ci-roles__label {
+    color: var(--g-muted);
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.ci-teacher {
+    color: var(--g-ink);
+}
+
+.ci-actions {
+    margin-top: 6px;
+
+    .btn {
+        min-height: 44px;
+    }
+}
+
+.ci-enrolled {
+    color: var(--g-muted);
+    font-weight: 600;
+}
+
+.ci-card {
+    padding: 24px;
+    border: 1px solid var(--g-line);
+    border-radius: var(--ui-card-r, 16px);
+    background: var(--ui-card-bg);
+
+    h3 {
+        margin: 0 0 12px;
+        font-size: 1.2rem;
+    }
+}
+
+.ci-muted {
+    margin: 0 0 12px;
+    color: var(--g-muted);
+}
+
+.ci-summary {
+    color: var(--g-ink);
+
+    img {
+        max-width: 100%;
+        height: auto;
+    }
+}
+
+.ci-plans {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ci-plan {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    border: 1px solid var(--g-line);
+    border-radius: var(--ui-card-r, 16px);
+
+    p {
+        margin: 0;
+    }
+}
+
+.ci-plan__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.ci-plan__name {
+    color: var(--g-ink);
+    font-weight: 700;
+}
+
+.ci-plan__desc {
+    color: var(--g-muted);
+    font-size: .875rem;
+}
+
+.ci-prices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--g-ink);
+
+    span {
+        color: var(--g-muted);
+        font-size: .875rem;
+    }
+}
+
+.ci-plan__roles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: .875rem;
+
+    > span:first-child {
+        color: var(--g-muted);
+        font-weight: 600;
+    }
+}

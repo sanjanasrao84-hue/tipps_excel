@@ -74,7 +74,12 @@ foreach ($categoryids as $id) {
 }
 cli_writeln('Categories: deleted ' . count($categoryids));
 
-// Users, except guest and the site admins.
+// Users, except guest and the site admins. A site admin that seed.php --siteaccounts added (ID number seed-siteadmin)
+// stops being an admin first and goes too.
+$seedadmins = $DB->get_fieldset_select('user', 'id', 'idnumber = ? AND deleted = 0', ['seed-siteadmin']);
+if ($seedadmins) {
+    set_config('siteadmins', implode(',', array_diff(explode(',', $CFG->siteadmins), $seedadmins)));
+}
 $admins = array_map('intval', explode(',', $CFG->siteadmins));
 $users = $DB->get_records_select('user', 'deleted = 0 AND id <> ?', [$CFG->siteguest]);
 $deleted = 0;

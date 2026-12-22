@@ -51,7 +51,7 @@ if ($options['help']) {
 
 /** @var string[] Course codes of seed.php's catalogue. */
 const UNSEED_CODES = ['PSY101', 'HLT201', 'XLS110', 'COM120', 'MKT130', 'CS140', 'PSY210', 'ACC150', 'HLT160', 'PM170',
-    'PSY180', 'ENG190'];
+    'PSY180', 'ENG190', 'PSYC310', 'PSYC320', 'PSYC330'];
 /** @var string[] Short names of the courses the samples/ scripts create. */
 const UNSEED_SAMPLE_COURSES = ['PSY-SAMPLE-101', 'PSY-SAMPLE-201'];
 /** @var string[] ID numbers of the activities create_level2_health_stress_content.php adds. */
@@ -108,8 +108,9 @@ foreach ($DB->get_records_select('course', 'id <> ?', [SITEID], 'id', 'id, short
 }
 $courseids = array_keys($courses);
 
-// Users: never a site admin or guest.
-$keep = array_map('intval', explode(',', $CFG->siteadmins));
+// Users: never a site admin or guest, except the one seed.php --siteaccounts added (ID number seed-siteadmin).
+$seedadmins = array_map('intval', $DB->get_fieldset_select('user', 'id', 'idnumber = ? AND deleted = 0', ['seed-siteadmin']));
+$keep = array_values(array_diff(array_map('intval', explode(',', $CFG->siteadmins)), $seedadmins));
 $keep[] = (int) $CFG->siteguest;
 $users = [];
 $rs = $DB->get_recordset_select('user', 'deleted = 0 AND (' . $DB->sql_like('email', ':email', false) . ' OR ' .
@@ -176,6 +177,25 @@ $events = $DB->get_records_select('event', "eventtype = 'site' AND " . $DB->sql_
     $DB->sql_like('description', ':desc'), ['name' => 'Orientation for the % batch',
         'desc' => '%Meet your faculty and get a tour of the platform.%'], 'id', 'id, name');
 
+// seed.php's site news (Site news step): its articles in the site announcements, recognised by their titles.
+require_once($CFG->dirroot . '/mod/forum/lib.php');
+$sitenewsforum = $DB->get_record('forum', ['course' => SITEID, 'type' => 'news']);
+$sitenews = [];
+if ($sitenewsforum) {
+    [$in, $params] = $DB->get_in_or_equal(['New guidelines on adolescent sleep and mood', 'Burnout among residents: what helps',
+        'CBT for insomnia: a short primer', 'Talking with families about first-episode psychosis',
+        'Mindful breaks in a busy clinic',
+        // seedpsychupdates.php
+        'WHO releases updated guidance on depression care in primary settings',
+        'Early intervention in psychosis: what the latest trials show',
+        'Ketamine and esketamine for treatment-resistant depression',
+        'Mental Healthcare Act: advance directives in practice',
+        'Suicide prevention: safety planning in the emergency department',
+        'Child and adolescent psychiatry: screen time and sleep'], SQL_PARAMS_NAMED);
+    $params['forum'] = $sitenewsforum->id;
+    $sitenews = $DB->get_records_select('forum_discussions', "forum = :forum AND name $in", $params);
+}
+
 // What is in them, for the summary.
 $count = function (string $table, string $field, array $ids) use ($DB, $dbman): int {
     if (!$ids || !$dbman->table_exists($table)) {
@@ -204,8 +224,9 @@ cli_writeln('  Payments:         ' . $count('payments', 'userid', $userids));
 cli_writeln('  Role requests:    ' . $count('local_rolerequest', 'userid', $userids));
 cli_writeln('  Cohorts:          ' . count($cohorts));
 cli_writeln('  Site events:      ' . count($events));
+cli_writeln('  Site news:        ' . count($sitenews));
 
-if (!$courses && !$users && !$cms && !$plans && !$cohorts && !$events) {
+if (!$courses && !$users && !$cms && !$plans && !$cohorts && !$events && !$sitenews) {
     cli_writeln("\nNothing seeded on $site.");
     exit(0);
 }
@@ -307,6 +328,10 @@ foreach ($cms as $cm) {
 }
 
 // Users (also their enrolments, role assignments, grades, cohort memberships, preferences and profile data).
+// The seeded site admin stops being an admin first: Moodle never deletes an admin account.
+if ($seedadmins) {
+    set_config('siteadmins', implode(',', array_diff(array_map('intval', explode(',', $CFG->siteadmins)), $seedadmins)));
+}
 $i = 0;
 foreach ($users as $user) {
     delete_user($DB->get_record('user', ['id' => $user->id]));
@@ -324,6 +349,14 @@ foreach ($events as $event) {
     calendar_event::load($event->id)->delete();
 }
 cli_writeln('  Site events: ' . count($events) . ' removed');
+
+if ($sitenews) {
+    $sitecm = get_coursemodule_from_instance('forum', $sitenewsforum->id, SITEID, false, MUST_EXIST);
+    foreach ($sitenews as $discussion) {
+        forum_delete_discussion($discussion, true, get_site(), $sitecm, $sitenewsforum);
+    }
+}
+cli_writeln('  Site news: ' . count($sitenews) . ' articles removed');
 
 // Seeding categories left empty; Moodle needs one top-level category, so the last one always stays.
 $removed = [];

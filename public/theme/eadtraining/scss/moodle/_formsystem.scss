@@ -987,10 +987,12 @@ $fs-target: 44px;
     // -----------------------------------------------------------------------
     // Site administration's settings pages
     // -----------------------------------------------------------------------
+    // One setting: label and internal name on the left; control, "Default: ..." and description on the right (stacked on
+    // phones). Template: core_admin/setting. Spacing here only (_admin.scss' margin-top and Bootstrap's row gutters off).
     fieldset:has(> .form-item) {
         min-width: 0;
         margin-bottom: var(--ui-gap);
-        padding: 12px 28px;
+        padding: 8px 24px;
         border: 1px solid var(--g-line-strong);
         border-radius: var(--ui-card-r);
         background: var(--ui-card-bg);
@@ -998,7 +1000,12 @@ $fs-target: 44px;
     }
 
     .form-item.row {
-        padding-block: 1.25rem;
+        margin: 0;
+        padding-block: 18px;
+
+        & + .form-item.row {
+            border-top: 1px solid var(--g-line);
+        }
 
         > :is(.form-label, .form-setting) {
             flex: 0 0 100%;
@@ -1009,13 +1016,51 @@ $fs-target: 44px;
         }
 
         > .form-label {
-            margin-bottom: .5rem;
+            margin-bottom: 8px;
 
             :is(label, p) {
                 margin: 0;
                 color: var(--g-ink);
                 font-size: .9375rem;
                 font-weight: 600;
+                line-height: 1.35;
+            }
+
+            .form-shortname {
+                margin-top: 2px;
+                font-size: .75rem;
+                overflow-wrap: anywhere;
+            }
+        }
+
+        // Control and its default on one line; the description and any error or "depends on" note on lines of their own.
+        > .form-setting {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px 12px;
+
+            > * {
+                flex: 0 1 auto;
+                min-width: 0;
+                max-width: 100%;
+                margin-block: 0;
+            }
+
+            > :is(.form-text.mt-2, .form-dependenton, div:has(> .error)),
+            > :has(textarea, table, .form-multicheckbox, .tox, .editor_atto, .filemanager) {
+                flex-basis: 100%;
+            }
+
+            // About 75 characters a line. Padding, not max-width: a narrower item would fit beside the control.
+            > .form-text.mt-2 {
+                padding-inline-end: max(0px, 100% - 75ch);
+                margin-top: 2px !important; /* stylelint-disable-line declaration-no-important */ // .mt-2
+                line-height: 1.5;
+
+                p:last-child {
+                    margin-bottom: 0;
+                }
             }
         }
 
@@ -1034,6 +1079,22 @@ $fs-target: 44px;
         .fs-segmented {
             width: 18rem;
             max-width: 100%;
+        }
+
+        @include media-breakpoint-up(md) {
+            display: grid;
+            grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+            column-gap: 32px;
+            align-items: start;
+
+            > .form-label {
+                margin-bottom: 0;
+                padding-top: 10px; // In line with the middle of a 48px control.
+            }
+
+            .form-setting :is(input[type="text"].form-control, select.form-select) {
+                width: 28rem;
+            }
         }
     }
 
@@ -1193,6 +1254,14 @@ $fs-target: 44px;
         fieldset:has(> .form-item),
         .fs-schedule {
             padding: 16px;
+        }
+
+        fieldset:has(> .form-item) {
+            padding-block: 4px;
+        }
+
+        .form-item.row {
+            padding-block: 16px;
         }
 
         .ce-section-desc,

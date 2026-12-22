@@ -13,6 +13,11 @@ $siteadmin-muted: #5c6d75;
 
 .path-admin {
 
+    // Content starts next to the sidebar instead of centred in the wide screen space (_refine.scss: --ui-content-max).
+    #page.drawers #topofscroll {
+        margin-inline-start: 0;
+    }
+
     // Links: no permanent underline; colour on hover, clear ring on keyboard focus.
     #region-main,
     #page-header .breadcrumb {
@@ -246,7 +251,7 @@ $siteadmin-muted: #5c6d75;
 
     // Settings pages: section headings and setting rows.
     #adminsettings h3.main {
-        margin: 1.75rem 0 1rem;
+        margin: .5rem 0 .75rem;
         padding: .625rem 1rem;
         border-left: 4px solid $primary;
         border-radius: 8px;
@@ -254,30 +259,6 @@ $siteadmin-muted: #5c6d75;
         color: $siteadmin-heading;
         font-size: 1.0625rem;
         font-weight: 700;
-    }
-
-    #adminsettings .form-item {
-        margin-right: 0;
-        margin-left: 0;
-        padding: 1rem 0;
-
-        & + .form-item {
-            border-top: 1px solid rgba($primary, .08);
-        }
-
-        .form-label label {
-            color: $siteadmin-heading;
-            font-weight: 600;
-        }
-
-        .form-shortname {
-            color: $siteadmin-muted;
-        }
-
-        .form-description,
-        .form-text {
-            color: $siteadmin-muted;
-        }
     }
 }
 

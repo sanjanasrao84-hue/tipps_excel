@@ -1,0 +1,95 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_eadtraining/courseinfo
+
+    A course's details (courseinfo.php): picture, category, level, teachers, description, the subscription plans that
+    sell it with their prices and the roles each gives, and all the roles subscribers can have in the course.
+
+    Example context (json):
+    {
+        "name": "Sleep medicine for clinicians", "image": "", "category": "Psychiatry", "level": "Postgraduate",
+        "teachers": [{"name": "Dr Asha Rao", "role": "Teacher"}], "hasteachers": true,
+        "summary": "<p>Assessment and treatment of insomnia.</p>",
+        "plans": [{"name": "Sleep medicine", "type": "Single course", "courses": "", "description": "",
+            "prices": [{"amount": "999", "duration": "3 months"}], "roles": [{"name": "Practitioner"}], "hasroles": true}],
+        "hasplans": true, "allroles": [{"name": "Practitioner"}], "hasallroles": true,
+        "enrolled": false, "courseurl": "#", "subscribeurl": "#"
+    }
+}}
+<div class="ci">
+    <section class="ci-hero">
+        {{#image}}<img class="ci-hero__img" src="{{image}}" alt="">{{/image}}
+        <div class="ci-hero__body">
+            <div class="ci-tags">
+                {{#category}}<span class="ci-tag"><i class="fa fa-folder me-1" aria-hidden="true"></i>{{{category}}}</span>{{/category}}
+                {{#level}}<span class="ci-tag ci-tag--level">{{level}}</span>{{/level}}
+            </div>
+            <h2 class="ci-title">{{{name}}}</h2>
+            {{#hasteachers}}
+            <p class="ci-teachers"><span class="visually-hidden">{{#str}}ci_teachers, theme_eadtraining{{/str}}: </span>{{#teachers}}<span class="ci-teacher"><i class="fa fa-user me-1" aria-hidden="true"></i>{{name}} <small>({{role}})</small></span>{{/teachers}}</p>
+            {{/hasteachers}}
+            {{#hasallroles}}
+            <div class="ci-roles">
+                <span class="ci-roles__label">{{#str}}ci_allroles, theme_eadtraining{{/str}}</span>
+                {{#allroles}}<span class="ci-role"><i class="fa fa-id-badge me-1" aria-hidden="true"></i>{{name}}</span>{{/allroles}}
+            </div>
+            {{/hasallroles}}
+            <div class="ci-actions">
+                {{#enrolled}}
+                <a class="btn btn-primary" href="{{courseurl}}">{{#str}}ci_opencourse, theme_eadtraining{{/str}}</a>
+                <span class="ci-enrolled"><i class="fa fa-circle-check me-1" aria-hidden="true"></i>{{#str}}ci_enrolled, theme_eadtraining{{/str}}</span>
+                {{/enrolled}}
+                {{^enrolled}}{{#hasplans}}
+                <a class="btn btn-primary" href="{{subscribeurl}}">{{#str}}hf_subscribe, theme_eadtraining{{/str}}</a>
+                {{/hasplans}}{{/enrolled}}
+            </div>
+        </div>
+    </section>
+
+    <section class="ci-card" aria-labelledby="ci-about">
+        <h3 id="ci-about">{{#str}}ci_about, theme_eadtraining{{/str}}</h3>
+        {{#summary}}<div class="ci-summary">{{{summary}}}</div>{{/summary}}
+        {{^summary}}<p class="ci-muted">{{#str}}ci_nodescription, theme_eadtraining{{/str}}</p>{{/summary}}
+    </section>
+
+    <section class="ci-card" aria-labelledby="ci-plans">
+        <h3 id="ci-plans">{{#str}}ci_plans, theme_eadtraining{{/str}}</h3>
+        {{#hasallroles}}<p class="ci-muted">{{#str}}ci_rolesnote, theme_eadtraining{{/str}}</p>{{/hasallroles}}
+        {{#hasplans}}
+        <ul class="ci-plans">
+            {{#plans}}
+            <li class="ci-plan">
+                <div class="ci-plan__head">
+                    <p class="ci-plan__name">{{{name}}}</p>
+                    {{#type}}<span class="ci-tag">{{type}}</span>{{/type}}
+                </div>
+                {{#courses}}<p class="ci-muted">{{courses}}</p>{{/courses}}
+                {{#description}}<p class="ci-plan__desc">{{description}}</p>{{/description}}
+                <ul class="ci-prices">
+                    {{#prices}}<li><strong>{{amount}}</strong> <span>/ {{duration}}</span></li>{{/prices}}
+                </ul>
+                {{#hasroles}}
+                <p class="ci-plan__roles"><span>{{#str}}ci_joinas, theme_eadtraining{{/str}}:</span> {{#roles}}<span class="ci-role">{{name}}</span>{{/roles}}</p>
+                {{/hasroles}}
+            </li>
+            {{/plans}}
+        </ul>
+        {{/hasplans}}
+        {{^hasplans}}<p class="ci-muted">{{#str}}ci_noplans, theme_eadtraining{{/str}}</p>{{/hasplans}}
+    </section>
+</div>

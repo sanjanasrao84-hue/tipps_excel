@@ -1,0 +1,57 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_eadtraining/home_related
+
+    Under an update opened from Home (layout/drawers.php, local\home_feed::related()): recommended courses, those
+    related to the update first, then basic level ones, as cards in a row. Subscribe when on sale, else View course.
+
+    Example context (json):
+    {
+        "title": "Recommended courses for this topic",
+        "courses": [{"name": "Mindfulness for clinicians", "summary": "Practical tools.", "image": "",
+            "price": "From 999 for 3 months", "related": true, "level": "Postgraduate", "url": "#",
+            "action": "Subscribe", "actionlabel": "Subscribe to Mindfulness for clinicians", "primary": true}],
+        "plansurl": "#",
+        "modifier": ""
+    }
+}}
+<section class="hf-related {{modifier}} d-print-none" aria-labelledby="hf-related-title">
+    <div class="hf-head">
+        <h3 id="hf-related-title">{{title}}</h3>
+        {{#plansurl}}
+        <a href="{{plansurl}}" class="hf-viewall">{{#str}}hf_allplans, theme_eadtraining{{/str}}<i class="fa fa-chevron-right" aria-hidden="true"></i></a>
+        {{/plansurl}}
+    </div>
+    <ul class="hf-related__list">
+        {{#courses}}
+        <li class="hf-related__card">
+            {{#image}}<img class="hf-related__img" src="{{image}}" alt="" loading="lazy">{{/image}}
+            <div class="hf-related__body">
+                <div class="hf-related__tags">
+                    {{#related}}<span class="hf-related__match"><i class="fa fa-link me-1" aria-hidden="true"></i>{{#str}}hf_relatedmatch, theme_eadtraining{{/str}}</span>{{/related}}
+                    {{#level}}<span class="hf-related__level">{{level}}</span>{{/level}}
+                </div>
+                <p class="hf-related__name">{{#infourl}}<a href="{{infourl}}">{{{name}}}</a>{{/infourl}}{{^infourl}}{{{name}}}{{/infourl}}</p>
+                {{#summary}}<p class="hf-related__summary">{{summary}}</p>{{/summary}}
+                {{#price}}<p class="hf-related__price">{{price}}</p>{{/price}}
+                <a class="btn {{#primary}}btn-primary{{/primary}}{{^primary}}btn-outline-secondary{{/primary}} hf-related__btn" href="{{url}}" aria-label="{{actionlabel}}">{{action}}</a>
+            </div>
+        </li>
+        {{/courses}}
+    </ul>
+</section>

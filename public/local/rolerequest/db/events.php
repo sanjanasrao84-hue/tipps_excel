@@ -29,4 +29,13 @@ $observers = [
         'eventname' => '\core\event\user_created',
         'callback' => '\local_rolerequest\observer::user_created',
     ],
+    // Site administrators and site managers in every course (staff_enrolment).
+    [
+        'eventname' => '\core\event\course_created',
+        'callback' => '\local_rolerequest\staff_enrolment::course_created',
+    ],
+    [
+        'eventname' => '\core\event\role_assigned',
+        'callback' => '\local_rolerequest\staff_enrolment::role_assigned',
+    ],
 ];

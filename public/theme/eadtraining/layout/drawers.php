@@ -76,6 +76,21 @@ if ($formheader) {
     $extraclasses[] = \theme_eadtraining\output\form_header::BODYCLASS;
 }
 
+// An update opened from Home (local\home_feed adds hfread=1 to its link): the update's page on its own, without the
+// course around it: no course index, blocks, course tabs, course header or Previous / Next (scss/moodle/_frontpage.scss),
+// and "Back to Home" instead. Only this page: its links lead to the usual pages.
+// Site articles (the site announcements) are pages of the site home, not of a course: they get it too.
+$hfread = isloggedin() && !isguestuser() && optional_param('hfread', 0, PARAM_BOOL);
+if ($hfread) {
+    $extraclasses = array_values(array_diff($extraclasses, ['drawer-open-index']));
+    $extraclasses[] = 'hf-read-page';
+    $courseindex = '';
+    $courseindexopen = false;
+    $blockshtml = '';
+    $hasblocks = false;
+    $blockdraweropen = false;
+}
+
 $bodyattributes = $OUTPUT->body_attributes($extraclasses);
 $forceblockdraweropen = $OUTPUT->firstview_fakeblocks();
 
@@ -89,6 +104,33 @@ if ($PAGE->has_secondary_navigation()) {
     if (!is_null($overflowdata)) {
         $overflow = $overflowdata->export_for_template($OUTPUT);
     }
+}
+if ($hfread) {
+    $secondarynavigation = false;
+    $overflow = '';
+    // "Back to Home" at the right end of the title row in the content card (the page header is hidden:
+    // scss/moodle/_frontpage.scss), or at the top right of the card when the page has no title there.
+    $hfback = html_writer::link(
+        new moodle_url('/', ['redirect' => 0]),
+        html_writer::tag('i', '', ['class' => 'fa fa-arrow-left me-1', 'aria-hidden' => 'true']) .
+            get_string('hf_backhome', 'theme_eadtraining'),
+        ['class' => 'btn btn-outline-secondary rounded-pill hf-backhome d-print-none']
+    );
+    $PAGE->requires->js_amd_inline("
+        const main = document.querySelector('#region-main');
+        if (main && !main.querySelector('.hf-backhome')) {
+            const bar = document.createElement('div');
+            bar.className = 'hf-titlebar';
+            const title = main.querySelector('h1, h2');
+            if (title) {
+                title.before(bar);
+                bar.append(title);
+            } else {
+                main.prepend(bar);
+            }
+            bar.insertAdjacentHTML('beforeend', " . json_encode($hfback) . ");
+        }
+    ");
 }
 
 $primary = new primary($PAGE);
@@ -173,7 +215,20 @@ if (class_exists(\theme_eadtraining\output\quiz_header::class) && \theme_eadtrai
 $header = $PAGE->activityheader;
 $headercontent = $header->export_for_template($renderer);
 
+// Under an update opened from Home: courses to subscribe to, those related to it first (local\home_feed::related()).
+$hfrelated = '';
+if ($hfread && class_exists(\theme_eadtraining\local\home_feed::class)) {
+    $hfrelated = \theme_eadtraining\local\home_feed::related($PAGE, $OUTPUT);
+}
+// My courses: courses for the user's role (their role's Course level, plans giving their role:
+// local\home_feed::for_role()), below their courses.
+if ($PAGE->pagelayout === 'mycourses' && isloggedin() && !isguestuser() && !$PAGE->user_is_editing()
+        && class_exists(\theme_eadtraining\local\home_feed::class)) {
+    $hfrelated = \theme_eadtraining\local\home_feed::for_role($OUTPUT);
+}
+
 $templatecontext = [
+    "hfrelated" => $hfrelated,
     "sitename" => format_string($SITE->shortname, true, ["context" => context_course::instance(SITEID), "escape" => false]),
     "output" => $OUTPUT,
     "sidepreblocks" => $blockshtml,

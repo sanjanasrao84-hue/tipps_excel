@@ -414,3 +414,22 @@ body:has(.theme-eadtraining-installbar:not([hidden])) #page-content {
         }
     }
 }
+
+// A form's save bar pinned to the bottom of the screen (.fs-bar, _formsystem.scss): the pill never covers Save. Above the
+// bar on larger screens; at the top on phones, where the bar's buttons can take two rows.
+body:has(form .fs-bar) .theme-eadtraining-installbar.theme-eadtraining-installbar {
+    @include media-breakpoint-down(md) {
+        top: calc(var(--topbar-offset, 60px) + .5rem);
+        bottom: auto;
+    }
+
+    @include media-breakpoint-up(md) {
+        bottom: calc(6.5rem + env(safe-area-inset-bottom));
+    }
+}
+
+@include media-breakpoint-up(md) {
+    body:has(form .fs-bar):has(.btn-footer-communication) .theme-eadtraining-installbar.theme-eadtraining-installbar {
+        bottom: 9.5rem;
+    }
+}

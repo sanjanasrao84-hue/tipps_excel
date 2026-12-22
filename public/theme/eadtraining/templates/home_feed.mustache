@@ -1,0 +1,134 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_eadtraining/home_feed
+
+    Home for a logged-in user (layout/frontpage.php, local\home_feed): "Today on <site>", the filters (type of update,
+    topic, course), one news feed of site articles, announcements and course updates as cards (more show while
+    scrolling, amd/src/home_feed.js), and "Recommended for you", courses to subscribe to (beside the feed on wide
+    screens, a row above it otherwise).
+
+    Example context (json):
+    {
+        "sitename": "TIPPS",
+        "items": [],
+        "hasitems": false,
+        "hasmore": false,
+        "page": 12,
+        "types": [{"key": "news", "label": "News"}, {"key": "announcement", "label": "Announcements"}],
+        "hastypes": true,
+        "topics": [{"key": "psychiatry", "name": "Psychiatry"}],
+        "hastopics": true,
+        "courses": [{"id": 2, "name": "Psychology 101"}],
+        "hascourses": false,
+        "writeurl": "#",
+        "viewallurl": "#",
+        "recommended": [],
+        "hasrecommended": false,
+        "plansurl": "#"
+    }
+}}
+<div class="hf" data-region="home-feed" data-page="{{page}}">
+    <div class="hf-top">
+        <h2 class="hf-title">{{#str}}hf_today, theme_eadtraining, {{sitename}}{{/str}}</h2>
+        {{#writeurl}}
+        <a class="btn btn-primary hf-write" href="{{writeurl}}"><i class="fa fa-pen me-2" aria-hidden="true"></i>{{#str}}hf_write, theme_eadtraining{{/str}}</a>
+        {{/writeurl}}
+    </div>
+
+    {{#hasitems}}
+    <div class="hf-filters" data-region="hf-filters">
+        {{#hastopics}}
+        <div class="hf-chips" role="group" aria-label="{{#str}}hf_filtertopic, theme_eadtraining{{/str}}">
+            <button type="button" class="hf-chip" data-filter="topic" data-value="" aria-pressed="true">{{#str}}hf_alltopics, theme_eadtraining{{/str}}</button>
+            {{#topics}}
+            <button type="button" class="hf-chip" data-filter="topic" data-value="{{key}}" aria-pressed="false">{{name}}</button>
+            {{/topics}}
+        </div>
+        {{/hastopics}}
+        <div class="hf-filters__row">
+            {{#hastypes}}
+            <div class="hf-chips hf-chips--small" role="group" aria-label="{{#str}}hf_filtertype, theme_eadtraining{{/str}}">
+                <button type="button" class="hf-chip" data-filter="group" data-value="" aria-pressed="true">{{#str}}hf_group_all, theme_eadtraining{{/str}}</button>
+                {{#types}}
+                <button type="button" class="hf-chip" data-filter="group" data-value="{{key}}" aria-pressed="false">{{label}}</button>
+                {{/types}}
+            </div>
+            {{/hastypes}}
+            {{#hascourses}}
+            <div class="hf-course">
+                <label for="hf-course" class="visually-hidden">{{#str}}hf_filtercourse, theme_eadtraining{{/str}}</label>
+                <select id="hf-course" class="form-select" data-filter="course">
+                    <option value="">{{#str}}hf_allcourses, theme_eadtraining{{/str}}</option>
+                    {{#courses}}
+                    <option value="{{id}}">{{{name}}}</option>
+                    {{/courses}}
+                </select>
+            </div>
+            {{/hascourses}}
+        </div>
+    </div>
+    {{/hasitems}}
+
+    <div class="hf-layout{{#hasrecommended}} hf-layout--side{{/hasrecommended}}">
+        <section class="hf-main" aria-labelledby="hf-latest">
+            <div class="hf-head">
+                <h3 id="hf-latest">{{#str}}hf_latest, theme_eadtraining{{/str}}</h3>
+                {{#viewallurl}}
+                <a href="{{viewallurl}}" class="hf-viewall">{{#str}}hf_viewall, theme_eadtraining{{/str}}<i class="fa fa-chevron-right" aria-hidden="true"></i></a>
+                {{/viewallurl}}
+            </div>
+            <div class="hf-grid" data-region="hf-grid">
+                {{#items}}{{> theme_eadtraining/home_card }}{{/items}}
+            </div>
+            <div class="hf-empty" data-region="hf-empty"{{#hasitems}} hidden{{/hasitems}}>
+                <i class="fa fa-newspaper" aria-hidden="true"></i>
+                <p>{{#str}}hf_empty, theme_eadtraining{{/str}}</p>
+            </div>
+            <div class="hf-empty" data-region="hf-nomatch" hidden>
+                <i class="fa fa-filter" aria-hidden="true"></i>
+                <p>{{#str}}hf_nomatch, theme_eadtraining{{/str}}</p>
+                <button type="button" class="btn btn-secondary" data-action="hf-clear">{{#str}}hf_clearfilters, theme_eadtraining{{/str}}</button>
+            </div>
+            <div class="hf-more" data-region="hf-more"{{^hasmore}} hidden{{/hasmore}}>
+                <button type="button" class="btn btn-secondary" data-action="hf-more">{{#str}}hf_more, theme_eadtraining{{/str}}</button>
+            </div>
+        </section>
+        {{#hasrecommended}}
+        <aside class="hf-side" aria-labelledby="hf-rec">
+            <div class="hf-panel">
+                <h3 id="hf-rec" class="hf-panel__title">{{#str}}hf_recommended, theme_eadtraining{{/str}}</h3>
+                <ul class="hf-rec">
+                    {{#recommended}}
+                    <li class="hf-rec__item">
+                        {{#image}}<img class="hf-rec__img" src="{{image}}" alt="" loading="lazy">{{/image}}
+                        <div class="hf-rec__body">
+                            <p class="hf-rec__name"><a href="{{infourl}}">{{{name}}}</a></p>
+                            {{#summary}}<p class="hf-rec__summary">{{summary}}</p>{{/summary}}
+                            {{#price}}<p class="hf-rec__price">{{price}}</p>{{/price}}
+                            <a class="btn btn-primary hf-rec__btn" href="{{subscribeurl}}" aria-label="{{subscribelabel}}">{{action}}</a>
+                        </div>
+                    </li>
+                    {{/recommended}}
+                </ul>
+                <a href="{{plansurl}}" class="hf-viewall">{{#str}}hf_allplans, theme_eadtraining{{/str}}<i class="fa fa-chevron-right" aria-hidden="true"></i></a>
+            </div>
+        </aside>
+        {{/hasrecommended}}
+    </div>
+
+</div>

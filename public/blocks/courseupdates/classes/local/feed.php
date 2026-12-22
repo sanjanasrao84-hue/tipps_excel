@@ -215,7 +215,8 @@ class feed {
     public static function courses(int $courseid = 0): array {
         global $DB, $USER;
 
-        $fields = 'id, fullname, shortname, visible, category, groupmode, groupmodeforce, cacherev';
+        // format: get_section_name() (section names in the descriptions) needs it.
+        $fields = 'id, fullname, shortname, visible, category, format, groupmode, groupmodeforce, cacherev';
         if ($courseid) {
             $course = $DB->get_record('course', ['id' => $courseid], $fields);
             return $course && self::can_view_course($course) ? [$course->id => $course] : [];
@@ -223,12 +224,12 @@ class feed {
 
         $max = (int) get_config('block_courseupdates', 'maxcourses') ?: self::DEFAULT_MAXCOURSES;
         // Active enrolments; hidden courses only with moodle/course:viewhiddencourses (enrol_get_my_courses()).
-        $courses = enrol_get_my_courses(['fullname', 'shortname', 'visible', 'category', 'groupmode', 'groupmodeforce',
+        $courses = enrol_get_my_courses(['fullname', 'shortname', 'visible', 'category', 'format', 'groupmode', 'groupmodeforce',
             'cacherev'], 'visible DESC, sortorder ASC', $max);
         // Courses the user manages without being enrolled (category or site managers, admins).
         if (count($courses) < $max) {
             $managed = get_user_capability_course('moodle/course:update', $USER->id, true,
-                'fullname,shortname,visible,category,groupmode,groupmodeforce,cacherev', 'timemodified DESC', $max) ?: [];
+                'fullname,shortname,visible,category,format,groupmode,groupmodeforce,cacherev', 'timemodified DESC', $max) ?: [];
             foreach ($managed as $course) {
                 if (count($courses) >= $max) {
                     break;

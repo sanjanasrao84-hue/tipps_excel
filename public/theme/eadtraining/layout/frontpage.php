@@ -37,7 +37,21 @@ require_once("{$CFG->dirroot}/course/lib.php");
 $addblockbutton = $OUTPUT->addblockbutton();
 
 $extraclasses = ["uses-drawers"];
-if (get_config("theme_eadtraining", "homemode")) {
+
+// Home for a logged-in user (Enable Home, index.php): the latest updates of their courses as article cards and
+// courses to subscribe to (local\home_feed), not the site home's course lists or home page sections. Visitors get the
+// landing page (hook_callbacks::before_http_headers); while editing, the home page stays as it is.
+$homeupdates = false;
+if ($PAGE->pagetype === "site-index" && isloggedin() && !isguestuser() && !$PAGE->user_is_editing()
+        && \theme_eadtraining\local\home_feed::available()) {
+    $homeupdates = \theme_eadtraining\local\home_feed::export($OUTPUT);
+    $PAGE->requires->js_call_amd("theme_eadtraining/home_feed", "init");
+}
+if ($homeupdates) {
+    $extraclasses[] = "home-updates-page";
+}
+
+if (get_config("theme_eadtraining", "homemode") && !$homeupdates) {
     $extraclasses[] = "homemode-editor";
 }
 
@@ -91,9 +105,10 @@ $templatecontext = [
 $templatecontext = array_merge($templatecontext, footer_renderer::mustache_data());
 
 $editing = $PAGE->user_is_editing();
-if (get_config("theme_eadtraining", "homemode")) {
+if (get_config("theme_eadtraining", "homemode") && !$homeupdates) {
     $templatecontext["homemode_status"] = 1;
 }
+$templatecontext["homeupdates"] = $homeupdates;
 if ($editing) {
     $templatecontext["editing"] = true;
     $url = "{$CFG->wwwroot}/theme/eadtraining/_editor/actions.php?action=homemode&local=editing&sesskey=" . sesskey();

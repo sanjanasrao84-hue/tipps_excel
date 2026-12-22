@@ -1,0 +1,61 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_eadtraining/home_card
+
+    One item of Home's news feed (templates/home_feed, local\home_feed): a site article, an announcement or a course
+    update, as a news card: its kind and topics, the title, source | time, a short text and the picture. The whole card
+    opens the item's page on its own (readurl). data-* attributes: the filters (amd/src/home_feed.js).
+
+    Example context (json):
+    {
+        "key": "ann12",
+        "group": "news",
+        "typelabel": "News",
+        "title": "New guidelines on adolescent sleep",
+        "description": "What the new recommendations mean for practice.",
+        "url": "#",
+        "readurl": "#",
+        "courseid": 0,
+        "source": "TIPPS News",
+        "isodate": "2026-12-08T10:15:00+00:00",
+        "date": "8/12/26, 10:15",
+        "relative": "2 hours ago",
+        "unread": true,
+        "image": "https://via.placeholder.com/640x360",
+        "topics": [{"key": "psychiatry", "name": "Psychiatry"}],
+        "hastopics": true,
+        "topicsattr": "psychiatry",
+        "hidden": false
+    }
+}}
+<article class="hf-card{{#unread}} hf-card--unread{{/unread}}" data-key="{{key}}" data-group="{{group}}"
+        data-course="{{courseid}}" data-topics="{{topicsattr}}"{{#hidden}} hidden{{/hidden}}>
+    <div class="hf-card__tags">
+        <span class="hf-card__type hf-card__type--{{group}}">{{typelabel}}</span>
+        {{#topics}}<span class="hf-card__topic">{{name}}</span>{{/topics}}
+        {{#unread}}<span class="hf-card__dot"><span class="visually-hidden">{{#str}}hf_unread, theme_eadtraining{{/str}}</span></span>{{/unread}}
+    </div>
+    <h4 class="hf-card__title"><a href="{{readurl}}{{^readurl}}{{url}}{{/readurl}}">{{{title}}}</a></h4>
+    <p class="hf-card__source">
+        <span class="hf-card__course">{{{source}}}</span>
+        <span class="hf-card__sep" aria-hidden="true">|</span>
+        <time datetime="{{isodate}}" title="{{date}}">{{relative}}</time>
+    </p>
+    {{#description}}<p class="hf-card__desc">{{{description}}}</p>{{/description}}
+    {{#image}}<img class="hf-card__img" src="{{image}}" alt="" loading="lazy">{{/image}}
+</article>

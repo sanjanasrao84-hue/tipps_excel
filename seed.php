@@ -34,6 +34,9 @@
 //                                         (the third course), Bundle (the first two) and All access (every course),
 //                                         each giving a pair of roles (--planroles, default
 //                                         student+practitioner,student+psychiatrist,practitioner+psychiatrist)
+//   php seed.php --teacherroles=practitioner,psychologist --studentroles=pg --people=5 --siteaccounts
+//                                         5 students, 5 Practitioners, 5 Psychologists and 5 PGs (a course role like
+//                                         Student, created if missing), plus one more site admin and one Manager
 //   php tenants.php each seed.php         every site
 
 define('CLI_SCRIPT', true);
@@ -50,7 +53,7 @@ require_once($CFG->dirroot . '/mod/forum/lib.php');
 [$options, $unrecognised] = cli_get_params(
     ['password' => 'Admin@123', 'reset' => false, 'seed' => 20261203, 'adminrole' => 'teacher', 'courses' => '',
         'teacherroles' => '', 'category' => '', 'plantypes' => false, 'planroles' => '', 'videodir' => '',
-        'help' => false],
+        'people' => 10, 'studentroles' => '', 'siteaccounts' => false, 'help' => false],
     ['h' => 'help']
 );
 if ($unrecognised) {
@@ -76,6 +79,12 @@ if ($options['help']) {
         "--planroles=student+practitioner,student+psychiatrist,practitioner+psychiatrist: the roles each of those\n" .
         "  plans gives, in that order (Single, Bundle, All access); 'student' or roles of --teacherroles.\n" .
         "  Default: Student with the first role, Student with the second, and the two roles together.\n" .
+        "--people=<3-10>: how many students, and how many people for each staff or learner role (default 10).\n" .
+        "--studentroles=pg: learner course roles besides Student, with --people people each, enrolled like the\n" .
+        "  students (person n in courses n % 3 and (n + 1) % 3). A missing role is created with Student's permissions\n" .
+        "  (pg: \"PG (Postgraduate)\").\n" .
+        "--siteaccounts: one more site administrator and one Manager (system role), with real-looking names.\n" .
+        "  cleanup.php and unseed.php remove that administrator too (user ID number seed-siteadmin).\n" .
         "--videodir=<folder>: the lecture videos (.mp4, .webm, .m4v, .ogv) uploaded to every section, taken in turn\n" .
         "  (default samples/videos; without any, a short sample clip).\n";
     exit(0);
@@ -86,6 +95,18 @@ if (!in_array($adminrolename, ['teacher', 'student', 'none'], true)) {
     cli_error('--adminrole must be teacher, student or none');
 }
 $teacherroles = array_values(array_filter(array_map('trim', explode(',', strtolower((string) $options['teacherroles'])))));
+// --studentroles: learner course roles besides Student (created like Student when missing), --people people each.
+$studentroles = array_values(array_filter(array_map('trim', explode(',', strtolower((string) $options['studentroles'])))));
+foreach ($studentroles as $shortname) {
+    if (!preg_match('/^[a-z][a-z0-9_]*$/', $shortname) || $shortname === 'student' || in_array($shortname, $teacherroles, true)) {
+        cli_error("--studentroles: '$shortname' is not a valid new learner role short name");
+    }
+}
+// --people: students, and people per staff or learner role (the payment and course content steps need 3 to 10).
+$people = (int) $options['people'];
+if ($people < 3 || $people > 10) {
+    cli_error('--people must be between 3 and 10');
+}
 // --category: one name for all three courses, or two: courses 1 and 2 in the first, course 3 in the second.
 $categorynames = array_values(array_filter(array_map('trim', explode(',', (string) $options['category'])), 'strlen'));
 if (count($categorynames) > 2) {
@@ -321,6 +342,27 @@ if ($teacherroles) {
         $teacherroleids[$shortname] = (int) $id;
     }
 }
+// --studentroles: each learner role, created with Student's permissions, context levels and who may assign it
+// when the site does not have it yet (kept by cleanup.php, like the other roles).
+$studentroleids = [];
+$learnerrolenames = ['pg' => 'PG (Postgraduate)'];
+foreach ($studentroles as $shortname) {
+    $id = (int) $DB->get_field('role', 'id', ['shortname' => $shortname]);
+    if (!$id) {
+        $id = create_role($learnerrolenames[$shortname] ?? ucfirst($shortname), $shortname,
+            'A learner role with the same permissions as Student.', 'student');
+        reset_role_capabilities($id);
+        set_role_contextlevels($id, get_default_contextlevels('student'));
+        foreach (['manager', 'editingteacher', 'teacher'] as $archetype) {
+            foreach ($DB->get_fieldset_select('role', 'id', 'archetype = ?', [$archetype]) as $fromid) {
+                core_role_set_assign_allowed((int) $fromid, $id);
+                core_role_set_view_allowed((int) $fromid, $id);
+            }
+        }
+        cli_writeln("Role created: " . ($learnerrolenames[$shortname] ?? ucfirst($shortname)) . " ($shortname), like Student");
+    }
+    $studentroleids[$shortname] = $id;
+}
 $rolenames = role_get_names(context_system::instance(), ROLENAME_ALIAS, true);
 
 // Deadlines: with --teacherroles inside the coming week, so they show as deadlines under Latest updates.
@@ -388,21 +430,45 @@ $logforum = function (stdClass $forum, stdClass $discussion, int $userid, ?stdCl
 
 cli_writeln('People');
 $students = [];
-for ($n = 1; $n <= 10; $n++) {
+for ($n = 1; $n <= $people; $n++) {
     $students[] = $makeperson();
 }
-cli_writeln('  OK    10 students: ' . implode(', ', array_map(fn($u) => fullname($u) . " ($u->username)", $students)));
+cli_writeln("  OK    $people students: " . implode(', ', array_map(fn($u) => fullname($u) . " ($u->username)", $students)));
 
 // Staff: 10 faculty, or with --teacherroles 10 people for each of those roles ($staff: role short name => people).
 $faculty = [];
 $staff = [];
 foreach ($teacherroles ?: ['faculty'] as $rolekey) {
     $label = $teacherroles ? $rolenames[$teacherroleids[$rolekey]] : 'faculty';
-    for ($n = 1; $n <= 10; $n++) {
+    for ($n = 1; $n <= $people; $n++) {
         $staff[$rolekey][] = $faculty[] = $makeperson($teacherroles ? $label : '');
     }
-    cli_writeln("  OK    10 $label: " . implode(', ',
+    cli_writeln("  OK    $people $label: " . implode(', ',
         array_map(fn($u) => fullname($u) . " ($u->username)", $staff[$rolekey])));
+}
+
+// --studentroles: the learners of each of those roles (enrolled after the students, below).
+$learners = [];
+foreach ($studentroles as $shortname) {
+    $label = $rolenames[$studentroleids[$shortname]];
+    for ($n = 1; $n <= $people; $n++) {
+        $learners[$shortname][] = $makeperson($label);
+    }
+    cli_writeln("  OK    $people $label: " . implode(', ',
+        array_map(fn($u) => fullname($u) . " ($u->username)", $learners[$shortname])));
+}
+
+// --siteaccounts: one more site administrator (marked with the ID number seed-siteadmin, so cleanup.php and
+// unseed.php remove it although it is an admin) and one Manager in the system context.
+$siteaccounts = [];
+if ($options['siteaccounts']) {
+    $siteaccounts['admin'] = $makeperson('Administration');
+    $DB->set_field('user', 'idnumber', 'seed-siteadmin', ['id' => $siteaccounts['admin']->id]);
+    set_config('siteadmins', $CFG->siteadmins . ',' . $siteaccounts['admin']->id);
+    $siteaccounts['manager'] = $makeperson('Management');
+    role_assign($roleid('manager'), $siteaccounts['manager']->id, context_system::instance()->id);
+    cli_writeln('  OK    Site administrator: ' . fullname($siteaccounts['admin']) . " ({$siteaccounts['admin']->username}), " .
+        'Manager: ' . fullname($siteaccounts['manager']) . " ({$siteaccounts['manager']->username})");
 }
 
 // Faculty role: through the role request flow when local_rolerequest is installed, otherwise assigned directly.
@@ -873,7 +939,9 @@ if ($lmssub) {
         $step('Pending and failed payment attempts', function () use ($students, $plans, $pm, $now, $attemptplan) {
             global $DB;
             $price = array_values($pm::get_prices((int) $plans[$attemptplan]))[0];
-            foreach ([[$students[8], 'pending', 'upi', 'BHIM UPI'], [$students[3], 'rejected', 'card', 'RuPay ending 3388']]
+            $last = count($students) - 1;
+            foreach ([[$students[min(8, $last)], 'pending', 'upi', 'BHIM UPI'],
+                    [$students[min(3, $last - 1)], 'rejected', 'card', 'RuPay ending 3388']]
                     as [$user, $status, $method, $detail]) {
                 $DB->insert_record('paygw_lmspay_order', (object) [
                     'userid' => $user->id, 'component' => 'local_lmssub', 'paymentarea' => 'plan',
@@ -934,6 +1002,25 @@ if ($teacherroles) {
         cli_writeln("  OK    {$c->course->shortname}: " . count($c->students) . ' students, ' . implode(', ',
             array_map(fn($r) => $counts[$r] . ' ' . $rolenames[$teacherroleids[$r]], $teacherroles)) .
             " ($direct staff enrolled directly, the rest by subscription)");
+    }
+}
+
+// --studentroles: each learner in two courses with their role, person n in courses n % 3 and (n + 1) % 3.
+if ($learners) {
+    cli_writeln('Learner roles');
+    foreach ($courses as $i => $c) {
+        $counts = [];
+        foreach ($learners as $shortname => $group) {
+            $counts[$shortname] = 0;
+            foreach ($group as $n => $user) {
+                if ($incourse($n, $i)) {
+                    $gen->enrol_user($user->id, $c->course->id, $studentroleids[$shortname]);
+                    $counts[$shortname]++;
+                }
+            }
+        }
+        cli_writeln("  OK    {$c->course->shortname}: " . implode(', ',
+            array_map(fn($r) => $counts[$r] . ' ' . $rolenames[$studentroleids[$r]], array_keys($learners))));
     }
 }
 
@@ -1347,6 +1434,62 @@ $step('Site event', function () use ($now, $intake) {
     return 'orientation tomorrow at 11:00';
 });
 
+// Site news: articles in the site announcements, with topics (tags) and a picture, for Home's news feed
+// (theme_eadtraining\local\home_feed: News cards and the topic filters).
+$step('Site news', function () use ($gen, $para, $now) {
+    global $CFG, $DB;
+    require_once($CFG->dirroot . '/mod/forum/lib.php');
+    $news = forum_get_course_forum(SITEID, 'news');
+    if (!$news) {
+        return 'no site announcements forum';
+    }
+    $cm = get_coursemodule_from_instance('forum', $news->id, SITEID, false, MUST_EXIST);
+    $context = context_module::instance($cm->id);
+    $images = glob($CFG->dirroot . '/theme/eadtraining/_editor/model/psy-featured-courses/img/course-*.webp');
+    $articles = [
+        ['New guidelines on adolescent sleep and mood', ['Psychiatry', 'Sleep'], $para(
+            'Updated recommendations link short sleep in teenagers with low mood and anxiety more clearly than before.',
+            'They ask clinicians to screen for sleep problems at every first visit and to start with behavioural steps ' .
+            'before medication.')],
+        ['Burnout among residents: what helps', ['Wellbeing'], $para(
+            'Five approaches reduced burnout in training programmes: protected rest days, peer support groups, ' .
+            'supervision that includes feedback on wellbeing, fewer night shifts in a row and access to counselling.',
+            'Programmes that combined at least three of them saw the clearest change.')],
+        ['CBT for insomnia: a short primer', ['Psychology', 'Sleep'], $para(
+            'Cognitive behavioural therapy for insomnia (CBT-I) is the first-line treatment for chronic insomnia.',
+            'Its core steps: a sleep diary, sleep restriction, stimulus control, and work on worries about sleep. ' .
+            'Refer when insomnia comes with signs of another sleep disorder.')],
+        ['Talking with families about first-episode psychosis', ['Psychiatry', 'Family care'], $para(
+            'Families are often the first to notice changes. Clear, early conversations help them support treatment.',
+            'Explain what is known, what happens next and where they can get help, and check what they understood.')],
+        ['Mindful breaks in a busy clinic', ['Wellbeing', 'Psychology'], $para(
+            'Two-minute breathing breaks between appointments lowered self-reported stress in a pilot with clinic staff.',
+            'Try one before your next difficult conversation.')],
+    ];
+    $forumgen = $gen->get_plugin_generator('mod_forum');
+    $fs = get_file_storage();
+    $added = 0;
+    foreach ($articles as $i => [$subject, $tags, $message]) {
+        if ($DB->record_exists('forum_discussions', ['forum' => $news->id, 'name' => $subject])) {
+            continue;
+        }
+        $discussion = $forumgen->create_discussion(['course' => SITEID, 'forum' => $news->id,
+            'userid' => get_admin()->id, 'name' => $subject, 'subject' => $subject, 'message' => $message,
+            'messageformat' => FORMAT_HTML, 'timemodified' => $now - ($i * 9 + 1) * HOURSECS, 'tags' => $tags,
+            'mailed' => 1]);
+        $image = $images[$i % max(1, count($images))] ?? null;
+        if ($image) {
+            $post = $DB->get_record('forum_posts', ['discussion' => $discussion->id, 'parent' => 0], '*', MUST_EXIST);
+            $fs->create_file_from_pathname(['contextid' => $context->id, 'component' => 'mod_forum',
+                'filearea' => 'attachment', 'itemid' => $post->id, 'filepath' => '/',
+                'filename' => 'picture-' . ($i + 1) . '.webp'], $image);
+            $DB->set_field('forum_posts', 'attachment', 1, ['id' => $post->id]);
+        }
+        $added++;
+    }
+    return "$added articles with topics and pictures";
+});
+
 $step('Private messages', function () use ($students, $courses) {
     $pairs = [
         [$students[0], $courses[0]->teacher, "Good evening, I missed today's live class. Will the recording be shared?"],
@@ -1602,7 +1745,13 @@ foreach ($staff as $rolekey => $people) {
     $label = $teacherroles ? $rolenames[$teacherroleids[$rolekey]] : 'Faculty';
     cli_writeln("$label: " . implode(', ', array_map(fn($u) => $u->username, $people)));
 }
-cli_writeln('Students: ' . implode(', ', array_map(fn($u) => $u->username, $students)));
+cli_writeln('Students: ' . implode(', ', array_map(fn($u) => $u->username, $allstudents)));
+foreach ($learners as $shortname => $group) {
+    cli_writeln($rolenames[$studentroleids[$shortname]] . ': ' . implode(', ', array_map(fn($u) => $u->username, $group)));
+}
+foreach ($siteaccounts as $kind => $user) {
+    cli_writeln(($kind === 'admin' ? 'Site administrator' : 'Manager') . ": $user->username");
+}
 cli_writeln('Lecture videos: ' . ($videosample ? 'a short sample clip (put .mp4 files in samples/videos for ' .
     'real lectures)' : count($videofiles) . " file(s) from $videodir"));
 cli_writeln('Courses: ' . implode(', ', array_map(fn($c) => "{$c->course->fullname} ({$c->course->shortname})", $courses)));
