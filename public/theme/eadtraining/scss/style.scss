@@ -275,5 +275,8 @@ $warning-outline: #a6670e;
 // The shared form system (after every other form style).
 @import "moodle/formsystem";
 
+// Nothing under the floating icons at the top right, on any page (after every page header style).
+@import "moodle/topclear";
+
 // One even page colour instead of the coloured glows (must stay last).
 @import "moodle/canvas";

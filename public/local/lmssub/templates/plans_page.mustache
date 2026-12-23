@@ -82,7 +82,7 @@
                 {{/active}}
             </ul>
         </div>
-        <a href="{{myurl}}" class="btn btn-outline-primary lmssub-btn text-nowrap">{{#str}}managesubscriptions, local_lmssub{{/str}}</a>
+        {{#myurl}}<a href="{{myurl}}" class="btn btn-outline-primary lmssub-btn text-nowrap">{{#str}}managesubscriptions, local_lmssub{{/str}}</a>{{/myurl}}
     </section>
     {{/hasactive}}
 
@@ -114,7 +114,7 @@
         <p class="mb-3">{{#str}}noplansavailable, local_lmssub{{/str}}</p>
         <div class="d-flex flex-wrap justify-content-center gap-2">
             {{#showallurl}}<a href="{{showallurl}}" class="btn btn-primary lmssub-btn">{{#str}}showallplans, local_lmssub{{/str}}</a>{{/showallurl}}
-            {{#hasactive}}<a href="{{myurl}}" class="btn btn-outline-primary lmssub-btn">{{#str}}managesubscriptions, local_lmssub{{/str}}</a>{{/hasactive}}
+            {{#hasactive}}{{#myurl}}<a href="{{myurl}}" class="btn btn-outline-primary lmssub-btn">{{#str}}managesubscriptions, local_lmssub{{/str}}</a>{{/myurl}}{{/hasactive}}
             <a href="{{dashboardurl}}" class="btn btn-outline-primary lmssub-btn">{{#str}}myhome{{/str}}</a>
         </div>
     </div>
@@ -135,7 +135,7 @@
         <details><summary>{{#str}}faq2_q, local_lmssub{{/str}}</summary><p>{{#str}}faq2_a, local_lmssub{{/str}}</p></details>
         <details><summary>{{#str}}faq3_q, local_lmssub{{/str}}</summary><p>{{#str}}faq3_a, local_lmssub{{/str}}</p></details>
         <details><summary>{{#str}}faq4_q, local_lmssub{{/str}}</summary><p>{{#str}}faq4_a, local_lmssub{{/str}}</p></details>
-        <p class="mt-3 mb-0"><a href="{{myurl}}">{{#str}}mysubscriptions, local_lmssub{{/str}} <i class="fa fa-arrow-right" aria-hidden="true"></i></a></p>
+        {{#myurl}}<p class="mt-3 mb-0"><a href="{{myurl}}">{{#str}}mysubscriptions, local_lmssub{{/str}} <i class="fa fa-arrow-right" aria-hidden="true"></i></a></p>{{/myurl}}
     </section>
 </div>
 {{#js}}

@@ -262,6 +262,106 @@ $siteadmin-muted: #5c6d75;
     }
 }
 
+// Search results (admin/search.php?query=..., core_admin/settings_search_results): a card per page found, with its name in
+// one piece, where it is under it, and the settings that match, if any.
+#page-admin-search #adminsettings {
+    h2.main {
+        margin: 0 0 1rem;
+        font-size: 1.375rem;
+    }
+
+    .as-result {
+        position: relative;
+        margin-bottom: .75rem;
+        padding: 1rem 1.25rem;
+        border: 1px solid var(--g-line);
+        border-radius: 14px;
+        background: var(--ui-card-bg);
+        transition: border-color .15s ease, box-shadow .15s ease;
+
+        &:hover,
+        &:focus-within {
+            border-color: rgba(var(--g-teal-rgb), .6);
+            box-shadow: var(--ui-shadow-card);
+        }
+    }
+
+    .adminpagetitle {
+        margin: 0;
+        font-size: 1.0625rem;
+        font-weight: 600;
+        line-height: 1.4;
+
+        > a {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            color: $siteadmin-link;
+
+            &::after {
+                flex: none;
+                color: var(--g-muted);
+                font: var(--fa-font-solid);
+                font-size: .75rem;
+                content: fa-content($fa-var-chevron-right);
+            }
+        }
+    }
+
+    .as-result__title {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    // The words searched for: the same text colour on a soft tint.
+    .highlight {
+        padding: 0 .15em;
+        border-radius: 4px;
+        background: rgba(var(--g-teal-rgb), .28);
+        color: inherit;
+    }
+
+    // Where the page is; its own name, at the end, is the title above.
+    .adminpagepath {
+        margin: .25rem 0 0;
+
+        li:last-child:not(:first-child) {
+            display: none;
+        }
+    }
+
+    // A page with no matching settings: the whole card is the link.
+    .as-result:not(:has(.adminsettings > *)) {
+        .adminsettings {
+            display: none;
+        }
+
+        .adminpagetitle > a::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 14px;
+        }
+    }
+
+    .as-result .adminsettings:has(> *) {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--g-line);
+    }
+
+    .as-noresults {
+        margin: 0;
+        color: var(--g-muted);
+    }
+}
+
+// The line core puts above the results.
+#page-admin-search [role="main"] > hr:has(+ #adminsettings) {
+    display: none;
+}
+
 // Notification settings (admin/message.php, core_message_renderer::manage_messageoutput_settings()): Save changes at
 // the top right, on the "Message outputs" heading's line, like the other settings pages; the table below it.
 #page-admin-message form#defaultmessageoutputs {

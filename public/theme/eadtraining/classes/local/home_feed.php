@@ -23,6 +23,8 @@ use renderer_base;
  * Home for a logged-in user (layout/frontpage.php, template theme_eadtraining/home_feed): one news feed of the site's
  * articles (site announcements, with their picture and topics), the announcements of their courses and the latest
  * updates of their courses, all as article cards with filters (type, topic, course), and courses to subscribe to.
+ * From the courses they are not in: the titles the landing page shows to anyone (landing_updates), each opening the
+ * course's details and plans (courseinfo.php), so Home has the same news for every role.
  *
  * Read only, from what other plugins already offer, each checking what the user may see: the announcements from
  * block_course_announcements, the updates from block_courseupdates, the courses on sale and their prices from
@@ -114,7 +116,7 @@ class home_feed {
         global $SITE;
 
         $sitename = format_string($SITE->shortname, true, ['context' => \context_system::instance()]);
-        $items = array_merge(self::announcements($output, $sitename), self::updates());
+        $items = array_merge(self::announcements($output, $sitename), self::updates(), self::other_courses());
         usort($items, fn($a, $b) => $b['sorttime'] <=> $a['sorttime']);
 
         // Each course's image, for the updates without a picture of their own.
@@ -123,7 +125,7 @@ class home_feed {
         foreach ($items as $i => &$item) {
             $item['image'] = $item['image'] ?: ($images[$item['courseid']] ?? $output->get_generated_image_for_id(
                 $item['sorttime']));
-            $item['readurl'] = self::read_url($item['url']);
+            $item['readurl'] = $item['readurl'] ?? self::read_url($item['url']);
             $item['hidden'] = $i >= self::PAGE;
             $item['topicsattr'] = implode('|', array_map(fn($t) => $t['key'], $item['topics']));
             $groups[$item['group']] = true;
@@ -271,6 +273,54 @@ class home_feed {
                 'topics' => [],
                 'hastopics' => false,
             ];
+        }
+        return $items;
+    }
+
+    /**
+     * Announcements and new content of the courses the user is not in: titles only, as on the public landing page (which
+     * leaves out what is hidden, restricted, for a group or not meant for it). Site administrators already get every course.
+     *
+     * @return array
+     */
+    protected static function other_courses(): array {
+        global $DB, $USER;
+
+        if (is_siteadmin()) {
+            return [];
+        }
+        $courses = $DB->get_records_select('course', 'visible = 1 AND id <> ?', [SITEID]);
+        $courses = array_diff_key($courses, enrol_get_all_users_courses($USER->id, true, 'id'));
+        $courses = array_filter($courses, fn($course) => \core_course_category::can_view_course_info($course));
+        $lists = landing_updates::for_home(array_keys($courses));
+
+        $items = [];
+        foreach (['announcements' => 'announcement', 'updates' => 'content'] as $list => $group) {
+            foreach ($lists[$list] as $i => $row) {
+                $url = (new moodle_url('/theme/eadtraining/courseinfo.php', ['id' => $row['courseid']]))->out(false);
+                $items[] = [
+                    'key' => "other-$group-$i",
+                    'group' => $group,
+                    'typelabel' => get_string($group === 'content' ? 'hf_group_content' : 'hf_kind_announcement',
+                        'theme_eadtraining'),
+                    'title' => $row['title'],
+                    'description' => get_string('hf_notjoined', 'theme_eadtraining'),
+                    'url' => $url,
+                    'readurl' => $url,
+                    'courseid' => $row['courseid'],
+                    'coursename' => $row['course'],
+                    'source' => $row['course'],
+                    'author' => '',
+                    'sorttime' => $row['time'],
+                    'date' => userdate($row['time'], get_string('strftimedatetimeshort', 'langconfig')),
+                    'isodate' => date('c', $row['time']),
+                    'relative' => self::relative($row['time']),
+                    'unread' => false,
+                    'image' => '',
+                    'topics' => [],
+                    'hastopics' => false,
+                ];
+            }
         }
         return $items;
     }

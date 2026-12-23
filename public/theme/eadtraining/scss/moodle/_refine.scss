@@ -9,8 +9,8 @@
     margin-top: var(--ui-page-top);
 }
 
-// A course banner (theme_eadtraining/core/course_full_header) starts at the top of the screen: with the gap
-// above it, the empty strip looked like a second top bar.
+// A course banner (theme_eadtraining/core/course_full_header) has its own place at the top; on wide screens it starts
+// below the floating icons (_topclear.scss).
 #page-wrapper #page.drawers:has(.hasbannercourse-size) {
     margin-top: 0;
 }
@@ -693,6 +693,123 @@ $ui-text-buttons: ".btn-primary, .btn-secondary, .btn-light, .btn-dark, .btn-inf
     overflow-wrap: anywhere;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
+}
+
+// The site's own pages (Dashboard, My courses, Home, Site administration...; body.course-1 is the site): no page name at the
+// top. It stays for screen readers. Course and activity names, and people's names beside their picture, still show.
+body.course-1:not([class*=" cmid-"]) #page-header:not(:has(.page-header-image)) {
+    .page-header-headings h1 {
+        @include visually-hidden();
+    }
+
+    // Without the name the content would move up under the floating icons at the top right: start below them.
+    @include media-breakpoint-up(lg) {
+        min-height: calc(var(--ui-pill-bottom, 92px) - var(--ui-page-top) - 10px);
+    }
+}
+
+// Site administration search (core_admin/header_search_input): a row of its own over the whole width, above the tabs bar
+// (General, Users, Courses...). It was a 120px box at the right (_search.scss), beside the floating icons.
+#page-header:has(form[action*="/admin/search.php"]) {
+    margin-bottom: 8px;
+    padding: 0;
+
+    // No space from the grid's empty rows and columns (.w-100 above): the tabs bar follows right after the search.
+    > .w-100:has(> .d-flex.flex-wrap > #page-navbar) {
+        gap: 0;
+    }
+
+    #course-header:not(:has(*)),
+    .header-extras-container:not(:has(*)) {
+        display: none;
+    }
+
+    // Breadcrumb: beside the floating icons at the top right, just above the search, which starts where the icons end.
+    @include media-breakpoint-up(lg) {
+        #page-navbar {
+            display: flex;
+            align-items: flex-end;
+            min-height: calc(var(--ui-pill-bottom, 92px) - var(--ui-page-top) + 8px);
+            margin-bottom: 0;
+            padding-right: var(--ui-pill-space);
+            padding-bottom: 8px;
+        }
+    }
+
+    > .w-100 > .d-flex.align-items-center {
+        gap: 0;
+    }
+
+    .header-actions-container[data-region="header-actions-container"] {
+        flex: 1 1 100%;
+        width: 100%;
+        margin-bottom: 0;
+        margin-left: 0;
+
+        // Its Back button is moved into the tabs bar (layout/drawers.php).
+        > .header-action:empty {
+            display: none;
+        }
+
+        > .header-action:has(form[action*="/admin/search.php"]) {
+            flex: 1 1 240px;
+            padding: 0;
+            min-width: 0;
+        }
+    }
+
+    .simplesearchform,
+    form.simplesearchform.mform {
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        background: transparent;
+    }
+
+    form[action*="/admin/search.php"] .input-group {
+        width: 100%;
+        min-height: 48px;
+        border: 1px solid var(--g-line-strong);
+        border-radius: 999px;
+        overflow: hidden;
+        background: var(--ui-card-bg);
+        box-shadow: var(--ui-shadow-card);
+
+        &:focus-within {
+            border-color: var(--g-teal-deep);
+            box-shadow: 0 0 0 3px rgba(var(--g-teal-rgb), .3);
+        }
+
+        /* stylelint-disable declaration-no-important */
+        input[type="text"],
+        input[type="text"]:focus {
+            flex: 1 1 auto;
+            width: 100% !important;
+            min-width: 0;
+            padding: 0 20px;
+            color: var(--g-ink);
+        }
+        /* stylelint-enable declaration-no-important */
+
+        input[type="text"]::placeholder {
+            color: var(--g-muted);
+        }
+
+        .search-icon {
+            flex: none;
+            width: 56px;
+            margin: 0;
+
+            .icon {
+                color: var(--g-ink);
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--g-teal-deep);
+                outline-offset: -4px;
+            }
+        }
+    }
 }
 
 // Toggle groups (btn-check: Appearance mode, text size, spacing...): the filled-button rule above also filled the

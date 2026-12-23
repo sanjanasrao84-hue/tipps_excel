@@ -332,6 +332,22 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
 .tl-page .tl-switch a { font-weight: 600; }
 @media (max-width: 480px) { .tl-dialog .tl-card { padding: var(--tl-space-5); } }
 
+/* The login dialog shows no scroll bar. On short screens it is more compact, so it fits; when it still does not (a very
+   small screen, zoomed text), it scrolls by wheel, touch and keyboard. */
+#tl-login-card { scrollbar-width: none; -ms-overflow-style: none; }
+#tl-login-card::-webkit-scrollbar { display: none; }
+@media (max-height: 760px) {
+    #tl-login-card { padding: var(--tl-space-5); }
+    #tl-login-card .tl-login-head { margin-bottom: var(--tl-space-4); }
+    #tl-login-card .tl-login-logo { max-height: 36px; margin-bottom: var(--tl-space-2); }
+    #tl-login-card .tl-field { margin-bottom: var(--tl-space-3); }
+    #tl-login-card .tl-login-row { margin-bottom: var(--tl-space-3); }
+    #tl-login-card .tl-divider { margin: var(--tl-space-3) 0; }
+    #tl-login-card :is(.tl-instructions, .tl-guest) { margin-top: var(--tl-space-3); }
+    #tl-login-card :is(.tl-switch, .tl-cookie-note) { margin-top: var(--tl-space-3) !important; }
+    #tl-login-card .tl-switch { padding-top: var(--tl-space-3); }
+}
+
 /* ---------- Login card ---------- */
 .tl-card {
     position: relative; width: 100%; max-width: 460px;
@@ -718,7 +734,7 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
     {{/tippsend}}
 </main>
 
-{{! Opened by View Subscription Plans in the top banner (layout/login.php). }}
+{{! Opened by View Subscription Plans in the top banner while there are no plans to sell (layout/login.php). }}
 {{#planssoon}}
     <dialog class="tl-dialog" id="tl-dialog-plans" aria-labelledby="tl-plans-title" aria-describedby="tl-plans-text">
         <div class="tl-card tl-soon">

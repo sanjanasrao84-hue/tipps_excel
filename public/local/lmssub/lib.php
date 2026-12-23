@@ -34,6 +34,10 @@ function local_lmssub_myprofile_navigation(\core_user\output\myprofile\tree $tre
     if (!$iscurrentuser || isguestuser($user)) {
         return;
     }
+    // Page access by role (local_rolerequest).
+    if (class_exists(\local_rolerequest\page_access::class) && !\local_rolerequest\page_access::can_see('mysubscriptions')) {
+        return;
+    }
     $node = new \core_user\output\myprofile\node('miscellaneous', 'local_lmssub_my',
         get_string('mysubscriptions', 'local_lmssub'), null, new moodle_url('/local/lmssub/my.php'));
     $tree->add_node($node);

@@ -146,7 +146,7 @@ class landing_plans {
         if ($plan->type === plan_manager::TYPE_ALLACCESS) {
             $points[] = str_replace('{$a}', $total, $text[$total === 1 ? 'tipps_plans_course' : 'tipps_plans_allcourses']);
             $points[] = $text['tipps_plans_newcourses'];
-        } else {
+        } else if ($total) {
             [$insql, $params] = $DB->get_in_or_equal(array_values($plan->courseids));
             $names = $DB->get_records_select_menu('course', "id $insql AND visible = 1", $params, 'sortorder', 'id, fullname');
             foreach (array_slice($names, 0, self::MAX_COURSES) as $name) {

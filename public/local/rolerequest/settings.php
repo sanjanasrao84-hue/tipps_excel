@@ -24,6 +24,13 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+// Page access by role: admins and Managers, on the main site only.
+if (\local_rolerequest\page_access::available()) {
+    $ADMIN->add('accounts', new admin_externalpage('local_rolerequest_pageaccess',
+        new lang_string('pageaccess', 'local_rolerequest'), new moodle_url('/local/rolerequest/pageaccess.php'),
+        'local/rolerequest:managepages'));
+}
+
 if ($hassiteconfig) {
     $pending = 0;
     if (!during_initial_install() && $DB->get_manager()->table_exists('local_rolerequest')) {

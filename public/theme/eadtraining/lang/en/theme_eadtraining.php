@@ -861,6 +861,7 @@ $string['hf_sitenews'] = '{$a} News';
 $string['hf_write'] = 'Write an article';
 $string['mc_recommendedfor'] = 'Recommended for {$a}';
 $string['hf_empty'] = 'Nothing new yet. Announcements, new activities and grades from your courses will show here.';
+$string['hf_notjoined'] = 'You are not in this course yet. Open it to see what it offers and its plans.';
 $string['hf_latest'] = 'Latest news and updates';
 $string['hf_more'] = 'Show more';
 $string['hf_backhome'] = 'Back to Home';

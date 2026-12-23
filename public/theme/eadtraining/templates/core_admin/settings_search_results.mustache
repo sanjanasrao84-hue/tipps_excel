@@ -48,22 +48,26 @@
         <h2 class="main">{{#str}}searchresults, admin{{/str}}</h2>
         {{#hasresults}}
             {{#results}}
-                <h3 class="adminpagetitle"><a href="{{url}}">{{{title}}}</a></h3>
-                <ul class="adminpagepath" aria-label="{{#str}} pagepath, core {{/str}}">
-                    {{#path}}
-                    <li class="small text-muted">{{.}}</li>
-                    {{/path}}
-                </ul>
-                <fieldset class="adminsettings">
-                    {{#settings}}
-                        <div class="clearer"></div>
-                        {{{.}}}
-                    {{/settings}}
-                </fieldset>
+                {{! One card per page found. The title is in one element: its matched words are highlighted spans, which the
+                    link's row layout would spread over the card. }}
+                <div class="as-result">
+                    <h3 class="adminpagetitle"><a href="{{url}}"><span class="as-result__title">{{{title}}}</span></a></h3>
+                    <ul class="adminpagepath" aria-label="{{#str}} pagepath, core {{/str}}">
+                        {{#path}}
+                        <li class="small text-muted">{{.}}</li>
+                        {{/path}}
+                    </ul>
+                    <fieldset class="adminsettings">
+                        {{#settings}}
+                            <div class="clearer"></div>
+                            {{{.}}}
+                        {{/settings}}
+                    </fieldset>
+                </div>
             {{/results}}
         {{/hasresults}}
         {{^hasresults}}
-            {{#str}}noresults, admin{{/str}}
+            <p class="as-noresults">{{#str}}noresults, admin{{/str}}</p>
         {{/hasresults}}
     </fieldset>
     {{#hasresults}}

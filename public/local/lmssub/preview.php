@@ -57,7 +57,9 @@ foreach ($details as $label => $value) {
 echo html_writer::tag('dl', $dl, ['class' => 'row']);
 
 $courseids = plan_manager::courses_for_plan($id);
-if (!$courseids) {
+if (plan_manager::is_without_course($id)) {
+    echo $OUTPUT->notification(get_string('plan_nocourse', 'local_lmssub'), 'info');
+} else if (!$courseids) {
     echo $OUTPUT->notification(get_string('nocoursescovered', 'local_lmssub'), 'warning');
 } else {
     [$insql, $params] = $DB->get_in_or_equal($courseids);

@@ -239,7 +239,8 @@ if ($loginthemename === "teal-glass") {
     $templatecontext["tlhidden"] = $hidden;
     $templatecontext["tladded"] = $added;
 
-    // TIPPS: View Subscription Plans in the top banner says that they are coming soon, in a dialog (#tl-dialog-plans).
+    // TIPPS: View Subscription Plans in the top banner goes to the plans on this page (below, once they are read). While there
+    // are none to sell it says that they are coming soon, in a dialog (#tl-dialog-plans).
     $templatecontext["planssoon"] = $templatecontext["islanding"] && \theme_eadtraining\local\landing_texts::is_tipps();
 
     $sections = ["tippshero" => "", "tippsend" => ""];
@@ -474,6 +475,12 @@ if ($loginthemename === "teal-glass") {
         $current = $key === $tlpage ? ' aria-current="page"' : "";
         $templatecontext["tippshero"] = preg_replace("~<a href=\"[^\"]*/course/search\.php\?search={$search}\">~",
             "<a href=\"{$cardurls[$key]}\"{$current}>", $templatecontext["tippshero"], 1);
+    }
+    // View Subscription Plans in the top banner: the plans on this page, instead of the coming soon dialog.
+    if ($templatecontext["planssoon"] && str_contains($page, 'id="tipps-plans"')) {
+        $templatecontext["planssoon"] = false;
+        $templatecontext["tippshero"] = preg_replace('~href="[^"]*" data-tl-open="plans" aria-haspopup="dialog"~',
+            'href="#tipps-plans"', $templatecontext["tippshero"]);
     }
     // So do the buttons that go to them (#tipps-guides). Without plans on this page, those to the plans open the plans page.
     $links = array_map(fn($search) => "{$CFG->wwwroot}/course/search.php?search={$search}", $searches);

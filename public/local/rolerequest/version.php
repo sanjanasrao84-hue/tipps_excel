@@ -25,7 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_rolerequest';
-$plugin->version   = 2026122200;
+$plugin->version   = 2026122302;
 $plugin->requires  = 2025041400;
 $plugin->maturity  = MATURITY_BETA;
 $plugin->release   = '1.0';

@@ -152,11 +152,13 @@ $picker = function(string $key, string $type, array $plans, bool $popup = false,
     $headline = null;
     foreach ($plans as $i => $plan) {
         $courseids = array_values($plan->courseids);
-        [$insql, $params] = $DB->get_in_or_equal(array_slice($courseids, 0, 50));
-        $records = array_values($DB->get_records_select('course', "id $insql", $params, 'sortorder', 'id, fullname'));
-        $image = \core_course\external\course_summary_exporter::get_course_image($records[0]);
+        $records = $courseids ? array_values($DB->get_records_list('course', 'id', array_slice($courseids, 0, 50), 'sortorder',
+            'id, fullname')) : [];
+        $image = $records ? \core_course\external\course_summary_exporter::get_course_image($records[0]) : '';
         $names = array_map(fn($c) => trim(format_string($c->fullname)), $records);
-        if ($type === plan_manager::TYPE_ALLACCESS) {
+        if (!$records) {
+            $sub = get_string('plan_nocourse', 'local_lmssub');
+        } else if ($type === plan_manager::TYPE_ALLACCESS) {
             $sub = get_string('opens_all_count', 'local_lmssub', count($courseids));
         } else if ($type === plan_manager::TYPE_COURSE && count($names) === 1 && $names[0] === trim(format_string($plan->name))) {
             $sub = '';   // A single course plan named after its course: no need to repeat it.
@@ -182,7 +184,7 @@ $picker = function(string $key, string $type, array $plans, bool $popup = false,
             'value' => $plan->id,
             'name' => format_string($plan->name),
             'sub' => $sub,
-            'image' => $image ?: $OUTPUT->get_generated_image_for_id($records[0]->id),
+            'image' => $image ?: $OUTPUT->get_generated_image_for_id($records ? $records[0]->id : $plan->id),
             'from' => get_string('fromprice', 'local_lmssub',
                 plan_manager::format_amount((int) $cheapest->amount, $cheapest->currency)),
             'selected' => $selected,
@@ -224,7 +226,9 @@ $context = [
     'intro' => get_string('plans_intro', 'local_lmssub'),
     'coursename' => $course ? format_string($course->fullname) : '',
     'showallurl' => $course ? (new moodle_url('/local/lmssub/index.php'))->out(false) : '',
-    'myurl' => (new moodle_url('/local/lmssub/my.php'))->out(false),
+    // Empty when the user's role does not see My subscriptions (Page access by role, local_rolerequest).
+    'myurl' => class_exists(\local_rolerequest\page_access::class) && !\local_rolerequest\page_access::can_see('mysubscriptions')
+        ? '' : (new moodle_url('/local/lmssub/my.php'))->out(false),
     'dashboardurl' => (new moodle_url('/my/'))->out(false),
     'checkouturl' => (new moodle_url('/local/lmssub/checkout.php'))->out(false),
     // Keep the course the learner came from, so checkout can link back to this filtered list.

@@ -72,6 +72,13 @@ if ($PAGE->has_secondary_navigation()) {
     }
 }
 
+// Home with the updates shows no tabs bar (Home, Settings, Participants, Reports...). It is there while editing, and the
+// settings are in Site administration too.
+if ($homeupdates) {
+    $secondarynavigation = false;
+    $overflow = "";
+}
+
 $primary = new primary($PAGE);
 $renderer = $PAGE->get_renderer("core");
 $primarymenu = $primary->export_for_template($renderer);

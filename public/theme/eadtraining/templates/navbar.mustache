@@ -318,6 +318,60 @@ require(["core_user/repository"], function(Repository) {
     }
     publish();
 
+    // At the top of the page nothing may be under the icons. The styles see to it for the known page headers; on any
+    // other page with something there (text, a control, a card), the content starts below them (html.ui-top-clear).
+    const CONTROLS = /^(IMG|SVG|VIDEO|CANVAS|IFRAME|INPUT|BUTTON|SELECT|TEXTAREA)$/i;
+    const seen = (colour) => colour !== "transparent" && !/[,/] ?0\)$/.test(colour);
+    const reaches = (rect, area) => rect.width > 1 && rect.height > 1 && rect.left < area.right - 1
+        && rect.right > area.left + 1 && rect.top + window.scrollY < area.bottom - 1
+        && rect.bottom + window.scrollY > area.top + 1;
+    const painted = (node, area) => {
+        const style = getComputedStyle(node);
+        if (style.display === "none" || style.position === "fixed" || style.position === "sticky") {
+            return false;
+        }
+        // Only inside what reaches the icons itself: a long page is not searched whole.
+        if (style.display !== "contents" && !reaches(node.getBoundingClientRect(), area)) {
+            return false;
+        }
+        if (style.visibility !== "hidden" && (CONTROLS.test(node.tagName) || style.backgroundImage !== "none"
+                || seen(style.backgroundColor) || (parseFloat(style.borderTopWidth) > 0 && seen(style.borderTopColor)))) {
+            return true;
+        }
+        return Array.from(node.childNodes).some((child) => {
+            if (child.nodeType === Node.ELEMENT_NODE) {
+                return painted(child, area);
+            }
+            if (child.nodeType !== Node.TEXT_NODE || !child.data.trim() || style.visibility === "hidden") {
+                return false;
+            }
+            const range = document.createRange();
+            range.selectNodeContents(child);
+            return Array.from(range.getClientRects()).some((rect) => reaches(rect, area));
+        });
+    };
+    const keepClear = () => {
+        const content = document.querySelector("#page.drawers > #topofscroll");
+        root.classList.remove("ui-top-clear");
+        if (!content || !pill) {
+            return;
+        }
+        const box = pill.getBoundingClientRect();
+        const area = {left: box.left, right: box.right, top: 0, bottom: bottomIn(pill)};
+        root.classList.toggle("ui-top-clear", area.bottom > 0 && Array.from(content.children).some((node) => painted(node, area)));
+    };
+    let clearTimer = null;
+    const keepClearSoon = () => {
+        clearTimeout(clearTimer);
+        clearTimer = setTimeout(keepClear, 150);
+    };
+    document.addEventListener("DOMContentLoaded", keepClear);
+    window.addEventListener("load", keepClear);
+    window.addEventListener("resize", keepClearSoon, {passive: true});
+    if (pill && window.ResizeObserver) {
+        new ResizeObserver(keepClearSoon).observe(pill);
+    }
+
     // Add / edit course (course/edit.php): the bar stays in place, so it and the form's section chips right under it
     // keep their position while the long form is scrolled.
     if (document.body.id === "page-course-edit") {

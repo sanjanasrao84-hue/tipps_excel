@@ -63,5 +63,17 @@ function xmldb_local_rolerequest_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026122200, 'local', 'rolerequest');
     }
 
+    if ($oldversion < 2026122300) {
+        // Page access by role: the starting choices (pageaccess.php).
+        \local_rolerequest\page_access::ensure();
+        upgrade_plugin_savepoint(true, 2026122300, 'local', 'rolerequest');
+    }
+
+    if ($oldversion < 2026122302) {
+        // The role behind "Write an article" on Page access by role. No role is switched on yet.
+        \local_rolerequest\article_writers::ensure_role();
+        upgrade_plugin_savepoint(true, 2026122302, 'local', 'rolerequest');
+    }
+
     return true;
 }

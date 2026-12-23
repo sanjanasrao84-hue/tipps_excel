@@ -79,6 +79,10 @@ class plan_form extends \moodleform {
         $mform->addHelpButton('courses', 'scope_courses', 'local_lmssub');
         $mform->hideIf('courses', 'type', 'eq', plan_manager::TYPE_ALLACCESS);
 
+        $mform->addElement('advcheckbox', 'nocourse', get_string('scope_nocourse', 'local_lmssub'));
+        $mform->addHelpButton('nocourse', 'scope_nocourse', 'local_lmssub');
+        $mform->hideIf('nocourse', 'type', 'neq', plan_manager::TYPE_COURSE);
+
         $categories = \core_course_category::make_categories_list();
         $mform->addElement('autocomplete', 'categories', get_string('scope_categories', 'local_lmssub'), $categories,
             ['multiple' => true, 'noselectionstring' => get_string('scope_allcategories', 'local_lmssub')]);
@@ -151,6 +155,9 @@ class plan_form extends \moodleform {
                 case plan_manager::SCOPE_COURSE:
                     $data->courses[] = $scope->targetid;
                     break;
+                case plan_manager::SCOPE_NOCOURSE:
+                    $data->nocourse = 1;
+                    break;
                 case plan_manager::SCOPE_CATEGORY:
                     $data->categories[] = $scope->targetid;
                     $data->includesub = $scope->includesub;
@@ -194,7 +201,11 @@ class plan_form extends \moodleform {
 
         $type = $data['type'] ?? '';
         $courses = array_filter((array) ($data['courses'] ?? []));
-        if (in_array($type, [plan_manager::TYPE_COURSE, plan_manager::TYPE_VIDEO], true) && count($courses) !== 1) {
+        if ($type === plan_manager::TYPE_COURSE && !empty($data['nocourse'])) {
+            if ($courses) {
+                $errors['courses'] = get_string('error_nocourse', 'local_lmssub');
+            }
+        } else if (in_array($type, [plan_manager::TYPE_COURSE, plan_manager::TYPE_VIDEO], true) && count($courses) !== 1) {
             $errors['courses'] = get_string('error_onecourse', 'local_lmssub');
         } else if ($type === plan_manager::TYPE_BUNDLE && count($courses) < 2) {
             $errors['courses'] = get_string('error_bundlecourses', 'local_lmssub');

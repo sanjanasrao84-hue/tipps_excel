@@ -59,6 +59,23 @@
 .tipps-plan--popular .tipps-plan__saving { background: rgba(255, 255, 255, .16); color: #fff; }
 .tipps-plans .tipps-plan--popular .tipps-plan__btn, .tipps-plans .tipps-plan--popular .tipps-plan__btn:hover { border-color: transparent; background: #fff; color: #000; }
 
+/* Four plans (or seven and more): four in one row on laptops and larger screens. The cards share their rows (subgrid), so
+   names, prices, points and buttons line up whatever the length of the texts. Five or six plans stay three in a row. */
+@media (min-width: 1100px) {
+    .tipps-plans__grid:has(> .tipps-plan:nth-child(4):last-child),
+    .tipps-plans__grid:has(> .tipps-plan:nth-child(7)) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 20px; margin-bottom: -30px; }
+    .tipps-plans__grid:has(> .tipps-plan:nth-child(4):last-child) > .tipps-plan,
+    .tipps-plans__grid:has(> .tipps-plan:nth-child(7)) > .tipps-plan { display: grid; grid-row: span 5; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); margin-bottom: 30px; padding: 34px 24px 28px; }
+    .tipps-plan > h3 { grid-row: 1; }
+    .tipps-plan > .tipps-plan__subtitle { grid-row: 2; }
+    .tipps-plan > .tipps-plan__option { grid-row: 3; }
+    .tipps-plan > ul { grid-row: 4; }
+    .tipps-plan > ul ~ .tipps-plan__option { grid-row: 5; }
+    .tipps-plans__grid:has(> .tipps-plan:nth-child(4):last-child) .tipps-plan__price strong,
+    .tipps-plans__grid:has(> .tipps-plan:nth-child(7)) .tipps-plan__price strong { font-size: 36px; }
+    .tipps-plans__grid:has(> .tipps-plan:nth-child(4):last-child) li,
+    .tipps-plans__grid:has(> .tipps-plan:nth-child(7)) li { font-size: 15px; }
+}
 @media (max-width: 1099.98px) {
     .tipps-plan { flex-basis: calc((100% - 30px) / 2); padding: 32px 28px; }
 }

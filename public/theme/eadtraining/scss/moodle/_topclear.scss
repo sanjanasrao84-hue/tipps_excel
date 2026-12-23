@@ -1,0 +1,43 @@
+// Nothing under the floating icons at the top right (help, appearance, notifications, messages, user menu, edit switch:
+// templates/navbar.mustache), on any page. --ui-pill-bottom is where they end, measured by the script there.
+//
+// Whatever spans the full width at the top of a page starts below them; page titles stay beside them (--ui-pill-space,
+// _refine.scss). The icons scroll away with the page, so nothing passes under them later.
+
+:root {
+    --ui-clear-top: calc(var(--ui-pill-bottom, 72px) + 8px);
+}
+
+// Below lg the content always starts under the icons, also when they are taller than usual.
+@include media-breakpoint-down(md) {
+    :root {
+        --ui-page-top: max(80px, var(--ui-clear-top));
+    }
+}
+
+@include media-breakpoint-up(lg) {
+    // Header cards (quiz pages, activity settings), course headers with a picture, and Home's editing bar.
+    #page-wrapper #page.drawers:has(.tq-header, #page-header.hasnavbarcourse, #page-header.hasbannercourse),
+    body.editing #page-wrapper #page.drawers:has(> #topofscroll > .editmode-page-item) {
+        margin-top: var(--ui-clear-top);
+    }
+
+    // Below the icons, the buttons of those course headers need no room for them.
+    #page.drawers:has(#page-header.hasnavbarcourse, #page-header.hasbannercourse) {
+        .header-actions-container[data-region="header-actions-container"] {
+            right: 10px !important; /* stylelint-disable-line declaration-no-important */
+            margin-right: 0;
+        }
+    }
+}
+
+// Any other page whose content would reach under them: found by the script in templates/navbar.mustache.
+html.ui-top-clear #page-wrapper #page.drawers {
+    margin-top: var(--ui-clear-top);
+}
+
+// The page's slide (_layout.scss) is for the side panels opening and closing: sideways only, so the page does not slide
+// down as it opens, and the script measures its real place.
+#page-wrapper #page.drawers {
+    transition-property: margin-left, margin-right, padding-left, padding-right;
+}

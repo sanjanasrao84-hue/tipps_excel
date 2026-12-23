@@ -38,4 +38,9 @@ $observers = [
         'eventname' => '\core\event\role_assigned',
         'callback' => '\local_rolerequest\staff_enrolment::role_assigned',
     ],
+    // "Write an article" goes with the role that gave it.
+    [
+        'eventname' => '\core\event\role_unassigned',
+        'callback' => '\local_rolerequest\article_writers::role_unassigned',
+    ],
 ];

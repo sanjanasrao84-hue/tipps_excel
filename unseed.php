@@ -49,9 +49,10 @@ if ($options['help']) {
     exit(0);
 }
 
-/** @var string[] Course codes of seed.php's catalogue. */
+/** @var string[] Course codes of seed.php's catalogue, seedpsychiatry.php and seedpsychology.php. */
 const UNSEED_CODES = ['PSY101', 'HLT201', 'XLS110', 'COM120', 'MKT130', 'CS140', 'PSY210', 'ACC150', 'HLT160', 'PM170',
-    'PSY180', 'ENG190', 'PSYC310', 'PSYC320', 'PSYC330'];
+    'PSY180', 'ENG190', 'PSYC310', 'PSYC320', 'PSYC330',
+    'PSYD410', 'PSYD420', 'PSYD430', 'PSYDCH'];
 /** @var string[] Short names of the courses the samples/ scripts create. */
 const UNSEED_SAMPLE_COURSES = ['PSY-SAMPLE-101', 'PSY-SAMPLE-201'];
 /** @var string[] ID numbers of the activities create_level2_health_stress_content.php adds. */
@@ -144,6 +145,9 @@ if ($dbman->table_exists('local_lmssub_plan')) {
         $scopes = $DB->get_records('local_lmssub_scope', ['planid' => $plan->id], '', 'id, scopetype, targetid');
         $targets = array_map(fn($s) => (int) $s->targetid, array_filter($scopes, fn($s) => $s->scopetype === 'course'));
         $isseeded = ($scopes && count($targets) === count($scopes) && !array_diff($targets, $courseids))
+            // seedpsychology.php's students' plan, sold without a course.
+            || ($plan->name === 'Psychology Channel' && array_column($scopes, 'scopetype') === ['nocourse']
+                && $plan->description === 'Short psychology lessons, study tips and updates for students, by monthly subscription.')
             || ($plan->type === 'allaccess' && $plan->name === 'All Access Pass' && !$scopes
                 && $plan->description === 'Every course on the site, including new ones as they launch.');
         if (!$isseeded) {
@@ -191,7 +195,14 @@ if ($sitenewsforum) {
         'Ketamine and esketamine for treatment-resistant depression',
         'Mental Healthcare Act: advance directives in practice',
         'Suicide prevention: safety planning in the emergency department',
-        'Child and adolescent psychiatry: screen time and sleep'], SQL_PARAMS_NAMED);
+        'Child and adolescent psychiatry: screen time and sleep',
+        // seedpsychology.php
+        'Why testing yourself works better than reading again',
+        'Thoughts, feelings and actions: the CBT triangle explained',
+        'Listening well: five habits of good counsellors',
+        'Reading a psychological test report: where to start',
+        'Confidentiality and its limits in everyday practice',
+        'Sleep, memory and exams: a short guide for students'], SQL_PARAMS_NAMED);
     $params['forum'] = $sitenewsforum->id;
     $sitenews = $DB->get_records_select('forum_discussions', "forum = :forum AND name $in", $params);
 }

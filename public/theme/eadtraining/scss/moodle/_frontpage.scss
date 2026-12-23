@@ -548,15 +548,6 @@
     }
 }
 
-// Home (layout/frontpage.php: body.home-updates-page): no top bar where the side menu is shown (large screens, side
-// menu open), which holds the user's links. On phones and tablets, or with the side menu closed, the top bar keeps the
-// only button that opens the menu, so it stays.
-@include media-breakpoint-up(lg) {
-    html:not([data-sidebar="closed"]) body.home-updates-page:has(.glass-sidebar) .navbar.fixed-top {
-        display: none;
-    }
-}
-
 // An update opened from Home (layout/drawers.php: body.hf-read-page): its page on its own. Without the page header
 // (course name, breadcrumb), the course tabs, Previous / Next and the drawer buttons. "Back to Home" is at the right
 // of the title row in the content card (.hf-titlebar).

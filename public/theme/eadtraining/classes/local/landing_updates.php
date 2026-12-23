@@ -109,6 +109,29 @@ class landing_updates {
     }
 
     /**
+     * The same public items, titles only, for Home of a logged-in user: from courses they are not in (home_feed).
+     *
+     * @param int[] $courseids
+     * @return array ['announcements' => items, 'updates' => items], each item with courseid and time
+     */
+    public static function for_home(array $courseids): array {
+        $courseids = array_values(array_diff(array_map('intval', $courseids), [SITEID]));
+        if (!$courseids) {
+            return ['announcements' => [], 'updates' => []];
+        }
+        sort($courseids);
+        $cache = \cache::make_from_params(\cache_store::MODE_APPLICATION, 'theme_eadtraining', 'landingupdates');
+        $key = sha1('home' . implode(',', $courseids) . current_language());
+        $lists = $cache->get($key);
+        if (!is_array($lists) || $lists['time'] < time() - self::CACHE_TTL) {
+            $lists = ['time' => time(), 'announcements' => self::announcements($courseids, true),
+                'updates' => self::updates($courseids, true)];
+            $cache->set($key, $lists);
+        }
+        return $lists;
+    }
+
+    /**
      * The newest course announcements for all participants.
      *
      * @param int[] $courseids
@@ -318,6 +341,8 @@ class landing_updates {
     protected static function item(cm_info $cm, int $time): array {
         $course = $cm->get_course();
         return [
+            'courseid' => (int) $course->id,
+            'time' => $time,
             'course' => format_string($course->fullname, true, ['context' => \context_course::instance($course->id)]),
             'date' => userdate($time, get_string('strftimedate', 'langconfig')),
         ];

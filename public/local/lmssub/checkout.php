@@ -97,8 +97,12 @@ $names = array_map(fn($c) => format_string($c->fullname),
 if (count($courseids) > 20) {
     $names[] = get_string('andmore', 'local_lmssub', count($courseids) - 20);
 }
-$summary .= html_writer::tag('h4', get_string('coursesincluded', 'local_lmssub', count($courseids)), ['class' => 'h6 mt-3']);
-$summary .= html_writer::alist($names);
+if ($courseids) {
+    $summary .= html_writer::tag('h4', get_string('coursesincluded', 'local_lmssub', count($courseids)), ['class' => 'h6 mt-3']);
+    $summary .= html_writer::alist($names);
+} else {
+    $summary .= html_writer::tag('p', get_string('plan_nocourse', 'local_lmssub'), ['class' => 'mt-3 mb-0']);
+}
 if ($plan->type === plan_manager::TYPE_ALLACCESS) {
     $summary .= html_writer::tag('p', get_string('newcoursesincluded', 'local_lmssub'), ['class' => 'small text-muted']);
 }

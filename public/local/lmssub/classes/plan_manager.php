@@ -42,6 +42,11 @@ class plan_manager {
     const SCOPE_EXCLUDECOURSE = 'excludecourse';
     /** @var string Scope row: a category (and its subcategories) is excluded. */
     const SCOPE_EXCLUDECATEGORY = 'excludecategory';
+    /**
+     * @var string Scope row (target 0): a single course plan sold without a course, on purpose. Subscribers are enrolled
+     * in nothing. A plan that only lost its course has no scope row, and is not sold.
+     */
+    const SCOPE_NOCOURSE = 'nocourse';
 
     /** @var string Shortname of the course custom field "Excluded from full subscription". */
     const EXCLUSION_FIELD = 'lmssub_excluded';
@@ -163,6 +168,17 @@ class plan_manager {
     public static function get_scopes(int $planid): array {
         global $DB;
         return $DB->get_records('local_lmssub_scope', ['planid' => $planid], 'id');
+    }
+
+    /**
+     * Whether a plan is sold without a course (SCOPE_NOCOURSE).
+     *
+     * @param int $planid
+     * @return bool
+     */
+    public static function is_without_course(int $planid): bool {
+        global $DB;
+        return $DB->record_exists('local_lmssub_scope', ['planid' => $planid, 'scopetype' => self::SCOPE_NOCOURSE]);
     }
 
     /**
@@ -316,6 +332,9 @@ class plan_manager {
             $add(self::SCOPE_EXCLUDECATEGORY, $data->excludecategories ?? []);
         } else {
             $add(self::SCOPE_COURSE, $data->courses ?? []);
+            if (!$rows && $plan->type === self::TYPE_COURSE && !empty($data->nocourse)) {
+                $rows[] = (object) ['planid' => $plan->id, 'scopetype' => self::SCOPE_NOCOURSE, 'targetid' => 0, 'includesub' => 0];
+            }
         }
         if ($rows) {
             $DB->insert_records('local_lmssub_scope', $rows);
@@ -521,7 +540,7 @@ class plan_manager {
      *
      * @param int $courseid 0 for all
      * @param bool $includelearnerbundles whether to include bundles built by learners
-     * @return array of plan records, each with ->prices and ->courseids
+     * @return array of plan records, each with ->prices and ->courseids (empty for a plan sold without a course)
      */
     public static function get_purchasable_plans(int $courseid = 0, bool $includelearnerbundles = false): array {
         global $DB;
@@ -538,7 +557,8 @@ class plan_manager {
         foreach ($plans as $plan) {
             $plan->prices = self::get_prices((int) $plan->id);
             $plan->courseids = self::courses_for_plan((int) $plan->id);
-            if (!$plan->prices || !$plan->courseids || ($courseid && !isset($plan->courseids[$courseid]))) {
+            if (!$plan->prices || ($courseid && !isset($plan->courseids[$courseid]))
+                    || (!$plan->courseids && !self::is_without_course((int) $plan->id))) {
                 continue;
             }
             $result[$plan->id] = $plan;

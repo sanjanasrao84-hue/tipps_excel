@@ -91,7 +91,8 @@ php -r '$s=json_decode(file_get_contents("lib/plugins.json"),true)["standard"];$
     `enrol_lmssub` and implements the `core_payment` service provider in `classes/payment/`. The role subscribers
     get come from the plan (`local_lmssub_plan.roleids`, comma separated, one or more set on the plan form) or, when
     empty, from its plan type (`local_lmssub/role_<type>`, Student by default); see
-    `access_engine::roles_for_plan()`. `sync_user()` keeps the `enrol_lmssub` role assignments in line with them.
+    `access_engine::roles_for_plan()`. A single course plan can be sold without a course (`SCOPE_NOCOURSE`, "Without a course"
+    on the plan form): its subscribers are enrolled in nothing. `sync_user()` keeps the `enrol_lmssub` role assignments in line with them.
   - The payment gateways `paygw_lmspay` and `paygw_razorpay` support UPI.
   - `report_orgreports` reports on organisation sales and payments and reads the lmssub payment data.
 - **Google Calendar.** `local_gcal` handles the OAuth connection. `block_gcal_upcoming` depends on it
@@ -158,6 +159,14 @@ php -r '$s=json_decode(file_get_contents("lib/plugins.json"),true)["standard"];$
   Site staff (`classes/staff_enrolment.php`): site admins and users with a Manager role on the site are enrolled
   (manual, course Manager role) in every course: on course creation, on getting the site Manager role, by the 2026122200
   upgrade and by `public/local/rolerequest/cli/enrolstaff.php`. Nobody is unenrolled.
+  Page access by role (`pageaccess.php`, `classes/page_access.php`; Users > Accounts, admins and Managers): which of Home,
+  Dashboard, My courses, Subscription plans, My subscriptions and the pages added there by address each role of the site
+  sees, before and after joining a course. Switches save through `local_rolerequest_save_page_access`; a role never set sees all.
+  "Write an article" on Home is switched per role there too (`classes/article_writers.php`): a chosen role's users get the
+  role `articlewriter` in the site announcements forum only, kept in line by `sync()` on Home and the forum pages.
+  Main site only (`page_access::available()`): tenants have no such page and show everything.
+  `hook_callbacks::after_config` switches core's `enablemyhome` / `enabledashboard` / `enablemycourses` off for the request, so
+  core hides and forwards those pages; the subscription pages forward there too.
 - **Dashboard.** `block_course_announcements` collects the announcements (news forum posts) of the courses the session
   user is enrolled in (all courses for site admins), in `classes/local/announcements.php`. The AJAX web service
   `block_course_announcements_get_announcements` serves them, and `output/widget` + `amd/src/announcements.js` show them.
