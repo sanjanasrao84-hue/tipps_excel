@@ -333,6 +333,17 @@ if ($courseids) {
     fix_course_sortorder();
 }
 
+// Their guidelines on the landing page (seedguidelines.php; theme_eadtraining\local\landing_cards).
+$landingcards = json_decode((string) get_config('theme_eadtraining', 'landingcards'), true);
+if ($courseids && is_array($landingcards['guides'] ?? null)) {
+    $kept = array_values(array_filter($landingcards['guides'], fn($card) => !in_array((int) ($card['course'] ?? 0), $courseids, true)));
+    if ($removed = count($landingcards['guides']) - count($kept)) {
+        $landingcards['guides'] = $kept;
+        set_config('landingcards', json_encode($landingcards, JSON_UNESCAPED_UNICODE), 'theme_eadtraining');
+        cli_writeln("  Guidelines of the courses: $removed removed");
+    }
+}
+
 foreach ($cms as $cm) {
     course_delete_module($cm->id);
     cli_writeln("  Activity $cm->idnumber removed from course $cm->course");

@@ -247,6 +247,8 @@ class landing_texts {
                 'tipps_therapyhub_intro' => 'text',
                 'tipps_therapyhub_courses' => 'listheading',
                 'tipps_therapyhub_nocourses' => 'emptylist',
+                'tipps_therapyhub_role' => 'cardtag',
+                'tipps_therapyhub_topicslabel' => 'listheading',
             ],
         ],
         'manuals' => [
@@ -271,8 +273,6 @@ class landing_texts {
                 'tipps_plans_course' => 'point',
                 'tipps_plans_allcourses' => 'point',
                 'tipps_plans_newcourses' => 'point',
-                'tipps_plans_device' => 'point',
-                'tipps_plans_devices' => 'point',
             ],
         ],
         'courses' => [

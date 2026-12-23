@@ -102,6 +102,17 @@
 .tipps-cards__grid + .tipps-cards__courses { margin-top: 56px; }
 .tipps-cards .tipps-cards__courses > h3 { margin: 0 0 24px; color: var(--tipps-text); font-size: 26px; font-weight: 700; line-height: 1.3; }
 
+/* The same with their details: the courses of the Psychologist role. */
+.tipps-cards .tipps-card--course { overflow: hidden; }
+.tipps-card__image { align-self: stretch; margin: -30px -30px 22px; aspect-ratio: 16 / 9; background: var(--tipps-dark) center / cover no-repeat; }
+.tipps-cards .tipps-card--course h3 a { color: inherit; text-decoration: none; }
+.tipps-cards .tipps-card--course h3 a:hover { color: var(--tl-p-highlight, var(--g-highlight)); }
+.tipps-cards .tipps-card--course h4 { margin: 20px 0 0; color: var(--tipps-text); font-size: 16px; font-weight: 700; line-height: 1.4; }
+.tipps-cards .tipps-card--course ul { margin-top: 10px; }
+.tipps-card--course .tipps-card__actions { align-items: center; justify-content: space-between; }
+.tipps-card__price { color: var(--tipps-text); font-size: 18px; font-weight: 700; }
+@media (max-width: 767.98px) { .tipps-card__image { margin: -22px -22px 18px; } }
+
 /* The guidelines of one course. */
 /* Three narrow cards in a row: the source goes over the heading. */
 @media (min-width: 768px) and (max-width: 1199.98px) { .tipps-cards--guides .tipps-card__top { flex-direction: column-reverse; align-items: flex-start; justify-content: flex-end; gap: 10px; } }

@@ -366,6 +366,7 @@ $string['landingcards_level_none_guides'] = 'Every level';
 $string['landingcards_open'] = 'Open the page';
 $string['landingcards_pearl'] = 'Clinical pearl (optional)';
 $string['landingcards_points'] = 'Points, one on each line (optional)';
+$string['landingcards_plain'] = 'Not a clinical guideline: show the text without the labels "1st-Line Protocol" and "Clinical Pearl"';
 $string['landingcards_protocol'] = '1st-line protocol';
 $string['landingcards_save'] = 'Save cards';
 $string['landingcards_saved'] = 'The cards are saved.';

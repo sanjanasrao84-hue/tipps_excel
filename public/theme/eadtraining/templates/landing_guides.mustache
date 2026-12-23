@@ -19,7 +19,7 @@
 
     Clinical guidelines on the landing page, with a box that filters them. Styles: _editor/model/tipps-cards/style.css.
     Context: theme_eadtraining\local\landing_cards::by_course(). name, text and pearl are already escaped. The search also
-    finds a guideline by the name of its course.
+    finds a guideline by the name of its course. plain: a card of a course that is not clinical, without the labels.
 
     Example context (json):
     {
@@ -48,8 +48,8 @@
                         <h3>{{heading}}</h3>
                         {{#tag}}<span class="tipps-card__source">{{tag}}</span>{{/tag}}
                     </div>
-                    {{#text}}<p class="tipps-card__protocol"><b>{{protocol}}</b> {{{text}}}</p>{{/text}}
-                    {{#pearl}}<p class="tipps-card__pearl"><b>{{pearl_label}}</b> {{{pearl}}}</p>{{/pearl}}
+                    {{#text}}<p class="tipps-card__protocol">{{^plain}}<b>{{protocol}}</b> {{/plain}}{{{text}}}</p>{{/text}}
+                    {{#pearl}}<p class="tipps-card__pearl">{{^plain}}<b>{{pearl_label}}</b> {{/plain}}{{{pearl}}}</p>{{/pearl}}
                     {{#button}}<a class="tipps-card__download" href="{{url}}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg>{{label}}</a>{{/button}}
                 </article>
                 {{/cards}}

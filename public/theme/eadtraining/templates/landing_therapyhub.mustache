@@ -19,7 +19,8 @@
 
     Therapy tracks and workshops on the landing page. Styles: _editor/model/tipps-cards/style.css.
     Context: theme_eadtraining\local\landing_cards::export(). text is already escaped.
-    With hascourses and tlcourses (layout/login.php): the courses of the level the admin chose.
+    With hascourses and tlcourses (layout/login.php): the courses of the level the admin chose. With detailed
+    each course has its details: theme_eadtraining\local\landing_rolecourses::export().
 
     Example context (json):
     {
@@ -60,7 +61,30 @@
         {{#hascourses}}
         <div class="tipps-cards__courses">
             <h3>{{courses}}</h3>
-            {{> theme_eadtraining/landing_courses }}
+            {{^detailed}}{{> theme_eadtraining/landing_courses }}{{/detailed}}
+            {{#detailed}}
+            <div class="tipps-cards__grid">
+                {{#tlcourses}}
+                <article class="tipps-card tipps-card--course">
+                    <a class="tipps-card__image" href="{{viewurl}}" tabindex="-1" aria-hidden="true" style="background-image: url('{{courseimage}}');"></a>
+                    <span class="tipps-card__tag">{{role}}</span>
+                    <h3><a href="{{viewurl}}">{{{fullname}}}</a></h3>
+                    {{#about}}<p>{{{about}}}</p>{{/about}}
+                    {{#hastopics}}
+                    <h4>{{topicslabel}}</h4>
+                    <ul>
+                        {{#topics}}<li>{{{.}}}</li>{{/topics}}
+                        {{#more}}<li>{{more}}</li>{{/more}}
+                    </ul>
+                    {{/hastopics}}
+                    <div class="tipps-card__actions">
+                        {{#price}}<strong class="tipps-card__price">{{price}}</strong>{{/price}}
+                        {{#action}}<a class="tipps-card__btn" href="{{url}}" aria-label="{{arialabel}}">{{label}}</a>{{/action}}
+                    </div>
+                </article>
+                {{/tlcourses}}
+            </div>
+            {{/detailed}}
         </div>
         {{/hascourses}}
         {{^hascourses}}{{^hascards}}<p class="tipps-cards__nomatch">{{nocourses}}</p>{{/hascards}}{{/hascourses}}

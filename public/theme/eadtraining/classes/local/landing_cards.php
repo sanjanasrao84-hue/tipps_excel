@@ -45,7 +45,7 @@ class landing_cards {
     ];
 
     /** @var string[] Section => an option of its cards, a tick box. */
-    const OPTIONS = ['therapyhub' => 'dark', 'manuals' => 'locked'];
+    const OPTIONS = ['guides' => 'plain', 'therapyhub' => 'dark', 'manuals' => 'locked'];
 
     /** @var string[] The sections that are a page of their own until the admin says otherwise. */
     const SEPARATE = ['videos', 'guides', 'therapyhub', 'manuals'];

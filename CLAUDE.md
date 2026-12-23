@@ -33,6 +33,8 @@ See `TENANTS.md` for the full operator guide.
   php tenants.php create <slug> <adminpass> ["Full name"]   # CREATE DATABASE + install_database.php, rolls back on failure
   php tenants.php seed <slug> [XS|S|M] [userpass]           # tool_generator test data (test tenants only)
   php tenants.php syncdesign [slug]                         # main site's look + landing page -> every tenant (or one)
+  php seedguidelines.php [--dry-run]                        # landing page guidelines for every seeded course; sets the page to
+                                                            # the Practitioner's level, tenants: every level (--keeplevel: not)
   php seedtenants.php --dbadmin=root                        # 3 demo tenants (tipps, bizacademy, techskills): full
                                                             # cleanup, then seed.php --reset --teacherroles=practitioner,
                                                             # psychologist --category=..: 3 courses in one category,
@@ -70,6 +72,9 @@ See `TENANTS.md` for the full operator guide.
   The TIPPS texts, samples, logo and Start Free Trial signup are built in for the TIPPS sites only, the main site and the
   tipps tenant (`landing_texts::SITES`, by `$CFG->tenantslug`, which `config.php` sets); every other site starts with
   `_editor/model/tipps-defaults.php` (`landing_texts::defaults()`).
+  Psychotherapy hub (TIPPS sites): the courses of the Psychologist level plus those a plan on sale gives the `psychologist`
+  role in, with topics and lowest price (`landing_rolecourses.php`). The Guidelines page likewise shows the guidelines of the
+  `practitioner` role's courses, unless the admin chooses another level for it than Level 2.
   `sitesettings.php` / `syncdesign` never copy it (`SITESETTINGS_OWN`): add new landing page settings to that list.
   Only `sitesettings.php export|import --withlanding --dir=<folder>` does, to give one site another's landing page
   (people matched by email, courses by short name; `landing.json` holds emails, so never in git).

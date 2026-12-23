@@ -355,8 +355,22 @@ if ($loginthemename === "teal-glass") {
                         $listed = array_merge($listed, $group["tlcourses"]);
                     }
                 }
+                // On the TIPPS sites a section that goes by its own level is for the role of that level: also the courses
+                // the plans on sale give this role in.
+                $forrole = $level && $level === (\theme_eadtraining\local\landing_cards::LEVELS[$key] ?? 0)
+                    && \theme_eadtraining\local\landing_texts::is_tipps();
+                $all = array_merge(...array_column($templatecontext["tlgroups"], "tlcourses"));
                 if ($key === "guides") {
+                    if ($forrole) {
+                        // Open Guidelines, on the card of the practising: the guidelines of the Practitioner role's courses.
+                        $listed = \theme_eadtraining\local\landing_rolecourses::courses("practitioner", $listed, $all);
+                    }
                     $cards[$key] = \theme_eadtraining\local\landing_cards::by_course($cards[$key], $listed);
+                }
+                if ($key === "therapyhub" && $forrole) {
+                    // The hub of the Psychologist role: its courses with their details.
+                    $listed = \theme_eadtraining\local\landing_rolecourses::export("psychologist", $listed, $all);
+                    $cards[$key]["detailed"] = true;
                 }
                 $cards[$key]["tlcourses"] = $tlpage === "" && isset($hidden["courses"]) ? [] : $listed;
                 $cards[$key]["hascourses"] = (bool) $cards[$key]["tlcourses"];

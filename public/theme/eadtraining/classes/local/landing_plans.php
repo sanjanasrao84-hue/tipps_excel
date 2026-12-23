@@ -123,7 +123,7 @@ class landing_plans {
 
     /**
      * Subtitle and points of a card. The first line of the plan's description is the subtitle and every further line a
-     * point. Without further lines the points are what the plan holds: its courses, device limit and grace period.
+     * point. Without further lines the points are what the plan holds: its courses and grace period.
      *
      * @param \stdClass $plan
      * @param array $text
@@ -155,10 +155,6 @@ class landing_plans {
             if (count($names) > self::MAX_COURSES) {
                 $points[] = get_string('andmore', 'local_lmssub', count($names) - self::MAX_COURSES);
             }
-        }
-        $devices = (int) $plan->devicelimit;
-        if ($devices > 0) {
-            $points[] = str_replace('{$a}', $devices, $text[$devices === 1 ? 'tipps_plans_device' : 'tipps_plans_devices']);
         }
         if ((int) $plan->gracedays > 0) {
             $points[] = get_string('feature_grace', 'local_lmssub', (int) $plan->gracedays);
@@ -229,6 +225,16 @@ class landing_plans {
     protected static function amount(\stdClass $price): string {
         $amount = plan_manager::format_amount((int) $price->amount, $price->currency);
         return (int) $price->amount % 100 === 0 ? preg_replace('/[.,]00(?=\D*$)/u', '', $amount) : $amount;
+    }
+
+    /**
+     * A price with its duration, for other parts of the landing page: "₹500 / 1 month".
+     *
+     * @param \stdClass $price
+     * @return string
+     */
+    public static function price(\stdClass $price): string {
+        return self::amount($price) . ' / ' . self::duration(max(1, (int) $price->durationdays));
     }
 
     /**
