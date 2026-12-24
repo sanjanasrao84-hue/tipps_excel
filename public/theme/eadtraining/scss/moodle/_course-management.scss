@@ -154,6 +154,12 @@ html[data-bs-theme="dark"] #page-course-management {
         box-shadow: none;
     }
 
+    // No patch behind a name just clicked (.aalink:focus in _core.scss); the keyboard focus ring stays.
+    a.categoryname:focus,
+    a.coursename:focus {
+        background: transparent;
+    }
+
     a.categoryname:hover,
     a.coursename:hover,
     .cm-crumb a:hover,
@@ -273,14 +279,21 @@ html[data-bs-theme="dark"] #page-course-management {
             padding: 0;
         }
 
+        // The box (_search.scss), in this page's colours; the button draws its own border.
         .input-group {
             flex-wrap: nowrap;
             width: 100%;
+            border-color: var(--cm-line-strong);
+            border-radius: 12px;
+            background: var(--cm-card);
         }
 
         .input-group .form-control {
             min-width: 0;
+            min-height: 42px;
+            border: 0;
             border-radius: 12px 0 0 12px;
+            background: transparent;
         }
 
         .input-group > label {
@@ -289,7 +302,9 @@ html[data-bs-theme="dark"] #page-course-management {
 
         .input-group .btn {
             width: 48px;
+            min-height: 42px;
             padding: 0;
+            border-width: 0 0 0 1px !important; /* stylelint-disable-line declaration-no-important */
             border-radius: 0 12px 12px 0;
         }
     }
@@ -635,11 +650,20 @@ html[data-bs-theme="dark"] #page-course-management {
             box-shadow: inset 0 0 0 2px var(--cm-primary);
         }
 
+        // The category whose courses are listed: a filled row.
         &[data-selected="1"] > .cm-cat {
-            background: var(--cm-tint);
+            background: var(--cm-primary);
+            color: #fff;
+
+            .categoryname,
+            .idnumber,
+            .cm-folder,
+            > a[data-action],
+            > span.float-start {
+                color: #fff;
+            }
 
             .categoryname {
-                color: var(--cm-dark);
                 font-weight: 700;
             }
 
@@ -647,9 +671,39 @@ html[data-bs-theme="dark"] #page-course-management {
                 background: var(--cm-card);
             }
 
-            .idnumber {
-                color: var(--cm-dark);
+            .form-check-input {
+                border-color: #fff;
             }
+
+            .dropdown-toggle {
+                color: #fff !important; /* stylelint-disable-line declaration-no-important */
+            }
+
+            > a[data-action]:hover,
+            .dropdown-toggle:hover {
+                background: rgba(255, 255, 255, .2) !important; /* stylelint-disable-line declaration-no-important */
+            }
+
+            a:focus-visible,
+            input:focus-visible {
+                outline-color: #fff;
+            }
+        }
+
+        // Focus on the row itself, not around its whole branch.
+        &:focus,
+        &:focus-visible {
+            outline: 0;
+            box-shadow: none;
+
+            > .cm-cat {
+                box-shadow: none;
+            }
+        }
+
+        &:focus-visible > .cm-cat {
+            outline: 3px solid var(--cm-accent);
+            outline-offset: 2px;
         }
 
         &.collapsed > ul.ml {

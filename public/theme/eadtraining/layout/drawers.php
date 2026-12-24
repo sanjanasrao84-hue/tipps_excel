@@ -179,8 +179,9 @@ if ($siteadminpage && preg_match('~/admin/(search|index)\.php$~', $adminpath)) {
 }
 // Shown at the right end of the tabs bar (secondary navigation: General, Users, Courses...). Rendered in the page
 // header's actions (core/full_header), then moved into the tabs bar once the page loads; on a page without that bar it
-// stays in the header. Not on the course settings form: Cancel is in its bar of buttons (theme_eadtraining/form_system).
-if ($backurl && $PAGE->pagetype !== 'course-edit') {
+// stays in the header. On Add a new course, course_edit.js moves it, as it fills the bar with the form's section chips.
+// Not on an existing course's settings form: Cancel is in its bar of buttons (theme_eadtraining/form_system).
+if ($backurl && ($PAGE->pagetype !== 'course-edit' || $PAGE->course->id == SITEID)) {
     $PAGE->add_header_action(html_writer::link(
         $backurl,
         html_writer::tag('i', '', ['class' => 'fa fa-arrow-left me-1', 'aria-hidden' => 'true']) . get_string('back'),
@@ -189,7 +190,7 @@ if ($backurl && $PAGE->pagetype !== 'course-edit') {
     $PAGE->requires->js_amd_inline("
         const back = document.querySelector('#page-header [data-region=\"page-back\"]');
         const bar = document.querySelector('#page .secondary-navigation');
-        if (back && bar) {
+        if (back && bar && document.body.id !== 'page-course-edit') {
             bar.classList.add('has-page-back');
             bar.append(back);
             window.dispatchEvent(new Event('resize'));

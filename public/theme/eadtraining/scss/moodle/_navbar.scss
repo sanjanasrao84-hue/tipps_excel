@@ -200,7 +200,9 @@ $navbar-color: #b5bcc7;
             --bs-btn-disabled-border-color: #{$white};
         }
         .simplesearchform {
-            background: #ecf3fa66;
+            --search-bg: transparent;
+            --search-line: rgba(255, 255, 255, .6);
+            --search-ink: #fff;
             .btn {
                 border-left: 1px solid #ffffff9c !important;
                 .icon {

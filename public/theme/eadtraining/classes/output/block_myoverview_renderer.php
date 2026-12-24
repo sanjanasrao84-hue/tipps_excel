@@ -53,7 +53,7 @@ class block_myoverview_renderer extends \block_myoverview\output\renderer {
         // Courses always show as cards: the List and Summary views and the display selector are not offered.
         $data['view'] = BLOCK_MYOVERVIEW_VIEW_CARD;
         $data['displaydropdown'] = false;
-        // Buttons on the cards (block_myoverview/view-cards). Add content: whoever may add activities to the course
+        // Links in the cards' three-dot menu (block_myoverview/view-cards). Add content: whoever may add activities to the course
         // (teachers, Practitioners, Psychologists, managers, admins). Edit (the course settings): managers and admins
         // (moodle/category:manage, which teachers do not have) and the Practitioner, Psychologist and Psychiatrist of
         // the course (local_rolerequest\teacher_roles); plain Teachers keep Add content only.

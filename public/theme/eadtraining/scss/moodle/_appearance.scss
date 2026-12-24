@@ -193,6 +193,11 @@ html[data-bs-theme="dark"] {
         border-color: var(--g-line-strong);
     }
 
+    // Without the white gradient of _glass.scss, which covered the colour above.
+    .dropdown-menu {
+        background-image: none;
+    }
+
     .dropdown-item {
         color: var(--g-ink-2);
 

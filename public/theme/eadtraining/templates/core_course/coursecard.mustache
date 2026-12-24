@@ -19,7 +19,7 @@
 
     The course card used everywhere: home page, course catalogue and search, My courses, starred and
     recently accessed courses. Rendered in PHP (theme_eadtraining\output\course_card::export()) and in
-    JavaScript (core course_summary_exporter data). Only the "menu" and "manage" blocks can be overridden.
+    JavaScript (core course_summary_exporter data). Only the "menu" and "grades" blocks can be overridden.
 
     Context variables:
     * id, fullname, viewurl, courseimage, coursecategory, summary, visible, isfavourite - course data
@@ -85,15 +85,17 @@
                 <a class="psy-course__btn psy-course__btn--primary" href="{{{viewurl}}}">
                     {{#str}} coursecard_continue, theme_eadtraining {{/str}}
                 </a>
-                {{! My courses / Recently accessed (the user's own courses): their grades in one click. grade/report/index.php
-                    opens the right report: the user's own grades and feedback, or the grader report for teachers.
+                {{$grades}}
+                {{! Recently accessed (the user's own courses; My courses has it in the card's menu): their grades in one click.
+                    grade/report/index.php opens the right report: the user's own grades and feedback, or the grader report
+                    for teachers.
                     Site address: globals.config in JavaScript-rendered cards, config in PHP-rendered ones (one is empty). }}
                 <a class="psy-course__btn" href="{{globals.config.wwwroot}}{{config.wwwroot}}/grade/report/index.php?id={{id}}"
                    aria-label="{{#str}} grades {{/str}}: {{fullname}}">
                     <i class="fa fa-chart-simple me-1" aria-hidden="true"></i>{{#str}} grades {{/str}}
                 </a>
+                {{/grades}}
             {{/action}}
         </div>
-        {{$manage}}{{/manage}}
     </div>
 </article>

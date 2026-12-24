@@ -11,11 +11,14 @@
     font-style: italic;
 }
 
+// Every search box: no background of its own; the field and its button are one white, outlined box (.input-group below).
 .simplesearchform {
+    --search-bg: var(--ui-card-bg, #fff);
+    --search-line: var(--g-line-strong, #ced4da);
+    --search-ink: var(--g-ink, #000);
     margin: 0;
     padding: 0;
-    border-radius: 8px;
-    background: #ecf3fa;
+    background: transparent;
 
     // Text box only: a checkbox in the form (Glossary: Search full text) was stretched into a 120px grey bar.
     $text-input: 'input:not([type="checkbox"], [type="radio"])';
@@ -55,14 +58,14 @@
         padding-right: 0.5rem;
         background: transparent !important;
         border-color: transparent !important;
-        border-left: 1px solid #86888c9c !important;
+        border-left: 1px solid var(--search-line) !important;
         border-radius: 0;
     }
 
     .btn .icon {
         margin: 0;
         font-size: 20px;
-        color: #000;
+        color: var(--search-ink);
     }
 
     .btn-submit {
@@ -145,8 +148,37 @@
     text-indent: 0;
 }
 
+// The box. In the message drawer the .input-group is the .simplesearchform itself. Not the Timeline block, whose field is
+// a box with its own icon (_timeline.scss).
+.simplesearchform .input-group:not(.block_timeline .input-group),
+.input-group.simplesearchform {
+    border: 1px solid var(--search-line);
+    border-radius: var(--g-r, 8px);
+    background: var(--search-bg);
+
+    &:focus-within {
+        border-color: var(--g-teal, #{$primary});
+        box-shadow: 0 0 0 3px rgba(var(--g-teal-rgb), .3);
+    }
+
+    // [type][class]: over the theme's look for every text field (_glass.scss), hover and focus too.
+    input[type="text"][class].form-control {
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+        color: var(--search-ink);
+    }
+}
+
 // The "Search users" box of the grade reports and other course pages (core comboboxsearch) is a simplesearchform too,
 // so it got the 120px width above and showed "Search us…". Wide enough for its words (it still widens when typing in).
 .comboboxsearch .simplesearchform input:not([type="checkbox"], [type="radio"]):not(:focus) {
     width: 10.5rem !important; /* stylelint-disable-line declaration-no-important */
+}
+
+// Search in the row of actions above a page (category page, forum, glossary): "Search courses" was cut too.
+@include media-breakpoint-up(md) {
+    .tertiary-navigation .simplesearchform input:not([type="checkbox"], [type="radio"]):not(:focus) {
+        width: 12rem !important; /* stylelint-disable-line declaration-no-important */
+    }
 }

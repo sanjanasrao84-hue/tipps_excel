@@ -35,6 +35,12 @@ $coursecard-shadow: var(--g-shadow) !default;
     &:focus-within {
         box-shadow: 0 0 0 3px rgba($primary, .25), $coursecard-shadow;
     }
+
+    // Its three-dot menu is open: not cut off at the card's edge, and above the cards after it.
+    &:has(.dropdown-menu.show) {
+        z-index: 20;
+        overflow: visible;
+    }
 }
 
 .psy-course__media {
@@ -74,7 +80,7 @@ $coursecard-shadow: var(--g-shadow) !default;
     font-weight: 700;
 }
 
-// My courses action menu (star / remove from view), over the image.
+// My courses: the three-dot menu (Add content, Edit, Grades, Star), over the image.
 .psy-course__menu {
     position: absolute;
     top: 10px;
@@ -103,49 +109,10 @@ $coursecard-shadow: var(--g-shadow) !default;
         }
     }
 
-    .coursestar {
-        display: flex;
-        gap: 6px;
-    }
-}
-
-// Star / unstar button of a course (theme_eadtraining/block_myoverview/course-action-menu), in every My courses view.
-.coursestar {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: 4px;
-
-    // block_myoverview's JavaScript shows one star and hides the other with .hidden; .btn-icon (display: inline-flex)
-    // comes later in the CSS and would otherwise keep both visible.
-    .coursestar__btn.hidden {
+    // block_myoverview's JavaScript shows "Star this course" or "Unstar this course" and hides the other with .hidden.
+    .dropdown-item.hidden {
         display: none;
     }
-
-    .coursestar__btn {
-        transition: transform .15s ease, color .15s ease;
-
-        &:hover,
-        &:focus-visible {
-            color: #e0a100;
-            transform: scale(1.08);
-        }
-
-        &:active {
-            transform: scale(.92);
-        }
-    }
-
-    .coursestar__btn--on,
-    .coursestar__btn--on:hover,
-    .coursestar__btn--on:focus-visible {
-        color: #f5b301;
-    }
-}
-
-// On a card with the star button, the small star before the course name would repeat it.
-.psy-course:has(.coursestar) .psy-course__title [data-region="favourite-icon"] {
-    display: none;
 }
 
 .psy-course__body {
@@ -189,6 +156,7 @@ $coursecard-shadow: var(--g-shadow) !default;
     }
 
     [data-region="favourite-icon"] .icon {
+        color: #f5b301;
         margin-right: 4px;
         font-size: .9em;
     }
@@ -266,11 +234,6 @@ $coursecard-shadow: var(--g-shadow) !default;
             flex: 1 0 auto;
             width: auto;
         }
-    }
-
-    // My courses: Add content (teachers, managers, admins) and Edit (managers, admins), under the first row of buttons.
-    &--manage {
-        margin-top: 8px;
     }
 }
 

@@ -42,7 +42,7 @@ import {el, faIcon} from 'theme_eadtraining/form_layout';
 
 const INVALID = '.is-invalid, .has-danger';
 const REQUIRED = ':scope > .col-form-label .form-label-addon .text-danger';
-const KEYS = ['dirty', 'clean', 'nothingset', 'moretools', 'lesstools', 'choosefiles', 'chooseimage', 'schedule',
+const KEYS = ['showdefault', 'dirty', 'clean', 'nothingset', 'moretools', 'lesstools', 'choosefiles', 'chooseimage', 'schedule',
     'preset3', 'preset6', 'preset12', 'endbeforestart', 'files'];
 
 const fire = (node) => node.dispatchEvent(new Event('change', {bubbles: true}));
@@ -54,8 +54,9 @@ const fire = (node) => node.dispatchEvent(new Event('change', {bubbles: true}));
  */
 export const loadStrings = async() => {
     const list = await getStrings([...KEYS.map((key) => ({key: `formsys_${key}`, component: 'theme_eadtraining'})),
-        {key: 'err_required', component: 'form'}]);
-    return Object.fromEntries([...KEYS, 'required'].map((key, i) => [key, list[i]]));
+        {key: 'err_required', component: 'form'},
+        {key: 'formsys_requirednote', component: 'theme_eadtraining', param: '*'}]);
+    return Object.fromEntries([...KEYS, 'required', 'requirednote'].map((key, i) => [key, list[i]]));
 };
 
 /**
@@ -300,6 +301,20 @@ export const validateOnBlur = (form, strings, changed) => {
 };
 
 /**
+ * Core's note about required fields as a sentence: "Fields marked * are required."
+ *
+ * @param {HTMLFormElement} form
+ * @param {Object} strings
+ */
+export const requiredNote = (form, strings) => {
+    const note = form.querySelector(':scope > .fdescription.required');
+    if (note) {
+        const [before, after = ''] = strings.requirednote.split('*');
+        note.replaceChildren(before, el('span', 'text-danger', '*'), after);
+    }
+};
+
+/**
  * Keeps a control in step with the core field behind it.
  *
  * @param {HTMLElement} source The select or checkbox.
@@ -476,6 +491,27 @@ export const segments = (form) => {
         if (texts.length === 2 && texts.every((t) => t && t.length <= 22)) {
             segmented(select);
         }
+    });
+};
+
+/**
+ * Site administration's settings pages: a default of many lines ("Default: ..." under a list of countries, for example)
+ * behind a "Show the default value" line. Open when it holds words that were searched for.
+ *
+ * @param {HTMLFormElement} form
+ * @param {Object} strings
+ */
+export const longDefaults = (form, strings) => {
+    form.querySelectorAll('.form-setting > .form-defaultinfo').forEach((info) => {
+        if (info.querySelectorAll('br').length < 4) {
+            return;
+        }
+        const details = el('details', 'fs-default');
+        const summary = el('summary', 'fs-default__toggle');
+        summary.append(faIcon('fa-chevron-right'), el('span', '', strings.showdefault));
+        details.open = !!info.querySelector('.highlight');
+        info.before(details);
+        details.append(summary, info);
     });
 };
 

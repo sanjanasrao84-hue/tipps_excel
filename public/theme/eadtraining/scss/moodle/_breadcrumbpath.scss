@@ -119,6 +119,45 @@ body {
     }
 }
 
+// Competency pages (frameworks, competencies, learning plans, import / export, the course report): a long path, always on one line. It gets the
+// whole width of the page: when it reaches the floating icons, the page starts below them (html.ui-top-clear). When it still
+// does not fit, the last two names (the framework and the page, often long) are shortened with "..." first, the others
+// only after them. Phones keep the wrapping above.
+@media (min-width: 768px) {
+    body:is([class*="path-admin-tool-lp"], .path-report-competency) #page-header {
+        padding-right: 0;
+    }
+
+    body:is([class*="path-admin-tool-lp"], .path-report-competency) #page-navbar .breadcrumb:not(:empty) {
+        flex-wrap: nowrap;
+
+        .breadcrumb-item {
+            flex: 0 1 auto;
+            min-width: 3.5rem;
+
+            // Gives way first: the first names lose a fraction of a pixel too, which already showed their "...".
+            &::after {
+                content: "";
+                flex: 0 1000 auto;
+                width: 2px;
+            }
+
+            &:nth-last-child(-n + 2):not(:first-child) {
+                flex-shrink: 1000;
+                min-width: 6rem;
+            }
+
+            > a,
+            > span {
+                min-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+        }
+    }
+}
+
 // Course banner headers: same bar, as frosted glass so it reads over the image.
 body {
     .hasnavbarcourse,

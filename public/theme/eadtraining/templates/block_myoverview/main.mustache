@@ -62,7 +62,7 @@
 </div>
 {{#js}}
 {{! The cards are rendered in JavaScript from core course data: this is how their template knows which courses get the
-    Add content and Edit buttons. Mustache calls these functions with the card's course as "this". }}
+    Add content and Edit links in their menu. Mustache calls these functions with the card's course as "this". }}
 M.cfg.canaddcontent = function() {
     return {{{addcontentcourses}}}.indexOf(Number(this.id)) !== -1;
 };

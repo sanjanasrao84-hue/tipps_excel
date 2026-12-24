@@ -1,5 +1,7 @@
 .simplesearchform {
-    background: #ecf3fa26;
+    --search-bg: transparent;
+    --search-line: rgba(255, 255, 255, .4);
+    --search-ink: #fff;
     .btn {
         border-left: 1px solid #ffffff !important;
         .icon {

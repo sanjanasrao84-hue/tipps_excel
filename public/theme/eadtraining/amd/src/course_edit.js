@@ -362,6 +362,12 @@ export const init = async() => {
     if (isnew && tabsbar && chips) {
         tabsbar.classList.add('ce-nav-host');
         tabsbar.replaceChildren(chips);
+        // Back (layout/drawers.php puts it in the page header): at the right end of the bar, as on other admin pages.
+        const back = document.querySelector('#page-header [data-region="page-back"]');
+        if (back) {
+            tabsbar.classList.add('has-page-back');
+            tabsbar.append(back);
+        }
         pinBar(tabsbar);
     }
 

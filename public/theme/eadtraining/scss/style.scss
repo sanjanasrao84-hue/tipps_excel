@@ -275,6 +275,9 @@ $warning-outline: #a6670e;
 // The shared form system (after every other form style).
 @import "moodle/formsystem";
 
+// Forms as one card with a grid of fields and the save bar as its footer (after the form system).
+@import "moodle/formcard";
+
 // Nothing under the floating icons at the top right, on any page (after every page header style).
 @import "moodle/topclear";
 

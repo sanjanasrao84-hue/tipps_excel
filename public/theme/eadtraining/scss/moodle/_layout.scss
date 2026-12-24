@@ -321,7 +321,7 @@ body {
 }
 
 // While the Install pill shows, room under the page so it never covers the last buttons (Previous / Next, Save).
-body:has(.theme-eadtraining-installbar:not([hidden])) #page-content {
+body:has(> .theme-eadtraining-installbar:not([hidden])) #page-content {
     padding-bottom: 5rem !important; /* stylelint-disable-line declaration-no-important */
 }
 
@@ -411,6 +411,29 @@ body:has(.theme-eadtraining-installbar:not([hidden])) #page-content {
             small {
                 display: block;
             }
+        }
+    }
+}
+
+// In the side bar or at the end of the page (amd/src/pwa.js): in the flow, so it covers nothing.
+.theme-eadtraining-installbar.theme-eadtraining-installbar--docked.theme-eadtraining-installbar--docked {
+    position: static;
+    flex: none;
+    width: fit-content;
+    max-width: 100%;
+    margin: 1rem auto;
+    transform: none;
+
+    .glass-sidebar & {
+        width: 100%;
+        margin: .5rem 0 0;
+        background: transparent;
+        box-shadow: none;
+
+        .btn-primary {
+            flex: 1 1 auto;
+            padding: .45rem .75rem;
+            font-size: .875rem;
         }
     }
 }

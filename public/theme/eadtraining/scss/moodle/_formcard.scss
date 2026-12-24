@@ -1,0 +1,205 @@
+// One white card per form: the page title, the "required" note, a grid of fields and the save bar as the card's footer.
+// On top of _formsystem.scss (field heights, borders, labels, the bar's buttons), with the theme's tokens only.
+//
+// The card is the page's content panel, so nothing in the page moves. $fc-page: the pages that have it.
+
+$fc-page: "#page-course-editcategory";
+$fc-main: "#{$fc-page} #page#page#page.drawers div[role=\"main\"]"; // Over the panel's look (_glass.scss, _refine.scss).
+$fc-form: "#{$fc-page} #page#page#page #region-main form.mform"; // Over the ids in _formsystem.scss.
+$fc-min: 300px;
+$fc-gap: 24px;
+$fc-radius: 20px;
+
+// Keyboard focus and "scroll to the error" stop above the bar.
+html:has(#{$fc-page} .fs-bar) {
+    scroll-padding-bottom: 110px;
+}
+
+#{$fc-main} {
+    --ui-panel-pad: clamp(20px, 2.4vw, 32px);
+    border: 1px solid var(--g-glass-border);
+    border-radius: $fc-radius;
+    background: linear-gradient(var(--ui-card-bg), var(--ui-card-bg)), var(--bs-body-bg);
+    box-shadow: var(--g-shadow);
+
+    > h2 {
+        margin: 0;
+        color: var(--g-ink);
+        font-size: 1.5rem;
+        font-weight: 700;
+        line-height: 1.3;
+    }
+}
+
+#{$fc-form} {
+    display: grid;
+    // As many columns as fit, three at most.
+    grid-template-columns: repeat(auto-fill, minmax(#{"max(min(100%, #{$fc-min}), (100% - #{2 * $fc-gap}) / 3)"}, 1fr));
+    gap: $fc-gap;
+    padding: 0;
+    margin: 0;
+
+    > * {
+        grid-column: 1 / -1;
+        min-width: 0;
+        margin-block: 0 !important; /* stylelint-disable-line declaration-no-important */ // .mb-3
+    }
+
+    // Short fields side by side; everything else (editors, text areas, files, checkboxes...) takes the whole row.
+    @each $type in "text", "float", "password", "passwordunmask", "select", "selectyesno", "selectgroups", "choicedropdown",
+    "autocomplete", "date_selector", "date_time_selector", "duration" {
+        > .fitem:has(> .felement[data-fieldtype="#{$type}"]) {
+            grid-column: auto / span 1;
+        }
+    }
+
+    // A list of several choices grows with them.
+    > .fitem:has(> .felement > select[multiple]) {
+        grid-column: 1 / -1;
+    }
+
+    // Between a label and its field.
+    > .fitem.row {
+        row-gap: 8px;
+    }
+
+    // A field stays at the top of its cell when the one beside it gets taller (an error message under it).
+    > .fitem.row,
+    > .fitem > .felement {
+        align-content: flex-start;
+    }
+
+    > .fitem > .felement > :is(input.form-control, select.form-select) {
+        width: 100%;
+        max-width: none;
+    }
+
+    :is(input.form-control, select.form-select, textarea.form-control) {
+        border-radius: 12px;
+    }
+
+    // "Fields marked * are required." under the title (theme_eadtraining/form_system words it).
+    > .fdescription.required {
+        order: -1;
+        margin-top: 4px !important; /* stylelint-disable-line declaration-no-important */
+        color: var(--g-muted);
+        font-size: .9375rem;
+
+        &::before {
+            content: none;
+        }
+    }
+
+    // One choice from a searchable list (core's autocomplete): the choice and the search in one box, as high as the other
+    // fields, in place of a tag above a second box.
+    .felement[data-fieldtype="autocomplete"]:has(> .form-autocomplete-selection:not(.form-autocomplete-multiple)) {
+        position: relative;
+        display: grid !important; /* stylelint-disable-line declaration-no-important */ // .d-flex
+        grid-template-columns: fit-content(65%) minmax(0, 1fr);
+        align-items: center !important; /* stylelint-disable-line declaration-no-important */
+
+        // The box itself.
+        &::before {
+            content: "";
+            grid-area: 1 / 1 / 2 / 3;
+            height: var(--ui-field-h);
+            border: 1.5px solid var(--ui-field-line);
+            border-radius: 12px;
+            background: var(--ui-card-bg);
+            pointer-events: none;
+        }
+
+        &:hover::before {
+            border-color: var(--g-ink);
+        }
+
+        &:has(input:focus, .form-autocomplete-selection:focus)::before {
+            border-color: var(--g-ink);
+            box-shadow: 0 0 0 4px rgba(var(--g-teal-rgb), .45);
+        }
+
+        &:has(> .is-invalid)::before {
+            border-color: var(--bs-danger);
+        }
+
+        > .form-autocomplete-selection {
+            grid-area: 1 / 1;
+            z-index: 1;
+            min-width: 0;
+            min-height: 0;
+            margin: 0;
+            padding-inline-start: 8px;
+            outline: 0;
+            box-shadow: none;
+
+            > span {
+                display: block;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            > .badge {
+                margin: 0 !important; /* stylelint-disable-line declaration-no-important */ // .m-1
+                padding: .4rem .6rem;
+                border-radius: 8px;
+                background: rgba(var(--g-teal-rgb), .22) !important; /* stylelint-disable-line declaration-no-important */ // .bg-secondary
+                color: var(--g-ink) !important; /* stylelint-disable-line declaration-no-important */ // .text-dark
+                font-weight: 600;
+            }
+
+            // Core marks the choice the arrow keys are on: shown while the choices have the focus only.
+            &:not(:focus) > [data-active-selection="true"] {
+                box-shadow: none;
+            }
+        }
+
+        > .form-autocomplete-input {
+            grid-area: 1 / 2;
+            z-index: 1;
+            display: block !important; /* stylelint-disable-line declaration-no-important */ // .d-md-inline-block
+            margin: 0 !important; /* stylelint-disable-line declaration-no-important */ // .me-md-2
+
+            > input.form-control {
+                width: 100%;
+                min-width: 0 !important; /* stylelint-disable-line declaration-no-important */ // Inline style.
+                padding-inline-end: 2.25rem;
+                border-color: transparent;
+                background: transparent;
+                box-shadow: none;
+            }
+
+            > .form-autocomplete-downarrow {
+                top: 50%;
+                right: .6rem;
+                color: var(--g-ink);
+                font-size: .7rem;
+                line-height: 1;
+                transform: translateY(-50%);
+            }
+        }
+
+        > .form-autocomplete-suggestions {
+            // Under the whole box. Core places it (Popper, inline styles) under the search part only, always below.
+            inset: calc(var(--ui-field-h) + 4px) 0 auto !important; /* stylelint-disable-line declaration-no-important */
+            transform: none !important; /* stylelint-disable-line declaration-no-important */
+            z-index: 7; // Above the save bar (6).
+            margin: 0;
+            border-radius: 12px;
+        }
+
+        > .invalid-feedback {
+            grid-column: 1 / -1;
+        }
+    }
+
+    // The footer: the full width of the card, down to its rounded corners.
+    > .fs-bar {
+        width: auto;
+        margin: 0 calc(-1 * var(--ui-panel-pad)) calc(-1 * var(--ui-panel-pad)) !important; /* stylelint-disable-line declaration-no-important */
+        padding-inline: var(--ui-panel-pad) !important; /* stylelint-disable-line declaration-no-important */
+        border-width: 1px 0 0 !important; /* stylelint-disable-line declaration-no-important */
+        border-radius: 0 0 $fc-radius $fc-radius;
+        background: linear-gradient(var(--ui-card-bg), var(--ui-card-bg)), var(--bs-body-bg) !important; /* stylelint-disable-line declaration-no-important */
+    }
+}

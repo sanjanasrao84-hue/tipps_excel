@@ -17,11 +17,15 @@
 {{!
     @template theme_eadtraining/block_myoverview/course-action-menu
 
-    A star that stars / unstars the course, in place of the three-dot action menu. Courses removed from view also
-    get a button to show them again.
+    The three-dot menu of a course on My courses: Add content, Edit, Grades, and star / unstar the course. Courses removed
+    from view also get an item to show them again.
 
-    The buttons keep the data-action attributes of the core menu items, so block_myoverview's JavaScript
-    (amd/src/view.js) handles them unchanged: it saves the change and swaps the two stars by toggling "hidden".
+    Add content and Edit are per course (functions in M.cfg, set by block_myoverview/main). Teachers, managers and admins:
+    the course page with editing turned on, where content is added. Managers and admins: the course settings, which come
+    back here when saved. Everyone: the grades.
+
+    The star items keep the data-action attributes of the core menu items, so block_myoverview's JavaScript
+    (amd/src/view.js) handles them unchanged: it saves the change and swaps the two items by toggling "hidden".
 
     Example context (json):
     {
@@ -32,34 +36,53 @@
         "hidden": false
     }
 }}
-<div class="ms-auto coursestar">
-    <button type="button"
-            class="btn btn-icon coursemenubtn coursestar__btn {{#isfavourite}}hidden{{/isfavourite}}"
-            data-action="add-favourite"
-            data-course-id="{{id}}"
-            aria-controls="favorite-icon-{{id}}-{{uniqid}}"
-            title="{{#str}} addtofavourites, block_myoverview {{/str}}">
-        <i class="icon fa-regular fa-star fa-fw m-0" aria-hidden="true"></i>
-        <span class="visually-hidden">{{#str}} aria:addtofavourites, block_myoverview {{/str}} {{{fullname}}}</span>
+<div class="dropdown">
+    <button type="button" class="btn btn-icon coursemenubtn" data-bs-toggle="dropdown" aria-haspopup="true"
+            aria-expanded="false" title="{{#str}} aria:courseactions, block_myoverview {{/str}}">
+        <i class="icon fa fa-ellipsis-vertical fa-fw m-0" aria-hidden="true"></i>
+        <span class="visually-hidden">{{#str}} aria:courseactions, block_myoverview {{/str}} {{fullname}}</span>
     </button>
-    <button type="button"
-            class="btn btn-icon coursemenubtn coursestar__btn coursestar__btn--on {{^isfavourite}}hidden{{/isfavourite}}"
-            data-action="remove-favourite"
-            data-course-id="{{id}}"
-            aria-controls="favorite-icon-{{id}}-{{uniqid}}"
-            title="{{#str}} removefromfavourites, block_myoverview {{/str}}">
-        <i class="icon fa-solid fa-star fa-fw m-0" aria-hidden="true"></i>
-        <span class="visually-hidden">{{#str}} aria:removefromfavourites, block_myoverview {{/str}} {{{fullname}}}</span>
-    </button>
-    {{#hidden}}
-    <button type="button"
-            class="btn btn-icon coursemenubtn coursestar__btn"
-            data-action="show-course"
-            data-course-id="{{id}}"
-            aria-controls="favorite-icon-{{id}}-{{uniqid}}"
-            title="{{#str}} show, block_myoverview {{/str}}">
-        <i class="icon fa fa-eye fa-fw m-0" aria-hidden="true"></i>
-        <span class="visually-hidden">{{#str}} aria:showcourse, block_myoverview, {{fullname}} {{/str}}</span>
-    </button>
-    {{/hidden}}
+    <div class="dropdown-menu dropdown-menu-end">
+        {{#globals.config.canaddcontent}}
+        <a class="dropdown-item"
+           href="{{globals.config.wwwroot}}/course/view.php?id={{id}}&amp;edit=1&amp;sesskey={{globals.config.sesskey}}"
+           aria-label="{{#str}} addcontent {{/str}}: {{fullname}}">
+            <i class="fa fa-plus fa-fw me-2" aria-hidden="true"></i>{{#str}} addcontent {{/str}}
+        </a>
+        {{#globals.config.caneditcourse}}
+        <a class="dropdown-item"
+           href="{{globals.config.wwwroot}}/course/edit.php?id={{id}}&amp;returnto=url&amp;returnurl=%2Fmy%2Fcourses.php&amp;sesskey={{globals.config.sesskey}}"
+           aria-label="{{#str}} edit {{/str}}: {{fullname}}">
+            <i class="fa fa-pen fa-fw me-2" aria-hidden="true"></i>{{#str}} edit {{/str}}
+        </a>
+        {{/globals.config.caneditcourse}}
+        {{/globals.config.canaddcontent}}
+        <a class="dropdown-item" href="{{globals.config.wwwroot}}/grade/report/index.php?id={{id}}"
+           aria-label="{{#str}} grades {{/str}}: {{fullname}}">
+            <i class="fa fa-chart-simple fa-fw me-2" aria-hidden="true"></i>{{#str}} grades {{/str}}
+        </a>
+        <button type="button" class="dropdown-item {{#isfavourite}}hidden{{/isfavourite}}"
+                data-action="add-favourite"
+                data-course-id="{{id}}"
+                aria-controls="favorite-icon-{{id}}-{{uniqid}}">
+            <i class="fa-regular fa-star fa-fw me-2" aria-hidden="true"></i>{{#str}} addtofavourites, block_myoverview {{/str}}
+            <span class="visually-hidden">{{{fullname}}}</span>
+        </button>
+        <button type="button" class="dropdown-item {{^isfavourite}}hidden{{/isfavourite}}"
+                data-action="remove-favourite"
+                data-course-id="{{id}}"
+                aria-controls="favorite-icon-{{id}}-{{uniqid}}">
+            <i class="fa-solid fa-star fa-fw me-2" aria-hidden="true"></i>{{#str}} removefromfavourites, block_myoverview {{/str}}
+            <span class="visually-hidden">{{{fullname}}}</span>
+        </button>
+        {{#hidden}}
+        <button type="button" class="dropdown-item"
+                data-action="show-course"
+                data-course-id="{{id}}"
+                aria-controls="favorite-icon-{{id}}-{{uniqid}}">
+            <i class="fa fa-eye fa-fw me-2" aria-hidden="true"></i>{{#str}} show, block_myoverview {{/str}}
+            <span class="visually-hidden">{{{fullname}}}</span>
+        </button>
+        {{/hidden}}
+    </div>
 </div>

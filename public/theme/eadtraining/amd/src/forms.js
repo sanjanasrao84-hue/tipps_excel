@@ -33,6 +33,9 @@ import * as System from 'theme_eadtraining/form_system';
 const FORMS = ':is(#page #region-main, .modal-dialog) form:is(.mform, #adminsettings)'
     + ':not([data-region="grade-panel"] form, #page-course-edit #region-main form)';
 
+// The pages whose form is one card ($fc-page in _formcard.scss).
+const CARDS = '#page-course-editcategory';
+
 /** A start and an end that make one Schedule block when both are in the same section. */
 const SCHEDULES = [
     ['startdate', 'enddate'], // Courses.
@@ -62,6 +65,9 @@ const setup = async(form) => {
     } catch (e) {
         return; // Core's own fields and buttons, in the shared look.
     }
+    if (!dialog && document.body.matches(CARDS)) {
+        System.requiredNote(form, strings);
+    }
     const layout = dialog ? null : await enhance(form, {counts: true});
     const marks = layout ? layout.refresh : () => null;
 
@@ -70,6 +76,7 @@ const setup = async(form) => {
         System.segments(form);
     }
     System.switches(form);
+    System.longDefaults(form, strings);
     System.dropAreas(form, strings);
     System.validateOnBlur(form, strings, marks);
     const summaries = layout && !question ? System.sections(form, strings) : () => null;

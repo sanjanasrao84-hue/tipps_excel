@@ -1476,6 +1476,15 @@ label {
         }
     }
 
+    // Menus that tick the current choice (My courses: filter and sort): room for the tick, which was drawn over the text.
+    &[data-show-active-item] .dropdown-item {
+        padding-left: 1.75rem;
+
+        &::before {
+            left: .7rem;
+        }
+    }
+
     .dropdown-divider {
         border-color: var(--g-line);
     }

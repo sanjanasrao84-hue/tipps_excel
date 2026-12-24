@@ -21,8 +21,9 @@
  * recently) it explains how to install from the browser: Share > Add to Home Screen on iPhone / iPad, the browser menu
  * on the others.
  *
- * Everyone also gets it as a floating button (logged-out visitors have no menu), which they can close for a day (not
- * "for this visit": phones keep a tab open for weeks). Both say the site's short name ("Install TIPPS").
+ * Everyone also gets it as a button in the side bar or at the end of the page (logged-out visitors have no menu), which
+ * they can close for a day (not "for this visit": phones keep a tab open for weeks). Both say
+ * the site's short name ("Install TIPPS").
  *
  * Installed: remembered in localStorage when the app is installed or opened (the browser and the app share it on Android
  * and desktop, not always on iPhone), and asked from the browser where it can tell (getInstalledRelatedApps, with
@@ -71,7 +72,33 @@ const showButtons = (show) => document.querySelectorAll(`${SELECTOR}, .${BAR}`).
 });
 
 /**
- * Floating "Install <site>" button.
+ * Gives the "Install <site>" button a place of its own, so it never covers content: in the side bar above the user's name,
+ * or at the end of the page where the side bar is closed or not there (phones). Pages without either (the landing page)
+ * keep it floating.
+ *
+ * @param {HTMLElement} bar
+ */
+const dock = (bar) => {
+    const sidebar = document.querySelector('.glass-sidebar');
+    const page = document.querySelector('#page.drawers #topofscroll');
+    const wide = window.matchMedia('(min-width: 992px)'); // The side bar is there from lg up (_glass.scss).
+    const place = () => {
+        const inside = sidebar && wide.matches && !document.documentElement.dataset.sidebar;
+        const home = inside ? sidebar : page;
+        bar.classList.toggle(`${BAR}--docked`, !!home);
+        if (inside) {
+            sidebar.insertBefore(bar, sidebar.querySelector('.glass-sidebar__user'));
+        } else {
+            (home || document.body).append(bar);
+        }
+    };
+    place();
+    wide.addEventListener('change', place);
+    new MutationObserver(place).observe(document.documentElement, {attributes: true, attributeFilter: ['data-sidebar']});
+};
+
+/**
+ * "Install <site>" button.
  *
  * @param {string} name The site's short name
  */
@@ -102,7 +129,7 @@ const addFloatingButton = (name) => {
         bar.remove();
     });
     bar.append(install, close);
-    document.body.append(bar);
+    dock(bar);
 };
 
 /**
