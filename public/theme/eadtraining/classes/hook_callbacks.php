@@ -319,9 +319,10 @@ class hook_callbacks {
                 break;
             }
         }
-        // Course pages (the course, its activities, participants, grades...) and the course lists: at the right end.
+        // Course pages (the course, its activities, participants, grades...), the course lists and Subscription plans: at the
+        // right end, as on Site administration pages.
         $atend = $PAGE->course->id != SITEID || $PAGE->pagelayout === 'coursecategory'
-            || str_starts_with($PAGE->pagetype, 'course-');
+            || str_starts_with($PAGE->pagetype, 'course-') || $PAGE->pagetype === 'local-lmssub-index';
         $PAGE->requires->js_call_amd(
             'theme_eadtraining/back_link',
             'init',
