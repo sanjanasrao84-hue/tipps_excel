@@ -35,6 +35,9 @@ use core\hook\navigation\primary_extend;
 use Exception;
 use moodle_url;
 
+// Loaded here: until caches are purged, Moodle's list of classes does not know this one yet.
+require_once(__DIR__ . '/local/update_cover.php');
+
 /**
  * Class core_hook_output
  *
@@ -61,6 +64,7 @@ class hook_callbacks {
         }
         $hook->add_html(local\appearance::head_html());
         $hook->add_html(self::pwa_head());
+        $hook->add_html(local\update_cover::discussion_style($PAGE));
     }
 
     /**
@@ -761,9 +765,56 @@ HTML
         }
 
         local\primary_tab::use_site_course_context($PAGE);
+        self::manage_user_notes();
 
         $navbarlayout = get_config("theme_eadtraining", "navbarlayout");
         $PAGE->add_body_class("theme_eadtraining-layout-{$navbarlayout}");
+    }
+
+    /**
+     * Site administration > Users > Accounts > Manage user notes (notes/index.php): core lists it there, but the page does
+     * not set itself up as an administration page. As admin_externalpage_setup() does for the others: the administration
+     * tabs, the path and the search box; "Back" follows (layout/drawers.php). Not one person's notes or a course's.
+     *
+     * @return void
+     */
+    private static function manage_user_notes(): void {
+        global $CFG, $OUTPUT, $PAGE, $SITE;
+
+        if ($PAGE->pagetype !== 'notes-index' || $PAGE->course->id != SITEID || $PAGE->url->get_param('user')) {
+            return;
+        }
+        require_once($CFG->libdir . '/adminlib.php');
+        $section = admin_get_root(false, false)->locate('manageusersnotes', true);
+        if (!$section instanceof \admin_externalpage || !$section->check_access()) {
+            return;
+        }
+        $PAGE->set_context(\context_system::instance());
+        $PAGE->set_pagelayout('admin');
+        \navigation_node::require_admin_tree();
+        $PAGE->set_primary_active_tab(local\primary_tab::ADMIN);
+        $path = $section->path;
+        $node = $PAGE->settingsnav;
+        while ($node && $path) {
+            $node = $node->get(array_pop($path));
+        }
+        if ($node) {
+            // Core also finds this page as Notes of the site home (same script). With both active the path would join the
+            // two and leave out "Site administration": only the administration one stays.
+            $PAGE->navigation->initialise();
+            while ($active = $PAGE->navigation->find_active_node()) {
+                $active->make_inactive();
+            }
+            $node->make_active();
+        }
+        $PAGE->set_title(implode(\moodle_page::TITLE_SEPARATOR, $section->visiblepath));
+        $PAGE->set_heading($SITE->fullname);
+        if (has_capability('moodle/site:config', \context_system::instance())) {
+            $PAGE->add_header_action($OUTPUT->render_from_template('core_admin/header_search_input', [
+                'action' => new moodle_url('/admin/search.php'),
+                'query' => '',
+            ]));
+        }
     }
 
     /**

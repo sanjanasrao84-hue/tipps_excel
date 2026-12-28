@@ -59,6 +59,9 @@ class provider implements
     /** Appearance panel and Dashboard preferences, without the theme_eadtraining_ prefix (local\appearance). */
     const APPEARANCE_PREFS = ['mode', 'colortheme', 'fontsize', 'density', 'motion', 'contrast', 'celebrated'];
 
+    /** Updates marked as important. */
+    const IMPORTANT_TABLE = 'theme_eadtraining_important';
+
     /** Accessibility log table name. */
     const ACCESSIBILITY_LOG_TABLE = 'theme_eadtraining_accesslog';
 
@@ -88,6 +91,14 @@ class provider implements
             'timecreated' => 'privacy:metadata:theme_eadtraining_accesslog:timecreated',
         ], 'privacy:metadata:theme_eadtraining_accesslog');
 
+        $items->add_database_table(self::IMPORTANT_TABLE, [
+            'userid' => 'privacy:metadata:theme_eadtraining_important:userid',
+            'title' => 'privacy:metadata:theme_eadtraining_important:title',
+            'description' => 'privacy:metadata:theme_eadtraining_important:description',
+            'url' => 'privacy:metadata:theme_eadtraining_important:url',
+            'timecreated' => 'privacy:metadata:theme_eadtraining_important:timecreated',
+        ], 'privacy:metadata:theme_eadtraining_important');
+
         $items->add_database_table('theme_eadtraining_banners', [
             'usermodified' => 'privacy:metadata:theme_eadtraining_banners:usermodified',
             'timemodified' => 'privacy:metadata:theme_eadtraining_banners:timemodified',
@@ -107,14 +118,19 @@ class provider implements
         $sql = "SELECT ctx.id
                   FROM {context} ctx
                  WHERE ctx.contextlevel = :contextlevel
-                   AND EXISTS (
+                   AND (EXISTS (
                        SELECT 1
                          FROM {" . self::ACCESSIBILITY_LOG_TABLE . "} l
                         WHERE l.userid = :userid
-                   )";
+                   ) OR EXISTS (
+                       SELECT 1
+                         FROM {" . self::IMPORTANT_TABLE . "} i
+                        WHERE i.userid = :userid2
+                   ))";
         $contextlist->add_from_sql($sql, [
             'contextlevel' => CONTEXT_SYSTEM,
             'userid' => $userid,
+            'userid2' => $userid,
         ]);
 
         return $contextlist;
@@ -134,6 +150,14 @@ class provider implements
         }
 
         $userid = $contextlist->get_user()->id;
+        $important = $DB->get_records(self::IMPORTANT_TABLE, ['userid' => $userid], 'timecreated ASC, id ASC');
+        if ($important) {
+            writer::with_context(context_system::instance())->export_data(
+                [get_string('privacy:importantpath', 'theme_eadtraining')],
+                (object) ['records' => array_values($important)]
+            );
+        }
+
         $records = $DB->get_records(self::ACCESSIBILITY_LOG_TABLE, ['userid' => $userid], 'timecreated ASC, id ASC');
         if (!$records) {
             return;
@@ -159,6 +183,7 @@ class provider implements
         }
 
         $DB->delete_records(self::ACCESSIBILITY_LOG_TABLE);
+        $DB->delete_records(self::IMPORTANT_TABLE);
     }
 
     /**
@@ -175,6 +200,7 @@ class provider implements
         }
 
         $DB->delete_records(self::ACCESSIBILITY_LOG_TABLE, ['userid' => $contextlist->get_user()->id]);
+        $DB->delete_records(self::IMPORTANT_TABLE, ['userid' => $contextlist->get_user()->id]);
     }
 
     /**
@@ -189,6 +215,7 @@ class provider implements
         }
 
         $userlist->add_from_sql('userid', 'SELECT DISTINCT userid FROM {' . self::ACCESSIBILITY_LOG_TABLE . '}', []);
+        $userlist->add_from_sql('userid', 'SELECT DISTINCT userid FROM {' . self::IMPORTANT_TABLE . '}', []);
     }
 
     /**
@@ -211,6 +238,7 @@ class provider implements
 
         list($sql, $params) = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED);
         $DB->delete_records_select(self::ACCESSIBILITY_LOG_TABLE, "userid {$sql}", $params);
+        $DB->delete_records_select(self::IMPORTANT_TABLE, "userid {$sql}", $params);
     }
 
     /**

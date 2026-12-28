@@ -46,6 +46,7 @@ if ($PAGE->pagetype === "site-index" && isloggedin() && !isguestuser() && !$PAGE
         && \theme_eadtraining\local\home_feed::available()) {
     $homeupdates = \theme_eadtraining\local\home_feed::export($OUTPUT);
     $PAGE->requires->js_call_amd("theme_eadtraining/home_feed", "init");
+    $PAGE->requires->js_call_amd("theme_eadtraining/important", "init");
 }
 if ($homeupdates) {
     $extraclasses[] = "home-updates-page";

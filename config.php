@@ -69,6 +69,10 @@ if ($slug === '') {
 }
 $CFG->admin     = 'admin';
 
+// Every login on every site opens Home first (0 = HOMEPAGE_SITE, not defined yet here). Wins over the site's own "Start page
+// for users" setting and the users' preference. Someone whose role does not see Home gets the next page they do see.
+$CFG->defaulthomepage = 0;
+
 // Tenants that use the shared Gumlet account ($gumletaccount, $gumlettenants in config-local.php); see filter_gumlet.
 if (isset($gumlettenants[$slug])) {
     $CFG->filter_gumlet_shared = $gumlettenants[$slug] + ($gumletaccount ?? []);

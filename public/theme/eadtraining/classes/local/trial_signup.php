@@ -44,6 +44,7 @@ class trial_signup {
         'PG Psychiatry Resident (MD / DNB / DPM)',
         'Practicing Psychiatrist',
         'Clinical / Counseling Psychologist',
+        'Other',
     ];
 
     /**

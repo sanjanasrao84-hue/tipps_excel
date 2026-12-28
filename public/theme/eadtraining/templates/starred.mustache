@@ -1,0 +1,48 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_eadtraining/starred
+
+    The updates the user starred on Home (starred.php, the star in the navbar), the last starred first. A star taken away
+    by mistake can be set again until the page is loaded again (amd/src/important.js).
+
+    Example context (json):
+    {
+        "items": [],
+        "hasitems": false,
+        "homeurl": "#"
+    }
+}}
+{{> theme_eadtraining/star_early }}
+<div class="hf">
+    <div class="hf-head">
+        <h2 class="hf-title">{{#str}}hf_important, theme_eadtraining{{/str}}</h2>
+    </div>
+    {{#hasitems}}
+    <p>{{#str}}hf_important_intro, theme_eadtraining{{/str}}</p>
+    <div class="hf-grid">
+        {{#items}}{{> theme_eadtraining/home_card }}{{/items}}
+    </div>
+    {{/hasitems}}
+    {{^hasitems}}
+    <div class="hf-empty">
+        <i class="fa fa-star" aria-hidden="true"></i>
+        <p>{{#str}}hf_important_empty, theme_eadtraining{{/str}}</p>
+        <a class="btn btn-secondary" href="{{homeurl}}">{{#str}}hf_important_gohome, theme_eadtraining{{/str}}</a>
+    </div>
+    {{/hasitems}}
+</div>

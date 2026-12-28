@@ -180,5 +180,33 @@ function xmldb_theme_eadtraining_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026110300, 'theme', 'eadtraining');
     }
 
+    if ($oldversion < 2026122800) {
+        // The updates users mark as important on Home (local\important).
+        $dbman = $DB->get_manager();
+
+        $table = new xmldb_table('theme_eadtraining_important');
+        if (!$dbman->table_exists($table)) {
+            $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
+            $table->add_field('userid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+            $table->add_field('itemkey', XMLDB_TYPE_CHAR, '100', null, XMLDB_NOTNULL, null, null);
+            $table->add_field('kind', XMLDB_TYPE_CHAR, '30', null, XMLDB_NOTNULL, null, null);
+            $table->add_field('typelabel', XMLDB_TYPE_CHAR, '255', null, XMLDB_NOTNULL, null, null);
+            $table->add_field('title', XMLDB_TYPE_TEXT, null, null, XMLDB_NOTNULL, null, null);
+            $table->add_field('description', XMLDB_TYPE_TEXT, null, null, null, null, null);
+            $table->add_field('source', XMLDB_TYPE_TEXT, null, null, null, null, null);
+            $table->add_field('url', XMLDB_TYPE_TEXT, null, null, XMLDB_NOTNULL, null, null);
+            $table->add_field('image', XMLDB_TYPE_TEXT, null, null, null, null, null);
+            $table->add_field('timeupdate', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+            $table->add_field('timecreated', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+
+            $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+            $table->add_index('userid-itemkey', XMLDB_INDEX_UNIQUE, ['userid', 'itemkey']);
+
+            $dbman->create_table($table);
+        }
+
+        upgrade_plugin_savepoint(true, 2026122800, 'theme', 'eadtraining');
+    }
+
     return true;
 }

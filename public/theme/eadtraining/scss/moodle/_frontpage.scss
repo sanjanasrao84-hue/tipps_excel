@@ -411,6 +411,53 @@
     object-fit: cover;
 }
 
+// The star at the top right (local\important): above the link that covers the card.
+.hf-star {
+    position: absolute;
+    z-index: 1;
+    top: 8px;
+    right: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--g-muted);
+    font-size: 1.125rem;
+
+    &:hover {
+        background: rgba(var(--g-teal-rgb), .12);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--g-teal);
+        outline-offset: -2px;
+    }
+
+    .fa-solid {
+        display: none;
+        color: #e0a100;
+    }
+
+    &[aria-pressed="true"] {
+        .fa-solid {
+            display: inline-block;
+        }
+
+        .fa-regular {
+            display: none;
+        }
+    }
+}
+
+// Room for the star beside the labels.
+.hf-card:has(.hf-star) .hf-card__tags {
+    padding-inline-end: 36px;
+}
+
 .hf-empty {
     padding: 48px 24px;
     border: 1px dashed var(--g-line-strong);

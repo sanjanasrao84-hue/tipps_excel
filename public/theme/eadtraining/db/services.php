@@ -33,4 +33,12 @@ $functions = [
         'ajax' => true,
         'loginrequired' => true,
     ],
+    // "Mark as important" on the updates of Home (local\important).
+    'theme_eadtraining_set_important' => [
+        'classname' => '\theme_eadtraining\external\set_important',
+        'description' => 'Marks an update on Home as important for the current user, or takes the mark away.',
+        'type' => 'write',
+        'ajax' => true,
+        'loginrequired' => true,
+    ],
 ];

@@ -38,7 +38,7 @@ final class manager_test extends \advanced_testcase {
     /**
      * Simulates a self-signup the way auth_email does it: user, then profile fields, then the event.
      *
-     * @param string $choice Student, Practitioner, Psychologist, Faculty or Admin.
+     * @param string $choice Student, Practitioner, Psychologist, Faculty, Admin or Other.
      * @return \stdClass
      */
     private function signup(string $choice): \stdClass {
@@ -57,7 +57,7 @@ final class manager_test extends \advanced_testcase {
         $this->assertEquals(1, $field->locked);
         // Moodle only puts visible fields on the signup form.
         $this->assertEquals(PROFILE_VISIBLE_PRIVATE, $field->visible);
-        $this->assertSame("Student\nPractitioner\nPsychologist\nFaculty\nAdmin", $field->param1);
+        $this->assertSame("Student\nPractitioner\nPsychologist\nFaculty\nAdmin\nOther", $field->param1);
         $this->assertSame('Student', $field->defaultdata);
         // Installing twice does not add a second field.
         manager::ensure_profile_field();
@@ -67,9 +67,9 @@ final class manager_test extends \advanced_testcase {
     public function test_existing_field_gets_the_new_options(): void {
         global $DB;
         // A field made before Practitioner and Psychologist, with an option an admin added.
-        $DB->set_field('user_info_field', 'param1', "Student\nFaculty\nAdmin\nOther", ['shortname' => manager::FIELD]);
+        $DB->set_field('user_info_field', 'param1', "Student\nFaculty\nAdmin\nVisitor", ['shortname' => manager::FIELD]);
         manager::ensure_profile_field();
-        $this->assertSame("Student\nPractitioner\nPsychologist\nFaculty\nAdmin\nOther",
+        $this->assertSame("Student\nPractitioner\nPsychologist\nFaculty\nAdmin\nOther\nVisitor",
             $DB->get_field('user_info_field', 'param1', ['shortname' => manager::FIELD]));
     }
 
@@ -85,6 +85,13 @@ final class manager_test extends \advanced_testcase {
         global $DB;
         $this->setUser(null);
         $this->signup('Student');
+        $this->assertEquals(0, $DB->count_records('local_rolerequest'));
+    }
+
+    public function test_other_signup_makes_no_request(): void {
+        global $DB;
+        $this->setUser(null);
+        $this->signup('Other');
         $this->assertEquals(0, $DB->count_records('local_rolerequest'));
     }
 

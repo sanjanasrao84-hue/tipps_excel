@@ -40,7 +40,9 @@
         "topics": [{"key": "psychiatry", "name": "Psychiatry"}],
         "hastopics": true,
         "topicsattr": "psychiatry",
-        "hidden": false
+        "hidden": false,
+        "canmark": true,
+        "important": false
     }
 }}
 <article class="hf-card{{#unread}} hf-card--unread{{/unread}}" data-key="{{key}}" data-group="{{group}}"
@@ -50,6 +52,14 @@
         {{#topics}}<span class="hf-card__topic">{{name}}</span>{{/topics}}
         {{#unread}}<span class="hf-card__dot"><span class="visually-hidden">{{#str}}hf_unread, theme_eadtraining{{/str}}</span></span>{{/unread}}
     </div>
+    {{#canmark}}
+    <button type="button" class="hf-star" data-action="hf-star" aria-pressed="{{#important}}true{{/important}}{{^important}}false{{/important}}"
+            title="{{#str}}hf_important_mark, theme_eadtraining{{/str}}">
+        <i class="fa-regular fa-star" aria-hidden="true"></i>
+        <i class="fa-solid fa-star" aria-hidden="true"></i>
+        <span class="visually-hidden">{{#str}}hf_important_mark, theme_eadtraining{{/str}}: {{{title}}}</span>
+    </button>
+    {{/canmark}}
     <h4 class="hf-card__title"><a href="{{readurl}}{{^readurl}}{{url}}{{/readurl}}">{{{title}}}</a></h4>
     <p class="hf-card__source">
         <span class="hf-card__course">{{{source}}}</span>

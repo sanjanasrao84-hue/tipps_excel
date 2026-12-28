@@ -75,5 +75,11 @@ function xmldb_local_rolerequest_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026122302, 'local', 'rolerequest');
     }
 
+    if ($oldversion < 2026122800) {
+        // "I am signing up as": Other added to the options (a student account).
+        \local_rolerequest\manager::ensure_profile_field();
+        upgrade_plugin_savepoint(true, 2026122800, 'local', 'rolerequest');
+    }
+
     return true;
 }

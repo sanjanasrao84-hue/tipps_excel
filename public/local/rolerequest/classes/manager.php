@@ -22,8 +22,9 @@ use moodle_exception;
 use moodle_url;
 
 /**
- * Role requests made at signup ("I am signing up as" Student / Practitioner / Psychologist / Faculty / Admin).
+ * Role requests made at signup ("I am signing up as" Student / Practitioner / Psychologist / Faculty / Admin / Other).
  *
+ * Other is a student account under another name (STUDENT_CHOICES).
  * Student, Practitioner and Psychologist are normal accounts: the choice is only kept on the profile (Practitioner and
  * Psychologist are course roles, teacher_roles, given when an admin enrols the user in a course). Faculty and Admin create a pending request; nothing is granted until a site admin
  * approves it, which assigns the role chosen in the plugin settings in the system context.
@@ -47,7 +48,10 @@ class manager {
     const REJECTED = 2;
 
     /** @var string[] Options of the profile field, in menu order. */
-    const CHOICES = ['Student', 'Practitioner', 'Psychologist', 'Faculty', 'Admin'];
+    const CHOICES = ['Student', 'Practitioner', 'Psychologist', 'Faculty', 'Admin', 'Other'];
+
+    /** @var string[] Options, in lower case, that count as Student wherever the choice stands for a role. */
+    const STUDENT_CHOICES = ['other'];
 
     /** @var string[] Option of the profile field => requested role. The other options ask for nothing. */
     const OPTIONS = ['Faculty' => 'faculty', 'Admin' => 'admin'];

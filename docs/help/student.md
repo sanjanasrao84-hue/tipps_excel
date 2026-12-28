@@ -65,6 +65,9 @@ Progress figures only count courses where the teacher has turned on completion t
 **Starring a course:** on the course cards (Dashboard or **My courses**), click the **star** to keep a course at the
 top (**Star this course** / **Unstar this course**).
 
+**Starred updates:** on **Home**, click the **star** at the top of an update to keep it. Click the star icon at the top
+right of any page to see all your starred updates. They stay there until you click their star again.
+
 ## 5. Get access to courses: subscription plans
 
 Courses are opened with a subscription. Click **Subscription plans** in the top menu. Three kinds of plans may be

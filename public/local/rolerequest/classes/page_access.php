@@ -459,8 +459,9 @@ class page_access {
         $signup = \core_text::strtolower(trim((string) $DB->get_field_sql(
             'SELECT d.data FROM {user_info_data} d JOIN {user_info_field} f ON f.id = d.fieldid
               WHERE f.shortname = ? AND d.userid = ?', [manager::FIELD, $userid])));
-        // Faculty and Admin are requests, not roles: a student until approved.
-        return [$signup !== '' && $DB->record_exists('role', ['shortname' => $signup]) ? $signup : 'student'];
+        // Faculty and Admin are requests, not roles: a student until approved. Other is a student.
+        return [$signup !== '' && !in_array($signup, manager::STUDENT_CHOICES, true)
+            && $DB->record_exists('role', ['shortname' => $signup]) ? $signup : 'student'];
     }
 
     /**

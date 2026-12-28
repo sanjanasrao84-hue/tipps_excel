@@ -79,6 +79,14 @@
         <div id="usernavigation" class="usernavigation navbar-nav ms-auto">
             {{#usermenu}}
                 {{^unauthenticateduser}}
+                    {{! The updates the user starred on Home. }}
+                    <div class="d-flex align-items-stretch theme-eadtraining-helplink">
+                        <a class="nav-link position-relative icon-no-margin" href="{{config.wwwroot}}/theme/eadtraining/starred.php"
+                           title="{{#str}}hf_important, theme_eadtraining{{/str}}">
+                            <i class="icon fa fa-star fa-fw" aria-hidden="true"></i>
+                            <span class="sr-only">{{#str}}hf_important, theme_eadtraining{{/str}}</span>
+                        </a>
+                    </div>
                     <div class="d-flex align-items-stretch theme-eadtraining-helplink">
                         <a class="nav-link position-relative icon-no-margin" href="{{config.wwwroot}}/theme/eadtraining/help.php"
                            title="{{#str}}help, core{{/str}}">

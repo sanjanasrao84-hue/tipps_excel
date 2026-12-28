@@ -38,7 +38,7 @@ $PAGE->set_title(get_string("trial_setpassword_title", "theme_eadtraining"));
 $PAGE->set_heading(format_string($SITE->fullname));
 
 if (isloggedin() && !isguestuser()) {
-    redirect(new moodle_url("/my/"));
+    redirect(new moodle_url("/"));
 }
 
 $user = trial_signup::user_for_link($userid, $token);
@@ -58,7 +58,7 @@ if ($data = $form->get_data()) {
     trial_signup::set_password($user, $data->password);
     $user = get_complete_user_data("id", $user->id);
     complete_user_login($user);
-    redirect(new moodle_url("/my/"), get_string("trial_welcome", "theme_eadtraining", fullname($user)), null,
+    redirect(new moodle_url("/"), get_string("trial_welcome", "theme_eadtraining", fullname($user)), null,
         \core\output\notification::NOTIFY_SUCCESS);
 }
 

@@ -60,6 +60,16 @@ final class page_access_test extends \advanced_testcase {
         $this->assertNull(page_access::pages_for_user($user->id));
     }
 
+    public function test_signup_choice_other_is_a_student(): void {
+        global $DB;
+        // Even with a role of that name.
+        create_role('Other', 'other', '');
+        $user = $this->getDataGenerator()->create_user();
+        $fieldid = $DB->get_field('user_info_field', 'id', ['shortname' => manager::FIELD]);
+        $DB->insert_record('user_info_data', (object) ['userid' => $user->id, 'fieldid' => $fieldid, 'data' => 'Other']);
+        $this->assertSame(['home', 'plans'], page_access::pages_for_user($user->id));
+    }
+
     public function test_two_roles_add_up(): void {
         page_access::save('student', 'after', ['home']);
         page_access::save('practitioner', 'after', ['mycourses']);

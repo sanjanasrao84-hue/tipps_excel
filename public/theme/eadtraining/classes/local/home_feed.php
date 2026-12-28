@@ -19,6 +19,10 @@ namespace theme_eadtraining\local;
 use moodle_url;
 use renderer_base;
 
+// Loaded here: until caches are purged, Moodle's list of classes does not know these yet.
+require_once(__DIR__ . '/update_cover.php');
+require_once(__DIR__ . '/important.php');
+
 /**
  * Home for a logged-in user (layout/frontpage.php, template theme_eadtraining/home_feed): one news feed of the site's
  * articles (site announcements, with their picture and topics), the announcements of their courses and the latest
@@ -107,25 +111,63 @@ class home_feed {
     }
 
     /**
+     * Every update the user sees on Home, the newest first, each with its picture and the address of its page.
+     *
+     * @param string $sitename
+     * @return array
+     */
+    protected static function items(string $sitename): array {
+        $items = array_merge(self::announcements($sitename), self::updates(), self::other_courses());
+        usort($items, fn($a, $b) => $b['sorttime'] <=> $a['sorttime']);
+        foreach ($items as &$item) {
+            // Without a picture of its own: an illustration of its subject, another one for each update (update_cover).
+            $item['image'] = $item['image'] ?: update_cover::url($item['key'], $item['title'], $item['group'],
+                array_column($item['topics'], 'key'));
+            $item['readurl'] = $item['readurl'] ?? self::read_url($item['url']);
+        }
+        return $items;
+    }
+
+    /**
+     * One update of the user's Home, to keep it (important).
+     *
+     * @param string $key
+     * @return array|null Not on their Home: null.
+     */
+    public static function item(string $key): ?array {
+        foreach (self::items(self::site_name()) as $item) {
+            if ($item['key'] === $key) {
+                return $item;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The site's short name.
+     *
+     * @return string
+     */
+    protected static function site_name(): string {
+        global $SITE;
+        return format_string($SITE->shortname, true, ['context' => \context_system::instance()]);
+    }
+
+    /**
      * Template data.
      *
      * @param renderer_base $output
      * @return array
      */
     public static function export(renderer_base $output): array {
-        global $SITE;
-
-        $sitename = format_string($SITE->shortname, true, ['context' => \context_system::instance()]);
-        $items = array_merge(self::announcements($output, $sitename), self::updates(), self::other_courses());
-        usort($items, fn($a, $b) => $b['sorttime'] <=> $a['sorttime']);
-
-        // Each course's image, for the updates without a picture of their own.
-        $images = self::images($output, array_unique(array_filter(array_column($items, 'courseid'))));
+        $sitename = self::site_name();
+        $items = self::items($sitename);
+        $canmark = important::available();
+        $marked = $canmark ? important::keys() : [];
         $groups = $courses = $topics = [];
         foreach ($items as $i => &$item) {
-            $item['image'] = $item['image'] ?: ($images[$item['courseid']] ?? $output->get_generated_image_for_id(
-                $item['sorttime']));
-            $item['readurl'] = $item['readurl'] ?? self::read_url($item['url']);
+            $item['canmark'] = $canmark;
+            $item['important'] = isset($marked[$item['key']]);
             $item['hidden'] = $i >= self::PAGE;
             $item['topicsattr'] = implode('|', array_map(fn($t) => $t['key'], $item['topics']));
             $groups[$item['group']] = true;
@@ -168,11 +210,10 @@ class home_feed {
      * Site announcements (shown as the site's news articles) and the announcements of the user's courses, from
      * block_course_announcements (which checks what the user may read), with their picture and topics (tags).
      *
-     * @param renderer_base $output
      * @param string $sitename
      * @return array
      */
-    protected static function announcements(renderer_base $output, string $sitename): array {
+    protected static function announcements(string $sitename): array {
         global $DB;
 
         if (!self::has_announcements()) {
@@ -201,7 +242,8 @@ class home_feed {
                 $context = \context_module::instance($post->cmid);
                 foreach ($fs->get_area_files($context->id, 'mod_forum', 'attachment', $post->firstpost, 'filename', false)
                         as $file) {
-                    if ($file->is_valid_image()) {
+                    // The seed scripts' stock pictures repeat: update_cover draws one instead.
+                    if ($file->is_valid_image() && !update_cover::is_stock($file)) {
                         $image = moodle_url::make_pluginfile_url($context->id, 'mod_forum', 'attachment',
                             $post->firstpost, $file->get_filepath(), $file->get_filename())->out(false);
                         break;
@@ -254,7 +296,8 @@ class home_feed {
                 continue;
             }
             $items[] = [
-                'key' => $item['key'],
+                // The block's keys are unique within a course.
+                'key' => $item['key'] . '-' . (int) $item['courseid'],
                 'group' => self::GROUPS[$item['type']] ?? 'content',
                 'typelabel' => $item['typelabel'],
                 'title' => $item['title'],
@@ -296,10 +339,11 @@ class home_feed {
 
         $items = [];
         foreach (['announcements' => 'announcement', 'updates' => 'content'] as $list => $group) {
-            foreach ($lists[$list] as $i => $row) {
+            foreach ($lists[$list] as $row) {
                 $url = (new moodle_url('/theme/eadtraining/courseinfo.php', ['id' => $row['courseid']]))->out(false);
                 $items[] = [
-                    'key' => "other-$group-$i",
+                    // Not the position in the list, which changes with each new update.
+                    'key' => "other-$group-{$row['courseid']}-{$row['time']}-" . crc32($row['title']),
                     'group' => $group,
                     'typelabel' => get_string($group === 'content' ? 'hf_group_content' : 'hf_kind_announcement',
                         'theme_eadtraining'),
@@ -341,7 +385,7 @@ class home_feed {
      * @param int $time
      * @return string
      */
-    protected static function relative(int $time): string {
+    public static function relative(int $time): string {
         if (class_exists('\block_courseupdates\local\feed')) {
             return \block_courseupdates\local\feed::relative($time);
         }
@@ -764,7 +808,7 @@ class home_feed {
 
     /**
      * A user's roles: those they hold in any course, and the role named by their "I am signing up as" choice
-     * (local_rolerequest: Student, Practitioner, Psychologist; matched by role short name).
+     * (local_rolerequest: Student, Practitioner, Psychologist, Other = Student; matched by role short name).
      *
      * @param int $userid
      * @return array role id => true
@@ -781,6 +825,8 @@ class home_feed {
             "SELECT d.data FROM {user_info_data} d JOIN {user_info_field} f ON f.id = d.fieldid
               WHERE f.shortname = :field AND d.userid = :userid", ['field' => 'signupas', 'userid' => $userid]);
         $signup = \core_text::strtolower(trim((string) $signup));
+        // Other is a student account (local_rolerequest\manager::STUDENT_CHOICES).
+        $signup = $signup === 'other' ? 'student' : $signup;
         if ($signup !== '' && ($roleid = $DB->get_field('role', 'id', ['shortname' => $signup]))) {
             $roles[(int) $roleid] = true;
         }

@@ -131,6 +131,9 @@ php -r '$s=json_decode(file_get_contents("lib/plugins.json"),true)["standard"];$
     `theme_eadtraining_*`). All applied at run time as attributes on `<html>` (`data-bs-theme`, `data-ui-*`) and
     `:root` variables, styled in `scss/moodle/_appearance.scss`, so no cache purge is needed. The glass Dashboard
     also shows a time-of-day greeting, a "Continue where you left off" card and a one-time completion celebration.
+    Updates on Home: one without its own picture gets an illustration drawn by `updatecover.php` (`classes/local/update_cover.php`).
+    The star on a card (`classes/local/important.php`, `amd/src/important.js`, web service `theme_eadtraining_set_important`) keeps a
+    copy of the card per user in the table `theme_eadtraining_important`, listed on `starred.php` (star icon in the navbar).
     New tenants get this theme (`DEFAULT_TENANT_THEME` in `tenants.php`).
   - `theme_eadflix` is a child of `theme_eadtraining`.
   - `theme_modernui` is kept only as a backup: its features were merged into `theme_eadtraining` and no site
@@ -157,7 +160,7 @@ php -r '$s=json_decode(file_get_contents("lib/plugins.json"),true)["standard"];$
   `videofilters.php`; `config.php` then forces `filter_gumlet/provider` and `filter_vdocipher/csk` and sets
   `$CFG->filter_gumlet_shared`, so the tenant's admin cannot see or change them. No tables: the shortcode is the only link to a course. `report_orgreports` covers VdoCipher only.
 - **Signup roles.** `local_rolerequest` adds the "I am signing up as" profile field (Student / Practitioner / Psychologist /
-  Faculty / Admin; `manager::CHOICES`, the first three only kept on the profile) to the
+  Faculty / Admin / Other; `manager::CHOICES`, all but Faculty and Admin only kept on the profile, Other counts as Student) to the
   signup form. Faculty and Admin only create a pending request (observer on `user_created`, self-signups only); site
   admins approve it on Users > Accounts > Role requests, which assigns the role mapped in its settings (defaults:
   Course creator, Manager) in the system context. Nothing is granted at signup.
