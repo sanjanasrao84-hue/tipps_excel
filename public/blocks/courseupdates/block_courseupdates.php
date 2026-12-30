@@ -90,7 +90,10 @@ class block_courseupdates extends block_base {
         if ($incourse && !feed::can_view_course($course)) {
             return $this->content;
         }
-        $this->content->text = widget::render($this->page->get_renderer('core'), $limit, $incourse ? (int) $course->id : 0);
+        $output = $this->page->get_renderer('core');
+        $courseid = $incourse ? (int) $course->id : 0;
+        $this->content->text = widget::render($output, $limit, $courseid)
+            . widget::render_participants($output, $courseid, widget::PARTICIPANT_COURSES, !$incourse);
         return $this->content;
     }
 }

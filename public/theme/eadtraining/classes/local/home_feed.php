@@ -76,7 +76,6 @@ class home_feed {
         'forumpost' => 'discussion',
         'submission' => 'activity',
         'quizattempt' => 'activity',
-        'enrolment' => 'activity',
     ];
 
     /** @var string[] Filter groups, in the order of their buttons. news: site announcements, written as articles. */
@@ -183,7 +182,11 @@ class home_feed {
         \core_collator::asort($topics);
 
         $recommended = self::recommended($output);
+        // Beside the feed, not under it: more updates keep coming while scrolling.
+        $participants = self::has_updates() ? \block_courseupdates\output\widget::render_participants($output) : '';
         return [
+            'participantshtml' => $participants,
+            'hasside' => $recommended || $participants !== '',
             'sitename' => $sitename,
             'items' => $items,
             'hasitems' => (bool) $items,
@@ -508,6 +511,9 @@ class home_feed {
                 }
             }
         }
+        if ($cheapest && \local_lmssub\plan_manager::prices_hidden()) {
+            return get_string('pricehidden', 'local_lmssub');
+        }
         return $cheapest ? get_string('hf_price', 'theme_eadtraining', (object) [
             'price' => \local_lmssub\plan_manager::format_amount((int) $cheapest->amount, $cheapest->currency),
             'duration' => \local_lmssub\plan_manager::duration_label((int) $cheapest->durationdays),
@@ -763,10 +769,7 @@ class home_feed {
                 'name' => $name,
                 'summary' => shorten_text(trim(html_to_text($summary, 0, false)), 110),
                 'image' => $images[$courseid] ?? '',
-                'price' => $cheapest ? get_string('hf_price', 'theme_eadtraining', (object) [
-                    'price' => \local_lmssub\plan_manager::format_amount((int) $cheapest->amount, $cheapest->currency),
-                    'duration' => \local_lmssub\plan_manager::duration_label((int) $cheapest->durationdays),
-                ]) : '',
+                'price' => self::lowest_price($forrole[$courseid] ?? $selling[$courseid] ?? []),
                 'related' => false,
                 'level' => $levelnames[(int) ($levelof[$courseid] ?? 0)] ?? '',
                 'infourl' => $infourl,

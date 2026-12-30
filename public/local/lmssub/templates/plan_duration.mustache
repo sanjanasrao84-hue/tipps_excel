@@ -28,7 +28,7 @@
 <div class="lmssub-duration">
     <input type="radio" class="btn-check" name="priceid" value="{{id}}"
            id="lmssub-price-{{id}}" autocomplete="off" required {{#checked}}checked{{/checked}} {{#disabled}}disabled{{/disabled}}
-           data-amount="{{amount}}" data-duration="/ {{duration}}"
+           data-amount="{{amount}}" data-duration="{{#duration}}/ {{duration}}{{/duration}}"
            data-permonth="{{#showpermonth}}{{#str}}permonth, local_lmssub, {{permonth}}{{/str}}{{/showpermonth}}">
     <label class="lmssub-duration-label" for="lmssub-price-{{id}}">
         {{#best}}<span class="lmssub-best">{{#str}}bestvalue, local_lmssub{{/str}}</span>{{/best}}

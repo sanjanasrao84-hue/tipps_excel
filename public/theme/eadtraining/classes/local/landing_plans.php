@@ -53,12 +53,18 @@ class landing_plans {
         // The admin's order; get_purchasable_plans() puts the full LMS plans first.
         uasort($plans, fn($a, $b) => [(int) $a->sortorder, (int) $a->id] <=> [(int) $b->sortorder, (int) $b->id]);
 
+        $hidden = plan_manager::prices_hidden();
+
         // Every duration any plan offers, shortest first: the switch above the cards.
         $alldays = [];
         foreach ($plans as $plan) {
             $plan->bydays = [];
             foreach ($plan->prices as $price) {
                 $plan->bydays[max(1, (int) $price->durationdays)] = $price;
+            }
+            if ($hidden) {
+                // Prices not decided yet: one placeholder per plan, so no duration switch and no savings.
+                $plan->bydays = [30 => reset($plan->bydays)];
             }
             ksort($plan->bydays);
             $alldays += array_fill_keys(array_keys($plan->bydays), []);
@@ -79,10 +85,12 @@ class landing_plans {
                 }
                 $options[] = [
                     'index' => $index,
-                    'amount' => self::amount($price),
-                    'duration' => self::duration($own),
+                    'amount' => $hidden ? get_string('pricehidden', 'local_lmssub') : self::amount($price),
+                    'duration' => $hidden ? '' : self::duration($own),
                     'saving' => $saving ? get_string('save', 'local_lmssub', $saving) : '',
-                    'url' => (new \moodle_url('/local/lmssub/checkout.php', ['priceid' => $price->id]))->out(false),
+                    // Without prices there is nothing to buy: no button.
+                    'url' => $hidden ? ''
+                        : (new \moodle_url('/local/lmssub/checkout.php', ['priceid' => $price->id]))->out(false),
                 ];
             }
             [$subtitle, $points] = self::details($plan, $text);
@@ -234,6 +242,9 @@ class landing_plans {
      * @return string
      */
     public static function price(\stdClass $price): string {
+        if (plan_manager::prices_hidden()) {
+            return get_string('pricehidden', 'local_lmssub');
+        }
         return self::amount($price) . ' / ' . self::duration(max(1, (int) $price->durationdays));
     }
 

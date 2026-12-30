@@ -86,7 +86,7 @@
         <div data-region="afterchoice" {{^haschosen}}hidden{{/haschosen}}>
             <div class="lmssub-price" aria-live="polite">
                 <span class="lmssub-price-amount" data-region="amount">{{#headline}}{{amount}}{{/headline}}</span>
-                <span class="lmssub-price-duration" data-region="duration">{{#headline}}/ {{duration}}{{/headline}}</span>
+                <span class="lmssub-price-duration" data-region="duration">{{#headline}}{{#duration}}/ {{duration}}{{/duration}}{{/headline}}</span>
                 <div class="lmssub-price-permonth" data-region="permonth">{{#headline}}{{#showpermonth}}{{#str}}permonth, local_lmssub, {{permonth}}{{/str}}{{/showpermonth}}{{/headline}}</div>
             </div>
         </div>
@@ -101,7 +101,7 @@
         {{/popup}}
 
         <div data-region="afterchoice" {{^haschosen}}hidden{{/haschosen}}>
-            <fieldset class="lmssub-section">
+            <fieldset class="lmssub-section" {{#priceshidden}}hidden{{/priceshidden}}>
                 <legend class="lmssub-label">{{#str}}chooseduration, local_lmssub{{/str}}</legend>
                 {{#items}}
                 <div class="lmssub-durations" data-pick="{{value}}" {{^selected}}hidden{{/selected}}>
@@ -110,6 +110,10 @@
                 {{/items}}
             </fieldset>
 
+            {{#priceshidden}}
+            <p class="lmssub-section mb-0">{{#str}}pricehidden_note, local_lmssub{{/str}}</p>
+            {{/priceshidden}}
+            {{^priceshidden}}
             <div class="lmssub-actions">
                 <button type="submit" class="btn btn-primary lmssub-btn w-100"
                         data-loading-text="{{#str}}openingcheckout, local_lmssub{{/str}}">
@@ -117,6 +121,7 @@
                     <i class="fa fa-arrow-right ms-1" aria-hidden="true" data-region="icon"></i>
                 </button>
             </div>
+            {{/priceshidden}}
         </div>
     </form>
     {{/hasitems}}

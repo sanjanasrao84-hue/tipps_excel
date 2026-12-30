@@ -1381,3 +1381,16 @@ $fs-target: 44px;
         top: calc(99dvh - (#{$navbar-height} * 2.5) - 80px);
     }
 }
+
+// Site administration: the bar is not pinned. It has its own place under the last setting, so it never covers one, and its
+// text and buttons share a line or wrap, whatever the width.
+body.path-admin #{$fs-form} .fs-bar {
+    position: static;
+    box-shadow: none;
+
+    .fs-bar__status {
+        flex: 0 1 auto;
+        width: auto;
+        justify-content: flex-start;
+    }
+}

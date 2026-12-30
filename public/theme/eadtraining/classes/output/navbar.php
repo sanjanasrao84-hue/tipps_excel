@@ -85,16 +85,17 @@ class navbar implements \renderable {
     protected function prepare_nodes_for_boost(): void {
         global $PAGE;
 
-        // Site administration pages (/admin/...) keep their whole path (Site administration > Users > Accounts > ...),
-        // even the steps that are also in the sidebar or the tabs, so it's clear how the page was reached.
+        // Site administration pages (/admin/...) show the way there (Site administration > Users > Cohorts), even the steps
+        // that are also in the sidebar or the tabs, so it's clear how the page was reached.
         // Also the Site administration pages outside /admin/ (Manage badges, Manage courses and categories...): their
         // path starts at the Site administration node.
         $adminpath = $this->page->has_set_url() && strpos($this->page->url->get_path(), '/admin/') !== false;
         $rootitem = $this->get_item('root');
         $adminpath = $adminpath || ($rootitem && $rootitem->type == \navigation_node::TYPE_SITE_ADMIN);
 
-        // Remove the navbar nodes that already exist in the primary navigation menu.
-        if (!$adminpath && !$this->is_breadcrumb_setting_enabled("shownavigationduplicates")) {
+        // Remove the navbar nodes that already exist in the primary navigation menu. Not on the site's own pages (outside a
+        // course): their path starts at Home, as in Site administration.
+        if (!$adminpath && $this->page->course->id != SITEID && !$this->is_breadcrumb_setting_enabled("shownavigationduplicates")) {
             $this->remove_items_that_exist_in_navigation($PAGE->primarynav);
         }
 
@@ -209,8 +210,10 @@ class navbar implements \renderable {
             }
         }
 
+        $this->remove_repeated_names();
         if ($adminpath) {
             $this->add_admin_tab();
+            $this->remove_admin_groups();
         }
 
         // Set the designated one path for courses.
@@ -304,6 +307,36 @@ class navbar implements \renderable {
             'type' => \navigation_node::TYPE_CUSTOM,
         ]);
         array_splice($this->items, $index + 1, 0, [$general]);
+    }
+
+    /**
+     * Some pages add their own name to the path (Browse list of users), which already ends with it: of two steps in a row with the same name, only the last stays.
+     */
+    protected function remove_repeated_names(): void {
+        foreach ($this->items as $i => $item) {
+            $next = $this->items[$i + 1] ?? null;
+            if ($next && (string) $item->text === (string) $next->text) {
+                unset($this->items[$i]);
+            }
+        }
+        $this->items = array_values($this->items);
+    }
+
+    /**
+     * Site administration: the path is the way there, the tab and then the page (Site administration > Users > Cohorts),
+     * without the groups the page is listed under (Accounts, Activity modules...). A group's own page keeps its name.
+     */
+    protected function remove_admin_groups(): void {
+        $tab = null;
+        foreach ($this->items as $i => $item) {
+            if ($item->key === 'root' && $item->type == \navigation_node::TYPE_SITE_ADMIN) {
+                $tab = $i + 1;
+            } else if ($tab !== null && $i > $tab && !$item->is_last() && $item->action instanceof moodle_url
+                    && str_ends_with($item->action->get_path(), '/admin/category.php')) {
+                unset($this->items[$i]);
+            }
+        }
+        $this->items = array_values($this->items);
     }
 
     /**

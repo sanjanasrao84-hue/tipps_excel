@@ -53,6 +53,7 @@ $requests = $DB->get_records_sql(
     ['pending' => manager::PENDING], 0, 200);
 
 $roles = role_fix_names(get_all_roles());
+$choices = manager::signup_choices(array_column($requests, 'userid'));
 $button = function(stdClass $request, string $action, string $type) use ($url, $OUTPUT): string {
     return $OUTPUT->render(new single_button(
         new moodle_url($url, ['action' => $action, 'id' => $request->id, 'sesskey' => sesskey()]),
@@ -80,7 +81,8 @@ foreach ($requests as $request) {
         }
         $actions = userdate($request->timereviewed, get_string('strftimedatetimeshort', 'core_langconfig'));
     }
-    $table->data[] = [$name, s($request->email), manager::role_name($request->role),
+    $table->data[] = [$name, s($request->email), 
+        s(manager::request_name($request->role, (string) ($choices[$request->userid] ?? ''))),
         userdate($request->timecreated, get_string('strftimedatetimeshort', 'core_langconfig')), $status,
         html_writer::div($actions, 'd-flex gap-2')];
 }

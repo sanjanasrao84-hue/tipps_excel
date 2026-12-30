@@ -86,6 +86,7 @@
     {{/showupdates}}{{/updatesintracker}}
     </div>
     {{/showfeeds}}
+    {{^updatesintracker}}{{{participantshtml}}}{{/updatesintracker}}
 
     {{! "Courses you teach": switched off for now (glass_dashboard::SHOW_TEACH_LIST). }}
     {{#showteachlist}}
@@ -297,6 +298,7 @@
     {{/showupdates}}{{/updatesintracker}}
     </div>
     {{/showfeeds}}
+    {{^updatesintracker}}{{{participantshtml}}}{{/updatesintracker}}
 
     {{! Students with the tracker see only it and the feeds (glass_dashboard::export_for_template()). }}
     {{^trackeronly}}

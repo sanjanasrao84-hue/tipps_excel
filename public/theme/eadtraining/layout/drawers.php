@@ -94,6 +94,10 @@ if ($hfread) {
 $bodyattributes = $OUTPUT->body_attributes($extraclasses);
 $forceblockdraweropen = $OUTPUT->firstview_fakeblocks();
 
+// Site administration pages: core marks the group of the page (Accounts) as the current one while it finds the tab to
+// highlight, in the same nodes the path is made from: the path ended there, without the page (Cohorts). Put back below.
+$currentadminnode = $PAGE->context->contextlevel == CONTEXT_SYSTEM ? $PAGE->settingsnav->find_active_node() : false;
+
 $secondarynavigation = false;
 $overflow = "";
 if ($PAGE->has_secondary_navigation()) {
@@ -104,6 +108,12 @@ if ($PAGE->has_secondary_navigation()) {
     if (!is_null($overflowdata)) {
         $overflow = $overflowdata->export_for_template($OUTPUT);
     }
+}
+if ($currentadminnode) {
+    while ($activenode = $PAGE->settingsnav->find_active_node()) {
+        $activenode->make_inactive();
+    }
+    $currentadminnode->make_active();
 }
 if ($hfread) {
     $secondarynavigation = false;

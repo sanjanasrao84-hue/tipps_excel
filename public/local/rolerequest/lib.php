@@ -23,7 +23,7 @@
  */
 
 /**
- * Signup form: explains under "I am signing up as" that Faculty and Admin need an admin's approval.
+ * Signup form: explains under "I am signing up as" that Practitioner, Psychologist, Faculty and Admin need an admin's approval.
  * (Called after the profile fields are added, so the note comes right after the field.)
  *
  * @param MoodleQuickForm $mform

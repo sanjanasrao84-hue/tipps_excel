@@ -41,10 +41,11 @@ Work through these once, in this order:
 
 ### Self-signup and "I am signing up as"
 
-People who create their own account choose **I am signing up as**: Student, Faculty or Admin.
+People who create their own account choose **I am signing up as**: Student, Practitioner, Psychologist,
+Faculty, Admin or Other.
 
-- **Student**: a normal account, nothing to approve.
-- **Faculty** or **Admin**: the account starts as a student account and a **role request** is created. Admins get
+- **Student** or **Other**: a normal account, nothing to approve.
+- **Practitioner**, **Psychologist**, **Faculty** or **Admin** (the first two are faculty): the account starts as a student account and a **role request** is created. Admins get
   a notification **Role request: {name} wants the {role} role**. Nothing extra is granted until you approve.
 
 The field is locked: users can't change it later. Accounts you create yourself or upload by CSV never create

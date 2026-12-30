@@ -612,7 +612,7 @@ body.hf-read-page {
 // Without the page header, the content card starts where it did: wide screens, below the floating icons at the top
 // right (as #page-header, moodle/_refine.scss); narrower ones, below the top bar.
 body.hf-read-page #page-content {
-    margin-top: max(0px, calc(var(--topbar-offset, 60px) - var(--ui-page-top, 0px) + 12px));
+    margin-top: max(0px, calc(var(--ui-pill-bottom, 60px) - var(--ui-page-top, 0px) + 12px));
 
     @include media-breakpoint-up(lg) {
         margin-top: calc(var(--ui-pill-bottom, 92px) - var(--ui-page-top, 0px) + 6px);

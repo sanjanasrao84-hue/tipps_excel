@@ -81,6 +81,9 @@ if (class_exists('\local_lmssub\plan_manager') && get_config('local_lmssub', 've
                 'duration' => \local_lmssub\plan_manager::duration_label((int) $price->durationdays),
             ];
         }
+        if (\local_lmssub\plan_manager::prices_hidden()) {
+            $prices = [['amount' => get_string('pricehidden', 'local_lmssub'), 'duration' => '']];
+        }
         $planroles = [];
         foreach (\local_lmssub\access_engine::roles_for_plan($plan) as $roleid) {
             if (isset($roles[$roleid])) {

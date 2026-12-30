@@ -17,6 +17,7 @@
 namespace block_courseupdates\output;
 
 use block_courseupdates\local\feed;
+use block_courseupdates\local\participants;
 use moodle_url;
 use renderer_base;
 
@@ -72,6 +73,28 @@ class widget {
         ]);
     }
 
+    /** @var int Courses in the New participants section; the View all page has the rest. */
+    const PARTICIPANT_COURSES = 5;
+
+    /**
+     * The New participants section, shown under the updates: the courses people joined lately, each with a View button
+     * that opens their names and details. '' for anyone who is not an admin or faculty of a course.
+     *
+     * @param renderer_base $output
+     * @param int $courseid One course, or 0 for all the user's courses.
+     * @param int $max Courses listed, at most (0: all).
+     * @param bool $showempty Say so when nobody joined, instead of showing nothing.
+     * @return string
+     */
+    public static function render_participants(renderer_base $output, int $courseid = 0,
+            int $max = self::PARTICIPANT_COURSES, bool $showempty = true): string {
+        $data = participants::export($output, $courseid, $max);
+        if (!$data || (!$data['hascourses'] && !$showempty)) {
+            return '';
+        }
+        return $output->render_from_template('block_courseupdates/participants', $data);
+    }
+
     /**
      * The section at the top of a course page, or '' when the user may not see the course's updates or the site
      * turned it off (block_courseupdates/coursepagetop).
@@ -92,6 +115,6 @@ class widget {
             'widget' => self::render($output, $limit, (int) $course->id, false, $seen),
             'unreadcount' => $unread,
             'unreadlabel' => $unread ? get_string('unreadcount', 'block_courseupdates', $unread) : '',
-        ]);
+        ]) . self::render_participants($output, (int) $course->id, 0, false);
     }
 }

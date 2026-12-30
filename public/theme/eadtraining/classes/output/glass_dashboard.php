@@ -87,7 +87,7 @@ class glass_dashboard implements renderable, templatable {
         }
         // Latest updates first: with the activity tracker it goes inside it, after "Continue where you left off".
         $data += $this->updates($output);
-        $data += $this->tracker($output, $data['updateshtml'] ?? '');
+        $data += $this->tracker($output, $data['updateshtml'] ?? '', $data['participantshtml'] ?? '');
         $data['updatesintracker'] = !empty($data['trackerhtml']) && !empty($data['showupdates']);
         // Someone who teaches sees the courses they teach, not a learner overview (see local\teaching).
         if (\theme_eadtraining\local\teaching::is_teacher((int) $this->user->id)) {
@@ -181,15 +181,17 @@ class glass_dashboard implements renderable, templatable {
      * @param renderer_base $output
      * @param string $updateshtml The Latest updates widget: the tracker shows it as a card after "Continue where
      *     you left off".
+     * @param string $participantshtml The New participants section, under that card.
      * @return array
      */
-    protected function tracker(renderer_base $output, string $updateshtml = ''): array {
+    protected function tracker(renderer_base $output, string $updateshtml = '', string $participantshtml = ''): array {
         $widget = '\block_activitytracker\output\widget';
         if (!class_exists($widget) || !get_config('block_activitytracker', 'version')) {
             return [];
         }
         $aftercontinue = $updateshtml === '' ? ''
-            : $output->render_from_template('theme_eadtraining/gd_updates_card', ['updateshtml' => $updateshtml]);
+            : $output->render_from_template('theme_eadtraining/gd_updates_card',
+                ['updateshtml' => $updateshtml, 'participantshtml' => $participantshtml]);
         return ['trackerhtml' => $widget::render($output, 0, $aftercontinue)];
     }
 
@@ -232,6 +234,8 @@ class glass_dashboard implements renderable, templatable {
         return [
             'showupdates' => true,
             'updateshtml' => $widget::render($output, self::UPDATES),
+            // Who joined their courses, for admins and faculty ('' for the others).
+            'participantshtml' => $widget::render_participants($output),
         ];
     }
 

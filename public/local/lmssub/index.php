@@ -70,6 +70,20 @@ foreach ($livesubs as $sub) {
 // Duration choices of a plan, with the saving against the shortest duration's daily rate.
 $priceitems = function(array $prices): array {
     $prices = array_values(plan_manager::prices_by_duration($prices));
+    if (plan_manager::prices_hidden()) {
+        // One placeholder instead of the durations, their prices and savings.
+        return [[
+            'id' => $prices[0]->id,
+            'days' => 0,
+            'duration' => '',
+            'amount' => get_string('pricehidden', 'local_lmssub'),
+            'permonth' => '',
+            'showpermonth' => false,
+            'saving' => 0,
+            'best' => false,
+            'checked' => true,
+        ]];
+    }
     $baserate = $prices[0]->amount / max(1, $prices[0]->durationdays);
     $items = [];
     $bestsaving = 0;
@@ -185,8 +199,9 @@ $picker = function(string $key, string $type, array $plans, bool $popup = false,
             'name' => format_string($plan->name),
             'sub' => $sub,
             'image' => $image ?: $OUTPUT->get_generated_image_for_id($records ? $records[0]->id : $plan->id),
-            'from' => get_string('fromprice', 'local_lmssub',
-                plan_manager::format_amount((int) $cheapest->amount, $cheapest->currency)),
+            'from' => plan_manager::prices_hidden() ? get_string('pricehidden', 'local_lmssub')
+                : get_string('fromprice', 'local_lmssub',
+                    plan_manager::format_amount((int) $cheapest->amount, $cheapest->currency)),
             'selected' => $selected,
             'prices' => $prices,
         ];
@@ -199,6 +214,7 @@ $picker = function(string $key, string $type, array $plans, bool $popup = false,
         'intro' => get_string("picker_{$key}_intro", 'local_lmssub'),
         'choose' => get_string("picker_{$key}_choose", 'local_lmssub'),
         'headline' => $headline,
+        'priceshidden' => plan_manager::prices_hidden(),
         'popup' => $popup,
         'haschosen' => $preselect,
         'hasitems' => true,

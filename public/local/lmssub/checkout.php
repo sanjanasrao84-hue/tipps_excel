@@ -51,6 +51,12 @@ $PAGE->set_heading(get_string('checkout', 'local_lmssub'));
 $PAGE->navbar->add(get_string('subscriptionplans', 'local_lmssub'), $plansurl);
 $PAGE->navbar->add(get_string('checkout', 'local_lmssub'));
 
+// Prices not decided yet: nothing new can be bought. Checked here and not in service_provider, because the gateways
+// also ask that for the price when they confirm a payment that was already made.
+if (plan_manager::prices_hidden()) {
+    redirect($plansurl, get_string('pricehidden_note', 'local_lmssub'), null, \core\output\notification::NOTIFY_INFO);
+}
+
 try {
     [$price, $plan] = service_provider::get_purchasable($priceid);
 } catch (moodle_exception $e) {

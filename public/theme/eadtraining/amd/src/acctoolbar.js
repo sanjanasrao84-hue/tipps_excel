@@ -158,9 +158,9 @@ function eadtraining_track_toolbar_accessibility() {
             return;
         }
 
-        var openButton = target.closest('#mic-access-tool-general-button');
+        var openButton = target.closest('#mic-access-tool-general-button, [data-action="theme_eadtraining-accessibility"]');
         if (openButton) {
-            eadtraining_log_accessibility('toolbar_open', openButton.id, 'opened');
+            eadtraining_log_accessibility('toolbar_open', 'mic-access-tool-general-button', 'opened');
             return;
         }
 
@@ -204,6 +204,7 @@ function eadtraining_AccessTool(html) {
         this.toolBoxCloseButton = document.getElementById("mic-access-tool-box-close-button");
         this.toolBoxOpenButton.addEventListener("click", this.openBox.bind(this));
         this.toolBoxCloseButton.addEventListener("click", this.closeBox.bind(this));
+        this.placeInBar();
         document.addEventListener("keyup", this.openCloseBoxKeyboard.bind(this));
         this.micContrastMonochrome = document.getElementById("mic-toolbox-contrast-monochrome");
         this.micContrastSoft = document.getElementById("mic-toolbox-contrast-soft");
@@ -534,7 +535,51 @@ eadtraining_AccessTool.prototype.updateState = function () {
     }
 };
 
+/**
+ * Opens from a round button of its own after the top bar's icons (_navbarux.scss), and on phones from the menu, so
+ * nothing floats over the page. Pages without the bar (login, landing page, secure quiz) keep the floating button, small
+ * in the bottom left corner.
+ */
+eadtraining_AccessTool.prototype.placeInBar = function () {
+    var bar = document.querySelector('.navbar-icons-only #usernavigation');
+    var menu = document.querySelector('#theme_eadtraining-drawers-primary .list-group');
+    if (!bar || !menu) {
+        this.init.buttonPosition = 'left';
+        return;
+    }
+
+    var label = this.toolBoxOpenButton.title;
+    var open = this.openBox.bind(this);
+    var create = function (classes, iconclasses, textclasses) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = classes;
+        button.dataset.action = 'theme_eadtraining-accessibility';
+        button.setAttribute('aria-controls', 'mic-access-tool-box');
+        var icon = document.createElement('i');
+        icon.className = 'icon fa fa-universal-access fa-fw ' + iconclasses;
+        icon.setAttribute('aria-hidden', 'true');
+        var text = document.createElement('span');
+        text.className = textclasses;
+        text.textContent = label;
+        button.append(icon, text);
+        button.addEventListener('click', open);
+        return button;
+    };
+
+    var item = document.createElement('div');
+    item.className = 'd-flex align-items-stretch theme-eadtraining-accessibilitylink';
+    var button = create('nav-link btn btn-link position-relative icon-no-margin', '', 'sr-only');
+    button.title = label + ' (Ctrl+F2)';
+    item.appendChild(button);
+    bar.appendChild(item);
+    menu.appendChild(create('list-group-item list-group-item-action d-flex align-items-center theme-eadtraining-mobileextra',
+        'me-2', ''));
+    document.getElementById('mic-init-access-tool').classList.add('mic-access-tool-in-bar');
+};
+
 eadtraining_AccessTool.prototype.openBox = function (event) {
+    this.openedFrom = event ? event.currentTarget : document.activeElement;
     this.toolBox.classList.add('opened-mic-access-tool');
     if (!window.eadtraining_toolboxAppstate.initFontSize || window.eadtraining_toolboxAppstate.fontSize <= 1) {
         this.initFontsChangeFirst();
@@ -544,7 +589,14 @@ eadtraining_AccessTool.prototype.openBox = function (event) {
 };
 
 eadtraining_AccessTool.prototype.closeBox = function (event) {
+    if (!this.toolBox.classList.contains('opened-mic-access-tool')) {
+        return;
+    }
     this.toolBox.classList.remove('opened-mic-access-tool');
+    if (this.openedFrom) {
+        this.openedFrom.focus();
+        this.openedFrom = null;
+    }
 };
 
 eadtraining_AccessTool.prototype.openCloseBoxKeyboard = function (event) {

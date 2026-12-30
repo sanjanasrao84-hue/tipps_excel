@@ -25,9 +25,10 @@ use moodle_url;
  * Role requests made at signup ("I am signing up as" Student / Practitioner / Psychologist / Faculty / Admin / Other).
  *
  * Other is a student account under another name (STUDENT_CHOICES).
- * Student, Practitioner and Psychologist are normal accounts: the choice is only kept on the profile (Practitioner and
- * Psychologist are course roles, teacher_roles, given when an admin enrols the user in a course). Faculty and Admin create a pending request; nothing is granted until a site admin
- * approves it, which assigns the role chosen in the plugin settings in the system context.
+ * Student is a normal account: the choice is only kept on the profile. Practitioner, Psychologist and Faculty are all
+ * faculty: they create a pending Faculty request, and Admin an Admin one. Nothing is granted until a site admin approves
+ * it, which assigns the role chosen in the plugin settings in the system context. (Practitioner and Psychologist are also
+ * course roles, teacher_roles, given when an admin enrols the user in a course or by a plan.)
  *
  * @package    local_rolerequest
  * @copyright  2026
@@ -54,7 +55,7 @@ class manager {
     const STUDENT_CHOICES = ['other'];
 
     /** @var string[] Option of the profile field => requested role. The other options ask for nothing. */
-    const OPTIONS = ['Faculty' => 'faculty', 'Admin' => 'admin'];
+    const OPTIONS = ['Practitioner' => 'faculty', 'Psychologist' => 'faculty', 'Faculty' => 'faculty', 'Admin' => 'admin'];
 
     /**
      * Creates the "I am signing up as" menu field (shown on the signup form, visible to the user and admins, only
@@ -204,6 +205,38 @@ class manager {
     }
 
     /**
+     * Name of a requested role, with the signup choice when that has another name: "Faculty (Practitioner)".
+     *
+     * @param string $role
+     * @param string $choice The user's "I am signing up as" choice.
+     * @return string Plain text.
+     */
+    public static function request_name(string $role, string $choice): string {
+        $name = self::role_name($role);
+        $choice = trim($choice);
+        return $choice !== '' && $choice !== $name && (self::OPTIONS[$choice] ?? '') === $role ? "{$name} ({$choice})" : $name;
+    }
+
+    /**
+     * The "I am signing up as" choices of some users.
+     *
+     * @param int[] $userids
+     * @return string[] User id => choice.
+     */
+    public static function signup_choices(array $userids): array {
+        global $DB;
+        if (!$userids) {
+            return [];
+        }
+        [$in, $params] = $DB->get_in_or_equal(array_unique($userids), SQL_PARAMS_NAMED);
+        return $DB->get_records_sql_menu(
+            "SELECT d.userid, d.data
+               FROM {user_info_data} d
+               JOIN {user_info_field} f ON f.id = d.fieldid
+              WHERE f.shortname = :field AND d.userid $in", $params + ['field' => self::FIELD]);
+    }
+
+    /**
      * Tells every site admin about a new request.
      *
      * @param int $userid
@@ -213,7 +246,8 @@ class manager {
     private static function notify_admins(int $userid, string $role): void {
         $user = core_user::get_user($userid, '*', MUST_EXIST);
         $url = new moodle_url('/local/rolerequest/index.php');
-        $a = (object) ['name' => fullname($user), 'email' => $user->email, 'role' => self::role_name($role),
+        $a = (object) ['name' => fullname($user), 'email' => $user->email,
+            'role' => self::request_name($role, (string) (self::signup_choices([$userid])[$userid] ?? '')),
             'url' => $url->out(false)];
         foreach (get_admins() as $admin) {
             self::send($admin, 'newrequest', get_string('newrequest_subject', 'local_rolerequest', $a),

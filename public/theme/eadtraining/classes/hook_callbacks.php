@@ -765,56 +765,140 @@ HTML
         }
 
         local\primary_tab::use_site_course_context($PAGE);
-        self::manage_user_notes();
+        self::site_admin_path();
+        self::own_page_path();
 
         $navbarlayout = get_config("theme_eadtraining", "navbarlayout");
         $PAGE->add_body_class("theme_eadtraining-layout-{$navbarlayout}");
     }
 
     /**
-     * Site administration > Users > Accounts > Manage user notes (notes/index.php): core lists it there, but the page does
-     * not set itself up as an administration page. As admin_externalpage_setup() does for the others: the administration
-     * tabs, the path and the search box; "Back" follows (layout/drawers.php). Not one person's notes or a course's.
+     * Pages listed in Site administration that do not set themselves up as its pages (admin_externalpage_setup()): script
+     * => their name in the admin tree.
+     */
+    private const ADMIN_PAGES = [
+        '/notes/index.php' => 'manageusersnotes',
+        '/admin/tool/lpmigrate/frameworks.php' => 'toollpmigrateframeworks',
+        '/payment/gateway/razorpay/upi_payments.php' => 'paygw_razorpay_upipayments',
+        '/report/orgreports/index.php' => 'report_orgreports',
+        '/report/orgreports/payments.php' => 'report_orgreports_payments',
+        '/theme/eadtraining/quickstart/index.php' => 'theme_eadtraining_link2',
+        '/theme/eadtraining/report.php' => 'theme_eadtraining_report',
+    ];
+
+    /**
+     * The path of every Site administration page: Site administration > tab > page (output\navbar), with the tabs and "Back"
+     * (layout/drawers.php). Core makes it from the page marked as the current one in the admin tree; this marks it where
+     * core does not, and unmarks the same page in the site's navigation (Notes, Badges, Courses...): with both, core joins
+     * the two paths and leaves out "Site administration".
      *
      * @return void
      */
-    private static function manage_user_notes(): void {
-        global $CFG, $OUTPUT, $PAGE, $SITE;
+    private static function site_admin_path(): void {
+        global $CFG, $OUTPUT, $PAGE, $SCRIPT, $SITE;
 
-        if ($PAGE->pagetype !== 'notes-index' || $PAGE->course->id != SITEID || $PAGE->url->get_param('user')) {
+        if (during_initial_install() || !isloggedin() || isguestuser() || !$PAGE->has_set_url()
+                || $PAGE->course->id != SITEID) {
             return;
         }
-        require_once($CFG->libdir . '/adminlib.php');
-        $section = admin_get_root(false, false)->locate('manageusersnotes', true);
-        if (!$section instanceof \admin_externalpage || !$section->check_access()) {
+        $name = self::ADMIN_PAGES[$SCRIPT] ?? null;
+        $isnotes = $name === 'manageusersnotes';
+        if ($name) {
+            // One person's notes, or the reports of one organisation (its category), are not the Site administration page.
+            if ($isnotes ? $PAGE->url->get_param('user') : $PAGE->context->contextlevel != CONTEXT_SYSTEM) {
+                return;
+            }
+            require_once($CFG->libdir . '/adminlib.php');
+            $section = admin_get_root(false, false)->locate($name);
+            if (!$section instanceof \admin_externalpage || !$section->check_access()) {
+                return;
+            }
+            $PAGE->set_context(\context_system::instance());
+            $PAGE->set_primary_active_tab(local\primary_tab::ADMIN);
+            \navigation_node::require_admin_tree();
+        } else if ($PAGE->context->contextlevel != CONTEXT_SYSTEM || !in_array($PAGE->pagelayout, ['admin', 'report'])) {
             return;
         }
-        $PAGE->set_context(\context_system::instance());
-        $PAGE->set_pagelayout('admin');
-        \navigation_node::require_admin_tree();
-        $PAGE->set_primary_active_tab(local\primary_tab::ADMIN);
-        $path = $section->path;
-        $node = $PAGE->settingsnav;
-        while ($node && $path) {
-            $node = $node->get(array_pop($path));
+        if ($isnotes) {
+            // It is made as a page of the site home, with the user's name as its heading.
+            $PAGE->set_pagelayout('admin');
+            $PAGE->set_title($section->visiblename);
+            $PAGE->set_heading($SITE->fullname);
+            if (has_capability('moodle/site:config', \context_system::instance())) {
+                $PAGE->add_header_action($OUTPUT->render_from_template('core_admin/header_search_input', [
+                    'action' => new moodle_url('/admin/search.php'),
+                    'query' => '',
+                ]));
+            }
         }
-        if ($node) {
-            // Core also finds this page as Notes of the site home (same script). With both active the path would join the
-            // two and leave out "Site administration": only the administration one stays.
-            $PAGE->navigation->initialise();
-            while ($active = $PAGE->navigation->find_active_node()) {
+
+        $root = $PAGE->settingsnav->find('root', \navigation_node::TYPE_SITE_ADMIN);
+        if (!$root) {
+            return;
+        }
+        $node = $name ? $root->find($name, \navigation_node::TYPE_SETTING) : $root->find_active_node();
+        $node = $node ?: self::admin_node_of_page($root);
+        if (!$node) {
+            return;
+        }
+        $PAGE->navigation->initialise();
+        foreach ([$PAGE->navigation, $PAGE->settingsnav] as $tree) {
+            while ($active = $tree->find_active_node()) {
                 $active->make_inactive();
             }
-            $node->make_active();
         }
-        $PAGE->set_title(implode(\moodle_page::TITLE_SEPARATOR, $section->visiblepath));
-        $PAGE->set_heading($SITE->fullname);
-        if (has_capability('moodle/site:config', \context_system::instance())) {
-            $PAGE->add_header_action($OUTPUT->render_from_template('core_admin/header_search_input', [
-                'action' => new moodle_url('/admin/search.php'),
-                'query' => '',
-            ]));
+        $node->make_active();
+    }
+
+    /**
+     * The page of the admin tree with this page's script: the one whose parameters it has too, or the only one there is.
+     *
+     * @param \navigation_node $root
+     * @return \navigation_node|null
+     */
+    private static function admin_node_of_page(\navigation_node $root): ?\navigation_node {
+        global $PAGE;
+
+        $found = [];
+        $nodes = iterator_to_array($root->children, false);
+        while ($node = array_shift($nodes)) {
+            array_push($nodes, ...iterator_to_array($node->children, false));
+            if (!$node->action instanceof moodle_url || !$node->action->compare($PAGE->url, URL_MATCH_BASE)) {
+                continue;
+            }
+            if ($node->action->compare($PAGE->url, URL_MATCH_PARAMS)) {
+                return $node;
+            }
+            $found[] = $node;
         }
+        return count($found) === 1 ? $found[0] : null;
+    }
+
+    /**
+     * The path of this site's own pages that have none: Home > the page they are reached from, if any > the page.
+     *
+     * @return void
+     */
+    private static function own_page_path(): void {
+        global $PAGE, $SCRIPT;
+
+        $pages = [
+            '/local/gcal/index.php' => [['myhome', 'core', '/my/']],
+            '/local/lmssub/index.php' => [],
+            '/local/lmssub/my.php' => [['subscriptionplans', 'local_lmssub', '/local/lmssub/index.php']],
+            '/payment/gateway/razorpay/renew.php' => [['mysubscriptions', 'local_lmssub', '/local/lmssub/my.php']],
+            '/theme/eadtraining/courseinfo.php' => [],
+            '/theme/eadtraining/help.php' => [],
+            '/theme/eadtraining/starred.php' => [],
+        ];
+        if (!isset($pages[$SCRIPT]) || !$PAGE->has_set_url()) {
+            return;
+        }
+        $PAGE->navbar->ignore_active();
+        foreach ($pages[$SCRIPT] as [$string, $component, $address]) {
+            $PAGE->navbar->add(get_string($string, $component), new moodle_url($address));
+        }
+        $PAGE->navbar->add($PAGE->heading);
     }
 
     /**

@@ -41,7 +41,6 @@ class types {
         'gradeposted' => 'fa-star',
         'submission' => 'fa-file-arrow-up',
         'quizattempt' => 'fa-list-check',
-        'enrolment' => 'fa-user-plus',
         'coursechanged' => 'fa-sliders',
     ];
 

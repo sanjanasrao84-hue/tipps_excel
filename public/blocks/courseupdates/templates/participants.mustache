@@ -1,0 +1,117 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template block_courseupdates/participants
+
+    "New participants", under Latest updates: a row for each course, with its name, how many people were added,
+    edited or removed, and View, which opens a pop-up with a table of them. For admins and faculty only (local\participants).
+
+    Example context (json):
+    {
+        "hascourses": true,
+        "days": 14,
+        "viewallurl": "#",
+        "courses": [{
+            "id": "bcuj1",
+            "coursename": "Psychology 101",
+            "showemail": true,
+            "countlabel": "2 new participants",
+            "participantsurl": "#",
+            "people": [{
+                "number": 1,
+                "name": "Ann Learner",
+                "picture": "",
+                "email": "ann@example.com",
+                "roles": "Student",
+                "kind": "edited",
+                "kindlabel": "Edited",
+                "details": "Enrolment changed",
+                "date": "8/12/26, 10:15",
+                "isodate": "2026-12-08T10:15:00+00:00",
+                "url": "#"
+            }]
+        }]
+    }
+}}
+<section class="bcu-participants" id="bcu-participants" data-region="new-participants" aria-labelledby="bcu-participants-heading">
+    <h3 class="bcu-participants__title" id="bcu-participants-heading"><i class="fa fa-user-plus" aria-hidden="true"></i>{{#str}} newparticipants, block_courseupdates {{/str}}</h3>
+    {{#courses}}
+        <div class="bcu-joined">
+            <div class="bcu-joined__row">
+                <span class="bcu-joined__course" id="{{id}}-course">{{{coursename}}}</span>
+                <span class="bcu-joined__count">{{countlabel}}</span>
+                <button type="button" class="bcu-joined__view" id="{{id}}-view" data-action="bcu-joined-open" aria-haspopup="dialog"
+                        aria-labelledby="{{id}}-view {{id}}-course">{{#str}} view {{/str}}</button>
+            </div>
+            <dialog class="bcu-dialog" aria-labelledby="{{id}}-title">
+                <div class="bcu-dialog__head">
+                    <div>
+                        <h3 class="bcu-dialog__title" id="{{id}}-title">{{{coursename}}}</h3>
+                        <p class="bcu-dialog__count">{{countlabel}}</p>
+                    </div>
+                    <button type="button" class="btn-close" data-action="bcu-joined-close" aria-label="{{#str}} closebuttontitle {{/str}}"></button>
+                </div>
+                <div class="bcu-dialog__body">
+                    <table class="bcu-people">
+                        <thead>
+                            <tr>
+                                <th scope="col">#</th>
+                                <th scope="col">{{#str}} name {{/str}}</th>
+                                {{#showemail}}<th scope="col">{{#str}} email {{/str}}</th>{{/showemail}}
+                                <th scope="col">{{#str}} role {{/str}}</th>
+                                <th scope="col">{{#str}} participant_change, block_courseupdates {{/str}}</th>
+                                <th scope="col">{{#str}} date {{/str}}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{#people}}
+                                <tr>
+                                    <td class="bcu-people__number">{{number}}</td>
+                                    <td><span class="bcu-people__person"><span aria-hidden="true">{{{picture}}}</span>{{#url}}<a href="{{url}}">{{name}}</a>{{/url}}{{^url}}{{name}}{{/url}}</span></td>
+                                    {{#showemail}}<td class="bcu-people__email">{{email}}</td>{{/showemail}}
+                                    <td>{{{roles}}}</td>
+                                    <td><span class="bcu-change bcu-change--{{kind}}">{{kindlabel}}</span>{{#details}}<small class="bcu-change__details">{{{details}}}</small>{{/details}}</td>
+                                    <td><time datetime="{{isodate}}">{{date}}</time></td>
+                                </tr>
+                            {{/people}}
+                        </tbody>
+                    </table>
+                </div>
+                <a class="bcu-dialog__all" href="{{participantsurl}}">{{#str}} allparticipants, block_courseupdates {{/str}}</a>
+            </dialog>
+        </div>
+    {{/courses}}
+    {{^hascourses}}
+        <p class="bcu-participants__none">{{#str}} nonewparticipants, block_courseupdates, {{days}} {{/str}}</p>
+    {{/hascourses}}
+    {{#viewallurl}}<a class="bcu-participants__more" href="{{viewallurl}}">{{#str}} morecourses, block_courseupdates {{/str}}</a>{{/viewallurl}}
+</section>
+{{#js}}
+// One listener for every New participants section on the page.
+if (!document.body.dataset.bcuJoined) {
+    document.body.dataset.bcuJoined = '1';
+    document.addEventListener('click', function(e) {
+        var open = e.target.closest('[data-action="bcu-joined-open"]');
+        if (open) {
+            open.closest('.bcu-joined').querySelector('dialog').showModal();
+        } else if (e.target.closest('[data-action="bcu-joined-close"]') || e.target.matches('dialog.bcu-dialog')) {
+            // The close button, or a click on the backdrop (the dialog itself has no padding). Escape closes it too.
+            e.target.closest('dialog').close();
+        }
+    });
+}
+{{/js}}

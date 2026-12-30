@@ -106,7 +106,8 @@ html {
         }
 
         .theme-eadtraining-helplink,
-        .theme-eadtraining-appearancelink {
+        .theme-eadtraining-appearancelink,
+        .theme-eadtraining-accessibilitylink {
             display: none !important; /* stylelint-disable-line declaration-no-important */
         }
 
@@ -121,6 +122,41 @@ html {
         .theme-eadtraining-signuplink .btn {
             padding: .35rem .7rem;
             font-size: .8125rem;
+        }
+    }
+}
+
+// Accessibility (amd/src/acctoolbar.js): a round button of its own after the icon group. It is still inside the group's
+// box, which the pages measure to keep clear of the icons; the group's glass only ends before it.
+@media (min-width: 576px) {
+    .navbar.fixed-top.navbar-icons-only .usernavigation:has(> .theme-eadtraining-accessibilitylink) {
+        padding-right: 0;
+        border-color: transparent;
+        box-shadow: none;
+
+        &::before {
+            right: 56px;
+            border: 1px solid var(--g-glass-border, rgba(255, 255, 255, .78));
+            box-shadow: 0 6px 20px -8px rgba(16, 40, 74, .25);
+        }
+
+        > .theme-eadtraining-accessibilitylink {
+            flex: 0 0 48px;
+            height: 48px;
+            margin-left: 12px;
+
+            .btn-link {
+                width: 100%;
+                padding: 0;
+                border: 1px solid var(--g-glass-border, rgba(255, 255, 255, .78));
+                border-radius: 50%;
+                background: var(--g-glass, rgba(255, 255, 255, .72));
+                -webkit-backdrop-filter: var(--g-blur, blur(14px));
+                backdrop-filter: var(--g-blur, blur(14px));
+                box-shadow: 0 6px 20px -8px rgba(16, 40, 74, .25);
+                color: inherit;
+                text-decoration: none;
+            }
         }
     }
 }
@@ -241,16 +277,12 @@ $nux-drawer-w: min(320px, 82vw);
 }
 
 // ---------------------------------------------------------------------------
-// Add / edit course (course/edit.php). The top bar stays in place there (templates/navbar.mustache).
+// Add / edit course (course/edit.php).
 // New course (course-1: the page belongs to the site, not to a course yet): the tabs bar above the page only held the
 // category's "More", so "More" goes and the form's section chips move into that bar (amd/src/course_edit.js), which
-// stays fixed under the top bar while the form scrolls. An existing course keeps its own tabs there.
+// stays fixed at the top of the screen while the form scrolls. An existing course keeps its own tabs there.
 // ---------------------------------------------------------------------------
 #page-course-edit {
-    .navbar.fixed-top.navbar-hidden {
-        transform: none;
-    }
-
     &.course-1 .secondary-navigation [data-region="morebutton"] {
         display: none !important; /* stylelint-disable-line declaration-no-important */
     }

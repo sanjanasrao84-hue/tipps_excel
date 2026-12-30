@@ -29,6 +29,8 @@ if ($ADMIN->fulltree) {
         get_string('settypes', 'block_courseupdates'), get_string('settypes_desc', 'block_courseupdates'),
         array_fill_keys(\block_courseupdates\local\types::defaults(), 1),
         \block_courseupdates\local\types::choices()));
+    $settings->add(new admin_setting_configcheckbox('block_courseupdates/newparticipants',
+        get_string('setnewparticipants', 'block_courseupdates'), get_string('setnewparticipants_desc', 'block_courseupdates'), 1));
     $settings->add(new admin_setting_configtext('block_courseupdates/days',
         get_string('setdays', 'block_courseupdates'), get_string('setdays_desc', 'block_courseupdates'),
         \block_courseupdates\local\feed::DEFAULT_DAYS, PARAM_INT));

@@ -39,6 +39,8 @@
         "viewallurl": "#",
         "recommended": [],
         "hasrecommended": false,
+        "hasside": false,
+        "participantshtml": "",
         "plansurl": "#"
     }
 }}
@@ -85,7 +87,7 @@
     </div>
     {{/hasitems}}
 
-    <div class="hf-layout{{#hasrecommended}} hf-layout--side{{/hasrecommended}}">
+    <div class="hf-layout{{#hasside}} hf-layout--side{{/hasside}}">
         <section class="hf-main" aria-labelledby="hf-latest">
             <div class="hf-head">
                 <h3 id="hf-latest">{{#str}}hf_latest, theme_eadtraining{{/str}}</h3>
@@ -109,8 +111,11 @@
                 <button type="button" class="btn btn-secondary" data-action="hf-more">{{#str}}hf_more, theme_eadtraining{{/str}}</button>
             </div>
         </section>
-        {{#hasrecommended}}
-        <aside class="hf-side" aria-labelledby="hf-rec">
+        {{#hasside}}
+        <aside class="hf-side" aria-label="{{#hasrecommended}}{{#str}}hf_recommended, theme_eadtraining{{/str}}{{/hasrecommended}}{{^hasrecommended}}{{#str}}newparticipants, block_courseupdates{{/str}}{{/hasrecommended}}">
+            {{! New participants of their courses, for admins and faculty (block_courseupdates). }}
+            {{{participantshtml}}}
+            {{#hasrecommended}}
             <div class="hf-panel">
                 <h3 id="hf-rec" class="hf-panel__title">{{#str}}hf_recommended, theme_eadtraining{{/str}}</h3>
                 <ul class="hf-rec">
@@ -128,8 +133,9 @@
                 </ul>
                 <a href="{{plansurl}}" class="hf-viewall">{{#str}}hf_allplans, theme_eadtraining{{/str}}<i class="fa fa-chevron-right" aria-hidden="true"></i></a>
             </div>
+            {{/hasrecommended}}
         </aside>
-        {{/hasrecommended}}
+        {{/hasside}}
     </div>
 
 </div>

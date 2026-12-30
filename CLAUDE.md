@@ -160,8 +160,8 @@ php -r '$s=json_decode(file_get_contents("lib/plugins.json"),true)["standard"];$
   `videofilters.php`; `config.php` then forces `filter_gumlet/provider` and `filter_vdocipher/csk` and sets
   `$CFG->filter_gumlet_shared`, so the tenant's admin cannot see or change them. No tables: the shortcode is the only link to a course. `report_orgreports` covers VdoCipher only.
 - **Signup roles.** `local_rolerequest` adds the "I am signing up as" profile field (Student / Practitioner / Psychologist /
-  Faculty / Admin / Other; `manager::CHOICES`, all but Faculty and Admin only kept on the profile, Other counts as Student) to the
-  signup form. Faculty and Admin only create a pending request (observer on `user_created`, self-signups only); site
+  Faculty / Admin / Other; `manager::CHOICES`, Student and Other only kept on the profile, Other counts as Student) to the
+  signup form. Practitioner, Psychologist and Faculty create a pending Faculty request, Admin an Admin one (observer on `user_created`, self-signups only); site
   admins approve it on Users > Accounts > Role requests, which assigns the role mapped in its settings (defaults:
   Course creator, Manager) in the system context. Nothing is granted at signup.
   Site staff (`classes/staff_enrolment.php`): site admins and users with a Manager role on the site are enrolled

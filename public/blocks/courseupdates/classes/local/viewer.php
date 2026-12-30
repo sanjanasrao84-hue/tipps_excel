@@ -45,6 +45,12 @@ class viewer {
     /** @var course_modinfo|null Loaded on first use. */
     protected ?course_modinfo $modinfo = null;
 
+    /** @var string[] Role archetypes of admins (Manager) and faculty (Teacher, Practitioner, Psychologist...). */
+    const FACULTY_ARCHETYPES = ['manager', 'editingteacher', 'teacher'];
+
+    /** @var bool|null Loaded on first use, see is_admin_or_faculty(). */
+    protected ?bool $adminorfaculty = null;
+
     /** @var array|null The user's groups, by grouping (0: all). */
     protected ?array $groups = null;
 
@@ -117,6 +123,29 @@ class viewer {
     }
 
     /**
+     * Whether the user is an admin or faculty of the course by role, whatever other roles are allowed to do: a site
+     * admin, or someone with a Manager or Teacher role (Practitioner, Psychologist and Psychiatrist are Teacher roles)
+     * in the course, its category or the site.
+     *
+     * @return bool
+     */
+    public function is_admin_or_faculty(): bool {
+        if ($this->adminorfaculty === null) {
+            $this->adminorfaculty = is_siteadmin($this->userid);
+            if (!$this->adminorfaculty) {
+                $roles = get_all_roles();
+                foreach (get_user_roles($this->context, $this->userid) as $assignment) {
+                    if (in_array($roles[$assignment->roleid]->archetype ?? '', self::FACULTY_ARCHETYPES, true)) {
+                        $this->adminorfaculty = true;
+                        break;
+                    }
+                }
+            }
+        }
+        return $this->adminorfaculty;
+    }
+
+    /**
      * The user's groups in the course for an activity's grouping.
      *
      * @param int $groupingid
@@ -127,6 +156,22 @@ class viewer {
             $this->groups = groups_get_user_groups($this->course->id, $this->userid);
         }
         return $this->groups[$groupingid] ?? [];
+    }
+
+    /**
+     * The people of the course the user may see when its groups are separate.
+     *
+     * @return array|null User id => true; null: everyone.
+     */
+    public function visible_members(): ?array {
+        if (groups_get_course_groupmode($this->course) != SEPARATEGROUPS || $this->can('moodle/site:accessallgroups')) {
+            return null;
+        }
+        $members = [];
+        foreach ($this->my_groups(0) as $groupid) {
+            $members += array_fill_keys(array_keys(groups_get_members($groupid, 'u.id')), true);
+        }
+        return $members;
     }
 
     /**

@@ -73,12 +73,20 @@ final class manager_test extends \advanced_testcase {
             $DB->get_field('user_info_field', 'param1', ['shortname' => manager::FIELD]));
     }
 
-    public function test_practitioner_and_psychologist_signup_make_no_request(): void {
+    public function test_practitioner_and_psychologist_signup_request_faculty(): void {
         global $DB;
         $this->setUser(null);
-        $this->signup('Practitioner');
-        $this->signup('Psychologist');
-        $this->assertEquals(0, $DB->count_records('local_rolerequest'));
+        $sink = $this->redirectMessages();
+        foreach (['Practitioner', 'Psychologist'] as $choice) {
+            $user = $this->signup($choice);
+            $request = $DB->get_record('local_rolerequest', ['userid' => $user->id], '*', MUST_EXIST);
+            $this->assertSame('faculty', $request->role);
+            $this->assertEquals(manager::PENDING, $request->status);
+            // Nothing is granted before an admin approves it.
+            $this->assertFalse($DB->record_exists('role_assignments', ['userid' => $user->id]));
+            $this->assertSame("Faculty ({$choice})", manager::request_name('faculty', $choice));
+        }
+        $sink->close();
     }
 
     public function test_student_signup_makes_no_request(): void {

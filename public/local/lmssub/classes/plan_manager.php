@@ -123,6 +123,16 @@ class plan_manager {
     }
 
     /**
+     * Whether the prices are not decided yet (setting hideprices): learners and visitors see the placeholder
+     * (string pricehidden) instead of every price, and nobody can start a checkout. Admin pages keep the real prices.
+     *
+     * @return bool
+     */
+    public static function prices_hidden(): bool {
+        return (bool) get_config('local_lmssub', 'hideprices');
+    }
+
+    /**
      * Level of access a plan gives.
      *
      * @param \stdClass $plan

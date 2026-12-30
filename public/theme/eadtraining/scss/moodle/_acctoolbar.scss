@@ -47,75 +47,51 @@
         line-height: 1 !important;
     }
 
+    // Pages without the top bar only: a small round button in the bottom left corner. Elsewhere the toolbar opens from an
+    // icon in the bar, or from the menu on phones (placeInBar() in amd/src/acctoolbar.js).
     .mic-access-tool-general-button {
         position: fixed !important;
-        z-index: 99999 !important;
+        z-index: 1029 !important;
         display: block !important;
-        bottom: 127px;
-        left: 7px;
-        cursor: pointer;
-        border-radius: 4px 4px 20px 4px;
-        color: #424242;
+        bottom: calc(.75rem + env(safe-area-inset-bottom));
+        left: .75rem;
+        width: 40px;
+        height: 40px;
         padding: 0;
+        cursor: pointer;
+        border-radius: 50%;
+        box-shadow: 0 4px 14px -4px rgba(15, 23, 42, .35);
 
         > div {
-            font-size: 0 !important;
-            position: relative;
-            text-align: center;
-            padding: 4px 6px !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
         }
 
         > div span {
-            display: block;
-            margin-bottom: 4px;
-            line-height: 1;
-            font-weight: 700;
-            font-size: 11px !important;
-            font-family: Arial, Helvetica, sans-serif !important;
+            display: none;
         }
 
         > div img {
-            display: inline-block;
-            width: 45px;
-            height: 45px;
-            min-width: 45px;
-            min-height: 45px;
-        }
-
-        // Phones: a smaller button without the "CTRL+F2" label (no keyboard shortcut on a touch screen).
-        @include media-breakpoint-down(sm) {
-            > div {
-                padding: 4px !important; /* stylelint-disable-line declaration-no-important */
-            }
-
-            > div span {
-                display: none;
-            }
-
-            > div img {
-                width: 32px;
-                height: 32px;
-                min-width: 32px;
-                min-height: 32px;
-            }
-        }
-
-        &.mic-access-tool-general-button-right {
-            left: auto;
-            right: 7px;
-            border-radius: 4px 4px 4px 20px;
+            width: 26px;
+            height: 26px;
+            margin: 0;
         }
 
         &:focus,
         &:hover {
-            color: #8b0000;
-            border-color: #8b0000;
-            background-color: rgba(139, 139, 139, 0.09);
-
-            span {
-                color: #000;
-            }
+            border-color: $primary;
         }
+
+        &:focus-visible {
+            outline: 3px solid $primary;
+            outline-offset: 2px;
+        }
+    }
+
+    &.mic-access-tool-in-bar .mic-access-tool-general-button {
+        display: none !important;
     }
 
     .mic-access-tool-box {
@@ -313,6 +289,13 @@
             border-bottom: 0;
             background: none;
         }
+    }
+}
+
+// Phones: above the "Install" button (_layout.scss) while that shows at the bottom of the screen.
+@include media-breakpoint-down(md) {
+    body:has(> .theme-eadtraining-installbar:not([hidden])) #mic-init-access-tool .mic-access-tool-general-button {
+        bottom: calc(4.5rem + env(safe-area-inset-bottom));
     }
 }
 

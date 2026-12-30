@@ -60,4 +60,5 @@ if ($courseid) {
     echo $OUTPUT->heading($title);
 }
 echo widget::render($OUTPUT, 20, $courseid, true);
+echo widget::render_participants($OUTPUT, $courseid, 0);
 echo $OUTPUT->footer();

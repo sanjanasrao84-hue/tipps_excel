@@ -34,8 +34,8 @@ Your request for the {$a->role} role has been approved. Log in to start using it
 $string['approved_subject'] = 'Your {$a->role} account has been approved';
 $string['approvedmsg'] = 'Request approved and role assigned.';
 $string['facultyrole'] = 'Role for approved Faculty requests';
-$string['facultyrole_desc'] = 'Assigned in the system context when a site admin approves a Faculty request. Course creator lets faculty create courses and teach in them.';
-$string['intro'] = 'People who chose Faculty or Admin when they signed up. Their account works as a normal (student) account until you approve the request. Approving assigns <strong>{$a->faculty}</strong> for Faculty and <strong>{$a->admin}</strong> for Admin (<a href="{$a->settings}">change</a>).';
+$string['facultyrole_desc'] = 'Assigned in the system context when a site admin approves a Faculty request (also made by those who sign up as Practitioner or Psychologist). Course creator lets faculty create courses and teach in them.';
+$string['intro'] = 'People who chose Practitioner, Psychologist, Faculty or Admin when they signed up. Practitioner and Psychologist are faculty. Their account works as a normal (student) account until you approve the request. Approving assigns <strong>{$a->faculty}</strong> for Faculty and <strong>{$a->admin}</strong> for Admin (<a href="{$a->settings}">change</a>).';
 $string['messageprovider:decision'] = 'Decision on your role request';
 $string['messageprovider:newrequest'] = 'New Faculty or Admin role request at signup';
 $string['newrequest_body'] = '{$a->name} ({$a->email}) signed up and asked for the {$a->role} role.
@@ -83,7 +83,7 @@ $string['privacy:metadata:local_rolerequest:timereviewed'] = 'When the request w
 $string['privacy:metadata:local_rolerequest:userid'] = 'The user who asked for the role.';
 $string['profilecategory'] = 'Account type';
 $string['profilefield'] = 'I am signing up as';
-$string['profilefield_desc'] = '<p>Faculty and Admin accounts are checked by a site administrator first. Until then your account works as a student account.</p>';
+$string['profilefield_desc'] = '<p>Practitioner, Psychologist, Faculty and Admin accounts are checked by a site administrator first. Until then your account works as a student account.</p>';
 $string['reject'] = 'Reject';
 $string['rejected_body'] = 'Hello {$a->name},
 
@@ -104,7 +104,7 @@ $string['role_articlewriter'] = 'Article writer';
 $string['role_articlewriter_desc'] = 'Can post in the site announcements (Write an article on Home). Given and taken back automatically: choose the roles on Users > Accounts > Page access by role.';
 $string['rolerequest:managepages'] = 'Choose the pages each role sees and which roles write articles';
 $string['settings'] = 'Role request settings';
-$string['signupnote'] = 'Faculty and Admin accounts are checked by a site administrator first. Until then your account works as a student account.';
+$string['signupnote'] = 'Practitioner, Psychologist, Faculty and Admin accounts are checked by a site administrator first. Until then your account works as a student account.';
 $string['status_approved'] = 'Approved';
 $string['status_pending'] = 'Pending';
 $string['status_rejected'] = 'Rejected';

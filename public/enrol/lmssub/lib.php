@@ -148,7 +148,9 @@ class enrol_lmssub_plugin extends enrol_plugin {
                 'price' => \local_lmssub\plan_manager::format_amount((int) $from->amount, $from->currency),
                 'duration' => \local_lmssub\plan_manager::duration_label((int) $from->durationdays),
             ];
-            $label = get_string('planfrom', 'enrol_lmssub', $a);
+            $label = \local_lmssub\plan_manager::prices_hidden()
+                ? $a->plan . ': ' . get_string('pricehidden', 'local_lmssub')
+                : get_string('planfrom', 'enrol_lmssub', $a);
             if ($plan->type === \local_lmssub\plan_manager::TYPE_ALLACCESS) {
                 $label .= ' ' . html_writer::span(get_string('includedinfull', 'enrol_lmssub'), 'badge bg-success');
             }

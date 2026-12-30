@@ -30,8 +30,10 @@ use stdClass;
  * (managers and admins, through a category or site role), up to block_courseupdates/maxcourses. On a course page,
  * only that course, if the user is enrolled in it or may edit it.
  *
- * Sources: the log store (activities added or changed, forum posts, grades, submissions, quiz attempts,
- * enrolments, course changes) and the calendar (deadlines, quizzes opening). Every item is checked for this user
+ * New participants are not in this list: they have a section of their own (participants).
+ *
+ * Sources: the log store (activities added or changed, forum posts, grades, submissions, quiz attempts, course
+ * changes) and the calendar (deadlines, quizzes opening). Every item is checked for this user
  * by its source: activity visibility from the course cache (hidden activities and sections, restricted access,
  * moodle/course:viewhiddenactivities), capabilities, separate groups, hidden grades. Updates the user made are
  * left out, except grades they received.

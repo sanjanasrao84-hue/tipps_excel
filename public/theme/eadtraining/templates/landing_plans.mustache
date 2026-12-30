@@ -57,7 +57,7 @@
                 {{#subtitle}}<p class="tipps-plan__subtitle">{{subtitle}}</p>{{/subtitle}}
                 {{#options}}
                 <div class="tipps-plan__option tipps-plan__option--{{index}}">
-                    <p class="tipps-plan__price"><strong>{{amount}}</strong> <span>/ {{duration}}</span></p>
+                    <p class="tipps-plan__price"><strong>{{amount}}</strong> {{#duration}}<span>/ {{duration}}</span>{{/duration}}</p>
                     {{#saving}}<span class="tipps-plan__saving">{{saving}}</span>{{/saving}}
                 </div>
                 {{/options}}
@@ -68,7 +68,7 @@
                 </ul>
                 {{#options}}
                 <div class="tipps-plan__option tipps-plan__option--{{index}}">
-                    <a class="tipps-plan__btn" href="{{url}}" data-tl-loginnext aria-label="{{choose}}: {{{name}}}, {{duration}}, {{amount}}">{{choose}}</a>
+                    {{#url}}<a class="tipps-plan__btn" href="{{url}}" data-tl-loginnext aria-label="{{choose}}: {{{name}}}, {{duration}}, {{amount}}">{{choose}}</a>{{/url}}
                 </div>
                 {{/options}}
             </article>

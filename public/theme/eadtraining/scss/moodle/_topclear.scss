@@ -32,7 +32,8 @@
 }
 
 // Any other page whose content would reach under them: found by the script in templates/navbar.mustache.
-html.ui-top-clear #page-wrapper #page.drawers {
+html.ui-top-clear #page-wrapper #page.drawers,
+html.ui-top-clear #page-wrapper #page:not(.drawers) {
     margin-top: var(--ui-clear-top);
 }
 

@@ -49,7 +49,6 @@ class logstore {
         '\core\event\user_graded' => ['gradeposted'],
         '\mod_assign\event\assessable_submitted' => ['submission'],
         '\mod_quiz\event\attempt_submitted' => ['quizattempt'],
-        '\core\event\user_enrolment_created' => ['enrolment'],
         '\core\event\course_updated' => ['coursechanged'],
         '\core\event\course_section_updated' => ['coursechanged'],
     ];
@@ -58,7 +57,6 @@ class logstore {
     const STAFF_EVENTS = [
         '\mod_assign\event\assessable_submitted',
         '\mod_quiz\event\attempt_submitted',
-        '\core\event\user_enrolment_created',
         '\core\event\course_updated',
         '\core\event\course_section_updated',
     ];
@@ -117,9 +115,6 @@ class logstore {
                 case '\mod_quiz\event\attempt_submitted':
                     $item = self::work_item($event, $viewer, 'quiz', 'mod/quiz:viewreports', 'quizattempt',
                         (int) $event->relateduserid, new moodle_url('/mod/quiz/review.php', ['attempt' => $event->objectid]));
-                    break;
-                case '\core\event\user_enrolment_created':
-                    $item = self::enrolment_item($event, $viewer);
                     break;
                 case '\core\event\course_updated':
                 case '\core\event\course_section_updated':
@@ -383,23 +378,6 @@ class logstore {
         }
         return feed::item($type . $cm->id . '_' . $learnerid, $type, $viewer, (int) $event->timecreated,
             $cm->get_formatted_name(), get_string('desc_' . $type, 'block_courseupdates'), $url, $learnerid);
-    }
-
-    /**
-     * Someone joined the course, for those who may review enrolments.
-     *
-     * @param event $event
-     * @param viewer $viewer
-     * @return array|null
-     */
-    protected static function enrolment_item(event $event, viewer $viewer): ?array {
-        $userid = (int) $event->relateduserid;
-        if (!$userid || $userid == $viewer->userid || !$viewer->can('moodle/course:enrolreview')) {
-            return null;
-        }
-        return feed::item('enrol' . $userid, 'enrolment', $viewer, (int) $event->timecreated,
-            get_string('title_enrolment', 'block_courseupdates'), get_string('desc_enrolment', 'block_courseupdates'),
-            new moodle_url('/user/index.php', ['id' => $viewer->course->id]), $userid);
     }
 
     /**

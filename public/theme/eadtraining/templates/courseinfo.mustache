@@ -81,7 +81,7 @@
                 {{#courses}}<p class="ci-muted">{{courses}}</p>{{/courses}}
                 {{#description}}<p class="ci-plan__desc">{{description}}</p>{{/description}}
                 <ul class="ci-prices">
-                    {{#prices}}<li><strong>{{amount}}</strong> <span>/ {{duration}}</span></li>{{/prices}}
+                    {{#prices}}<li><strong>{{amount}}</strong> {{#duration}}<span>/ {{duration}}</span>{{/duration}}</li>{{/prices}}
                 </ul>
                 {{#hasroles}}
                 <p class="ci-plan__roles"><span>{{#str}}ci_joinas, theme_eadtraining{{/str}}:</span> {{#roles}}<span class="ci-role">{{name}}</span>{{/roles}}</p>

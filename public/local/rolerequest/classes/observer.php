@@ -26,7 +26,8 @@ namespace local_rolerequest;
 class observer {
 
     /**
-     * After a self-signup (the profile fields are saved before this event), records a Faculty or Admin request.
+     * After a self-signup (the profile fields are saved before this event), records a Faculty (also for Practitioner and
+     * Psychologist) or Admin request.
      *
      * Accounts created by someone logged in (an admin, CSV upload...) are not self-signups and are ignored.
      *

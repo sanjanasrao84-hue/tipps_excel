@@ -25,7 +25,7 @@ appointments, grading and reports.
 ## 1. Get a faculty account
 
 1. Click **Create new account** and fill in the form.
-2. At **I am signing up as**, choose **Faculty**.
+2. At **I am signing up as**, choose **Practitioner**, **Psychologist** or **Faculty**.
 3. Confirm your email with the link the site sends you.
 4. A site administrator reviews your request. Until then your account works as a student account.
 5. You get an email **Your Faculty account has been approved** once it is approved. You can then create courses

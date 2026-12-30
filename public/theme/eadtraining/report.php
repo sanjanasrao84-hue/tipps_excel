@@ -33,9 +33,9 @@ require_capability('moodle/site:config', $context);
 
 $PAGE->set_context($context);
 $PAGE->set_url(new moodle_url('/theme/eadtraining/report.php'));
+$PAGE->set_pagelayout('admin');
 $PAGE->set_title(get_string('report_accessibility_title', 'theme_eadtraining'));
 $PAGE->set_heading(get_string('report_accessibility_title', 'theme_eadtraining'));
-$PAGE->navbar->add(get_string('report_accessibility_title', 'theme_eadtraining'));
 
 $pluginpath = core_component::get_plugin_directory('local', 'kopere_bi');
 $dbman = $DB->get_manager();

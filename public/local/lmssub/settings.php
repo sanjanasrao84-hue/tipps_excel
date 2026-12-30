@@ -36,6 +36,10 @@ if ($ADMIN->fulltree) {
         new lang_string('enablefullsubs', 'local_lmssub'),
         new lang_string('enablefullsubs_desc', 'local_lmssub'), 1));
 
+    $settings->add(new admin_setting_configcheckbox('local_lmssub/hideprices',
+        new lang_string('hideprices', 'local_lmssub'),
+        new lang_string('hideprices_desc', 'local_lmssub'), 1));
+
     $settings->add(new admin_setting_configtext('local_lmssub/bundlediscount',
         new lang_string('bundlediscount', 'local_lmssub'),
         new lang_string('bundlediscount_desc', 'local_lmssub'), 0, '/^([0-9]|[1-8][0-9]|90)$/', 4));

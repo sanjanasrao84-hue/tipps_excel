@@ -460,12 +460,12 @@ html[data-sidebar-auto="course"] {
 
         // The button that opens the course index again: a round glass button like the top bar's side bar
         // button (.glass-sidebar-open), in the same place at the top left, or just under it while the side bar is
-        // closed (the side bar button is then shown). It slides away with the top bar.
+        // closed (the side bar button is then shown). It stays while the page scrolls: the page keeps room for it, below.
         .drawer-toggles .drawer-left-toggle {
             top: 24px;
             left: calc(var(--g-sidebar-w) + 12px);
             z-index: 1032;
-            transition: left .25s var(--g-ease), top .25s var(--g-ease), transform .25s ease;
+            transition: left .25s var(--g-ease), top .25s var(--g-ease);
 
             .btn {
                 display: inline-grid;
@@ -479,10 +479,6 @@ html[data-sidebar-auto="course"] {
                     padding: 0;
                 }
             }
-        }
-
-        &:has(.navbar.fixed-top.navbar-hidden) .drawer-toggles .drawer-left-toggle {
-            transform: translateY(-140px);
         }
 
         // Room at the left of the page for that button, so it does not cover the content.

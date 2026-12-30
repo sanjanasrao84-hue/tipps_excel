@@ -268,27 +268,23 @@ require(["core_user/repository"], function(Repository) {
     }
 })();
 
-// Flexible top bar: it slides away while the user scrolls down and comes back as soon as they scroll up.
-// It always shows at the top of the page, while one of its menus is open and while it has keyboard focus.
+// The top bar's floating buttons never cover the page: the bar has its place at the top of the page and scrolls away with
+// it (moodle/_navbar_flexible.scss), and content that would start under a button starts below it (keepClear).
 (function () {
     const navbar = document.querySelector(".navbar.fixed-top");
     if (!navbar) {
         return;
     }
-    const TOLERANCE = 8; // px of scroll before it reacts, so small jitters do nothing.
-    let lastY = window.scrollY;
     let ticking = false;
 
-    const inUse = () => navbar.contains(document.activeElement) || !!navbar.querySelector(".dropdown-menu.show");
-
-    // How much of the top of the screen the bar covers (0 while it is slid away), for the sticky bars below it
+    // How much of the top of the screen the bar covers (0 once it has scrolled away), for the sticky bars below it
     // (for example the section chips of settings forms, theme_eadtraining/form_layout).
     const root = document.documentElement;
     // The width of the floating icon group (help, notifications, messages, user menu, edit switch), so the page
     // keeps that much room free at the top right (--ui-pill-measured, used by --ui-pill-space in _glass.scss).
     const pill = navbar.querySelector(".usernavigation");
     // The floating buttons (icon group, menu buttons) reach lower than the bar itself: what the bar covers is down to
-    // the lowest of them. Measured from the layout (offsetTop), so the slide animation does not change it.
+    // the lowest of them. Measured from the layout (offsetTop), so scrolling does not change it.
     const floating = navbar.querySelectorAll(".usernavigation, .navbar-icons-only__toggler, .glass-sidebar-open");
     const bottomIn = (node) => {
         let y = node.offsetHeight;
@@ -307,11 +303,12 @@ require(["core_user/repository"], function(Repository) {
         return Math.ceil(bottom);
     };
     const publish = () => {
-        root.style.setProperty("--topbar-offset",
-            (navbar.classList.contains("navbar-hidden") ? 0 : covered()) + "px");
+        const visible = Math.max(covered() - Math.max(window.scrollY, 0), 0);
+        navbar.classList.toggle("navbar-hidden", visible === 0);
+        root.style.setProperty("--topbar-offset", visible + "px");
         if (pill) {
             root.style.setProperty("--ui-pill-measured", Math.ceil(pill.getBoundingClientRect().width) + 24 + "px");
-            // Where the icon group ends, from the top of the screen (layout, not the slide animation): headers that
+            // Where the icon group ends, from the top of the screen (layout, not the scroll position): headers that
             // span the full width start below it (--ui-pill-bottom, moodle/_refine.scss).
             const pillbottom = bottomIn(pill);
             if (pillbottom) {
@@ -319,7 +316,6 @@ require(["core_user/repository"], function(Repository) {
             }
         }
     };
-    new MutationObserver(publish).observe(navbar, {attributes: true, attributeFilter: ["class"]});
     window.addEventListener("resize", publish, {passive: true});
     if (pill && window.ResizeObserver) {
         new ResizeObserver(publish).observe(pill);
@@ -335,7 +331,7 @@ require(["core_user/repository"], function(Repository) {
         && rect.bottom + window.scrollY > area.top + 1;
     const painted = (node, area) => {
         const style = getComputedStyle(node);
-        if (style.display === "none" || style.position === "fixed" || style.position === "sticky") {
+        if (style.display === "none" || style.position === "fixed") {
             return false;
         }
         // Only inside what reaches the icons itself: a long page is not searched whole.
@@ -359,14 +355,19 @@ require(["core_user/repository"], function(Repository) {
         });
     };
     const keepClear = () => {
-        const content = document.querySelector("#page.drawers > #topofscroll");
+        // Pages of the columns2 layout have no #topofscroll.
+        const content = document.querySelector("#page.drawers > #topofscroll") || document.querySelector("#page:not(.drawers)");
         root.classList.remove("ui-top-clear");
-        if (!content || !pill) {
+        if (!content) {
             return;
         }
-        const box = pill.getBoundingClientRect();
-        const area = {left: box.left, right: box.right, top: 0, bottom: bottomIn(pill)};
-        root.classList.toggle("ui-top-clear", area.bottom > 0 && Array.from(content.children).some((node) => painted(node, area)));
+        // The icon group, and the menu or side bar button at the left when it shows.
+        const areas = Array.from(floating).map((node) => {
+            const box = node.getBoundingClientRect();
+            return {left: box.left, right: box.right, top: 0, bottom: bottomIn(node)};
+        }).filter((area) => area.bottom > 0);
+        root.classList.toggle("ui-top-clear", areas.some((area) =>
+            Array.from(content.children).some((node) => painted(node, area))));
     };
     let clearTimer = null;
     const keepClearSoon = () => {
@@ -377,38 +378,26 @@ require(["core_user/repository"], function(Repository) {
     window.addEventListener("load", keepClear);
     window.addEventListener("resize", keepClearSoon, {passive: true});
     if (pill && window.ResizeObserver) {
-        new ResizeObserver(keepClearSoon).observe(pill);
+        const resized = new ResizeObserver(keepClearSoon);
+        resized.observe(pill);
+        // Also when the page changes: content loaded later, a panel opened or closed, the side bar's button shown.
+        floating.forEach((node) => resized.observe(node));
+        document.addEventListener("DOMContentLoaded", () => {
+            const content = document.querySelector("#topofscroll, #page");
+            if (content) {
+                resized.observe(content);
+            }
+        });
     }
-
-    // Add / edit course (course/edit.php): the bar stays in place, so it and the form's section chips right under it
-    // keep their position while the long form is scrolled.
-    if (document.body.id === "page-course-edit") {
-        navbar.classList.remove("navbar-hidden");
-        return;
-    }
-
-    const update = () => {
-        ticking = false;
-        const y = Math.max(window.scrollY, 0);
-        if (y <= navbar.offsetHeight) {
-            navbar.classList.remove("navbar-hidden");
-            lastY = y;
-            return;
-        }
-        const delta = y - lastY;
-        if (Math.abs(delta) < TOLERANCE) {
-            return;
-        }
-        navbar.classList.toggle("navbar-hidden", delta > 0 && !inUse());
-        lastY = y;
-    };
 
     window.addEventListener("scroll", () => {
         if (!ticking) {
             ticking = true;
-            window.requestAnimationFrame(update);
+            window.requestAnimationFrame(() => {
+                ticking = false;
+                publish();
+            });
         }
     }, {passive: true});
-    navbar.addEventListener("focusin", () => navbar.classList.remove("navbar-hidden"));
 })();
 </script>
