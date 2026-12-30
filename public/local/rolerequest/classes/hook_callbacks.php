@@ -46,9 +46,6 @@ class hook_callbacks {
                 || !isloggedin() || isguestuser()) {
             return;
         }
-        if (page_access::available() && in_array($SCRIPT, article_writers::SCRIPTS, true)) {
-            article_writers::sync();
-        }
         $pages = page_access::pages_for_user((int) $USER->id);
         if ($pages === null) {
             return;

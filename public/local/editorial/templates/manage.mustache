@@ -1,0 +1,48 @@
+{{!
+    @template local_editorial/manage
+
+    Every post of the editorial feed, for administrators (manage.php). title is formatted HTML.
+
+    Example context (json):
+    {
+        "posts": [{"title": "New guidelines", "kind": "Blog", "status": "Published", "live": true, "date": "30/12/26, 10:00",
+            "url": "#", "editurl": "#", "deleteurl": "#"}],
+        "hasposts": true,
+        "addurl": "#"
+    }
+}}
+<div class="led">
+    <div class="led-actions">
+        <a class="btn btn-primary" href="{{addurl}}"><i class="fa fa-plus me-2" aria-hidden="true"></i>{{#str}}addpost, local_editorial{{/str}}</a>
+    </div>
+    {{^hasposts}}<p class="led-empty">{{#str}}empty, local_editorial{{/str}}</p>{{/hasposts}}
+    {{#hasposts}}
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">{{#str}}posttitle, local_editorial{{/str}}</th>
+                    <th scope="col">{{#str}}kind, local_editorial{{/str}}</th>
+                    <th scope="col">{{#str}}status, local_editorial{{/str}}</th>
+                    <th scope="col">{{#str}}timepublished, local_editorial{{/str}}</th>
+                    <th scope="col">{{#str}}actions{{/str}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#posts}}
+                <tr>
+                    <td><a href="{{url}}">{{{title}}}</a></td>
+                    <td>{{kind}}</td>
+                    <td><span class="badge {{#live}}bg-success text-white{{/live}}{{^live}}bg-warning text-dark{{/live}}">{{status}}</span></td>
+                    <td>{{date}}</td>
+                    <td class="text-nowrap">
+                        <a class="btn btn-sm btn-secondary" href="{{editurl}}">{{#str}}edit{{/str}}<span class="visually-hidden">: {{{title}}}</span></a>
+                        <a class="btn btn-sm btn-outline-danger" href="{{deleteurl}}">{{#str}}delete{{/str}}<span class="visually-hidden">: {{{title}}}</span></a>
+                    </td>
+                </tr>
+                {{/posts}}
+            </tbody>
+        </table>
+    </div>
+    {{/hasposts}}
+</div>

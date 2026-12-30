@@ -171,8 +171,6 @@ class landing_texts {
                 'tipps_updates_latest' => 'listheading',
                 'tipps_updates_allupdates' => 'link',
                 'tipps_updates_noupdates' => 'emptylist',
-                'tipps_updates_added' => 'tag',
-                'tipps_updates_changed' => 'tag',
             ],
             'video' => [
                 'tipps_pillars_video_tab' => 'tab',

@@ -1,0 +1,31 @@
+{{!
+    @template local_editorial/post
+
+    One post of the editorial feed (view.php). title, content and video are formatted HTML.
+
+    Example context (json):
+    {
+        "kindlabel": "Video", "icon": "fa-circle-play", "title": "Sleep and mood", "date": "30 December 2026",
+        "isodate": "2026-12-30T10:00:00+00:00", "topics": [{"name": "Sleep"}], "image": "", "video": "", "link": "#",
+        "linkhost": "example.com", "content": "<p>Text</p>", "draft": false, "canmanage": true, "editurl": "#", "feedurl": "#"
+    }
+}}
+<article class="led led-post">
+    <h2 class="led-post__title">{{{title}}}</h2>
+    <p class="led-meta">
+        <span class="led-kind"><i class="fa-solid {{icon}} me-1" aria-hidden="true"></i>{{kindlabel}}</span>
+        <time datetime="{{isodate}}">{{date}}</time>
+        {{#topics}}<span class="led-topic">{{name}}</span>{{/topics}}
+        {{#draft}}<span class="badge bg-warning text-dark">{{#str}}status_draft, local_editorial{{/str}}</span>{{/draft}}
+    </p>
+    {{#video}}<div class="led-post__video">{{{video}}}</div>{{/video}}
+    {{^video}}{{#image}}<img class="led-post__img" src="{{image}}" alt="">{{/image}}{{/video}}
+    <div class="led-post__text">{{{content}}}</div>
+    {{#link}}
+    <p><a class="btn btn-primary" href="{{link}}" target="_blank" rel="noopener noreferrer">{{#str}}openlink, local_editorial, {{linkhost}}{{/str}}<i class="fa fa-arrow-up-right-from-square ms-2" aria-hidden="true"></i></a></p>
+    {{/link}}
+    <div class="led-actions d-print-none">
+        <a class="btn btn-secondary" href="{{feedurl}}">{{#str}}backtofeed, local_editorial{{/str}}</a>
+        {{#canmanage}}<a class="btn btn-secondary" href="{{editurl}}">{{#str}}edit{{/str}}</a>{{/canmanage}}
+    </div>
+</article>

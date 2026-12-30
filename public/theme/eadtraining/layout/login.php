@@ -329,12 +329,12 @@ if ($loginthemename === "teal-glass") {
     }
     $templatecontext["tippshero"] = str_replace("<!-- tipps-stage-courses -->", $stagehtml, $templatecontext["tippshero"]);
 
-    // "Recent Updates" tab: announcements and latest updates of the courses listed on this page.
+    // "Recent Updates" tab: the editorial feed.
     $updateshtml = "";
     try {
         if (str_contains($templatecontext["tippshero"], "<!-- tipps-updates -->")) {
             $updateshtml = $OUTPUT->render_from_template("theme_eadtraining/landing_updates",
-                \theme_eadtraining\local\landing_updates::export(array_column($templatecontext["tlcourses"], "id"), $stringlang));
+                \theme_eadtraining\local\landing_updates::export($stringlang));
         }
     } catch (\Throwable $e) {
         debugging("Landing page updates: " . $e->getMessage(), DEBUG_DEVELOPER);
@@ -380,7 +380,7 @@ if ($loginthemename === "teal-glass") {
         }
         if ($tlpage === "updates") {
             $cardshtml = $OUTPUT->render_from_template("theme_eadtraining/landing_updatespage",
-                \theme_eadtraining\local\landing_updates::export(array_column($templatecontext["tlcourses"], "id"), $stringlang, true));
+                \theme_eadtraining\local\landing_updates::export($stringlang, true));
         }
         $templatecontext["tippscss"][] = "{$CFG->wwwroot}/theme/eadtraining/_editor/model/tipps-cards/style.css?v=" .
             filemtime("{$modeldir}/tipps-cards/style.css");

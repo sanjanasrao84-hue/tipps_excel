@@ -31,7 +31,6 @@ const SELECTORS = {
     REGION: '[data-region="pageaccess"]',
     STATE: '[data-region="pageaccess-state"]',
     PREVIEW: '[data-region="pageaccess-preview"]',
-    WRITE: '[data-region="pageaccess-write"]',
     ADD: '[data-region="pageaccess-add"]',
     ALL: '[data-action="pageaccess-all"]',
     SUGGEST: '[data-action="pageaccess-suggest"]',
@@ -118,30 +117,6 @@ const save = (card) => {
 };
 
 /**
- * Saves whether a role may write articles.
- *
- * @param {HTMLInputElement} input
- */
-const saveWriter = (input) => {
-    const allow = input.checked;
-    const pending = new Pending('local_rolerequest/pageaccess:savewriter');
-    queue = queue.then(async() => {
-        try {
-            await Ajax.call([{
-                methodname: 'local_rolerequest_save_article_writer',
-                args: {role: input.closest(SELECTORS.WRITE).dataset.role, allow},
-            }])[0];
-            addToast(await getString('changessaved'), {type: 'success'});
-        } catch (error) {
-            input.checked = !allow;
-            Notification.exception(error);
-        }
-        pending.resolve();
-        return null;
-    });
-};
-
-/**
  * Starts the page.
  */
 export const init = () => {
@@ -157,8 +132,6 @@ export const init = () => {
         const card = e.target.closest(SELECTORS.STATE);
         if (card && e.target.matches(SELECTORS.SWITCH)) {
             save(card);
-        } else if (e.target.closest(SELECTORS.WRITE)) {
-            saveWriter(e.target);
         }
     });
     region.addEventListener('click', (e) => {

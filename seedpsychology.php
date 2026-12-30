@@ -11,7 +11,7 @@
 //   Plans, one month (30 days) each:
 //     Psychology Channel   Rs 200, Student role only, without a course. The Student accounts are subscribed to it.
 //     One plan per course  Rs 500, gives the two roles of that course (as in the list above).
-//   Site news: 6 psychology articles in the site announcements. Home shows them to every logged-in user, enrolled or not.
+//   Latest news: 6 psychology articles. Home shows them to every logged-in user, enrolled or not.
 //   The Student accounts are enrolled in no course. Their subscriptions are granted (source: admin), so no payment is made up
 //   and the sales reports stay as they are.
 //
@@ -21,7 +21,7 @@
 //   php seedpsychology.php --password=<password for the new accounts> [--people=5]
 //   TENANT=<slug> php seedpsychology.php --password=...      a tenant
 //
-// Run again in the same month, it adds no people, courses or plans: it adds the site news that is missing, lists them, sets the accounts' password to the one
+// Run again in the same month, it adds no people, courses or plans: it adds the articles that are missing, lists them, sets the accounts' password to the one
 // given, and takes the Student accounts out of every course. Until 23 December 2026 the channel was a course (PSYDCH) they
 // were enrolled in: its plan becomes one without a course and that course is hidden.
 
@@ -154,7 +154,7 @@ $channel = [
     'name' => 'Psychology Channel',
     'summary' => 'Short psychology lessons, study tips and updates for students, by monthly subscription.',
 ];
-// Site news: title, topics, two paragraphs. The titles are in unseed.php too, which removes the articles by them.
+// Latest news: title, topics, two paragraphs. The titles are in unseed.php too, which removes the articles by them.
 $articles = [
     ['Why testing yourself works better than reading again', ['Psychology', 'Study skills'],
         'Recalling an answer from memory strengthens it more than reading the page a second time. Psychologists call this ' .
@@ -224,46 +224,25 @@ $onlychannel = function (array $students, int $planid) use ($pm): void {
         }
     }
 };
-// Site news, for Home of every login. An article already there (same title) is left as it is.
-$addnews = function (array $people) use ($articles, $now): void {
-    global $CFG, $DB;
-    $forumgen = \core\test\phpunit\phpunit_util::get_data_generator()->get_plugin_generator('mod_forum');
-    $forum = forum_get_course_forum(SITEID, 'news');
-    $cm = get_coursemodule_from_instance('forum', $forum->id, SITEID, false, MUST_EXIST);
-    $context = context_module::instance($cm->id);
-    $images = glob($CFG->dirroot . '/theme/eadtraining/_editor/model/psy-featured-courses/img/course-*.webp') ?: [];
+// Articles in the latest news (local_editorial), for Home of every login. One already there (same title) is left as it is.
+$addnews = function () use ($articles, $now): void {
+    global $DB;
+    if (!class_exists('\local_editorial\post') || !\local_editorial\post::available()) {
+        cli_writeln('  NOTE  Latest news: not installed on this site, no articles added');
+        return;
+    }
     $added = 0;
-    foreach ($articles as $i => [$title, $tags, $first, $second]) {
-        if ($DB->record_exists('forum_discussions', ['forum' => $forum->id, 'name' => $title])) {
+    foreach ($articles as $i => [$title, $topics, $first, $second]) {
+        if ($DB->record_exists(\local_editorial\post::TABLE, ['title' => $title])) {
             continue;
         }
-        $discussion = $forumgen->create_discussion(['course' => SITEID, 'forum' => $forum->id, 'userid' => get_admin()->id,
-            'name' => $title, 'subject' => $title, 'message' => html_writer::tag('p', $first) . html_writer::tag('p', $second),
-            'messageformat' => FORMAT_HTML, 'mailed' => 1, 'tags' => $tags]);
-        $postid = (int) $DB->get_field('forum_posts', 'id', ['discussion' => $discussion->id, 'parent' => 0], MUST_EXIST);
-        if ($images) {
-            get_file_storage()->create_file_from_pathname(['contextid' => $context->id, 'component' => 'mod_forum',
-                'filearea' => 'attachment', 'itemid' => $postid, 'filepath' => '/',
-                'filename' => 'psychology-' . ($i + 1) . '.webp'], $images[$i % count($images)]);
-        }
         // Newest first on Home: the first article 2 hours ago, each next one 9 hours earlier.
-        $time = $now - (2 + 9 * $i) * HOURSECS;
-        $DB->update_record('forum_posts', (object) ['id' => $postid, 'created' => $time, 'modified' => $time,
-            'attachment' => $images ? 1 : 0]);
-        $DB->set_field('forum_discussions', 'timemodified', $time, ['id' => $discussion->id]);
+        \local_editorial\post::save((object) ['kind' => 'blog', 'title' => $title, 'topics' => $topics,
+            'content' => html_writer::tag('p', $first) . html_writer::tag('p', $second), 'contentformat' => FORMAT_HTML,
+            'published' => 1, 'userid' => get_admin()->id, 'timepublished' => $now - (2 + 9 * $i) * HOURSECS]);
         $added++;
     }
-    cli_writeln("  OK    Site news on Home: $added articles added, " . (count($articles) - $added) . ' there already');
-    // Everyone reads it through the site's front page role, not through a course.
-    $blocked = array_filter($people, fn($user) => !has_capability('mod/forum:viewdiscussion', $context, $user->id));
-    if (!$cm->visible || $blocked) {
-        cli_writeln('  NOTE  ' . ($cm->visible ? count($blocked) . ' of ' . count($people) . ' accounts' : 'Nobody but staff') .
-            ' can read the site news, so their Home stays empty. ' . ($cm->visible ? 'In Site administration, search for ' .
-            '"Default site home role" and choose "Authenticated user on site home".' :
-            'Show the Site announcements forum on the site home.'));
-    } else {
-        cli_writeln('  OK    All ' . count($people) . ' accounts can read it');
-    }
+    cli_writeln("  OK    Latest news on Home: $added articles added, " . (count($articles) - $added) . ' there already');
 };
 // This script's accounts: <username>@example.com, their department and, unlike seedpsychiatry.php's, no institution.
 $accounts = fn(string $department): array => array_filter(
@@ -304,8 +283,7 @@ if ($existing) {
         $onlychannel($students, $channelplan);
         cli_writeln('  OK    ' . count($students) . ' students: the Rs ' . CHANNEL_PRICE . ' subscription only');
     }
-    $addnews(array_merge(...array_map($accounts, array_column(array_values($groups), 1)),
-        ...array_map($accounts, ['Administration', 'Management'])));
+    $addnews();
     cli_writeln("\nCourses");
     foreach ($existing as $course) {
         cli_writeln("  $course->shortname  $course->fullname");
@@ -520,8 +498,8 @@ foreach ($catalogue as $code => $c) {
 $onlychannel($users['student'], $channelplan);
 cli_writeln('  OK    ' . count($users['student']) . ' students subscribed to the channel for one month, enrolled in no course');
 
-cli_writeln('Site news');
-$addnews(array_merge(...array_values($users), ...[[$siteadmin, $manager]]));
+cli_writeln('Latest news');
+$addnews();
 
 purge_caches(['courses' => true]);
 

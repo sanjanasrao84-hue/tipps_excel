@@ -2,11 +2,11 @@
 // Psychiatry updates for Home and the Dashboard, after seedpsychiatry.php: in each of its courses (PSYC310, PSYC320,
 // PSYC330, the newest of each) two course updates (the course's Updates forum, block_courseupdates), one more
 // announcement, a new "Case of the week" page and a quiz that opened yesterday and closes in five days, all by a
-// teacher of the course; and six psychiatry news articles in the site announcements, with topics (tags) and a picture.
+// teacher of the course. Course updates only: samples for the latest news and the system updates are in seedfeed.php.
 // Everything is logged as posting it on the site would be, with times spread over the last three days, so Home's feed
 // lists it newest first. Running it again adds nothing that is already there (same titles).
 //
-// Removed with the courses by `php unseed.php --yes` (the news articles too, by their titles).
+// Removed with the courses by `php unseed.php --yes`.
 //
 //   php seedpsychupdates.php
 //   php tenants.php each seedpsychupdates.php      every site
@@ -20,7 +20,7 @@ require_once($CFG->dirroot . '/mod/forum/lib.php');
 
 [$options, $unrecognised] = cli_get_params(['help' => false], ['h' => 'help']);
 if ($options['help']) {
-    cli_writeln("Psychiatry updates and news for the courses of seedpsychiatry.php.\n\nphp seedpsychupdates.php");
+    cli_writeln("Course updates for the courses of seedpsychiatry.php.\n\nphp seedpsychupdates.php");
     exit(0);
 }
 $site = getenv('TENANT') ?: '(main site)';
@@ -177,61 +177,12 @@ foreach ($content as $code => $c) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Psychiatry news on Home: site announcements with topics and a picture.
-// ---------------------------------------------------------------------------------------------------------------
-
-cli_writeln('Site news');
-$sitenews = forum_get_course_forum(SITEID, 'news');
-$images = glob($CFG->dirroot . '/theme/eadtraining/_editor/model/psy-featured-courses/img/course-*.webp') ?: [];
-$articles = [
-    ['WHO releases updated guidance on depression care in primary settings', ['Psychiatry', 'Depression'],
-        'New guidance asks primary care teams to screen for depression at routine visits and to offer brief ' .
-        'psychological interventions before referral.',
-        'Psychiatrists are encouraged to support primary care through regular case consultations.'],
-    ['Early intervention in psychosis: what the latest trials show', ['Psychiatry', 'Psychosis'],
-        'Programmes that start treatment within the first months of psychosis show better recovery and fewer ' .
-        'hospital admissions after five years.',
-        'Family involvement and supported employment were the elements most linked with good outcomes.'],
-    ['Ketamine and esketamine for treatment-resistant depression', ['Psychiatry', 'Psychopharmacology'],
-        'A review of recent studies on rapid-acting antidepressants: who benefits, how long the effect lasts and how ' .
-        'to monitor safely.', 'Clinics are advised to follow structured protocols with blood pressure monitoring.'],
-    ['Mental Healthcare Act: advance directives in practice', ['Psychiatry', 'Mental health law'],
-        'How advance directives and nominated representatives work under the Mental Healthcare Act 2017, with ' .
-        'examples from outpatient practice.', 'A short checklist helps clinicians record and respect them.'],
-    ['Suicide prevention: safety planning in the emergency department', ['Psychiatry', 'Suicide prevention'],
-        'A brief safety planning intervention in the emergency department reduced repeat attempts in follow-up studies.',
-        'The plan lists warning signs, coping steps, people to contact and how to make the surroundings safer.'],
-    ['Child and adolescent psychiatry: screen time and sleep', ['Child psychiatry', 'Sleep'],
-        'Late-evening screen use is linked with shorter sleep and low mood in adolescents.',
-        'Simple family rules, such as no screens in the bedroom, are a practical first step.'],
-];
-$sitecm = get_coursemodule_from_instance('forum', $sitenews->id, SITEID, false, MUST_EXIST);
-$sitecontext = context_module::instance($sitecm->id);
-$fs = get_file_storage();
-$added = 0;
-foreach ($articles as $i => [$subject, $tags, $first, $second]) {
-    $discussion = $post($sitenews, (int) $admin->id, $subject, '', ['message' => $para($first, $second), 'tags' => $tags]);
-    if (!$discussion) {
-        continue;
-    }
-    if ($images) {
-        $firstpost = $DB->get_record('forum_posts', ['discussion' => $discussion->id, 'parent' => 0], '*', MUST_EXIST);
-        $fs->create_file_from_pathname(['contextid' => $sitecontext->id, 'component' => 'mod_forum', 'filearea' => 'attachment',
-            'itemid' => $firstpost->id, 'filepath' => '/', 'filename' => 'picture-' . ($i + 1) . '.webp'],
-            $images[$i % count($images)]);
-        $DB->set_field('forum_posts', 'attachment', 1, ['id' => $firstpost->id]);
-    }
-    $added++;
-}
-cli_writeln("  OK    $added psychiatry articles with topics and pictures (" . (count($articles) - $added) . ' there already)');
-
-// ---------------------------------------------------------------------------------------------------------------
 // Times: spread over the last three days, newest first on Home. The forum posts and the log entries alike.
 // ---------------------------------------------------------------------------------------------------------------
 
 get_log_manager()->dispose(); // Writes the buffered log entries now.
 $spread = fn() => $now - mt_rand(1 * HOURSECS, 72 * HOURSECS);
-$courseids = array_merge(array_map(fn($course) => (int) $course->id, $courses), [SITEID]);
+$courseids = array_map(fn($course) => (int) $course->id, $courses);
 [$in, $params] = $DB->get_in_or_equal($courseids, SQL_PARAMS_NAMED);
 $moved = 0;
 foreach ($DB->get_records_select('forum_discussions', "course $in AND timemodified >= :start", $params + ['start' => $start],

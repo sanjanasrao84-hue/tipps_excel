@@ -18,13 +18,13 @@
     @template theme_eadtraining/landing_updates
 
     "Recent Updates" tab of the landing page section _editor/model/tipps-pillars (styles there).
-    Context: theme_eadtraining\local\landing_updates::export(). Titles and course names are already formatted.
+    Context: theme_eadtraining\local\landing_updates::export(). Titles are already formatted.
 
     Example context (json):
     {
         "kicker": "From our courses", "title": "Stay current", "text": "What is new.",
         "lists": [{"heading": "Announcements", "empty": "", "allurl": "#", "all": "All announcements",
-            "items": [{"title": "Welcome", "url": "#", "course": "Psychiatry", "date": "16 December 2026", "tag": "Added", "kind": "Quiz"}]}]
+            "items": [{"title": "Welcome", "url": "#", "date": "16 December 2026", "tag": "Blog"}]}]
     }
 }}
 <div class="tipps-panel tipps-panel--updates">
@@ -37,14 +37,14 @@
     <div class="tipps-panel__card tipps-news">
         <div class="tipps-panel__cardhead">
             <strong>{{heading}}</strong>
-            {{#allurl}}<a href="{{allurl}}" data-tl-loginnext>{{all}}</a>{{/allurl}}
+            {{#allurl}}<a href="{{allurl}}">{{all}}</a>{{/allurl}}
         </div>
         {{#empty}}<p>{{empty}}</p>{{/empty}}
         <ul>
             {{#items}}
             <li>
-                <a href="{{url}}" data-tl-loginnext>{{{title}}}</a>
-                <span>{{#tag}}<b>{{tag}}</b> {{kind}} &middot; {{/tag}}{{{course}}} &middot; {{date}}</span>
+                <a href="{{url}}">{{{title}}}</a>
+                <span><b>{{tag}}</b> {{date}}</span>
             </li>
             {{/items}}
         </ul>

@@ -24,7 +24,7 @@
     {
         "actionurl": "#",
         "sesskey": "abc",
-        "roles": [{"role": "student", "name": "Student", "people": 5, "active": true, "write": false, "states": [{"role": "student",
+        "roles": [{"role": "student", "name": "Student", "people": 5, "active": true, "states": [{"role": "student",
             "state": "before", "title": "Before joining a course", "pages": [{"key": "home", "name": "Home", "path": "", "on": true}]}]}],
         "added": [{"key": "p1", "name": "Calendar", "path": "/calendar/view.php"}],
         "hasadded": true,
@@ -76,17 +76,6 @@
                 </div>
                 {{/states}}
             </div>
-            <fieldset class="card mb-3" data-region="pageaccess-write" data-role="{{role}}">
-                <div class="card-body">
-                    <legend class="h5 mb-3">{{#str}}pageaccess_write, local_rolerequest{{/str}}</legend>
-                    <div class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" role="switch" id="pa-{{role}}-write" autocomplete="off"
-                               aria-describedby="pa-{{role}}-write-desc" {{#write}}checked{{/write}}>
-                        <label class="form-check-label" for="pa-{{role}}-write">{{#str}}pageaccess_write_label, local_rolerequest{{/str}}</label>
-                    </div>
-                    <p class="text-muted small mb-0 mt-2" id="pa-{{role}}-write-desc">{{#str}}pageaccess_write_desc, local_rolerequest{{/str}}</p>
-                </div>
-            </fieldset>
         </div>
         {{/roles}}
     </div>
@@ -114,9 +103,7 @@
                     {{/roles}}
                 </ul>
                 {{/everything}}
-                <p class="mb-2"><strong>{{#str}}pageaccess_preview, local_rolerequest{{/str}}:</strong> {{pages}}</p>
-                <p class="mb-0"><strong>{{#str}}pageaccess_write, local_rolerequest{{/str}}:</strong>
-                    {{#write}}{{#str}}yes{{/str}}{{/write}}{{^write}}{{#str}}no{{/str}}{{/write}}</p>
+                <p class="mb-0"><strong>{{#str}}pageaccess_preview, local_rolerequest{{/str}}:</strong> {{pages}}</p>
             </div>
             {{/result}}
         </div>

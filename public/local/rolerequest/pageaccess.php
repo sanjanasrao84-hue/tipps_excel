@@ -27,7 +27,6 @@ require(__DIR__ . '/../../config.php');
 require_once($CFG->libdir . '/adminlib.php');
 
 use core\output\notification;
-use local_rolerequest\article_writers;
 use local_rolerequest\page_access;
 
 admin_externalpage_setup('local_rolerequest_pageaccess');   // Checks local/rolerequest:managepages.
@@ -47,7 +46,6 @@ if ($action === 'add') {
 
 $allpages = page_access::pages();
 $people = page_access::people();
-$writers = article_writers::allowed();
 $roles = [];
 foreach (page_access::roles() as $role => $name) {
     $states = [];
@@ -61,8 +59,7 @@ foreach (page_access::roles() as $role => $name) {
         $states[] = ['role' => $role, 'state' => $state, 'pages' => $pages,
             'title' => get_string("pageaccess_{$state}", 'local_rolerequest')];
     }
-    $roles[] = ['role' => $role, 'name' => $name, 'people' => $people[$role] ?? 0, 'active' => !$roles, 'states' => $states,
-        'write' => in_array($role, $writers, true)];
+    $roles[] = ['role' => $role, 'name' => $name, 'people' => $people[$role] ?? 0, 'active' => !$roles, 'states' => $states];
 }
 
 $added = [];
@@ -88,7 +85,7 @@ if ($check !== '') {
         $rolenames = array_column(role_fix_names(get_all_roles(), context_system::instance(), ROLENAME_ORIGINAL), 'localname', 'shortname');
         $why = page_access::explain((int) $user->id);
         $result = ['name' => fullname($user), 'everything' => $why['everything'],
-            'write' => article_writers::can_write((int) $user->id), 'pages' => $names($why['pages']),
+            'pages' => $names($why['pages']),
             'state' => get_string("pageaccess_{$why['state']}", 'local_rolerequest'),
             'roles' => array_map(fn($role) => ['name' => $rolenames[$role['role']] ?? $role['role'], 'set' => $role['set'],
                 'pages' => $names($role['pages'])], $why['roles'])];

@@ -39,12 +39,12 @@ $addblockbutton = $OUTPUT->addblockbutton();
 $extraclasses = ["uses-drawers"];
 
 // Home for a logged-in user (Enable Home, index.php): the latest updates of their courses as article cards and
-// courses to subscribe to (local\home_feed), not the site home's course lists or home page sections. Visitors get the
+// the editorial feed (local\home_feed), not the site home's course lists or home page sections. Visitors get the
 // landing page (hook_callbacks::before_http_headers); while editing, the home page stays as it is.
 $homeupdates = false;
 if ($PAGE->pagetype === "site-index" && isloggedin() && !isguestuser() && !$PAGE->user_is_editing()
         && \theme_eadtraining\local\home_feed::available()) {
-    $homeupdates = \theme_eadtraining\local\home_feed::export($OUTPUT);
+    $homeupdates = \theme_eadtraining\local\home_feed::export();
     $PAGE->requires->js_call_amd("theme_eadtraining/home_feed", "init");
     $PAGE->requires->js_call_amd("theme_eadtraining/important", "init");
 }

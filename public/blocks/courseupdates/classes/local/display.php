@@ -19,7 +19,7 @@ namespace block_courseupdates\local;
 use stdClass;
 
 /**
- * Where an announcement or an update shows: on the Dashboard, on the course page, on the landing page (any of them),
+ * Where an announcement or an update shows: on the Dashboard, on the course page (any of them),
  * ticked in the form it is written with (hook_callbacks) and stored per forum discussion (block_courseupdates_display).
  *
  * Posts without a choice (older ones, or written elsewhere, such as the mobile app) show where they did before there
@@ -31,12 +31,12 @@ use stdClass;
  */
 class display {
 
-    /** @var string[] The places; their columns are on<place>. */
-    const PLACES = ['dashboard', 'course', 'landing'];
+    /** @var string[] The places; their columns are on<place>. onlanding is not used any more: the public page has no course news. */
+    const PLACES = ['dashboard', 'course'];
 
-    /** @var string[][] Type (poster::*) => places ticked in a new post. Updates are not made public unasked. */
+    /** @var string[][] Type (poster::*) => places ticked in a new post. */
     const DEFAULTS = [
-        poster::ANNOUNCEMENT => ['dashboard', 'course', 'landing'],
+        poster::ANNOUNCEMENT => ['dashboard', 'course'],
         poster::UPDATE => ['dashboard', 'course'],
     ];
 

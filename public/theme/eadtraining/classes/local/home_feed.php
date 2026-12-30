@@ -24,11 +24,11 @@ require_once(__DIR__ . '/update_cover.php');
 require_once(__DIR__ . '/important.php');
 
 /**
- * Home for a logged-in user (layout/frontpage.php, template theme_eadtraining/home_feed): one news feed of the site's
- * articles (site announcements, with their picture and topics), the announcements of their courses and the latest
- * updates of their courses, all as article cards with filters (type, topic, course), and courses to subscribe to.
- * From the courses they are not in: the titles the landing page shows to anyone (landing_updates), each opening the
- * course's details and plans (courseinfo.php), so Home has the same news for every role.
+ * Home for a logged-in user (layout/frontpage.php, template theme_eadtraining/home_feed): article cards in three
+ * separate parts (SECTIONS), with filters (type, topic, course).
+ * - feed: the editorial feed (local_editorial), news of the field written by administrators, for everybody;
+ * - course: announcements and latest updates of the user's own courses, only for people who are in a course;
+ * - system: news about the site (the site announcements), also only for them (local_editorial\system_updates).
  *
  * Read only, from what other plugins already offer, each checking what the user may see: the announcements from
  * block_course_announcements, the updates from block_courseupdates, the courses on sale and their prices from
@@ -46,9 +46,6 @@ class home_feed {
 
     /** @var int Items read from each source; Home shows at most twice that. */
     const PER_SOURCE = 40;
-
-    /** @var int Courses in "Recommended for you". */
-    const RECOMMENDED = 6;
 
     /** @var int Courses under an update opened from Home (related()). */
     const RELATED = 4;
@@ -78,8 +75,12 @@ class home_feed {
         'quizattempt' => 'activity',
     ];
 
-    /** @var string[] Filter groups, in the order of their buttons. news: site announcements, written as articles. */
-    const GROUP_ORDER = ['news', 'announcement', 'update', 'content', 'deadline', 'grade', 'discussion', 'activity'];
+    /** @var string[] The parts of Home, in the order of their tabs. */
+    const SECTIONS = ['feed', 'course', 'system'];
+
+    /** @var string[] Filter groups, in the order of their buttons; the first ones are the kinds of the editorial feed. */
+    const GROUP_ORDER = ['blog', 'video', 'link', 'casestudy', 'text', 'news', 'announcement', 'update', 'content', 'deadline',
+        'grade', 'discussion', 'activity'];
 
     /**
      * Whether Home shows this feed: one of its sources is installed.
@@ -87,7 +88,28 @@ class home_feed {
      * @return bool
      */
     public static function available(): bool {
-        return self::has_updates() || self::has_announcements();
+        return self::has_feed() || self::has_updates() || self::has_announcements();
+    }
+
+    /**
+     * Whether local_editorial (the editorial feed and the rules of the system updates) is installed.
+     *
+     * @return bool
+     */
+    protected static function has_feed(): bool {
+        return class_exists('\local_editorial\post') && \local_editorial\post::available();
+    }
+
+    /**
+     * The parts of Home the user has: the feed is for everybody, the others for people in a course and administrators.
+     *
+     * @return string[]
+     */
+    protected static function sections(): array {
+        if (!self::has_feed()) {
+            return ['course', 'system'];
+        }
+        return \local_editorial\system_updates::can_see() ? self::SECTIONS : ['feed'];
     }
 
     /**
@@ -116,13 +138,17 @@ class home_feed {
      * @return array
      */
     protected static function items(string $sitename): array {
-        $items = array_merge(self::announcements($sitename), self::updates(), self::other_courses());
+        $sections = self::sections();
+        $items = self::editorial($sitename);
+        if (in_array('course', $sections)) {
+            $items = array_merge($items, self::announcements($sitename), self::updates());
+        }
         usort($items, fn($a, $b) => $b['sorttime'] <=> $a['sorttime']);
         foreach ($items as &$item) {
             // Without a picture of its own: an illustration of its subject, another one for each update (update_cover).
             $item['image'] = $item['image'] ?: update_cover::url($item['key'], $item['title'], $item['group'],
                 array_column($item['topics'], 'key'));
-            $item['readurl'] = $item['readurl'] ?? self::read_url($item['url']);
+            $item['readurl'] = self::read_url($item['url']);
         }
         return $items;
     }
@@ -155,62 +181,125 @@ class home_feed {
     /**
      * Template data.
      *
-     * @param renderer_base $output
      * @return array
      */
-    public static function export(renderer_base $output): array {
+    public static function export(): array {
         $sitename = self::site_name();
         $items = self::items($sitename);
         $canmark = important::available();
         $marked = $canmark ? important::keys() : [];
-        $groups = $courses = $topics = [];
-        foreach ($items as $i => &$item) {
+        $sections = self::sections();
+        $current = optional_param('tab', '', PARAM_ALPHA);
+        $current = in_array($current, $sections) ? $current : $sections[0];
+        $groups = $courses = $topics = $topicsections = [];
+        $counts = $unread = array_fill_keys($sections, 0);
+        foreach ($items as &$item) {
+            $section = $item['section'];
+            $unread[$section] += $item['unread'] ? 1 : 0;
             $item['canmark'] = $canmark;
             $item['important'] = isset($marked[$item['key']]);
-            $item['hidden'] = $i >= self::PAGE;
+            $item['hidden'] = $section !== $current || $counts[$section] >= self::PAGE;
+            $counts[$section]++;
             $item['topicsattr'] = implode('|', array_map(fn($t) => $t['key'], $item['topics']));
-            $groups[$item['group']] = true;
+            $groups[$item['group']] = $section;
             if ($item['courseid']) {
                 $courses[$item['courseid']] = $item['coursename'];
             }
             foreach ($item['topics'] as $topic) {
                 $topics[$topic['key']] = $topic['name'];
+                $topicsections[$topic['key']][$section] = true;
             }
         }
         unset($item);
+        // The buttons of the other parts wait, hidden (amd/src/home_feed.js).
+        $perpart = array_count_values($groups);
         \core_collator::asort($courses);
         \core_collator::asort($topics);
 
-        $recommended = self::recommended($output);
-        // Beside the feed, not under it: more updates keep coming while scrolling.
-        $participants = self::has_updates() ? \block_courseupdates\output\widget::render_participants($output) : '';
         return [
-            'participantshtml' => $participants,
-            'hasside' => $recommended || $participants !== '',
             'sitename' => $sitename,
             'items' => $items,
             'hasitems' => (bool) $items,
-            'hasmore' => count($items) > self::PAGE,
+            'hasmore' => $counts[$current] > self::PAGE,
+            'nocards' => !$counts[$current],
             'page' => self::PAGE,
+            'section' => $current,
+            'tabs' => array_map(fn($section) => [
+                'key' => $section,
+                'label' => get_string('hf_tab_' . $section, 'theme_eadtraining'),
+                'url' => (new moodle_url('/', ['redirect' => 0, 'tab' => $section]))->out(false),
+                'current' => $section === $current,
+                'unread' => $unread[$section],
+            ], $sections),
+            'hastabs' => count($sections) > 1,
+            'heads' => array_map(fn($section) => [
+                'key' => $section,
+                'label' => get_string('hf_tab_' . $section, 'theme_eadtraining'),
+                'intro' => get_string('hf_intro_' . $section, 'theme_eadtraining'),
+                'viewallurl' => self::all_url($section),
+                'hidden' => $section !== $current,
+            ] + self::add_link($section), $sections),
             'types' => array_values(array_map(fn($group) => [
                 'key' => $group,
-                'label' => get_string('hf_group_' . $group, 'theme_eadtraining'),
-            ], array_filter(self::GROUP_ORDER, fn($group) => isset($groups[$group])))),
-            'hastypes' => count($groups) > 1,
-            'topics' => array_map(fn($key, $name) => ['key' => $key, 'name' => $name], array_keys($topics), $topics),
+                'label' => $groups[$group] === 'feed' ? get_string('kind_' . $group, 'local_editorial')
+                    : get_string('hf_group_' . $group, 'theme_eadtraining'),
+                'sections' => $groups[$group],
+                'hidden' => $groups[$group] !== $current,
+                // One kind only in its part: nothing to choose.
+            ], array_filter(self::GROUP_ORDER, fn($group) => isset($groups[$group]) && $perpart[$groups[$group]] > 1))),
+            'hastypes' => (bool) array_filter($perpart, fn($count) => $count > 1),
+            'topics' => array_map(fn($key, $name) => [
+                'key' => $key,
+                'name' => $name,
+                'sections' => implode(' ', array_keys($topicsections[$key])),
+                'hidden' => !isset($topicsections[$key][$current]),
+            ], array_keys($topics), $topics),
             'hastopics' => (bool) $topics,
             'courses' => array_map(fn($id, $name) => ['id' => $id, 'name' => $name], array_keys($courses), $courses),
             'hascourses' => count($courses) > 1,
-            'writeurl' => self::write_url(),
-            'viewallurl' => self::has_updates() ? (new moodle_url('/blocks/courseupdates/all.php'))->out(false) : '',
-            'recommended' => $recommended,
-            'hasrecommended' => (bool) $recommended,
-            'plansurl' => (new moodle_url('/local/lmssub/index.php'))->out(false),
+            'coursehidden' => $current !== 'course',
         ];
     }
 
     /**
-     * Site announcements (shown as the site's news articles) and the announcements of the user's courses, from
+     * The posts of the editorial feed.
+     *
+     * @param string $sitename
+     * @return array
+     */
+    protected static function editorial(string $sitename): array {
+        if (!self::has_feed()) {
+            return [];
+        }
+        $items = [];
+        foreach (\local_editorial\post::cards(\local_editorial\post::published(self::PER_SOURCE)) as $card) {
+            $items[] = [
+                'key' => $card['key'],
+                'section' => 'feed',
+                'group' => $card['kind'],
+                'typelabel' => $card['kindlabel'],
+                'title' => $card['title'],
+                'description' => s($card['summary']),
+                'url' => $card['url'],
+                'courseid' => 0,
+                'coursename' => '',
+                'source' => $sitename,
+                'author' => '',
+                'sorttime' => $card['time'],
+                'date' => $card['date'],
+                'isodate' => $card['isodate'],
+                'relative' => self::relative($card['time']),
+                'unread' => false,
+                'image' => $card['image'],
+                'topics' => $card['topics'],
+                'hastopics' => $card['hastopics'],
+            ];
+        }
+        return $items;
+    }
+
+    /**
+     * Site announcements (the system updates) and the announcements of the user's courses, from
      * block_course_announcements (which checks what the user may read), with their picture and topics (tags).
      *
      * @param string $sitename
@@ -260,6 +349,7 @@ class home_feed {
             $time = (int) $row['timecreated'];
             $items[] = [
                 'key' => 'ann' . $row['id'],
+                'section' => $row['issite'] ? 'system' : 'course',
                 'group' => $row['issite'] ? 'news' : 'announcement',
                 'typelabel' => get_string($row['issite'] ? 'hf_kind_news' : 'hf_kind_announcement', 'theme_eadtraining'),
                 'title' => $row['title'],
@@ -267,7 +357,7 @@ class home_feed {
                 'url' => $row['url'],
                 'courseid' => $row['issite'] ? 0 : $row['courseid'],
                 'coursename' => $row['issite'] ? '' : $row['coursename'],
-                'source' => $row['issite'] ? get_string('hf_sitenews', 'theme_eadtraining', $sitename) : $row['coursename'],
+                'source' => $row['issite'] ? $sitename : $row['coursename'],
                 'author' => $row['author'],
                 'sorttime' => $time,
                 'date' => $row['date'],
@@ -301,6 +391,7 @@ class home_feed {
             $items[] = [
                 // The block's keys are unique within a course.
                 'key' => $item['key'] . '-' . (int) $item['courseid'],
+                'section' => 'course',
                 'group' => self::GROUPS[$item['type']] ?? 'content',
                 'typelabel' => $item['typelabel'],
                 'title' => $item['title'],
@@ -319,55 +410,6 @@ class home_feed {
                 'topics' => [],
                 'hastopics' => false,
             ];
-        }
-        return $items;
-    }
-
-    /**
-     * Announcements and new content of the courses the user is not in: titles only, as on the public landing page (which
-     * leaves out what is hidden, restricted, for a group or not meant for it). Site administrators already get every course.
-     *
-     * @return array
-     */
-    protected static function other_courses(): array {
-        global $DB, $USER;
-
-        if (is_siteadmin()) {
-            return [];
-        }
-        $courses = $DB->get_records_select('course', 'visible = 1 AND id <> ?', [SITEID]);
-        $courses = array_diff_key($courses, enrol_get_all_users_courses($USER->id, true, 'id'));
-        $courses = array_filter($courses, fn($course) => \core_course_category::can_view_course_info($course));
-        $lists = landing_updates::for_home(array_keys($courses));
-
-        $items = [];
-        foreach (['announcements' => 'announcement', 'updates' => 'content'] as $list => $group) {
-            foreach ($lists[$list] as $row) {
-                $url = (new moodle_url('/theme/eadtraining/courseinfo.php', ['id' => $row['courseid']]))->out(false);
-                $items[] = [
-                    // Not the position in the list, which changes with each new update.
-                    'key' => "other-$group-{$row['courseid']}-{$row['time']}-" . crc32($row['title']),
-                    'group' => $group,
-                    'typelabel' => get_string($group === 'content' ? 'hf_group_content' : 'hf_kind_announcement',
-                        'theme_eadtraining'),
-                    'title' => $row['title'],
-                    'description' => get_string('hf_notjoined', 'theme_eadtraining'),
-                    'url' => $url,
-                    'readurl' => $url,
-                    'courseid' => $row['courseid'],
-                    'coursename' => $row['course'],
-                    'source' => $row['course'],
-                    'author' => '',
-                    'sorttime' => $row['time'],
-                    'date' => userdate($row['time'], get_string('strftimedatetimeshort', 'langconfig')),
-                    'isodate' => date('c', $row['time']),
-                    'relative' => self::relative($row['time']),
-                    'unread' => false,
-                    'image' => '',
-                    'topics' => [],
-                    'hastopics' => false,
-                ];
-            }
         }
         return $items;
     }
@@ -396,30 +438,36 @@ class home_feed {
     }
 
     /**
-     * "Write an article": a new post in the site announcements, for those who may post there.
+     * Where a part of Home is listed in full.
      *
-     * @return string Empty when the user may not.
+     * @param string $section
+     * @return string
      */
-    protected static function write_url(): string {
-        global $CFG, $DB;
+    protected static function all_url(string $section): string {
+        if ($section === 'feed') {
+            return (new moodle_url('/local/editorial/index.php'))->out(false);
+        }
+        if ($section === 'course') {
+            return self::has_updates() ? (new moodle_url('/blocks/courseupdates/all.php'))->out(false) : '';
+        }
+        $forum = self::has_feed() ? \local_editorial\system_updates::forum() : null;
+        return $forum ? (new moodle_url('/mod/forum/view.php', ['f' => $forum->id]))->out(false) : '';
+    }
 
-        $forum = $DB->get_record('forum', ['course' => SITEID, 'type' => 'news'], 'id');
-        if (!$forum) {
-            // The site has none yet: an admin's first article creates it, as the site home does.
-            if (!has_capability('moodle/course:update', \context_course::instance(SITEID))) {
-                return '';
-            }
-            require_once($CFG->dirroot . '/mod/forum/lib.php');
-            $forum = forum_get_course_forum(SITEID, 'news');
-            if (!$forum) {
-                return '';
-            }
+    /**
+     * The button to write in a part of Home: administrators only, in the feed and the system updates. Course updates are
+     * written on the course page.
+     *
+     * @param string $section
+     * @return array addurl (empty: no button) and addlabel
+     */
+    protected static function add_link(string $section): array {
+        $url = '';
+        if (self::has_feed() && $section !== 'course' && \local_editorial\post::can_manage()) {
+            $url = $section === 'feed' ? (new moodle_url('/local/editorial/edit.php'))->out(false)
+                : \local_editorial\system_updates::write_url();
         }
-        $cm = get_coursemodule_from_instance('forum', $forum->id, SITEID);
-        if (!$cm || !has_capability('mod/forum:addnews', \context_module::instance($cm->id))) {
-            return '';
-        }
-        return (new moodle_url('/mod/forum/post.php', ['forum' => $forum->id]))->out(false);
+        return ['addurl' => $url, 'addlabel' => $url ? get_string('hf_add_' . $section, 'theme_eadtraining') : ''];
     }
 
     /**
@@ -518,51 +566,6 @@ class home_feed {
             'price' => \local_lmssub\plan_manager::format_amount((int) $cheapest->amount, $cheapest->currency),
             'duration' => \local_lmssub\plan_manager::duration_label((int) $cheapest->durationdays),
         ]) : '';
-    }
-
-    /**
-     * "Recommended for you" on Home: the PG courses (pg_courses()) the user may see, those they are not in first.
-     * Subscribe when on sale, else View course (courseinfo.php).
-     *
-     * @param renderer_base $output
-     * @return array
-     */
-    protected static function recommended(renderer_base $output): array {
-        global $DB, $USER;
-
-        $pg = self::pg_courses();
-        if (!$pg) {
-            return [];
-        }
-        $courses = $DB->get_records_list('course', 'id', array_keys($pg), 'sortorder');
-        $courses = array_filter($courses, fn($course) => $course->visible
-            || has_capability('moodle/course:viewhiddencourses', \context_course::instance($course->id)));
-        $enrolled = enrol_get_all_users_courses($USER->id, false, 'id');
-        uasort($courses, fn($a, $b) => [isset($enrolled[$a->id]), $a->sortorder] <=> [isset($enrolled[$b->id]), $b->sortorder]);
-        $courses = array_slice($courses, 0, self::RECOMMENDED, true);
-        $images = self::images($output, array_keys($courses));
-
-        $result = [];
-        foreach ($courses as $courseid => $course) {
-            $context = \context_course::instance($courseid);
-            $summary = format_text($course->summary, $course->summaryformat, ['context' => $context]);
-            $name = format_string($course->fullname, true, ['context' => $context]);
-            $sell = !isset($enrolled[$courseid]) && $pg[$courseid];
-            $infourl = (new moodle_url('/theme/eadtraining/courseinfo.php', ['id' => $courseid]))->out(false);
-            $result[] = [
-                'name' => $name,
-                'summary' => shorten_text(trim(html_to_text($summary, 0, false)), 110),
-                'image' => $images[$courseid] ?? '',
-                'price' => $sell ? self::lowest_price($pg[$courseid]) : '',
-                'infourl' => $infourl,
-                'subscribeurl' => $sell ? (new moodle_url('/local/lmssub/index.php', ['courseid' => $courseid]))->out(false)
-                    : $infourl,
-                'action' => get_string($sell ? 'hf_subscribe' : 'hf_viewcourse', 'theme_eadtraining'),
-                'subscribelabel' => get_string($sell ? 'hf_subscribeto' : 'hf_viewcourseof', 'theme_eadtraining',
-                    strip_tags($name)),
-            ];
-        }
-        return $result;
     }
 
     /**

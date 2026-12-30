@@ -70,8 +70,7 @@ function xmldb_local_rolerequest_upgrade($oldversion) {
     }
 
     if ($oldversion < 2026122302) {
-        // The role behind "Write an article" on Page access by role. No role is switched on yet.
-        \local_rolerequest\article_writers::ensure_role();
+        // The role behind "Write an article" was made here; 2026123000 takes it away.
         upgrade_plugin_savepoint(true, 2026122302, 'local', 'rolerequest');
     }
 
@@ -79,6 +78,16 @@ function xmldb_local_rolerequest_upgrade($oldversion) {
         // "I am signing up as": Other added to the options (a student account).
         \local_rolerequest\manager::ensure_profile_field();
         upgrade_plugin_savepoint(true, 2026122800, 'local', 'rolerequest');
+    }
+
+    if ($oldversion < 2026123000) {
+        // "Write an article" per role is gone: only administrators write in the editorial feed and the system updates
+        // (local_editorial). The role that let others post, with everyone's assignment of it.
+        if ($roleid = $DB->get_field('role', 'id', ['shortname' => 'articlewriter'])) {
+            delete_role($roleid);
+        }
+        unset_config('articlewriters', 'local_rolerequest');
+        upgrade_plugin_savepoint(true, 2026123000, 'local', 'rolerequest');
     }
 
     return true;

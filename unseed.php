@@ -181,31 +181,34 @@ $events = $DB->get_records_select('event', "eventtype = 'site' AND " . $DB->sql_
     $DB->sql_like('description', ':desc'), ['name' => 'Orientation for the % batch',
         'desc' => '%Meet your faculty and get a tour of the platform.%'], 'id', 'id, name');
 
-// seed.php's site news (Site news step): its articles in the site announcements, recognised by their titles.
+// The seed scripts' articles in the latest news and notices in the site announcements (where older versions put the
+// articles too), recognised by their titles.
 require_once($CFG->dirroot . '/mod/forum/lib.php');
 $sitenewsforum = $DB->get_record('forum', ['course' => SITEID, 'type' => 'news']);
-$sitenews = [];
-if ($sitenewsforum) {
-    [$in, $params] = $DB->get_in_or_equal(['New guidelines on adolescent sleep and mood', 'Burnout among residents: what helps',
-        'CBT for insomnia: a short primer', 'Talking with families about first-episode psychosis',
-        'Mindful breaks in a busy clinic',
-        // seedpsychupdates.php
-        'WHO releases updated guidance on depression care in primary settings',
-        'Early intervention in psychosis: what the latest trials show',
-        'Ketamine and esketamine for treatment-resistant depression',
-        'Mental Healthcare Act: advance directives in practice',
-        'Suicide prevention: safety planning in the emergency department',
-        'Child and adolescent psychiatry: screen time and sleep',
-        // seedpsychology.php
-        'Why testing yourself works better than reading again',
-        'Thoughts, feelings and actions: the CBT triangle explained',
-        'Listening well: five habits of good counsellors',
-        'Reading a psychological test report: where to start',
-        'Confidentiality and its limits in everyday practice',
-        'Sleep, memory and exams: a short guide for students'], SQL_PARAMS_NAMED);
-    $params['forum'] = $sitenewsforum->id;
-    $sitenews = $DB->get_records_select('forum_discussions', "forum = :forum AND name $in", $params);
-}
+[$in, $params] = $DB->get_in_or_equal(['New guidelines on adolescent sleep and mood', 'Burnout among residents: what helps',
+    'CBT for insomnia: a short primer', 'Talking with families about first-episode psychosis',
+    'Mindful breaks in a busy clinic',
+    // seedfeed.php
+    'WHO releases updated guidance on depression care in primary settings',
+    'Early intervention in psychosis: what the latest trials show',
+    'Ketamine and esketamine for treatment-resistant depression',
+    'Mental Healthcare Act: advance directives in practice',
+    'Suicide prevention: safety planning in the emergency department',
+    'Child and adolescent psychiatry: screen time and sleep',
+    'I had a black dog, his name was depression', 'WHO: facts and guidance on depression',
+    'Case study: low mood after a change of shift pattern', 'Reading tip: start with the limits of a study',
+    'Home now has separate tabs', 'Planned maintenance: sample notice',
+    // seedpsychology.php
+    'Why testing yourself works better than reading again',
+    'Thoughts, feelings and actions: the CBT triangle explained',
+    'Listening well: five habits of good counsellors',
+    'Reading a psychological test report: where to start',
+    'Confidentiality and its limits in everyday practice',
+    'Sleep, memory and exams: a short guide for students'], SQL_PARAMS_NAMED);
+$sitenews = $sitenewsforum ? $DB->get_records_select('forum_discussions', "forum = :forum AND name $in",
+    $params + ['forum' => $sitenewsforum->id]) : [];
+$feedposts = $dbman->table_exists('local_editorial_post')
+    ? $DB->get_fieldset_select('local_editorial_post', 'id', "title $in", $params) : [];
 
 // What is in them, for the summary.
 $count = function (string $table, string $field, array $ids) use ($DB, $dbman): int {
@@ -236,8 +239,9 @@ cli_writeln('  Role requests:    ' . $count('local_rolerequest', 'userid', $user
 cli_writeln('  Cohorts:          ' . count($cohorts));
 cli_writeln('  Site events:      ' . count($events));
 cli_writeln('  Site news:        ' . count($sitenews));
+cli_writeln('  Feed posts:       ' . count($feedposts));
 
-if (!$courses && !$users && !$cms && !$plans && !$cohorts && !$events && !$sitenews) {
+if (!$courses && !$users && !$cms && !$plans && !$cohorts && !$events && !$sitenews && !$feedposts) {
     cli_writeln("\nNothing seeded on $site.");
     exit(0);
 }
@@ -379,6 +383,8 @@ if ($sitenews) {
     }
 }
 cli_writeln('  Site news: ' . count($sitenews) . ' articles removed');
+array_map([\local_editorial\post::class, 'delete'], $feedposts);
+cli_writeln('  Feed posts: ' . count($feedposts) . ' removed');
 
 // Seeding categories left empty; Moodle needs one top-level category, so the last one always stays.
 $removed = [];

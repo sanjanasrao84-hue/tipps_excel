@@ -163,43 +163,6 @@ final class page_access_test extends \advanced_testcase {
         $this->assertNull(page_access::pages_for_user($this->getDataGenerator()->create_user()->id));
     }
 
-    public function test_article_writers(): void {
-        global $CFG;
-        require_once($CFG->dirroot . '/mod/forum/lib.php');
-        $context = \context_module::instance(
-            get_coursemodule_from_instance('forum', forum_get_course_forum(SITEID, 'news')->id, SITEID)->id);
-        $course = $this->getDataGenerator()->create_course();
-        $user = $this->getDataGenerator()->create_and_enrol($course, 'practitioner');
-        $this->setUser($user);
-        article_writers::sync();
-        $this->assertFalse(has_capability('mod/forum:addnews', $context));
-
-        article_writers::save('practitioner', true);
-        article_writers::sync();
-        $this->assertTrue(has_capability('mod/forum:addnews', $context));
-
-        // Switched off: gone for everyone at once.
-        article_writers::save('practitioner', false);
-        $this->assertFalse(has_capability('mod/forum:addnews', $context));
-
-        // Losing the role takes it back too.
-        article_writers::save('practitioner', true);
-        article_writers::sync();
-        role_unassign_all(['userid' => $user->id, 'contextid' => \context_course::instance($course->id)->id]);
-        $this->assertFalse(has_capability('mod/forum:addnews', $context));
-    }
-
-    public function test_signup_choice_does_not_let_anyone_write(): void {
-        global $DB;
-        article_writers::save('psychologist', true);
-        $user = $this->getDataGenerator()->create_user();
-        $DB->insert_record('user_info_data', (object) ['userid' => $user->id, 'data' => 'Psychologist',
-            'fieldid' => $DB->get_field('user_info_field', 'id', ['shortname' => manager::FIELD])]);
-        $this->assertFalse(article_writers::has_chosen_role($user->id));
-        article_writers::save('student', true);
-        $this->assertTrue(article_writers::has_chosen_role($user->id));
-    }
-
     public function test_nothing_set_up_hides_nothing(): void {
         unset_config(page_access::SETTING, 'local_rolerequest');
         page_access::reset();

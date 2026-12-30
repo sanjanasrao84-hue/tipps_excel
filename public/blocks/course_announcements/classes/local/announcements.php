@@ -187,9 +187,17 @@ class announcements {
         if (class_exists($teaching) && ($taught = $teaching::course_ids((int) $USER->id))) {
             $courses = array_intersect_key($courses, array_flip($taught));
         }
-        // Plus the site announcements (the front page's news forum), for everyone who may read them: the checks
-        // below (visibility, mod/forum:viewdiscussion in that forum) apply to it as to any course's.
-        $courseids = array_merge(array_keys($courses), [SITEID]);
+        // Plus the site announcements (the front page's news forum), for people who are in a course (system updates of
+        // local_editorial, when installed): the checks below (visibility, mod/forum:viewdiscussion in that forum) apply
+        // to it as to any course's.
+        $courseids = array_keys($courses);
+        $system = '\\local_editorial\\system_updates';
+        if (!class_exists($system) || $system::can_see()) {
+            $courseids[] = SITEID;
+        }
+        if (!$courseids) {
+            return null;
+        }
         [$insql, $params] = $DB->get_in_or_equal($courseids, SQL_PARAMS_NAMED);
         $forums = $DB->get_records_select('forum', "type = 'news' AND course $insql", $params, '', 'id, course');
 

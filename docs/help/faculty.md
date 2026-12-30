@@ -91,11 +91,12 @@ Open the course with **Edit mode** on. Above the sections there are two buttons:
 Write the message and post. Each course keeps them in its **Announcements** and **Updates** forums (the Updates forum is
 created with the first update), where you can edit or delete them.
 
-Under the message, **Where should this show?** has three checkboxes; tick one or more:
+Under the message, **Where should this show?** has two checkboxes; tick one or both:
 
 - **Dashboard**: the Announcements or Latest updates part of the Dashboard.
 - **Course page**: at the top of the course page.
-- **Landing page**: the site's public page. Visitors see the title only. Not ticked for updates unless you tick it.
+
+Only people in the course see them (on **Home** under **Course updates**). Visitors do not.
 
 You can change them later: open the post and click **Edit**.
 

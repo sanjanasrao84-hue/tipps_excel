@@ -17,21 +17,22 @@
 {{!
     @template theme_eadtraining/home_card
 
-    One item of Home's news feed (templates/home_feed, local\home_feed): a site article, an announcement or a course
+    One item of Home's news feed (templates/home_feed, local\home_feed): a feed post, a course or system
     update, as a news card: its kind and topics, the title, source | time, a short text and the picture. The whole card
     opens the item's page on its own (readurl). data-* attributes: the filters (amd/src/home_feed.js).
 
     Example context (json):
     {
         "key": "ann12",
+        "section": "system",
         "group": "news",
-        "typelabel": "News",
+        "typelabel": "System update",
         "title": "New guidelines on adolescent sleep",
         "description": "What the new recommendations mean for practice.",
         "url": "#",
         "readurl": "#",
         "courseid": 0,
-        "source": "TIPPS News",
+        "source": "TIPPS",
         "isodate": "2026-12-08T10:15:00+00:00",
         "date": "8/12/26, 10:15",
         "relative": "2 hours ago",
@@ -45,7 +46,7 @@
         "important": false
     }
 }}
-<article class="hf-card{{#unread}} hf-card--unread{{/unread}}" data-key="{{key}}" data-group="{{group}}"
+<article class="hf-card{{#unread}} hf-card--unread{{/unread}}" data-key="{{key}}" data-group="{{group}}" data-section="{{section}}"
         data-course="{{courseid}}" data-topics="{{topicsattr}}"{{#hidden}} hidden{{/hidden}}>
     <div class="hf-card__tags">
         <span class="hf-card__type hf-card__type--{{group}}">{{typelabel}}</span>

@@ -96,8 +96,8 @@
     }
 }
 
-// Home for a logged-in user (templates/home_feed, home_card): "Today on <site>", course chips, the latest updates as
-// article cards and "Recommended for you" (courses to subscribe to) beside them on wide screens, a row above otherwise.
+// Home for a logged-in user (templates/home_feed, home_card): "Today on <site>", tabs, filters and the news as
+// article cards.
 .hf {
     display: flex;
     flex-direction: column;
@@ -114,6 +114,79 @@
 
 .hf-write {
     min-height: 44px;
+}
+
+.hf [data-sections][hidden] {
+    display: none;
+}
+
+// Editorial feed | Course updates | System updates.
+.hf-tabs {
+    display: flex;
+    min-width: 0;
+    gap: 4px 28px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--g-line-strong);
+    scrollbar-width: none;
+}
+
+.hf .hf-tab {
+    --ui-link: var(--g-muted); // The theme's colour for links in text (_refine.scss).
+
+    position: relative; // Keeps the hidden text of the count inside the row that scrolls.
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 4px;
+    border-bottom: 3px solid transparent;
+    color: var(--g-muted);
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover,
+    &[aria-current] {
+        --ui-link: var(--g-ink);
+
+        color: var(--g-ink);
+    }
+
+    &[aria-current] {
+        border-bottom-color: var(--g-teal);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--g-teal);
+        outline-offset: -2px;
+    }
+}
+
+.hf .hf-tab__count {
+    --ui-link: var(--g-on-teal, #000);
+
+    min-width: 22px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--g-teal);
+    color: var(--g-on-teal, #000);
+    font-size: .75rem;
+    text-align: center;
+}
+
+// A tab without filters leaves no empty row.
+.hf-chips:not(:has(> .hf-chip[data-sections]:not([hidden]))) {
+    display: none;
+}
+
+.hf-filters:not(:has([data-sections]:not([hidden]))) {
+    display: none;
+}
+
+.hf-head__intro {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--g-muted);
 }
 
 .hf-filters {
@@ -207,30 +280,6 @@
     min-height: 40px;
     padding: 6px 16px;
     font-size: .875rem;
-}
-
-.hf-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-    align-items: start;
-
-    // Below wide screens the courses come first, as a row that scrolls sideways (the updates never end).
-    > .hf-side {
-        order: -1;
-    }
-
-    @include media-breakpoint-up(xl) {
-        &.hf-layout--side {
-            grid-template-columns: minmax(0, 1fr) 20rem;
-        }
-
-        > .hf-side {
-            position: sticky;
-            top: calc(var(--topbar-offset, 60px) + 16px);
-            order: 0;
-        }
-    }
 }
 
 .hf-head {
@@ -489,112 +538,6 @@
     opacity: .6;
 }
 
-// Recommended for you.
-.hf-panel {
-    padding: 20px;
-    border: 1px solid var(--g-line);
-    border-radius: var(--ui-card-r, 16px);
-    background: var(--ui-card-bg);
-    box-shadow: var(--ui-shadow-card);
-}
-
-.hf-panel__title {
-    margin: 0 0 12px;
-    color: var(--g-ink);
-    font-size: .9375rem;
-    font-weight: 800;
-    letter-spacing: .04em;
-    text-transform: uppercase;
-}
-
-.hf-rec {
-    display: flex;
-    flex-direction: column;
-    margin: 0 0 12px;
-    padding: 0;
-    list-style: none;
-}
-
-.hf-rec__item {
-    display: flex;
-    gap: 12px;
-    padding: 12px 0;
-
-    & + & {
-        border-top: 1px solid var(--g-line);
-    }
-}
-
-.hf-rec__img {
-    flex-shrink: 0;
-    width: 64px;
-    height: 64px;
-    border-radius: 12px;
-    object-fit: cover;
-}
-
-.hf-rec__body {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-    min-width: 0;
-
-    p {
-        margin: 0;
-    }
-}
-
-.hf-rec__name {
-    color: var(--g-ink);
-    font-weight: 700;
-    line-height: 1.3;
-}
-
-.hf-rec__summary {
-    display: -webkit-box;
-    overflow: hidden;
-    color: var(--g-muted);
-    font-size: .8125rem;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-}
-
-.hf-rec__price {
-    color: var(--g-ink);
-    font-size: .8125rem;
-    font-weight: 600;
-}
-
-.hf-rec__btn {
-    min-height: 40px;
-    margin-top: 4px;
-    padding-inline: 18px;
-}
-
-// Below wide screens: a row of course cards that scrolls sideways.
-@include media-breakpoint-down(lg) {
-    .hf-rec {
-        flex-direction: row;
-        gap: 12px;
-        overflow-x: auto;
-        padding-bottom: 4px;
-        scroll-snap-type: x mandatory;
-    }
-
-    .hf-rec__item {
-        flex: 0 0 min(17rem, 80%);
-        padding: 12px;
-        border: 1px solid var(--g-line);
-        border-radius: 12px;
-        scroll-snap-align: start;
-
-        & + & {
-            border-top: 1px solid var(--g-line);
-        }
-    }
-}
-
 // An update opened from Home (layout/drawers.php: body.hf-read-page): its page on its own. Without the page header
 // (course name, breadcrumb), the course tabs, Previous / Next and the drawer buttons. "Back to Home" is at the right
 // of the title row in the content card (.hf-titlebar).
@@ -733,8 +676,7 @@ body.hf-read-page #page-content {
     line-height: 1.3;
 }
 
-.hf-related__name a,
-.hf-rec__name a {
+.hf-related__name a {
     --ui-link: var(--g-ink);
     color: var(--g-ink);
     text-decoration: none;

@@ -170,11 +170,18 @@ php -r '$s=json_decode(file_get_contents("lib/plugins.json"),true)["standard"];$
   Page access by role (`pageaccess.php`, `classes/page_access.php`; Users > Accounts, admins and Managers): which of Home,
   Dashboard, My courses, Subscription plans, My subscriptions and the pages added there by address each role of the site
   sees, before and after joining a course. Switches save through `local_rolerequest_save_page_access`; a role never set sees all.
-  "Write an article" on Home is switched per role there too (`classes/article_writers.php`): a chosen role's users get the
-  role `articlewriter` in the site announcements forum only, kept in line by `sync()` on Home and the forum pages.
   Main site only (`page_access::available()`): tenants have no such page and show everything.
   `hook_callbacks::after_config` switches core's `enablemyhome` / `enabledashboard` / `enablemycourses` off for the request, so
   core hides and forwards those pages; the subscription pages forward there too.
+- **Home: three separate kinds of news.** `theme_eadtraining\local\home_feed` shows them as tabs. *Latest news* (`local_editorial`, called the editorial feed in the code):
+  news of the field (blog, video, link, case study, text), written by site administrators only (`post::can_manage()`), read by
+  everyone, visitors too (landing page: `landing_updates.php`; `/local/editorial/index.php`). *Course updates*
+  (`block_courseupdates`, course announcements): only the user's own courses. *System updates*: the site announcements forum;
+  only administrators post (`system_updates::restrict_posting()` takes `mod/forum:addnews` from every role there), only people with
+  an active enrolment and administrators read them (`system_updates::can_see()`, enforced on the forum's pages and files in its
+  `hook_callbacks`). `sortupdates.php` moves old site articles to the feed, `seedfeed.php` adds samples.
+  Apart from that, `seedfeedscourse.php` makes the course Feeds (10 feeds, changed by administrators only), sold by the monthly
+  plan "Channel subscription", and subscribes the site's student-only users to it. Its posts are not in the editorial feed.
 - **Dashboard.** `block_course_announcements` collects the announcements (news forum posts) of the courses the session
   user is enrolled in (all courses for site admins), in `classes/local/announcements.php`. The AJAX web service
   `block_course_announcements_get_announcements` serves them, and `output/widget` + `amd/src/announcements.js` show them.

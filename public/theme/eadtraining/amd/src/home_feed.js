@@ -14,8 +14,9 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Home's news feed (templates/home_feed, local\home_feed): the filters (topic, type of update, course) and more cards
- * while scrolling. Every card is on the page already (each source checked what the user may see); this only shows
+ * Home's cards (templates/home_feed, local\home_feed): the tabs (editorial feed, course updates, system updates), the
+ * filters (topic, type of update, course) and more cards while scrolling.
+ * Every card is on the page already (each source checked what the user may see); this only shows
  * and hides them. A card opens its item's page on its own (readurl, hfread: layout/drawers.php).
  *
  * @module     theme_eadtraining/home_feed
@@ -34,11 +35,13 @@ export const init = () => {
     root.dataset.ready = '1';
     const grid = root.querySelector('[data-region="hf-grid"]');
     const more = root.querySelector('[data-region="hf-more"]');
+    const empty = root.querySelector('[data-region="hf-empty"]');
     const nomatch = root.querySelector('[data-region="hf-nomatch"]');
     const course = root.querySelector('select[data-filter="course"]');
     const page = parseInt(root.dataset.page, 10) || 12;
     const cards = [...grid.querySelectorAll('.hf-card')];
     const filters = {topic: '', group: ''};
+    let section = root.dataset.section;
     let shown = page;
     let observer = null;
 
@@ -48,9 +51,10 @@ export const init = () => {
      * @param {HTMLElement} card
      * @returns {Boolean}
      */
-    const matches = (card) => (!filters.group || card.dataset.group === filters.group)
+    const matches = (card) => card.dataset.section === section
+        && (!filters.group || card.dataset.group === filters.group)
         && (!filters.topic || card.dataset.topics.split('|').includes(filters.topic))
-        && (!course || !course.value || card.dataset.course === course.value);
+        && (!course || section !== 'course' || !course.value || card.dataset.course === course.value);
 
     /**
      * Shows the first cards that pass the filters.
@@ -64,7 +68,8 @@ export const init = () => {
             card.hidden = false;
         });
         more.hidden = passing.length <= shown;
-        nomatch.hidden = !cards.length || passing.length > 0;
+        empty.hidden = cards.some((card) => card.dataset.section === section);
+        nomatch.hidden = !empty.hidden || passing.length > 0;
         // Still near the end (a short list, a tall screen): observing again reports it at once.
         if (observer && !more.hidden) {
             observer.unobserve(more);
@@ -95,7 +100,10 @@ export const init = () => {
             apply();
         });
     }
-    root.querySelector('[data-action="hf-clear"]').addEventListener('click', () => {
+    /**
+     * Takes every filter off.
+     */
+    const clear = () => {
         root.querySelectorAll('.hf-chip[data-filter]').forEach((chip) => {
             chip.setAttribute('aria-pressed', String(chip.dataset.value === ''));
         });
@@ -106,7 +114,31 @@ export const init = () => {
         }
         shown = page;
         apply();
-    });
+    };
+    root.querySelector('[data-action="hf-clear"]').addEventListener('click', clear);
+
+    // The tabs: links that also work without this script. Each has its own filters.
+    root.querySelectorAll('.hf-tab').forEach((tab) => tab.addEventListener('click', (e) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) {
+            return;
+        }
+        e.preventDefault();
+        section = tab.dataset.tab;
+        root.dataset.section = section;
+        root.querySelectorAll('.hf-tab').forEach((other) => {
+            if (other === tab) {
+                other.setAttribute('aria-current', 'true');
+            } else {
+                other.removeAttribute('aria-current');
+            }
+        });
+        root.querySelectorAll('[data-sections]').forEach((element) => {
+            element.hidden = !element.dataset.sections.split(' ').includes(section);
+        });
+        // The same tab again after Back or a reload.
+        window.history.replaceState(null, '', tab.href);
+        clear();
+    }));
 
     more.querySelector('[data-action="hf-more"]').addEventListener('click', showMore);
     // Near the end of the cards: the next ones, as in a news feed.

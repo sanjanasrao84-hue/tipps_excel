@@ -71,7 +71,7 @@ if (class_exists('\block_courseupdates\local\feed')) {
 // Home itself.
 if (class_exists('\theme_eadtraining\local\home_feed')) {
     $PAGE->set_context(context_system::instance());
-    $home = \theme_eadtraining\local\home_feed::export($OUTPUT);
+    $home = \theme_eadtraining\local\home_feed::export();
     $groups = array_count_values(array_column($home['items'], 'group'));
     $out('Home cards', count($home['items']) . ($groups ? ' (' . implode(', ', array_map(fn($k, $n) => "$k $n",
         array_keys($groups), $groups)) . ')' : ''));

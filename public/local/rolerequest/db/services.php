@@ -33,12 +33,4 @@ $functions = [
         'loginrequired' => true,
         'capabilities' => 'local/rolerequest:managepages',
     ],
-    'local_rolerequest_save_article_writer' => [
-        'classname' => \local_rolerequest\external\save_article_writer::class,
-        'description' => 'Lets a role write articles on Home, or not.',
-        'type' => 'write',
-        'ajax' => true,
-        'loginrequired' => true,
-        'capabilities' => 'local/rolerequest:managepages',
-    ],
 ];

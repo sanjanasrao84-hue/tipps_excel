@@ -1,0 +1,42 @@
+{{!
+    @template local_editorial/feed
+
+    The editorial feed (index.php): its posts as cards, by kind. title is formatted HTML.
+
+    Example context (json):
+    {
+        "tabs": [{"name": "Everything", "url": "#", "active": true}],
+        "posts": [{"id": 1, "kindlabel": "Blog", "icon": "fa-pen-nib", "title": "New guidelines", "summary": "What changed.",
+            "url": "#", "image": "", "date": "30 December 2026", "isodate": "2026-12-30T10:00:00+00:00",
+            "topics": [{"name": "Sleep"}]}],
+        "hasposts": true,
+        "addurl": "#",
+        "manageurl": "#"
+    }
+}}
+<div class="led">
+    <div class="led-top">
+        <p class="led-intro">{{#str}}intro, local_editorial{{/str}}</p>
+        {{#addurl}}
+        <div class="led-actions">
+            <a class="btn btn-primary" href="{{addurl}}"><i class="fa fa-plus me-2" aria-hidden="true"></i>{{#str}}addpost, local_editorial{{/str}}</a>
+            <a class="btn btn-secondary" href="{{manageurl}}">{{#str}}manage, local_editorial{{/str}}</a>
+        </div>
+        {{/addurl}}
+    </div>
+    <nav class="led-tabs" aria-label="{{#str}}kind, local_editorial{{/str}}">
+        {{#tabs}}<a class="led-tab" href="{{url}}"{{#active}} aria-current="page"{{/active}}>{{name}}</a>{{/tabs}}
+    </nav>
+    {{^hasposts}}<p class="led-empty">{{#str}}empty, local_editorial{{/str}}</p>{{/hasposts}}
+    <div class="led-grid">
+        {{#posts}}
+        <article class="led-card">
+            <span class="led-kind"><i class="fa-solid {{icon}} me-1" aria-hidden="true"></i>{{kindlabel}}</span>
+            <h3 class="led-card__title"><a href="{{url}}">{{{title}}}</a></h3>
+            <p class="led-meta"><time datetime="{{isodate}}">{{date}}</time>{{#topics}} &middot; {{name}}{{/topics}}</p>
+            {{#summary}}<p class="led-card__text">{{summary}}</p>{{/summary}}
+            {{#image}}<img class="led-card__img" src="{{image}}" alt="" loading="lazy">{{/image}}
+        </article>
+        {{/posts}}
+    </div>
+</div>

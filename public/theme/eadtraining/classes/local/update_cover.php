@@ -60,6 +60,11 @@ class update_cover {
     /** @var array Filter group (home_feed::GROUPS) => subjects for a title without any of those words. */
     const DEFAULTS = [
         'news' => ['mind', 'sun', 'book', 'bulb'],
+        'blog' => ['mind', 'sun', 'book', 'bulb'],
+        'video' => ['play'],
+        'link' => ['book', 'bulb', 'mind'],
+        'casestudy' => ['talk', 'mind', 'pencil'],
+        'text' => ['bulb', 'mind', 'horn'],
         'announcement' => ['horn', 'bulb', 'talk'],
         'update' => ['horn', 'bulb', 'book'],
         'content' => ['book', 'bulb', 'pencil'],

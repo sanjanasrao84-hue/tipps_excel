@@ -65,6 +65,14 @@ Progress figures only count courses where the teacher has turned on completion t
 **Starring a course:** on the course cards (Dashboard or **My courses**), click the **star** to keep a course at the
 top (**Star this course** / **Unstar this course**).
 
+**Home** has up to three tabs:
+
+- **Latest news**: trends, articles, videos, links and case studies from the field. Everyone can read it.
+- **Course updates**: announcements, new content, deadlines and grades from your own courses.
+- **System updates**: notices about the site, such as maintenance.
+
+You get **Course updates** and **System updates** once you are in a course.
+
 **Starred updates:** on **Home**, click the **star** at the top of an update to keep it. Click the star icon at the top
 right of any page to see all your starred updates. They stay there until you click their star again.
 

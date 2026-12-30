@@ -252,8 +252,32 @@ pick one of five themes in the **Colour theme** section of their profile.
 a landing page with **Get started**, **Log in** and **Create new account**; the login and signup forms open in a
 window.
 
-The **Updates** menu link opens a page with the newest announcements and updates (up to 30 of each). The
+The **Updates** menu link opens a page with the newest posts of the latest news (up to 60). Course and system updates are
+not on the public page. The
 **Guidelines** link opens the guidelines page, which says **Coming Soon** while no guideline is shown.
+
+### Latest news and system updates
+
+**Home** shows three kinds of news, each on its own tab:
+
+| Tab | What it is for | Who writes it | Who sees it |
+|---|---|---|---|
+| **Latest news** | Trends, blogs, videos, links, case studies, short texts | Site administrators | Everyone, visitors too |
+| **Course updates** | News of a course | Faculty, on the course page | People in that course |
+| **System updates** | Maintenance, new features, site notices | Site administrators | People who are in a course, and administrators |
+
+To post news:
+
+1. On **Home**, open **Latest news** and click **Add news**.
+2. Choose the **Type** and enter a **Title**. A video or link also needs its **Web address**.
+3. Write the text. **Short text**, **Picture** and **Topics** are optional.
+4. For a case study, tick **Patient privacy** once nobody can be recognised in it.
+5. Choose **Published** or **Draft**, and click **Save changes**. A later **Show from** time schedules the post.
+
+To change or delete posts: **Site administration → Appearance → Latest news**.
+
+To post a system update: on **Home**, open **System updates** and click **Add system update**. People who are in no course do
+not see it, so tell them another way if it matters to them.
 
 Also under Themes: **Theme Settings Center**, **Homepage sections** (banners on the home page) and
 **Accessibility reports**.

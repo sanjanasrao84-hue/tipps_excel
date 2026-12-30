@@ -1434,18 +1434,12 @@ $step('Site event', function () use ($now, $intake) {
     return 'orientation tomorrow at 11:00';
 });
 
-// Site news: articles in the site announcements, with topics (tags) and a picture, for Home's news feed
-// (theme_eadtraining\local\home_feed: News cards and the topic filters).
-$step('Site news', function () use ($gen, $para, $now) {
-    global $CFG, $DB;
-    require_once($CFG->dirroot . '/mod/forum/lib.php');
-    $news = forum_get_course_forum(SITEID, 'news');
-    if (!$news) {
-        return 'no site announcements forum';
+// Latest news: articles with topics (tags), for Home (local_editorial).
+$step('Latest news', function () use ($para, $now) {
+    global $DB;
+    if (!class_exists('\local_editorial\post') || !\local_editorial\post::available()) {
+        return 'local_editorial is not installed';
     }
-    $cm = get_coursemodule_from_instance('forum', $news->id, SITEID, false, MUST_EXIST);
-    $context = context_module::instance($cm->id);
-    $images = glob($CFG->dirroot . '/theme/eadtraining/_editor/model/psy-featured-courses/img/course-*.webp');
     $articles = [
         ['New guidelines on adolescent sleep and mood', ['Psychiatry', 'Sleep'], $para(
             'Updated recommendations link short sleep in teenagers with low mood and anxiety more clearly than before.',
@@ -1466,28 +1460,17 @@ $step('Site news', function () use ($gen, $para, $now) {
             'Two-minute breathing breaks between appointments lowered self-reported stress in a pilot with clinic staff.',
             'Try one before your next difficult conversation.')],
     ];
-    $forumgen = $gen->get_plugin_generator('mod_forum');
-    $fs = get_file_storage();
     $added = 0;
-    foreach ($articles as $i => [$subject, $tags, $message]) {
-        if ($DB->record_exists('forum_discussions', ['forum' => $news->id, 'name' => $subject])) {
+    foreach ($articles as $i => [$title, $topics, $content]) {
+        if ($DB->record_exists(\local_editorial\post::TABLE, ['title' => $title])) {
             continue;
         }
-        $discussion = $forumgen->create_discussion(['course' => SITEID, 'forum' => $news->id,
-            'userid' => get_admin()->id, 'name' => $subject, 'subject' => $subject, 'message' => $message,
-            'messageformat' => FORMAT_HTML, 'timemodified' => $now - ($i * 9 + 1) * HOURSECS, 'tags' => $tags,
-            'mailed' => 1]);
-        $image = $images[$i % max(1, count($images))] ?? null;
-        if ($image) {
-            $post = $DB->get_record('forum_posts', ['discussion' => $discussion->id, 'parent' => 0], '*', MUST_EXIST);
-            $fs->create_file_from_pathname(['contextid' => $context->id, 'component' => 'mod_forum',
-                'filearea' => 'attachment', 'itemid' => $post->id, 'filepath' => '/',
-                'filename' => 'picture-' . ($i + 1) . '.webp'], $image);
-            $DB->set_field('forum_posts', 'attachment', 1, ['id' => $post->id]);
-        }
+        \local_editorial\post::save((object) ['kind' => 'blog', 'title' => $title, 'topics' => $topics, 'content' => $content,
+            'contentformat' => FORMAT_HTML, 'published' => 1, 'userid' => get_admin()->id,
+            'timepublished' => $now - ($i * 9 + 1) * HOURSECS]);
         $added++;
     }
-    return "$added articles with topics and pictures";
+    return "$added articles with topics";
 });
 
 $step('Private messages', function () use ($students, $courses) {
