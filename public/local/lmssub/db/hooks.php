@@ -29,4 +29,8 @@ $callbacks = [
         'hook' => \core\hook\navigation\primary_extend::class,
         'callback' => [\local_lmssub\hook_callbacks::class, 'primary_extend'],
     ],
+    [
+        'hook' => \core_course\hook\after_form_definition::class,
+        'callback' => [\local_lmssub\hook_callbacks::class, 'course_form'],
+    ],
 ];

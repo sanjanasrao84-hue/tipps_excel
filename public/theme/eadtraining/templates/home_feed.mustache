@@ -106,7 +106,10 @@
         </div>
         {{/heads}}
         <div class="hf-grid" data-region="hf-grid">
-            {{#items}}{{> theme_eadtraining/home_card }}{{/items}}
+            {{#items}}
+            {{#social}}{{> theme_eadtraining/home_post }}{{/social}}
+            {{^social}}{{> theme_eadtraining/home_card }}{{/social}}
+            {{/items}}
         </div>
         <div class="hf-empty" data-region="hf-empty"{{^nocards}} hidden{{/nocards}}>
             <i class="fa fa-newspaper" aria-hidden="true"></i>

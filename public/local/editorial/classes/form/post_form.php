@@ -53,7 +53,7 @@ class post_form extends \moodleform {
         $mform->addElement('text', 'url', get_string('url', 'local_editorial'), ['size' => 80, 'placeholder' => 'https://']);
         $mform->setType('url', PARAM_RAW_TRIMMED);
         $mform->addHelpButton('url', 'url', 'local_editorial');
-        $mform->hideIf('url', 'kind', 'in', ['blog', 'casestudy', 'text']);
+        $mform->hideIf('url', 'kind', 'in', ['blog', 'image', 'casestudy', 'text']);
 
         $mform->addElement('textarea', 'summary', get_string('summary', 'local_editorial'), ['rows' => 3, 'cols' => 80]);
         $mform->setType('summary', PARAM_TEXT);
@@ -99,6 +99,11 @@ class post_form extends \moodleform {
                 $errors['url'] = get_string('required');
             } else if ($url === '' && $empty) {
                 $errors['url'] = get_string('error_video', 'local_editorial');
+            }
+        } else if ($data['kind'] === 'image') {
+            // The picture says it: the text is optional.
+            if (!file_get_draft_area_info($data['image_filemanager'] ?? 0)['filecount']) {
+                $errors['image_filemanager'] = get_string('error_image', 'local_editorial');
             }
         } else if ($empty) {
             $errors['content_editor'] = get_string('required');

@@ -97,7 +97,8 @@ php -r '$s=json_decode(file_get_contents("lib/plugins.json"),true)["standard"];$
     get come from the plan (`local_lmssub_plan.roleids`, comma separated, one or more set on the plan form) or, when
     empty, from its plan type (`local_lmssub/role_<type>`, Student by default); see
     `access_engine::roles_for_plan()`. A single course plan can be sold without a course (`SCOPE_NOCOURSE`, "Without a course"
-    on the plan form): its subscribers are enrolled in nothing. `sync_user()` keeps the `enrol_lmssub` role assignments in line with them.
+    on the plan form): its subscribers are enrolled in nothing. The course settings page
+    lists the plans that open the course, with Edit and Add links (`hook_callbacks::course_form()`, capability `manageplans`). `sync_user()` keeps the `enrol_lmssub` role assignments in line with them.
   - The payment gateways `paygw_lmspay` and `paygw_razorpay` support UPI.
   - `report_orgreports` reports on organisation sales and payments and reads the lmssub payment data.
 - **Google Calendar.** `local_gcal` handles the OAuth connection. `block_gcal_upcoming` depends on it
@@ -173,15 +174,19 @@ php -r '$s=json_decode(file_get_contents("lib/plugins.json"),true)["standard"];$
   Main site only (`page_access::available()`): tenants have no such page and show everything.
   `hook_callbacks::after_config` switches core's `enablemyhome` / `enabledashboard` / `enablemycourses` off for the request, so
   core hides and forwards those pages; the subscription pages forward there too.
-- **Home: three separate kinds of news.** `theme_eadtraining\local\home_feed` shows them as tabs. *Latest news* (`local_editorial`, called the editorial feed in the code):
-  news of the field (blog, video, link, case study, text), written by site administrators only (`post::can_manage()`), read by
+- **Home: three separate kinds of news.** `theme_eadtraining\local\home_feed` shows them as tabs. *Featured Feed* (`local_editorial`, called the editorial feed in the code):
+  news of the field (blog, video, picture, link, case study, text; shown like social media posts, two or three side by side, with the video, picture or link in the feed itself: `post::media()`, templates `local_editorial/social`, `home_post`), written by site administrators and the people they pick on Appearance > Who can write in the Featured Feed
+  (`writers.php`, config `local_editorial/writers`, `post::can_write()`; they change only their own posts, `post::can_edit()`), read by
   everyone, visitors too (landing page: `landing_updates.php`; `/local/editorial/index.php`). *Course updates*
   (`block_courseupdates`, course announcements): only the user's own courses. *System updates*: the site announcements forum;
   only administrators post (`system_updates::restrict_posting()` takes `mod/forum:addnews` from every role there), only people with
   an active enrolment and administrators read them (`system_updates::can_see()`, enforced on the forum's pages and files in its
-  `hook_callbacks`). `sortupdates.php` moves old site articles to the feed, `seedfeed.php` adds samples.
+  `hook_callbacks`). The same rule hides course updates too, wherever they show (`home_feed::sees_updates()`: Home tabs, Dashboard
+  cards, starred updates; the two blocks and their `all.php`). `sortupdates.php` moves old site articles to the feed, `seedfeed.php` adds samples.
   Apart from that, `seedfeedscourse.php` makes the course Feeds (10 feeds, changed by administrators only), sold by the monthly
   plan "Channel subscription", and subscribes the site's student-only users to it. Its posts are not in the editorial feed.
+  Feeds (found by its ID number `feeds-course`) does not count as a course: someone only in Feeds (`system_updates::only_feeds()`) has no
+  course or system updates, and no Dashboard or My courses (`page_access::pages_for_user()`, tenants too).
 - **Dashboard.** `block_course_announcements` collects the announcements (news forum posts) of the courses the session
   user is enrolled in (all courses for site admins), in `classes/local/announcements.php`. The AJAX web service
   `block_course_announcements_get_announcements` serves them, and `output/widget` + `amd/src/announcements.js` show them.

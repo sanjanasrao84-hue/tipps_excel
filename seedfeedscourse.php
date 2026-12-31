@@ -27,7 +27,7 @@ use local_lmssub\plan_manager;
 use local_lmssub\subscription_manager;
 
 const FEEDS_SHORTNAME = 'FEEDS';
-const FEEDS_IDNUMBER = 'feeds-course';   // Marks the course as this script's.
+const FEEDS_IDNUMBER = 'feeds-course';   // Marks the course as this script's; local_editorial\system_updates knows it by this.
 const FEEDS_PLAN = 'Channel subscription';
 const FEEDS_MONTH = 30;                  // "Monthly" on the plan form.
 

@@ -62,6 +62,7 @@ class update_cover {
         'news' => ['mind', 'sun', 'book', 'bulb'],
         'blog' => ['mind', 'sun', 'book', 'bulb'],
         'video' => ['play'],
+        'image' => ['bulb', 'mind', 'sun'],
         'link' => ['book', 'bulb', 'mind'],
         'casestudy' => ['talk', 'mind', 'pencil'],
         'text' => ['bulb', 'mind', 'horn'],

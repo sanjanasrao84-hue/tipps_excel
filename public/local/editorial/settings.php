@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Editorial feed: its page in Site administration > Appearance.
+ * Editorial feed: its pages in Site administration > Appearance.
  *
  * @package    local_editorial
  * @copyright  2026
@@ -27,4 +27,6 @@ defined('MOODLE_INTERNAL') || die();
 if ($hassiteconfig) {
     $ADMIN->add('appearance', new admin_externalpage('local_editorial', new lang_string('pluginname', 'local_editorial'),
         new moodle_url('/local/editorial/manage.php')));
+    $ADMIN->add('appearance', new admin_externalpage('local_editorial_writers', new lang_string('writers', 'local_editorial'),
+        new moodle_url('/local/editorial/writers.php')));
 }

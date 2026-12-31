@@ -1434,8 +1434,8 @@ $step('Site event', function () use ($now, $intake) {
     return 'orientation tomorrow at 11:00';
 });
 
-// Latest news: articles with topics (tags), for Home (local_editorial).
-$step('Latest news', function () use ($para, $now) {
+// Featured Feed: articles with topics (tags), for Home (local_editorial).
+$step('Featured Feed', function () use ($para, $now) {
     global $DB;
     if (!class_exists('\local_editorial\post') || !\local_editorial\post::available()) {
         return 'local_editorial is not installed';

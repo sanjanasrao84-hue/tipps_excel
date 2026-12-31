@@ -41,7 +41,7 @@ class landing_updates {
     const LISTS = [
         ['tipps_updates_announcements', 'tipps_updates_noannouncements', 'tipps_updates_allannouncements',
             ['blog', 'casestudy', 'text']],
-        ['tipps_updates_latest', 'tipps_updates_noupdates', 'tipps_updates_allupdates', ['video', 'link']],
+        ['tipps_updates_latest', 'tipps_updates_noupdates', 'tipps_updates_allupdates', ['video', 'image', 'link']],
     ];
 
     /**

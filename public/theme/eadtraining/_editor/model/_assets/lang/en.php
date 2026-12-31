@@ -868,7 +868,7 @@ $stringlang['tipps_footer_ai'] = 'Clinical AI Copilot';
 $stringlang['tipps_footer_ai_link'] = '/course/search.php?search=AI';
 $stringlang['tipps_verify'] = 'Verify Certificate';
 $stringlang['tipps_verify_link'] = '/mod/customcert/verify_certificate.php';
-$stringlang['tipps_updates_kicker'] = 'Latest news';
+$stringlang['tipps_updates_kicker'] = 'Featured Feed';
 $stringlang['tipps_updates_title'] = 'Stay Current In Your Field';
 $stringlang['tipps_updates_text'] = 'Recent trends, articles, videos and case studies, open to everyone.';
 $stringlang['tipps_updates_announcements'] = 'Articles and case studies';

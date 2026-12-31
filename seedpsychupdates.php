@@ -2,7 +2,7 @@
 // Psychiatry updates for Home and the Dashboard, after seedpsychiatry.php: in each of its courses (PSYC310, PSYC320,
 // PSYC330, the newest of each) two course updates (the course's Updates forum, block_courseupdates), one more
 // announcement, a new "Case of the week" page and a quiz that opened yesterday and closes in five days, all by a
-// teacher of the course. Course updates only: samples for the latest news and the system updates are in seedfeed.php.
+// teacher of the course. Course updates only: samples for the Featured Feed and the system updates are in seedfeed.php.
 // Everything is logged as posting it on the site would be, with times spread over the last three days, so Home's feed
 // lists it newest first. Running it again adds nothing that is already there (same titles).
 //

@@ -7,7 +7,7 @@
     {
         "tabs": [{"name": "Everything", "url": "#", "active": true}],
         "posts": [{"id": 1, "kindlabel": "Blog", "icon": "fa-pen-nib", "title": "New guidelines", "summary": "What changed.",
-            "url": "#", "image": "", "date": "30 December 2026", "isodate": "2026-12-30T10:00:00+00:00",
+            "url": "#", "preview": "", "media": false, "photo": "", "words": true, "sitename": "TIPPS", "initial": "T", "when": "2 hours ago", "date": "30 December 2026", "isodate": "2026-12-30T10:00:00+00:00",
             "topics": [{"name": "Sleep"}]}],
         "hasposts": true,
         "addurl": "#",
@@ -28,15 +28,9 @@
         {{#tabs}}<a class="led-tab" href="{{url}}"{{#active}} aria-current="page"{{/active}}>{{name}}</a>{{/tabs}}
     </nav>
     {{^hasposts}}<p class="led-empty">{{#str}}empty, local_editorial{{/str}}</p>{{/hasposts}}
-    <div class="led-grid">
+    <div class="led-feed">
         {{#posts}}
-        <article class="led-card">
-            <span class="led-kind"><i class="fa-solid {{icon}} me-1" aria-hidden="true"></i>{{kindlabel}}</span>
-            <h3 class="led-card__title"><a href="{{url}}">{{{title}}}</a></h3>
-            <p class="led-meta"><time datetime="{{isodate}}">{{date}}</time>{{#topics}} &middot; {{name}}{{/topics}}</p>
-            {{#summary}}<p class="led-card__text">{{summary}}</p>{{/summary}}
-            {{#image}}<img class="led-card__img" src="{{image}}" alt="" loading="lazy">{{/image}}
-        </article>
+        <article class="led-feed__post">{{> local_editorial/social }}</article>
         {{/posts}}
     </div>
 </div>

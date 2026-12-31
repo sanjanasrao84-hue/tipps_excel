@@ -74,6 +74,11 @@ class block_course_announcements extends block_base {
         if (!isloggedin() || isguestuser()) {
             return $this->content;
         }
+        // Only for people who are in a course, and administrators (local_editorial, when installed).
+        $system = '\\local_editorial\\system_updates';
+        if (class_exists($system) && !$system::can_see()) {
+            return $this->content;
+        }
 
         $limit = (int) ($this->config->items ?? self::DEFAULT_ITEMS) ?: self::DEFAULT_ITEMS;
         $this->content->text = widget::render($this->page->get_renderer('core'), $limit);

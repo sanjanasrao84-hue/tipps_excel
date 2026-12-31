@@ -1,0 +1,26 @@
+{{!
+    @template theme_eadtraining/home_post
+
+    A post of the Featured Feed on Home (templates/home_feed, local\home_feed): as in a social media feed
+    (local_editorial/social), with the star. data-* attributes and the class hf-card: the filters (amd/src/home_feed.js).
+
+    Example context (json):
+    {
+        "key": "feed1", "section": "feed", "group": "text", "courseid": 0, "topicsattr": "research", "hidden": false,
+        "canmark": true, "important": false, "kindlabel": "Text update", "title": "Reading tip", "summary": "Read the limits.",
+        "url": "#", "preview": "", "photo": "", "words": true, "media": false, "sitename": "TIPPS", "initial": "T",
+        "when": "2 hours ago", "isodate": "2026-12-30T10:00:00+00:00", "topics": [{"name": "Research"}], "hastopics": true
+    }
+}}
+<article class="hf-card hf-post" data-key="{{key}}" data-group="{{group}}" data-section="{{section}}"
+        data-course="{{courseid}}" data-topics="{{topicsattr}}"{{#hidden}} hidden{{/hidden}}>
+    {{> local_editorial/social }}
+    {{#canmark}}
+    <button type="button" class="hf-star" data-action="hf-star" aria-pressed="{{#important}}true{{/important}}{{^important}}false{{/important}}"
+            title="{{#str}}hf_important_mark, theme_eadtraining{{/str}}">
+        <i class="fa-regular fa-star" aria-hidden="true"></i>
+        <i class="fa-solid fa-star" aria-hidden="true"></i>
+        <span class="visually-hidden">{{#str}}hf_important_mark, theme_eadtraining{{/str}}: {{{title}}}</span>
+    </button>
+    {{/canmark}}
+</article>

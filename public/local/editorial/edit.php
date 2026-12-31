@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Writes or changes a post of the editorial feed: administrators only.
+ * Writes or changes a post of the editorial feed: administrators, and the people they let write (their own posts).
  *
  * @package    local_editorial
  * @copyright  2026
@@ -30,16 +30,16 @@ use local_editorial\post;
 
 $id = optional_param('id', 0, PARAM_INT);
 
-admin_externalpage_setup('local_editorial', '', $id ? ['id' => $id] : null, new moodle_url('/local/editorial/edit.php'));
-if (!post::can_manage()) {
-    throw new moodle_exception('error_adminonly', 'local_editorial');
-}
+post::setup_page(new moodle_url('/local/editorial/edit.php', $id ? ['id' => $id] : []));
 $context = context_system::instance();
 $title = get_string($id ? 'editpost' : 'addpost', 'local_editorial');
 $PAGE->navbar->add($title);
 
 $post = $id ? $DB->get_record(post::TABLE, ['id' => $id], '*', MUST_EXIST)
     : (object) ['id' => null, 'content' => '', 'contentformat' => FORMAT_HTML, 'published' => 1];
+if ($id && !post::can_edit($post)) {
+    throw new moodle_exception('error_notyours', 'local_editorial', new moodle_url('/local/editorial/manage.php'));
+}
 $post->anonymous = $id && $post->kind === 'casestudy' && $post->published ? 1 : 0;
 if (!$post->published || !$id) {
     $post->timepublished = time(); // When a draft is published, not when it was started.
@@ -74,5 +74,8 @@ if ($data = $form->get_data()) {
 
 echo $OUTPUT->header();
 echo $OUTPUT->heading($title);
+if (!$id) {
+    echo post::write_tabs('feed');
+}
 $form->display();
 echo $OUTPUT->footer();

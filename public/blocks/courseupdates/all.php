@@ -51,6 +51,13 @@ if ($courseid) {
     $PAGE->navbar->add(get_string('latestupdates', 'block_courseupdates'), $url);
 }
 
+// Only for people who are in a course, and administrators (local_editorial, when installed).
+$system = '\\local_editorial\\system_updates';
+if (!$courseid && class_exists($system) && !$system::can_see()) {
+    redirect(new moodle_url('/', ['redirect' => 0]), get_string('systemupdates_closed', 'local_editorial'), null,
+        \core\output\notification::NOTIFY_INFO);
+}
+
 $title = get_string('latestupdates', 'block_courseupdates');
 $PAGE->set_title($title);
 $PAGE->set_heading($courseid ? format_string($PAGE->course->fullname, true, ['context' => $PAGE->context]) : $title);

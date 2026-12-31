@@ -64,7 +64,7 @@ echo $OUTPUT->render_from_template('local_editorial/post', $card + [
     'link' => $link,
     'linkhost' => $link ? (string) parse_url($link, PHP_URL_HOST) : '',
     'draft' => !post::is_public($post),
-    'canmanage' => post::can_manage(),
+    'canmanage' => post::can_edit($post),
     'editurl' => (new moodle_url('/local/editorial/edit.php', ['id' => $post->id]))->out(false),
     'feedurl' => (new moodle_url('/local/editorial/index.php'))->out(false),
 ]);

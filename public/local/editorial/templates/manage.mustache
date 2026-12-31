@@ -8,12 +8,14 @@
         "posts": [{"title": "New guidelines", "kind": "Blog", "status": "Published", "live": true, "date": "30/12/26, 10:00",
             "url": "#", "editurl": "#", "deleteurl": "#"}],
         "hasposts": true,
-        "addurl": "#"
+        "addurl": "#",
+        "writersurl": "#"
     }
 }}
 <div class="led">
     <div class="led-actions">
         <a class="btn btn-primary" href="{{addurl}}"><i class="fa fa-plus me-2" aria-hidden="true"></i>{{#str}}addpost, local_editorial{{/str}}</a>
+        {{#writersurl}}<a class="btn btn-secondary" href="{{writersurl}}">{{#str}}writers, local_editorial{{/str}}</a>{{/writersurl}}
     </div>
     {{^hasposts}}<p class="led-empty">{{#str}}empty, local_editorial{{/str}}</p>{{/hasposts}}
     {{#hasposts}}

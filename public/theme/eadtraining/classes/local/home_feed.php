@@ -26,7 +26,7 @@ require_once(__DIR__ . '/important.php');
 /**
  * Home for a logged-in user (layout/frontpage.php, template theme_eadtraining/home_feed): article cards in three
  * separate parts (SECTIONS), with filters (type, topic, course).
- * - feed: the editorial feed (local_editorial), news of the field written by administrators, for everybody;
+ * - feed: the editorial feed (local_editorial), news of the field, for everybody; written by administrators and who they allow;
  * - course: announcements and latest updates of the user's own courses, only for people who are in a course;
  * - system: news about the site (the site announcements), also only for them (local_editorial\system_updates).
  *
@@ -79,16 +79,16 @@ class home_feed {
     const SECTIONS = ['feed', 'course', 'system'];
 
     /** @var string[] Filter groups, in the order of their buttons; the first ones are the kinds of the editorial feed. */
-    const GROUP_ORDER = ['blog', 'video', 'link', 'casestudy', 'text', 'news', 'announcement', 'update', 'content', 'deadline',
+    const GROUP_ORDER = ['blog', 'video', 'image', 'link', 'casestudy', 'text', 'news', 'announcement', 'update', 'content', 'deadline',
         'grade', 'discussion', 'activity'];
 
     /**
-     * Whether Home shows this feed: one of its sources is installed.
+     * Whether Home shows this feed: one of its sources is installed, and the user gets something from it.
      *
      * @return bool
      */
     public static function available(): bool {
-        return self::has_feed() || self::has_updates() || self::has_announcements();
+        return self::has_feed() || (self::sees_updates() && (self::has_updates() || self::has_announcements()));
     }
 
     /**
@@ -101,15 +101,27 @@ class home_feed {
     }
 
     /**
+     * Whether the user gets course updates and system updates anywhere (Home, Dashboard, starred updates): administrators
+     * and people with an active enrolment in a course.
+     *
+     * @return bool
+     */
+    public static function sees_updates(): bool {
+        $system = '\local_editorial\system_updates';
+        if (class_exists($system)) {
+            return $system::can_see();
+        }
+        return isloggedin() && !isguestuser() && (is_siteadmin() || enrol_get_my_courses(['id']));
+    }
+
+    /**
      * The parts of Home the user has: the feed is for everybody, the others for people in a course and administrators.
      *
      * @return string[]
      */
     protected static function sections(): array {
-        if (!self::has_feed()) {
-            return ['course', 'system'];
-        }
-        return \local_editorial\system_updates::can_see() ? self::SECTIONS : ['feed'];
+        return array_values(array_filter(self::SECTIONS,
+            fn($section) => $section === 'feed' ? self::has_feed() : self::sees_updates()));
     }
 
     /**
@@ -149,6 +161,9 @@ class home_feed {
             $item['image'] = $item['image'] ?: update_cover::url($item['key'], $item['title'], $item['group'],
                 array_column($item['topics'], 'key'));
             $item['readurl'] = self::read_url($item['url']);
+            if (isset($item['social'])) {
+                $item['social']['url'] = $item['readurl'];
+            }
         }
         return $items;
     }
@@ -290,7 +305,9 @@ class home_feed {
                 'isodate' => $card['isodate'],
                 'relative' => self::relative($card['time']),
                 'unread' => false,
-                'image' => $card['image'],
+                'image' => $card['preview'],
+                // Shown as in a social media feed, not as a card (home_post.mustache).
+                'social' => ['when' => self::relative($card['time'])] + $card,
                 'topics' => $card['topics'],
                 'hastopics' => $card['hastopics'],
             ];
@@ -455,17 +472,18 @@ class home_feed {
     }
 
     /**
-     * The button to write in a part of Home: administrators only, in the feed and the system updates. Course updates are
-     * written on the course page.
+     * The button to write in a part of Home: in the feed for administrators and the people they let write, in the system
+     * updates for administrators only. Course updates are written on the course page.
      *
      * @param string $section
      * @return array addurl (empty: no button) and addlabel
      */
     protected static function add_link(string $section): array {
         $url = '';
-        if (self::has_feed() && $section !== 'course' && \local_editorial\post::can_manage()) {
-            $url = $section === 'feed' ? (new moodle_url('/local/editorial/edit.php'))->out(false)
-                : \local_editorial\system_updates::write_url();
+        if (self::has_feed() && $section === 'feed' && \local_editorial\post::can_write()) {
+            $url = (new moodle_url('/local/editorial/edit.php'))->out(false);
+        } else if (self::has_feed() && $section === 'system') {
+            $url = \local_editorial\system_updates::write_url();
         }
         return ['addurl' => $url, 'addlabel' => $url ? get_string('hf_add_' . $section, 'theme_eadtraining') : ''];
     }

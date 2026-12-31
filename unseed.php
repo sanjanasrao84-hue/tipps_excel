@@ -181,7 +181,7 @@ $events = $DB->get_records_select('event', "eventtype = 'site' AND " . $DB->sql_
     $DB->sql_like('description', ':desc'), ['name' => 'Orientation for the % batch',
         'desc' => '%Meet your faculty and get a tour of the platform.%'], 'id', 'id, name');
 
-// The seed scripts' articles in the latest news and notices in the site announcements (where older versions put the
+// The seed scripts' articles in the Featured Feed and notices in the site announcements (where older versions put the
 // articles too), recognised by their titles.
 require_once($CFG->dirroot . '/mod/forum/lib.php');
 $sitenewsforum = $DB->get_record('forum', ['course' => SITEID, 'type' => 'news']);
@@ -197,6 +197,10 @@ $sitenewsforum = $DB->get_record('forum', ['course' => SITEID, 'type' => 'news']
     'Child and adolescent psychiatry: screen time and sleep',
     'I had a black dog, his name was depression', 'WHO: facts and guidance on depression',
     'Case study: low mood after a change of shift pattern', 'Reading tip: start with the limits of a study',
+    'Picture: five habits for better sleep', 'Picture: a breathing exercise for a busy day',
+    'Picture: warning signs to take seriously', 'Living with a black dog: for family and carers',
+    'NIMH: signs and treatment of schizophrenia', 'How a sleep diary helps in the clinic',
+    'Videos and pictures now show in the Featured Feed', 'Keep an update for later with the star',
     'Home now has separate tabs', 'Planned maintenance: sample notice',
     // seedpsychology.php
     'Why testing yourself works better than reading again',

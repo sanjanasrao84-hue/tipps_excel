@@ -33,6 +33,12 @@ require_login(null, false);
 if (isguestuser()) {
     redirect(get_login_url());
 }
+// Only for people who are in a course, and administrators (local_editorial, when installed).
+$system = '\\local_editorial\\system_updates';
+if (class_exists($system) && !$system::can_see()) {
+    redirect(new moodle_url('/', ['redirect' => 0]), get_string('systemupdates_closed', 'local_editorial'), null,
+        \core\output\notification::NOTIFY_INFO);
+}
 
 $url = new moodle_url('/blocks/course_announcements/all.php');
 $PAGE->set_url($url, $page ? ['page' => $page] : []);

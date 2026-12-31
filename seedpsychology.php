@@ -11,7 +11,7 @@
 //   Plans, one month (30 days) each:
 //     Psychology Channel   Rs 200, Student role only, without a course. The Student accounts are subscribed to it.
 //     One plan per course  Rs 500, gives the two roles of that course (as in the list above).
-//   Latest news: 6 psychology articles. Home shows them to every logged-in user, enrolled or not.
+//   Featured Feed: 6 psychology articles. Home shows them to every logged-in user, enrolled or not.
 //   The Student accounts are enrolled in no course. Their subscriptions are granted (source: admin), so no payment is made up
 //   and the sales reports stay as they are.
 //
@@ -154,7 +154,7 @@ $channel = [
     'name' => 'Psychology Channel',
     'summary' => 'Short psychology lessons, study tips and updates for students, by monthly subscription.',
 ];
-// Latest news: title, topics, two paragraphs. The titles are in unseed.php too, which removes the articles by them.
+// Featured Feed: title, topics, two paragraphs. The titles are in unseed.php too, which removes the articles by them.
 $articles = [
     ['Why testing yourself works better than reading again', ['Psychology', 'Study skills'],
         'Recalling an answer from memory strengthens it more than reading the page a second time. Psychologists call this ' .
@@ -224,11 +224,11 @@ $onlychannel = function (array $students, int $planid) use ($pm): void {
         }
     }
 };
-// Articles in the latest news (local_editorial), for Home of every login. One already there (same title) is left as it is.
+// Articles in the Featured Feed (local_editorial), for Home of every login. One already there (same title) is left as it is.
 $addnews = function () use ($articles, $now): void {
     global $DB;
     if (!class_exists('\local_editorial\post') || !\local_editorial\post::available()) {
-        cli_writeln('  NOTE  Latest news: not installed on this site, no articles added');
+        cli_writeln('  NOTE  Featured Feed: not installed on this site, no articles added');
         return;
     }
     $added = 0;
@@ -242,7 +242,7 @@ $addnews = function () use ($articles, $now): void {
             'published' => 1, 'userid' => get_admin()->id, 'timepublished' => $now - (2 + 9 * $i) * HOURSECS]);
         $added++;
     }
-    cli_writeln("  OK    Latest news on Home: $added articles added, " . (count($articles) - $added) . ' there already');
+    cli_writeln("  OK    Featured Feed on Home: $added articles added, " . (count($articles) - $added) . ' there already');
 };
 // This script's accounts: <username>@example.com, their department and, unlike seedpsychiatry.php's, no institution.
 $accounts = fn(string $department): array => array_filter(
@@ -498,7 +498,7 @@ foreach ($catalogue as $code => $c) {
 $onlychannel($users['student'], $channelplan);
 cli_writeln('  OK    ' . count($users['student']) . ' students subscribed to the channel for one month, enrolled in no course');
 
-cli_writeln('Latest news');
+cli_writeln('Featured Feed');
 $addnews();
 
 purge_caches(['courses' => true]);

@@ -24,6 +24,7 @@ namespace local_editorial;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \local_editorial\post
  * @covers     \local_editorial\system_updates
+ * @covers     \local_editorial\writer_list
  * @covers     \local_editorial\importer
  */
 final class editorial_test extends \advanced_testcase {
@@ -79,6 +80,61 @@ final class editorial_test extends \advanced_testcase {
         $this->assertSame('', system_updates::write_url());
     }
 
+    public function test_writers_get_the_permission_from_an_administrator(): void {
+        $writer = $this->getDataGenerator()->create_user();
+        $other = $this->getDataGenerator()->create_user();
+        $theirs = $this->post(['published' => 0]);
+        post::set_writers([$writer->id, guest_user()->id]);
+        $this->assertSame([(int) $writer->id], post::writers());
+
+        $this->setUser($writer);
+        $this->assertTrue(post::can_write());
+        $this->assertFalse(post::can_manage());
+        $this->assertSame('', system_updates::write_url());
+        $own = $this->post(['published' => 0]);
+        $this->assertTrue(post::can_edit(post::get($own)));
+        $this->assertNull(post::get($theirs));
+
+        $this->setUser($other);
+        $this->assertFalse(post::can_write());
+        $this->assertNull(post::get($own));
+
+        $this->setAdminUser();
+        $this->assertTrue(post::can_edit(post::get($own)));
+        post::set_writers([]);
+        $this->setUser($writer);
+        $this->assertFalse(post::can_write());
+        $this->assertNull(post::get($own));
+        $this->expectException(\moodle_exception::class);
+        post::set_writers([$writer->id]);
+    }
+
+    public function test_writers_are_picked_by_role(): void {
+        $generator = $this->getDataGenerator();
+        $manager = $generator->create_user(['firstname' => 'Asha']);
+        $student = $generator->create_user();
+        role_assign($this->manager_role(), $manager->id, \context_system::instance());
+        $generator->enrol_user($student->id, $generator->create_course()->id, 'student');
+
+        $this->assertArrayHasKey($this->manager_role(), writer_list::roles());
+        [$users, $total] = writer_list::users($this->manager_role(), '', 0, 50);
+        $this->assertEquals([[$manager->id], 1], [array_keys($users), $total]);
+        $this->assertSame(0, writer_list::users($this->manager_role(), 'nobody', 0, 50)[1]);
+
+        // Saving the managers' list leaves the student's permission alone.
+        post::set_writers([$student->id]);
+        writer_list::save([$manager->id], [$manager->id]);
+        $this->assertEqualsCanonicalizing([$manager->id, $student->id], post::writers());
+        // The role's list has everyone, with the permission or without.
+        $second = $generator->create_user();
+        role_assign($this->manager_role(), $second->id, \context_system::instance());
+        $this->assertEqualsCanonicalizing([$manager->id, $second->id],
+            array_keys(writer_list::users($this->manager_role(), '', 0, 50)[0]));
+        $this->assertEquals(2, writer_list::users(writer_list::CURRENT, '', 0, 50)[1]);
+        writer_list::save([$manager->id], []);
+        $this->assertEquals([$student->id], post::writers());
+    }
+
     /**
      * The id of the Manager role.
      *
@@ -97,6 +153,19 @@ final class editorial_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         $this->getDataGenerator()->enrol_user($user->id, $course->id);
         $this->assertTrue(system_updates::can_see());
+        $this->assertFalse(system_updates::only_feeds($user->id));
+
+        // Feeds is not a course to its subscribers.
+        $subscriber = $this->getDataGenerator()->create_user();
+        $feeds = $this->getDataGenerator()->create_course(['idnumber' => system_updates::FEEDS_IDNUMBER]);
+        $this->getDataGenerator()->enrol_user($subscriber->id, $feeds->id);
+        $this->setUser($subscriber);
+        $this->assertFalse(system_updates::can_see());
+        $this->assertTrue(system_updates::only_feeds($subscriber->id));
+        $this->getDataGenerator()->enrol_user($subscriber->id, $course->id);
+        $this->assertTrue(system_updates::can_see());
+        $this->assertFalse(system_updates::only_feeds($subscriber->id));
+
         $this->setGuestUser();
         $this->assertFalse(system_updates::can_see());
         $this->setUser(null);
@@ -118,6 +187,41 @@ final class editorial_test extends \advanced_testcase {
         $generator->create_post(['discussion' => $replied->id, 'userid' => $USER->id, 'parent' => $replied->firstpost]);
         $this->expectException(\invalid_parameter_exception::class);
         importer::move($replied->id);
+    }
+
+    public function test_administrators_write_system_updates(): void {
+        global $DB;
+        $this->setAdminUser();
+        $this->assertStringContainsString('/local/editorial/system.php', system_updates::write_url());
+        $data = (object) ['title' => 'Maintenance on Sunday', 'message' => ['text' => '<p>Two hours.</p>', 'format' => FORMAT_HTML],
+            'pinned' => 1];
+        $discussion = $DB->get_record('forum_discussions', ['id' => system_updates::add($data)], '*', MUST_EXIST);
+        $this->assertSame('Maintenance on Sunday', $discussion->name);
+        $this->assertEquals(system_updates::forum()->id, $discussion->forum);
+        $this->assertEquals(1, $discussion->pinned);
+        $this->assertSame('<p>Two hours.</p>', $DB->get_field('forum_posts', 'message', ['id' => $discussion->firstpost]));
+
+        $this->setUser($this->getDataGenerator()->create_user());
+        $this->expectException(\moodle_exception::class);
+        system_updates::add($data);
+    }
+
+    public function test_media_on_the_card(): void {
+        $media = fn(string $kind, string $url, string $image = '') => post::media((object) ['kind' => $kind, 'title' => 'T',
+            'url' => $url], $image);
+        foreach (['https://www.youtube.com/watch?v=XiCrniLQGYc', 'https://www.youtube.com/watch?t=5&v=XiCrniLQGYc',
+                'https://youtu.be/XiCrniLQGYc?t=5', 'https://youtube.com/shorts/XiCrniLQGYc'] as $url) {
+            $this->assertSame('https://www.youtube-nocookie.com/embed/XiCrniLQGYc', $media('video', $url)['frame'], $url);
+        }
+        $this->assertTrue($media('video', 'https://youtube.com/shorts/XiCrniLQGYc')['tall']);
+        $this->assertSame('https://player.vimeo.com/video/76979871?dnt=1', $media('video', 'https://vimeo.com/76979871')['frame']);
+        $this->assertArrayHasKey('file', $media('video', 'https://example.com/a.mp4?x=1'));
+        $this->assertSame('example.com', $media('video', 'https://example.com/watch')['host']);
+        $this->assertSame('www.who.int', $media('link', 'https://www.who.int/health-topics')['host']);
+        $this->assertSame('/p.png', $media('image', '', '/p.png')['picture']);
+        $this->assertNull($media('image', ''));
+        $this->assertNull($media('blog', ''));
+        $this->assertNull($media('link', 'javascript:alert(1)'));
     }
 
     public function test_delete(): void {

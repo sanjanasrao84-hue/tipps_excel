@@ -41,6 +41,9 @@ class plan_form extends \moodleform {
 
         $mform->addElement('hidden', 'id');
         $mform->setType('id', PARAM_INT);
+        // The course whose settings the form was opened from (editplan.php).
+        $mform->addElement('hidden', 'returncourse', (int) ($this->_customdata['returncourse'] ?? 0));
+        $mform->setType('returncourse', PARAM_INT);
 
         // General.
         $mform->addElement('header', 'general', get_string('general'));

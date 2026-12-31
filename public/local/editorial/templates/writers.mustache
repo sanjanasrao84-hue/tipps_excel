@@ -1,0 +1,76 @@
+{{!
+    @template local_editorial/writers
+
+    Who can write in the Featured Feed: a role, then its people with a tick each.
+
+    Example context (json):
+    {
+        "roleselect": "", "chosen": true, "role": 3, "search": "", "hasusers": true, "toggleall": "",
+        "users": [{"id": 5, "name": "Asha Rao", "email": "asha@example.com", "admin": false, "checked": true, "canremove": true,
+            "status": "Can write"}],
+        "total": 1,
+        "baseurl": "#", "saveurl": "#", "sesskey": "abc", "manageurl": "#"
+    }
+}}
+<div class="led">
+    <p class="led-intro">{{#str}}writers_intro, local_editorial{{/str}}</p>
+    <div class="led-top">
+        {{{roleselect}}}
+        {{#chosen}}
+        <form class="led-actions" method="get" action="{{baseurl}}" role="search">
+            <input type="hidden" name="role" value="{{role}}">
+            <label class="visually-hidden" for="led-writers-search">{{#str}}writers_search, local_editorial{{/str}}</label>
+            <input class="form-control w-auto" type="search" id="led-writers-search" name="search" value="{{search}}" placeholder="{{#str}}writers_search, local_editorial{{/str}}">
+            <button class="btn btn-secondary" type="submit">{{#str}}search{{/str}}</button>
+        </form>
+        {{/chosen}}
+    </div>
+    {{^chosen}}<p class="led-empty">{{#str}}writers_choosefirst, local_editorial{{/str}}</p>{{/chosen}}
+    {{#chosen}}
+    {{^hasusers}}<p class="led-empty">{{#str}}writers_nobody, local_editorial{{/str}}</p>{{/hasusers}}
+    {{#hasusers}}
+    <form method="post" action="{{saveurl}}">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <input type="hidden" name="save" value="1">
+        <p class="led-meta">{{#str}}writers_total, local_editorial, {{total}}{{/str}}</p>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">{{{toggleall}}}</th>
+                        <th scope="col">{{#str}}name{{/str}}</th>
+                        <th scope="col">{{#str}}email{{/str}}</th>
+                        <th scope="col">{{#str}}status, local_editorial{{/str}}</th>
+                        <th scope="col">{{#str}}action{{/str}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#users}}
+                    <tr>
+                        <td>
+                            {{#admin}}<input type="checkbox" id="led-writer-{{id}}" checked disabled>{{/admin}}
+                            {{^admin}}
+                            <input type="checkbox" id="led-writer-{{id}}" name="writers[]" value="{{id}}" data-action="toggle" data-toggle="target" data-togglegroup="led-writers"{{#checked}} checked{{/checked}}>
+                            <input type="hidden" name="shown[]" value="{{id}}">
+                            {{/admin}}
+                        </td>
+                        <td><label class="mb-0" for="led-writer-{{id}}">{{name}}</label>{{#admin}} <span class="badge bg-secondary text-dark">{{#str}}administrator{{/str}}</span>{{/admin}}</td>
+                        <td>{{email}}</td>
+                        <td><span class="badge {{#checked}}bg-success text-white{{/checked}}{{^checked}}bg-secondary text-dark{{/checked}}">{{status}}</span></td>
+                        <td>{{#canremove}}<button class="btn btn-sm btn-outline-danger" type="submit" form="led-writers-remove" name="remove" value="{{id}}">{{#str}}writers_remove, local_editorial{{/str}}<span class="visually-hidden">: {{name}}</span></button>{{/canremove}}</td>
+                    </tr>
+                    {{/users}}
+                </tbody>
+            </table>
+        </div>
+        <div class="led-actions">
+            <button class="btn btn-primary" type="submit">{{#str}}savechanges{{/str}}</button>
+            <a class="btn btn-secondary" href="{{manageurl}}">{{#str}}manage, local_editorial{{/str}}</a>
+        </div>
+    </form>
+    <form id="led-writers-remove" method="post" action="{{saveurl}}">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+    </form>
+    {{/hasusers}}
+    {{/chosen}}
+</div>

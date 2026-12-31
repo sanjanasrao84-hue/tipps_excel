@@ -22,7 +22,8 @@ use stdClass;
 
 /**
  * The posts of the editorial feed: news of the field (trends, blogs, videos, links, case studies, short texts), not of a
- * course or of the site. Everybody reads the published ones, visitors too; only administrators write them.
+ * course or of the site. Everybody reads the published ones, visitors too. Administrators write them, and the people an
+ * administrator has given the permission to (writers.php), who change and delete only their own.
  *
  * @package    local_editorial
  * @copyright  2026
@@ -40,6 +41,7 @@ class post {
     const KINDS = [
         'blog' => 'fa-pen-nib',
         'video' => 'fa-circle-play',
+        'image' => 'fa-image',
         'link' => 'fa-link',
         'casestudy' => 'fa-notes-medical',
         'text' => 'fa-align-left',
@@ -58,12 +60,95 @@ class post {
     }
 
     /**
-     * Whether the current user may write in the feed: administrators only.
+     * Whether the current user may change every post and choose who writes: administrators only.
      *
      * @return bool
      */
     public static function can_manage(): bool {
         return isloggedin() && is_siteadmin();
+    }
+
+    /**
+     * Whether the current user may write in the feed: administrators and the people they gave the permission to.
+     *
+     * @return bool
+     */
+    public static function can_write(): bool {
+        global $USER;
+        return self::can_manage() ||
+            (isloggedin() && !isguestuser() && in_array((int) $USER->id, self::writers(), true));
+    }
+
+    /**
+     * Whether the current user may change or delete a post: administrators every one, other writers their own.
+     *
+     * @param stdClass $post
+     * @return bool
+     */
+    public static function can_edit(stdClass $post): bool {
+        global $USER;
+        return self::can_manage() || (self::can_write() && (int) $post->userid === (int) $USER->id);
+    }
+
+    /**
+     * The people who may write besides the administrators. A list of its own and not a capability, so that nobody but an
+     * administrator can give the permission (managers can assign roles).
+     *
+     * @return int[] User ids
+     */
+    public static function writers(): array {
+        return array_map('intval', array_filter(explode(',', (string) get_config('local_editorial', 'writers'))));
+    }
+
+    /**
+     * Sets who may write besides the administrators.
+     *
+     * @param int[] $userids The whole list; deleted users and the guest are left out.
+     * @return void
+     */
+    public static function set_writers(array $userids): void {
+        global $CFG, $DB;
+        if (!self::can_manage()) {
+            throw new \moodle_exception('error_adminonly', 'local_editorial');
+        }
+        $ids = [];
+        if ($userids) {
+            [$in, $params] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED);
+            $params['guest'] = $CFG->siteguest;
+            $ids = $DB->get_fieldset_select('user', 'id', "deleted = 0 AND id <> :guest AND id $in", $params);
+        }
+        $old = (string) get_config('local_editorial', 'writers');
+        $new = implode(',', $ids);
+        if ($new !== $old) {
+            set_config('writers', $new, 'local_editorial');
+            add_to_config_log('writers', $old, $new, 'local_editorial');
+        }
+    }
+
+    /**
+     * Prepares a page for writers: for administrators in Site administration, for others a page of the site.
+     *
+     * @param moodle_url $url
+     * @return void
+     */
+    public static function setup_page(moodle_url $url): void {
+        global $PAGE;
+        require_login(null, false);
+        if (!self::can_write()) {
+            throw new \moodle_exception('error_cannotwrite', 'local_editorial');
+        }
+        if (self::can_manage()) {
+            admin_externalpage_setup('local_editorial', '', null, $url);
+            return;
+        }
+        $title = get_string('pluginname', 'local_editorial');
+        $PAGE->set_context(context_system::instance());
+        $PAGE->set_url($url);
+        $PAGE->set_pagelayout('standard');
+        $PAGE->set_title($title);
+        $PAGE->set_heading($title);
+        $PAGE->navbar->add($title, new moodle_url('/local/editorial/index.php'));
+        $PAGE->navbar->add(get_string('manage', 'local_editorial'), new moodle_url('/local/editorial/manage.php'));
     }
 
     /**
@@ -107,7 +192,7 @@ class post {
     public static function get(int $id): ?stdClass {
         global $DB;
         $post = $DB->get_record(self::TABLE, ['id' => $id]);
-        return $post && (self::is_public($post) || self::can_manage()) ? $post : null;
+        return $post && (self::is_public($post) || self::can_edit($post)) ? $post : null;
     }
 
     /**
@@ -242,6 +327,81 @@ class post {
     }
 
     /**
+     * The first picture in the text of posts, for a card without a picture of its own.
+     *
+     * @param int[] $ids
+     * @return string[] id => address
+     */
+    private static function text_images(array $ids): array {
+        $images = [];
+        $context = context_system::instance();
+        foreach ($ids as $id) {
+            foreach (get_file_storage()->get_area_files($context->id, 'local_editorial', 'content', $id, 'id', false) as $file) {
+                if (str_starts_with((string) $file->get_mimetype(), 'image/')) {
+                    $images[$id] = moodle_url::make_pluginfile_url($context->id, 'local_editorial', 'content', $id,
+                        $file->get_filepath(), $file->get_filename())->out(false);
+                    break;
+                }
+            }
+        }
+        return $images;
+    }
+
+    /**
+     * Tabs above the two forms, for administrators: a post of the feed (edit.php) or a system update (system.php).
+     * Others write only in the feed: no tabs.
+     *
+     * @param string $current feed or system
+     * @return string HTML
+     */
+    public static function write_tabs(string $current): string {
+        if (!self::can_manage()) {
+            return '';
+        }
+        $tabs = '';
+        foreach (['feed' => ['edit.php', 'addpost'], 'system' => ['system.php', 'addsystem']] as $key => [$page, $label]) {
+            $tabs .= \html_writer::link(new moodle_url('/local/editorial/' . $page), get_string($label, 'local_editorial'),
+                ['class' => 'led-tab'] + ($key === $current ? ['aria-current' => 'page'] : []));
+        }
+        return \html_writer::div(\html_writer::tag('nav', $tabs, ['class' => 'led-tabs',
+            'aria-label' => get_string('whattowrite', 'local_editorial')]), 'led mb-4');
+    }
+
+    /**
+     * What a post shows in the feed itself, without opening the post (template social): the player of a video, the whole
+     * picture, or the way to the page of a link. Players are plain frames the browser loads when they come into view.
+     *
+     * @param stdClass $post
+     * @param string $image The post's picture
+     * @return array|null Null: nothing of the kind.
+     */
+    public static function media(stdClass $post, string $image): ?array {
+        $name = trim(strip_tags(format_string($post->title, true, ['context' => context_system::instance()])));
+        if ($post->kind === 'image') {
+            return $image === '' ? null : ['picture' => $image, 'name' => $name];
+        }
+        $url = trim((string) $post->url);
+        if (!in_array($post->kind, ['video', 'link'], true) || !preg_match('~^https?://~i', $url)) {
+            return null;
+        }
+        if ($post->kind === 'video') {
+            $youtube = '~^https?://(?:(?:www\.|m\.)?youtube(?:-nocookie)?\.com/(?:watch\?(?:[^#]*&)?v=|embed/|shorts/|live/)|youtu\.be/)'
+                . '([\w-]{11})(?![\w-])~i';
+            if (preg_match($youtube, $url, $match)) {
+                return ['frame' => 'https://www.youtube-nocookie.com/embed/' . $match[1], 'name' => $name,
+                    'tall' => str_contains($url, '/shorts/')];
+            }
+            if (preg_match('~^https?://(?:www\.|player\.)?vimeo\.com/(?:video/)?(\d+)~i', $url, $match)) {
+                return ['frame' => 'https://player.vimeo.com/video/' . $match[1] . '?dnt=1', 'name' => $name];
+            }
+            if (preg_match('~\.(mp4|m4v|webm|ogv|mov)$~i', (string) parse_url($url, PHP_URL_PATH))) {
+                return ['file' => $url, 'name' => $name];
+            }
+        }
+        return ['open' => $url, 'host' => (string) parse_url($url, PHP_URL_HOST), 'name' => $name];
+    }
+
+    /**
      * The content as HTML.
      *
      * @param stdClass $post
@@ -263,9 +423,13 @@ class post {
      * @return array
      */
     public static function cards(array $posts): array {
+        global $SITE;
         $context = context_system::instance();
+        $sitename = format_string($SITE->shortname, true, ['context' => $context]);
+        $initial = \core_text::strtoupper(\core_text::substr(trim(html_entity_decode(strip_tags($sitename), ENT_QUOTES)), 0, 1));
         $ids = array_map(fn($post) => (int) $post->id, array_values($posts));
         $images = self::images($ids);
+        $textimages = self::text_images(array_diff($ids, array_keys($images)));
         $tags = $ids ? \core_tag_tag::get_items_tags('local_editorial', self::TAGITEM, $ids) : [];
         $cards = [];
         foreach ($posts as $post) {
@@ -279,6 +443,8 @@ class post {
             foreach ($tags[$post->id] ?? [] as $tag) {
                 $topics[] = ['key' => $tag->name, 'name' => $tag->get_display_name()];
             }
+            $media = self::media($post, $images[$post->id] ?? '');
+            $preview = $images[$post->id] ?? $textimages[$post->id] ?? '';
             $cards[] = [
                 'id' => (int) $post->id,
                 'key' => self::key((int) $post->id),
@@ -289,6 +455,16 @@ class post {
                 'summary' => shorten_text($summary, self::EXCERPT),
                 'url' => self::url((int) $post->id)->out(false),
                 'image' => $images[$post->id] ?? '',
+                // For the feed (template social): also a picture from the text. photo: shown by itself, not beside a
+                // player, the whole picture or a link's preview; words: nothing to look at.
+                'preview' => $preview,
+                'media' => $media ?? false,
+                'photo' => $media ? '' : $preview,
+                'words' => !$media && $preview === '',
+                'sitename' => $sitename,
+                'initial' => $initial,
+                'when' => userdate($post->timepublished, get_string('strftimedate', 'langconfig')),
+                'wholeimage' => $post->kind === 'image',
                 'topics' => $topics,
                 'hastopics' => (bool) $topics,
                 'time' => (int) $post->timepublished,

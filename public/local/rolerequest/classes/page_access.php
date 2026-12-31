@@ -22,7 +22,8 @@ namespace local_rolerequest;
  * The roles are those of the site. The pages are Home, Dashboard, My courses, Subscription plans and My subscriptions, and
  * any page admins add by its address. A role nobody has set sees every page.
  *
- * On the main site only: tenants show every page to everyone (available()).
+ * On the main site only: tenants show every page to everyone (available()). On every site, whatever the choices, someone
+ * whose only course is Feeds has no Dashboard and no My courses (feeds_only()).
  *
  * It controls pages only: access to courses still comes from enrolments and subscriptions. Whoever may change these choices
  * (site administrators, Managers) sees every page.
@@ -321,7 +322,25 @@ class page_access {
         if (array_key_exists($userid, self::$cache)) {
             return self::$cache[$userid];
         }
-        return self::$cache[$userid] = self::work_out($userid);
+        $pages = self::work_out($userid);
+        if (self::feeds_only($userid)) {
+            $pages = array_diff($pages ?? array_keys(self::pages()), ['dashboard', 'mycourses']);
+            $pages = array_values(array_unique(array_merge(['home'], $pages)));
+        }
+        return self::$cache[$userid] = $pages;
+    }
+
+    /**
+     * Whether a user is in the course Feeds and in no other: to them it is updates on Home, not a course. Not for those who
+     * may change the choices: they see every page.
+     *
+     * @param int $userid
+     * @return bool
+     */
+    private static function feeds_only(int $userid): bool {
+        $system = '\local_editorial\system_updates';
+        return class_exists($system) && method_exists($system, 'only_feeds') && $system::only_feeds($userid)
+            && !has_capability(self::CAPABILITY, \context_system::instance(), $userid);
     }
 
     /**

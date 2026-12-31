@@ -200,14 +200,14 @@ class glass_dashboard implements renderable, templatable {
 
     /**
      * The announcements widget of block_course_announcements (it loads them through its web service, which checks
-     * course membership on the server). Nothing when that plugin is not installed.
+     * course membership on the server). Nothing when that plugin is not installed, or for someone in no course.
      *
      * @param renderer_base $output
      * @return array
      */
     protected function announcements(renderer_base $output): array {
         $widget = '\block_course_announcements\output\widget';
-        if (!class_exists($widget)) {
+        if (!class_exists($widget) || !\theme_eadtraining\local\home_feed::sees_updates()) {
             return [];
         }
         return [
@@ -221,14 +221,15 @@ class glass_dashboard implements renderable, templatable {
 
     /**
      * The latest updates widget of block_courseupdates (it loads them through its web service, which checks what
-     * the user may see on the server). Nothing when that plugin is not installed.
+     * the user may see on the server). Nothing when that plugin is not installed, or for someone in no course.
      *
      * @param renderer_base $output
      * @return array
      */
     protected function updates(renderer_base $output): array {
         $widget = '\block_courseupdates\output\widget';
-        if (!class_exists($widget) || !get_config('block_courseupdates', 'version')) {
+        if (!class_exists($widget) || !get_config('block_courseupdates', 'version')
+                || !\theme_eadtraining\local\home_feed::sees_updates()) {
             return [];
         }
         return [

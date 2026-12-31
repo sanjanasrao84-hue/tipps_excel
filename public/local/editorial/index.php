@@ -56,7 +56,7 @@ echo $OUTPUT->render_from_template('local_editorial/feed', [
     'tabs' => $tabs,
     'posts' => $cards,
     'hasposts' => (bool) $cards,
-    'addurl' => post::can_manage() ? (new moodle_url('/local/editorial/edit.php'))->out(false) : '',
+    'addurl' => post::can_write() ? (new moodle_url('/local/editorial/edit.php'))->out(false) : '',
     'manageurl' => (new moodle_url('/local/editorial/manage.php'))->out(false),
 ]);
 echo $OUTPUT->paging_bar(post::count($kinds), $page, $perpage, $url);

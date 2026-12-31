@@ -353,6 +353,31 @@
     display: none;
 }
 
+// The Featured Feed: posts as in social media (templates/home_post, local_editorial/social), two or three side by side.
+.hf[data-section="feed"] .hf-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+    gap: 24px;
+}
+
+.hf-card.hf-post {
+    display: block;
+    overflow: hidden;
+    padding: 0;
+
+    &:hover {
+        box-shadow: var(--ui-shadow-card);
+        transform: none;
+    }
+
+    &:focus-within {
+        outline: none;
+    }
+
+    &[hidden] {
+        display: none;
+    }
+}
+
 // Kind and topics: small labels above the title, like a news section name.
 .hf-card__tags {
     display: flex;
@@ -580,6 +605,31 @@ body.hf-read-page #page-content {
     &:not(:has(h1, h2)) {
         justify-content: flex-end;
         margin-bottom: 16px;
+    }
+}
+
+// "Back to Home" is at the right edge of the screen: the content takes the full width, not only --ui-content-max.
+body.hf-read-page #page.drawers #topofscroll {
+    max-width: none;
+}
+
+// A forum post: the title and the button have the row to themselves, the discussion's own buttons go below.
+body.hf-read-page .discussionheader {
+    flex-wrap: wrap;
+    gap: 12px;
+
+    > .hf-titlebar {
+        flex: 1 0 100%;
+    }
+}
+
+// A post of the Featured Feed keeps its reading width, but its title row reaches the right edge, with the button there.
+body.hf-read-page .led-post {
+    max-width: none;
+
+    > :not(.hf-titlebar) {
+        width: 100%;
+        max-width: 56rem;
     }
 }
 

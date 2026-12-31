@@ -299,6 +299,10 @@ class hook_callbacks {
         if (!in_array($PAGE->pagelayout, $layouts)) {
             return;
         }
+        // An update opened from Home has "Back to Home" instead (layout/drawers.php, hfread).
+        if (isloggedin() && !isguestuser() && optional_param('hfread', 0, PARAM_BOOL)) {
+            return;
+        }
         // The course page and activity pages have the breadcrumb and Previous / Next: no Back there. The course settings
         // form has Cancel in its bar of buttons (theme_eadtraining/form_system).
         if (str_starts_with($PAGE->pagetype, 'course-view') || str_starts_with($PAGE->pagetype, 'mod-')

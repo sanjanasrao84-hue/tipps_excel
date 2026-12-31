@@ -44,6 +44,22 @@ final class page_access_test extends \advanced_testcase {
         $this->assertEqualsCanonicalizing(array_keys(page_access::PAGES), page_access::pages_for_user($user->id));
     }
 
+    public function test_only_feeds_has_no_dashboard_and_my_courses(): void {
+        global $CFG;
+        $user = $this->getDataGenerator()->create_user();
+        $feeds = $this->getDataGenerator()->create_course(['idnumber' => \local_editorial\system_updates::FEEDS_IDNUMBER]);
+        $this->getDataGenerator()->enrol_user($user->id, $feeds->id, 'student');
+        $this->assertEqualsCanonicalizing(['home', 'plans', 'mysubscriptions'], page_access::pages_for_user($user->id));
+        // Tenants too.
+        $CFG->tenantslug = 'acme';
+        page_access::reset();
+        $this->assertEqualsCanonicalizing(['home', 'plans', 'mysubscriptions'], page_access::pages_for_user($user->id));
+
+        $this->getDataGenerator()->enrol_user($user->id, $this->getDataGenerator()->create_course()->id, 'student');
+        page_access::reset();
+        $this->assertNull(page_access::pages_for_user($user->id));
+    }
+
     public function test_ended_enrolment_counts_as_before_joining(): void {
         $user = $this->getDataGenerator()->create_user();
         $course = $this->getDataGenerator()->create_course();

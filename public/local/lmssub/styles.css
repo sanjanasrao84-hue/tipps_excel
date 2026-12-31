@@ -760,3 +760,8 @@
     text-overflow: clip;
     white-space: normal;
 }
+
+/* Course settings, Subscription plans: mostly a list of plans, which the theme's one-line summary ("Nothing set yet") misses. */
+#id_lmssubplanshdr > .fs-summary {
+    display: none;
+}

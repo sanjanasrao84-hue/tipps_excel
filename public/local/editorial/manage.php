@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Every post of the editorial feed, drafts too: administrators only.
+ * The posts of the editorial feed, drafts too: every one for administrators, their own for the other writers.
  *
  * @package    local_editorial
  * @copyright  2026
@@ -31,14 +31,15 @@ $delete = optional_param('delete', 0, PARAM_INT);
 $page = max(0, optional_param('page', 0, PARAM_INT));
 $perpage = 30;
 
-admin_externalpage_setup('local_editorial');
-if (!post::can_manage()) {
-    throw new moodle_exception('error_adminonly', 'local_editorial');
-}
 $url = new moodle_url('/local/editorial/manage.php');
+post::setup_page($url);
+$mine = post::can_manage() ? [] : ['userid' => $USER->id];
 
 if ($delete) {
     $post = $DB->get_record(post::TABLE, ['id' => $delete], '*', MUST_EXIST);
+    if (!post::can_edit($post)) {
+        throw new moodle_exception('error_notyours', 'local_editorial', $url);
+    }
     if (optional_param('confirm', 0, PARAM_BOOL)) {
         require_sesskey();
         post::delete($delete);
@@ -52,7 +53,7 @@ if ($delete) {
 }
 
 $rows = [];
-foreach ($DB->get_records(post::TABLE, null, 'timepublished DESC, id DESC', '*', $page * $perpage, $perpage) as $post) {
+foreach ($DB->get_records(post::TABLE, $mine, 'timepublished DESC, id DESC', '*', $page * $perpage, $perpage) as $post) {
     $status = post::is_public($post) ? 'status_published' : ($post->published ? 'status_scheduled' : 'status_draft');
     $rows[] = [
         'title' => format_string($post->title),
@@ -67,11 +68,12 @@ foreach ($DB->get_records(post::TABLE, null, 'timepublished DESC, id DESC', '*',
 }
 
 echo $OUTPUT->header();
-echo $OUTPUT->heading(get_string('pluginname', 'local_editorial'));
+echo $OUTPUT->heading(get_string($mine ? 'myposts' : 'pluginname', 'local_editorial'));
 echo $OUTPUT->render_from_template('local_editorial/manage', [
     'posts' => $rows,
     'hasposts' => (bool) $rows,
     'addurl' => (new moodle_url('/local/editorial/edit.php'))->out(false),
+    'writersurl' => post::can_manage() ? (new moodle_url('/local/editorial/writers.php'))->out(false) : '',
 ]);
-echo $OUTPUT->paging_bar($DB->count_records(post::TABLE), $page, $perpage, $url);
+echo $OUTPUT->paging_bar($DB->count_records(post::TABLE, $mine), $page, $perpage, $url);
 echo $OUTPUT->footer();

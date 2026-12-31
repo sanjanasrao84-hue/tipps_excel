@@ -1,0 +1,44 @@
+{{!
+    @template local_lmssub/course_plans
+
+    The plans that open a course, in the course settings form (hook_callbacks::course_form()). name is formatted HTML.
+
+    Example context (json):
+    {
+        "plans": [{"name": "Psychiatry monthly", "type": "Single course", "prices": ["1 month: 200"], "active": true,
+            "others": 0, "editurl": "#"}],
+        "hasplans": true,
+        "addurl": "#"
+    }
+}}
+<div class="lmssub-courseplans">
+    {{#hasplans}}
+    <p class="text-muted">{{#str}}courseplans_intro, local_lmssub{{/str}}</p>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">{{#str}}planname, local_lmssub{{/str}}</th>
+                    <th scope="col">{{#str}}plantype, local_lmssub{{/str}}</th>
+                    <th scope="col">{{#str}}prices, local_lmssub{{/str}}</th>
+                    <th scope="col">{{#str}}status{{/str}}</th>
+                    <th scope="col">{{#str}}action{{/str}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#plans}}
+                <tr>
+                    <td>{{{name}}}{{#others}}<br><small class="text-muted">{{#str}}courseplans_others, local_lmssub, {{others}}{{/str}}</small>{{/others}}</td>
+                    <td>{{type}}</td>
+                    <td>{{#prices}}<div>{{.}}</div>{{/prices}}</td>
+                    <td><span class="badge {{#active}}bg-success text-white{{/active}}{{^active}}bg-secondary text-dark{{/active}}">{{#active}}{{#str}}active{{/str}}{{/active}}{{^active}}{{#str}}inactive{{/str}}{{/active}}</span></td>
+                    <td><a class="btn btn-sm btn-secondary text-nowrap" href="{{editurl}}">{{#str}}editplan, local_lmssub{{/str}}<span class="visually-hidden">: {{{name}}}</span></a></td>
+                </tr>
+                {{/plans}}
+            </tbody>
+        </table>
+    </div>
+    {{/hasplans}}
+    {{^hasplans}}<p>{{#str}}courseplans_none, local_lmssub{{/str}}</p>{{/hasplans}}
+    {{#addurl}}<p><a class="btn btn-primary" href="{{addurl}}"><i class="fa fa-plus me-2" aria-hidden="true"></i>{{#str}}courseplans_add, local_lmssub{{/str}}</a></p>{{/addurl}}
+</div>
