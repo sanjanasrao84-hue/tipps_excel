@@ -26,7 +26,6 @@ declare(strict_types=1);
 
 namespace paygw_razorpay\external;
 
-use core_payment\helper;
 use core_external\external_api;
 use core_external\external_function_parameters;
 use core_external\external_value;
@@ -101,8 +100,8 @@ class transaction_complete extends external_api {
             return ['success' => false, 'message' => get_string('paymentalreadyprocessed', 'paygw_razorpay')];
         }
 
-        $config = (object)helper::get_gateway_configuration($component, $paymentarea, $itemid, 'razorpay');
-        $payable = payment_helper::get_payable($component, $paymentarea, $itemid);
+        $config = (object) razorpay_helper::started_configuration($component, $paymentarea, $itemid);
+        $payable = razorpay_helper::started_payable($component, $paymentarea, $itemid);
         $razorpayhelper = new razorpay_helper($config->clientid, $config->secret, $config->environment ?? 'live');
 
         if ($razorpayhelper->is_demo()) {

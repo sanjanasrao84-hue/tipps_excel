@@ -122,6 +122,43 @@ class razorpay_helper {
     }
 
     /**
+     * Price and payment account of an item whose payment has already started.
+     *
+     * Components may offer get_started_payable() for items taken off sale in the meantime (subscription plans do), so a
+     * payment already made can still be confirmed. Never use it to start a payment.
+     *
+     * @param string $component
+     * @param string $paymentarea
+     * @param int $itemid
+     * @return \core_payment\local\entities\payable
+     */
+    public static function started_payable(string $component, string $paymentarea,
+            int $itemid): \core_payment\local\entities\payable {
+        $provider = "$component\\payment\\service_provider";
+        if (class_exists($provider) && method_exists($provider, 'get_started_payable')) {
+            return $provider::get_started_payable($paymentarea, $itemid);
+        }
+        return \core_payment\helper::get_payable($component, $paymentarea, $itemid);
+    }
+
+    /**
+     * This gateway's configuration for an item whose payment has already started, see started_payable().
+     *
+     * @param string $component
+     * @param string $paymentarea
+     * @param int $itemid
+     * @return array
+     */
+    public static function started_configuration(string $component, string $paymentarea, int $itemid): array {
+        $account = new \core_payment\account(self::started_payable($component, $paymentarea, $itemid)->get_account_id());
+        $gateway = $account->get('enabled') ? ($account->get_gateways()['razorpay'] ?? null) : null;
+        if (!$gateway) {
+            throw new \moodle_exception('gatewaynotfound', 'payment');
+        }
+        return $gateway->get_configuration();
+    }
+
+    /**
      * Returns a display name and context for the item being paid for.
      *
      * The gateway is used by enrol_fee today and by other components (subscription plans) later,

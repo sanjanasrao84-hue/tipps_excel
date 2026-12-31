@@ -49,6 +49,27 @@ class service_provider implements \core_payment\local\callback\service_provider 
     }
 
     /**
+     * Same as get_payable(), for a payment that was started while the option was on sale.
+     *
+     * The gateways use it to confirm a payment. A plan switched off, or a price changed, after the learner started
+     * paying must not stop the confirmation: the money may already be taken. The amount paid is the one the gateway
+     * saved with its order. Never use it to start a payment.
+     *
+     * @param string $paymentarea
+     * @param int $priceid
+     * @return \core_payment\local\entities\payable
+     */
+    public static function get_started_payable(string $paymentarea, int $priceid): \core_payment\local\entities\payable {
+        global $DB;
+        $price = $DB->get_record('local_lmssub_price', ['id' => $priceid], '*', MUST_EXIST);
+        $accountid = plan_manager::get_payment_account_id();
+        if (!$accountid) {
+            throw new \moodle_exception('nopaymentaccount', 'local_lmssub');
+        }
+        return new \core_payment\local\entities\payable($price->amount / 100, $price->currency, $accountid);
+    }
+
+    /**
      * Where the learner lands after paying.
      *
      * @param string $paymentarea

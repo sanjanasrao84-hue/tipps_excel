@@ -241,7 +241,7 @@ class upi_manager {
             return false;
         }
 
-        $payable = payment_helper::get_payable($request->component, $request->paymentarea, (int) $request->itemid);
+        $payable = razorpay_helper::started_payable($request->component, $request->paymentarea, (int) $request->itemid);
         $amount = $request->amount / 100;
         $userid = (int) $request->userid;
         $paymentid = payment_helper::save_payment($payable->get_account_id(), $request->component, $request->paymentarea,

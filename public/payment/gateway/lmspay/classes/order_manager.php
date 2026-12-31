@@ -209,8 +209,7 @@ class order_manager {
         if (!$order) {
             return [false, $error];
         }
-        $config = payment_helper::get_gateway_configuration($order->component, $order->paymentarea, (int) $order->itemid,
-            'lmspay');
+        $config = self::started_configuration($order->component, $order->paymentarea, (int) $order->itemid);
         if ($order->provider !== 'razorpay' || !self::direct_upi_vpa($config)) {
             return [false, get_string('methodnotavailable', 'paygw_lmspay')];
         }
@@ -422,14 +421,50 @@ class order_manager {
     }
 
     /**
+     * Price and payment account of an item whose payment has already started.
+     *
+     * Components may offer get_started_payable() for items taken off sale in the meantime (subscription plans do), so a
+     * payment already made can still be confirmed. Never use it to start a payment.
+     *
+     * @param string $component
+     * @param string $paymentarea
+     * @param int $itemid
+     * @return \core_payment\local\entities\payable
+     */
+    public static function started_payable(string $component, string $paymentarea,
+            int $itemid): \core_payment\local\entities\payable {
+        $provider = "$component\\payment\\service_provider";
+        if (class_exists($provider) && method_exists($provider, 'get_started_payable')) {
+            return $provider::get_started_payable($paymentarea, $itemid);
+        }
+        return \core_payment\helper::get_payable($component, $paymentarea, $itemid);
+    }
+
+    /**
+     * This gateway's configuration for an item whose payment has already started, see started_payable().
+     *
+     * @param string $component
+     * @param string $paymentarea
+     * @param int $itemid
+     * @return array
+     */
+    public static function started_configuration(string $component, string $paymentarea, int $itemid): array {
+        $account = new \core_payment\account(self::started_payable($component, $paymentarea, $itemid)->get_account_id());
+        $gateway = $account->get('enabled') ? ($account->get_gateways()['lmspay'] ?? null) : null;
+        if (!$gateway) {
+            throw new \moodle_exception('gatewaynotfound', 'payment');
+        }
+        return $gateway->get_configuration();
+    }
+
+    /**
      * The Razorpay API for an order's payment account.
      *
      * @param \stdClass $order
      * @return razorpay_api|null
      */
     protected static function order_api(\stdClass $order): ?razorpay_api {
-        $config = payment_helper::get_gateway_configuration($order->component, $order->paymentarea, (int) $order->itemid,
-            'lmspay');
+        $config = self::started_configuration($order->component, $order->paymentarea, (int) $order->itemid);
         return self::get_api($config);
     }
 
@@ -458,6 +493,7 @@ class order_manager {
             $api->close_qr($order->rp_qrid);
         }
         $closeby = time() + 15 * MINSECS;
+        // A new QR code takes new money, so the item must still be on sale.
         $config = payment_helper::get_gateway_configuration($order->component, $order->paymentarea, (int) $order->itemid,
             'lmspay');
         $qr = $api->create_qr((int) $order->amount, trim($config['brandname'] ?? '') ?: 'Payment',
@@ -619,8 +655,7 @@ class order_manager {
         if ($order->timecreated < time() - self::ORDER_LIFETIME) {
             return [false, get_string('orderexpired', 'paygw_lmspay')];
         }
-        $config = payment_helper::get_gateway_configuration($order->component, $order->paymentarea, (int) $order->itemid,
-            'lmspay');
+        $config = self::started_configuration($order->component, $order->paymentarea, (int) $order->itemid);
         if (self::get_api($config) || !in_array($method, gateway::get_enabled_methods($config), true)) {
             return [false, get_string('methodnotavailable', 'paygw_lmspay')];
         }
@@ -691,7 +726,7 @@ class order_manager {
             return false;
         }
         $userid = (int) $order->userid;
-        $payable = payment_helper::get_payable($order->component, $order->paymentarea, (int) $order->itemid);
+        $payable = self::started_payable($order->component, $order->paymentarea, (int) $order->itemid);
         $paymentid = payment_helper::save_payment($payable->get_account_id(), $order->component, $order->paymentarea,
             (int) $order->itemid, $userid, $order->amount / 100, $order->currency, 'lmspay');
         $DB->update_record('paygw_lmspay_order', (object) [
