@@ -286,7 +286,7 @@ class hook_callbacks {
     }
 
     /**
-     * "Back" link at the top of every page (theme_eadtraining/back_link), except the home, Dashboard, My courses and
+     * "Back" at the right end at the top of every page (theme_eadtraining/back_link), except the home, Dashboard, My courses and
      * login pages, the layouts without the site's navigation (popups, secure exams, SCORM player...), the course page and
      * activity pages (they have the breadcrumb and Previous / Next).
      *
@@ -327,14 +327,10 @@ class hook_callbacks {
                 break;
             }
         }
-        // Course pages (the course, its activities, participants, grades...), the course lists and Subscription plans: at the
-        // right end, as on Site administration pages.
-        $atend = $PAGE->course->id != SITEID || $PAGE->pagelayout === 'coursecategory'
-            || str_starts_with($PAGE->pagetype, 'course-') || $PAGE->pagetype === 'local-lmssub-index';
         $PAGE->requires->js_call_amd(
             'theme_eadtraining/back_link',
             'init',
-            [get_string('back'), $parent->out(false), $atend]
+            [get_string('back'), $parent->out(false)]
         );
     }
 
@@ -744,7 +740,7 @@ HTML
      * @throws \core\exception\moodle_exception
      */
     public static function before_http_headers(before_http_headers $hooks) {
-        global $PAGE, $USER;
+        global $PAGE, $SESSION, $USER;
 
         if (!empty($USER->theme_eadtraining_redirect_to_editor)) {
             $redirecturl = $USER->theme_eadtraining_redirect_to_editor;
@@ -765,6 +761,12 @@ HTML
         // The site's address shows visitors the landing page (login/index.php with the teal-glass skin), not the site home.
         if ($PAGE->pagetype === "site-index" && (!isloggedin() || isguestuser()) && $PAGE->theme->name === "eadtraining"
                 && get_config("theme_eadtraining", "logintheme") === "teal-glass") {
+            // Logging in from here leads Home, not to a page (or a plan's checkout) wanted before.
+            unset($SESSION->wantsurl);
+            // Without this the browser names the page before this one, and the login page
+            // sends people back to it: after an administrator logs out on an administration page, the next person to log in
+            // in that browser would get it, with "Access denied".
+            header("Referrer-Policy: no-referrer");
             redirect(new moodle_url("/login/index.php"));
         }
 

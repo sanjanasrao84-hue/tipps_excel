@@ -24,7 +24,7 @@
 
 require_once(__DIR__ . '/../../config.php');
 
-use local_lmssub\access_engine;
+use local_lmssub\account_role;
 use local_lmssub\payment\service_provider;
 use local_lmssub\plan_manager;
 use local_lmssub\subscription_manager as subs;
@@ -63,6 +63,9 @@ try {
     redirect($plansurl, $e->getMessage(), null, \core\output\notification::NOTIFY_ERROR);
 }
 
+// They join with the role of their account, which must be one of the plan's.
+$rolecheck = account_role::check((int) $USER->id, $plan);
+
 $days = (int) $price->durationdays;
 $now = time();
 $current = subs::find_current((int) $USER->id, (int) $plan->id);
@@ -79,6 +82,7 @@ $fmt = get_string('strftimedate');
 $rows = [
     get_string('plan', 'local_lmssub') => format_string($plan->name),
     get_string('plantype', 'local_lmssub') => plan_manager::get_types()[$plan->type],
+    get_string($rolecheck['ok'] ? 'plan_joinas' : 'plan_yourrole', 'local_lmssub') => $rolecheck['joinas'],
     get_string('duration', 'local_lmssub') => plan_manager::duration_label($days) .
         ' ' . html_writer::link($plansurl, get_string('changeduration', 'local_lmssub'), ['class' => 'small ms-2']),
     get_string('accessuntil', 'local_lmssub') => userdate($newend, $fmt),
@@ -93,6 +97,17 @@ $summary = html_writer::tag('dl', $dl, ['class' => 'row mb-0']);
 
 if ($renewing) {
     $summary .= $OUTPUT->notification(get_string('renewnote', 'local_lmssub', userdate($current->timeend, $fmt)), 'info', false);
+}
+
+if (!$rolecheck['ok']) {
+    // Another role than the plan's: no payment. The gateways refuse it too (service_provider::check_buyer()).
+    $title = html_writer::tag('strong', get_string('rolemismatch_title', 'local_lmssub'), ['class' => 'd-block']);
+    $summary .= html_writer::div($title . s($rolecheck['message']), 'alert alert-danger mt-3', ['role' => 'alert']);
+    $back = html_writer::link($plansurl, get_string('backtoplans', 'local_lmssub'), ['class' => 'btn btn-primary btn-lg']);
+    $summary .= html_writer::div($back, 'text-end');
+    echo html_writer::div(html_writer::div($summary, 'card-body'), 'card', ['style' => 'max-width: 72rem']);
+    echo $OUTPUT->footer();
+    exit;
 }
 
 // Courses the plan opens.
@@ -136,7 +151,7 @@ $PAGE->requires->js_init_code("
         });
     });
 ");
-$back = html_writer::link($plansurl, get_string('backtoplans', 'local_lmssub'), ['class' => 'btn btn-secondary btn-lg']);
+$back = html_writer::link($plansurl, get_string('backtoplans', 'local_lmssub'), ['class' => 'btn btn-secondary btn-lg ms-auto']);
 $summary .= html_writer::div($pay . $back, 'd-flex flex-wrap gap-2 mt-3');
 $summary .= html_writer::tag('p', get_string('paymentnote', 'local_lmssub'), ['class' => 'small text-muted mt-2 mb-0']);
 

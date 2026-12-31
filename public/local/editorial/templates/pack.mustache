@@ -1,0 +1,26 @@
+{{!
+    @template local_editorial/pack
+
+    Packs the posts of the feed (this plugin's page, Home) without gaps: each takes as many 1px rows of the grid as it is
+    high (styles.css, is-packed). Without this script the posts stand in plain rows.
+
+    Example context (json):
+    {}
+}}
+{{#js}}
+(function() {
+    if (!('ResizeObserver' in window)) {
+        return;
+    }
+    const gap = 24;
+    const observer = new ResizeObserver((entries) => entries.forEach(({target}) => {
+        if (target.offsetHeight) {
+            target.style.gridRowEnd = 'span ' + (Math.ceil(target.getBoundingClientRect().height) + gap);
+        }
+    }));
+    document.querySelectorAll('.led-feed, .hf-grid').forEach((grid) => {
+        grid.classList.add('is-packed');
+        grid.querySelectorAll(':scope > .led-feed__post, :scope > .hf-post').forEach((post) => observer.observe(post));
+    });
+})();
+{{/js}}

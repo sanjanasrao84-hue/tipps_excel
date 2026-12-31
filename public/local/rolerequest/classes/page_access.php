@@ -62,6 +62,7 @@ class page_access {
     const SCRIPTS = [
         '/local/lmssub/index.php' => 'plans',
         '/local/lmssub/bundle.php' => 'plans',
+        '/local/lmssub/plan.php' => 'plans',
         '/local/lmssub/checkout.php' => 'plans',
         '/local/lmssub/my.php' => 'mysubscriptions',
     ];

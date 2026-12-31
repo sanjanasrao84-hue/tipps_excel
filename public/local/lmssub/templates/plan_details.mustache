@@ -1,0 +1,92 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_lmssub/plan_details
+
+    The details of a plan and its durations, with the way to the payment (plan.php). Context: local_lmssub\plan_details::export().
+    name, description and courses are formatted HTML. whynot: why it cannot be paid now.
+    planfor: roles the plan is for. joinas: role of the person logged in. mismatch: message when it is not one of planfor.
+
+    Example context (json):
+    {
+        "name": "CBT track", "type": "Single course", "planfor": "Psychologist", "joinas": "", "mismatch": "", "description": "<p>Live role-plays.</p>",
+        "hascourses": true, "count": 1, "courses": ["CBT foundations"], "more": "", "allaccess": false, "grace": "",
+        "prices": [{"id": 5, "duration": "3 months", "amount": "₹1,299.00", "permonth": "", "showpermonth": false,
+            "saving": 0, "best": false, "checked": true, "disabled": false}],
+        "payable": true, "whynot": "", "checkouturl": "#", "courseid": 0, "visitor": true, "plansurl": "#",
+        "hasothers": true, "others": [{"name": "All access", "url": "#"}]
+    }
+}}
+<div class="lmssub-plans lmssub-details">
+    <section class="lmssub-details-about">
+        <h2>{{{name}}}</h2>
+        <dl>
+            <div><dt>{{#str}}plantype, local_lmssub{{/str}}</dt><dd>{{type}}</dd></div>
+            {{#planfor}}<div><dt>{{#str}}plan_for, local_lmssub{{/str}}</dt><dd>{{planfor}}</dd></div>{{/planfor}}
+            {{#joinas}}<div><dt>{{#mismatch}}{{#str}}plan_yourrole, local_lmssub{{/str}}{{/mismatch}}{{^mismatch}}{{#str}}plan_joinas, local_lmssub{{/str}}{{/mismatch}}</dt><dd>{{joinas}}</dd></div>{{/joinas}}
+        </dl>
+        {{#description}}<div class="lmssub-details-text">{{{description}}}</div>{{/description}}
+        {{#hascourses}}
+        <h3>{{#str}}coursesincluded, local_lmssub, {{count}}{{/str}}</h3>
+        <ul>
+            {{#courses}}<li><i class="fa fa-check" aria-hidden="true"></i><span>{{{.}}}</span></li>{{/courses}}
+            {{#more}}<li><span>{{more}}</span></li>{{/more}}
+        </ul>
+        {{/hascourses}}
+        {{^hascourses}}<p>{{#str}}plan_nocourse, local_lmssub{{/str}}</p>{{/hascourses}}
+        {{#allaccess}}<p>{{#str}}newcoursesincluded, local_lmssub{{/str}}</p>{{/allaccess}}
+        {{#grace}}<p>{{grace}}</p>{{/grace}}
+    </section>
+    <form class="lmssub-details-buy" method="get" action="{{checkouturl}}" id="lmssub-details-form">
+        <fieldset>
+            <legend>{{#str}}chooseduration, local_lmssub{{/str}}</legend>
+            <div class="lmssub-durations">
+                {{#prices}}{{> local_lmssub/plan_duration }}{{/prices}}
+            </div>
+        </fieldset>
+        {{#courseid}}<input type="hidden" name="courseid" value="{{courseid}}">{{/courseid}}
+        {{#payable}}
+        <button type="submit" class="btn btn-primary btn-lg w-100">{{#str}}plan_continue, local_lmssub{{/str}}</button>
+        <p class="lmssub-details-note">{{#visitor}}{{#str}}plan_loginfirst, local_lmssub{{/str}}{{/visitor}}{{^visitor}}{{#str}}plan_reviewfirst, local_lmssub{{/str}}{{/visitor}}</p>
+        {{/payable}}
+        {{#mismatch}}
+        <div class="alert alert-danger mb-0" role="alert">
+            <strong class="d-block">{{#str}}rolemismatch_title, local_lmssub{{/str}}</strong>{{mismatch}}
+        </div>
+        {{/mismatch}}
+        {{#whynot}}<p class="alert alert-info mb-0">{{whynot}}</p>{{/whynot}}
+        <a class="btn btn-link ms-auto" href="{{plansurl}}">{{#str}}backtoplans, local_lmssub{{/str}}</a>
+    </form>
+    {{#hasothers}}
+    <section class="lmssub-details-others">
+        <h3>{{#str}}plan_others, local_lmssub{{/str}}</h3>
+        <ul>{{#others}}<li><a href="{{url}}">{{{name}}}</a></li>{{/others}}</ul>
+    </section>
+    {{/hasothers}}
+</div>
+{{#visitor}}
+{{#js}}
+document.getElementById('lmssub-details-form').addEventListener('submit', function() {
+    // The next page is the login page: on the landing page (theme_eadtraining) "Create account" opens by itself.
+    try {
+        sessionStorage.setItem('tl-loginnext', 'signup');
+    } catch (e) {
+        return;
+    }
+});
+{{/js}}
+{{/visitor}}

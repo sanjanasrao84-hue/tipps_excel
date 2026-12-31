@@ -101,14 +101,17 @@ if ($loginthemename === "teal-glass") {
     // TIPPS: the "Start Free Trial" form instead (full name, email, profession; trial.php), whatever would gate
     // the standard form. signup.php itself sends tipps here (hook_callbacks::before_http_headers).
     $templatecontext["trialform"] = false;
+    // On the way to the payment of a plan: "Create account" names the plan and its role instead of the free trial.
+    $templatecontext["wantedplan"] = $pagetype === "login-index" && !isloggedin()
+        ? \theme_eadtraining\local\trial_signup::plan_wanted() ?? false : false;
     if ($pagetype === "login-index" && $authplugin && !isloggedin() && \theme_eadtraining\local\trial_signup::enabled()) {
         $templatecontext["trialform"] = [
             "actionurl" => (new moodle_url("/theme/eadtraining/trial.php"))->out(false),
             "sesskey" => sesskey(),
             "professions" => array_map(
                 fn($p, $i) => ["value" => $p, "selected" => $i === 0],
-                \theme_eadtraining\local\trial_signup::PROFESSIONS,
-                array_keys(\theme_eadtraining\local\trial_signup::PROFESSIONS)
+                $templatecontext["wantedplan"]["professions"] ?? \theme_eadtraining\local\trial_signup::PROFESSIONS,
+                array_keys($templatecontext["wantedplan"]["professions"] ?? \theme_eadtraining\local\trial_signup::PROFESSIONS)
             ),
         ];
     } else if ($pagetype === "login-index" && $authplugin && !isloggedin()) {

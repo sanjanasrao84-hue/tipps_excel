@@ -53,5 +53,4 @@ $PAGE->navbar->add($title);
 
 echo $OUTPUT->header();
 echo "<div class=\"theme-eadtraining-banner-preview mb-4\">{$html}</div>";
-echo html_writer::link(new moodle_url("/theme/eadtraining/banners/index.php"), get_string("back"), ["class" => "btn btn-secondary"]);
 echo $OUTPUT->footer();

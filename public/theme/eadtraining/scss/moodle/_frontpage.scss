@@ -357,6 +357,17 @@
 .hf[data-section="feed"] .hf-grid {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
     gap: 24px;
+
+    // Packed without gaps (local_editorial/pack).
+    &.is-packed {
+        grid-auto-flow: dense;
+        grid-auto-rows: 1px;
+        row-gap: 0;
+
+        > .hf-post {
+            align-self: start;
+        }
+    }
 }
 
 .hf-card.hf-post {

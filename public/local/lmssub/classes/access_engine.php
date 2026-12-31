@@ -71,21 +71,28 @@ class access_engine {
 
         $now = time();
         $access = [];
+        $account = $subs ? account_role::of_user($userid) : null;
         foreach ($subs as $sub) {
             $plan = plan_manager::get_plan((int) $sub->planid);
             $end = self::effective_end($sub, $plan);
             if ($end <= $now) {
                 continue;
             }
+            // They join with the role of their account. Not one of the plan's (given by an admin, Feeds): all of the plan's.
+            $planroles = self::roles_for_plan($plan);
+            $joinas = account_role::shared($account['groups'], $plan) ?: $planroles;
             foreach (plan_manager::courses_for_plan((int) $sub->planid) as $courseid) {
                 if (!isset($access[$courseid])) {
-                    $access[$courseid] = (object) ['timeend' => 0, 'level' => 'video', 'subids' => [], 'roleids' => []];
+                    $access[$courseid] = (object) ['timeend' => 0, 'level' => 'video', 'subids' => [], 'roleids' => [],
+                        'planroleids' => []];
                 }
                 $entry = $access[$courseid];
                 $entry->timeend = max($entry->timeend, $end);
-                // The roles of the plans giving access to the course (see roles_for_plan()).
-                foreach (self::roles_for_plan($plan) as $roleid) {
+                foreach ($joinas as $roleid) {
                     $entry->roleids[$roleid] = $roleid;
+                }
+                foreach ($planroles as $roleid) {
+                    $entry->planroleids[$roleid] = $roleid;
                 }
                 // A full plan wins over video only.
                 if ($sub->level === 'full') {
@@ -154,7 +161,8 @@ class access_engine {
             $plugin->enrol_user($instance, $userid, null, $timestart, $timeend, ENROL_USER_ACTIVE);
             // The roles of the plans covering the course (an "allow" override without a plan: the default role).
             $roleids = isset($access[$courseid]) ? array_values($access[$courseid]->roleids) : self::roles_for_types([]);
-            self::sync_roles($instance, $userid, $roleids);
+            // Other roles of the plans that they already have stay: earlier subscriptions gave all of them.
+            self::sync_roles($instance, $userid, $roleids, array_values($access[$courseid]->planroleids ?? []));
         }
     }
 
@@ -216,7 +224,7 @@ class access_engine {
      * @param int $userid
      * @param int[] $roleids
      */
-    private static function sync_roles(\stdClass $instance, int $userid, array $roleids): void {
+    private static function sync_roles(\stdClass $instance, int $userid, array $roleids, array $keep = []): void {
         global $DB;
         $context = \context_course::instance($instance->courseid);
         $current = $DB->get_fieldset_select('role_assignments', 'roleid',
@@ -226,7 +234,7 @@ class access_engine {
         foreach (array_diff($roleids, $current) as $roleid) {
             role_assign($roleid, $userid, $context->id, 'enrol_lmssub', $instance->id);
         }
-        foreach (array_diff($current, $roleids) as $roleid) {
+        foreach (array_diff($current, $roleids, $keep) as $roleid) {
             role_unassign($roleid, $userid, $context->id, 'enrol_lmssub', $instance->id);
         }
     }

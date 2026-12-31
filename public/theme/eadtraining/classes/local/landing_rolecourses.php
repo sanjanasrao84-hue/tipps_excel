@@ -132,6 +132,15 @@ class landing_rolecourses {
             }
         }
         $more = count($topics) - self::TOPICS;
+        if ($plan && empty($card['enrolled'])) {
+            // Enroll now: the plan with this price, its details and the way to the payment.
+            $label = get_string('coursecard_enrol', 'theme_eadtraining');
+            $card['action'] = ['label' => $label, 'primary' => true,
+                'arialabel' => get_string('coursecard_action', 'theme_eadtraining',
+                    (object) ['action' => $label, 'course' => strip_tags($card['fullname'])]),
+                'url' => (new \moodle_url('/local/lmssub/plan.php',
+                ['priceid' => $plan->lowest->id, 'courseid' => $course->id]))->out(false)] + ($card['action'] ?: []);
+        }
         return [
             'about' => s(shorten_text($about, self::ABOUT)),
             'topics' => array_slice($topics, 0, self::TOPICS),

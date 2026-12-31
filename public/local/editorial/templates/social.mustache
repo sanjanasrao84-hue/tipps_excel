@@ -1,25 +1,25 @@
 {{!
     @template local_editorial/social
 
-    A post as in a social media feed (post::cards()): the site's name and the time, then the video, picture or link, and the
-    words below. media, one of: frame (a YouTube or Vimeo player; tall: upright), file (a video file), picture, or open with
-    host (the page of a link). photo: the picture of an article. words: a post without any of these.
-    title and sitename are formatted HTML.
+    A post of the feed (post::cards()): the site's name, the type and the time, then the video, picture, cover or link, and the
+    words. The type (kind) gives the card its form (styles.css). media, one of: frame (a YouTube or Vimeo player; tall:
+    upright), file (a video file), picture, or open with host (the page of a link; cover: its picture). photo: the cover of an
+    article. title and sitename are formatted HTML.
 
     Example context (json):
     {
-        "kindlabel": "Link", "title": "WHO: depression", "summary": "Key facts.", "url": "#", "preview": "", "photo": "",
-        "words": false, "sitename": "TIPPS", "initial": "T", "when": "2 hours ago", "isodate": "2026-12-30T10:00:00+00:00",
+        "kind": "link", "icon": "fa-link", "kindlabel": "Link", "title": "WHO: depression", "summary": "Key facts.", "url": "#",
+        "cover": "", "photo": "", "sitename": "TIPPS", "when": "2 hours ago", "isodate": "2026-12-30T10:00:00+00:00",
         "media": {"open": "https://www.who.int/health-topics/depression", "host": "www.who.int", "name": "WHO: depression"},
         "topics": [{"name": "Depression"}], "hastopics": true
     }
 }}
-<div class="led-social{{#words}} led-social--words{{/words}}">
+<div class="led-social led-social--{{kind}}">
     <div class="led-social__head">
-        <span class="led-social__avatar" aria-hidden="true">{{initial}}</span>
+        <span class="led-social__avatar" aria-hidden="true"><i class="fa-solid {{icon}}"></i></span>
         <div>
-            <span class="led-social__name">{{{sitename}}}</span>
-            <span class="led-social__when">{{kindlabel}} &middot; <time datetime="{{isodate}}">{{when}}</time></span>
+            <span class="led-social__name">{{kindlabel}}</span>
+            <span class="led-social__when">{{{sitename}}}, <time datetime="{{isodate}}">{{when}}</time></span>
         </div>
     </div>
     {{#media}}
@@ -28,15 +28,15 @@
     {{#picture}}<a class="led-social__photo" href="{{url}}" tabindex="-1"><img src="{{picture}}" alt="{{name}}" loading="lazy"></a>{{/picture}}
     {{#open}}
     <a class="led-social__link" href="{{open}}" target="_blank" rel="noopener noreferrer">
-        {{#preview}}<img src="{{preview}}" alt="" loading="lazy">{{/preview}}
-        <span class="led-social__linktext"><i class="fa fa-arrow-up-right-from-square" aria-hidden="true"></i><span><small>{{host}}</small>{{#str}}openlink, local_editorial, {{host}}{{/str}}</span></span>
+        {{#cover}}<img src="{{cover}}" alt="" loading="lazy">{{/cover}}
+        <span class="led-social__linktext"><span>{{#str}}openlink, local_editorial, {{host}}{{/str}}</span><i class="fa fa-arrow-up-right-from-square" aria-hidden="true"></i></span>
     </a>
     {{/open}}
     {{/media}}
-    {{#photo}}<a class="led-social__photo" href="{{url}}" tabindex="-1" aria-hidden="true"><img src="{{photo}}" alt="" loading="lazy"></a>{{/photo}}
+    {{#photo}}<a class="led-social__photo led-social__cover" href="{{url}}" tabindex="-1" aria-hidden="true"><img src="{{photo}}" alt="" loading="lazy"></a>{{/photo}}
     <div class="led-social__body">
         <h4 class="led-social__title"><a href="{{url}}">{{{title}}}</a></h4>
         {{#summary}}<p class="led-social__text">{{summary}}</p>{{/summary}}
-        {{#hastopics}}<p class="led-social__tags">{{#topics}}<span>#{{name}}</span>{{/topics}}</p>{{/hastopics}}
+        {{#hastopics}}<p class="led-social__tags">{{#topics}}<span>{{name}}</span>{{/topics}}</p>{{/hastopics}}
     </div>
 </div>

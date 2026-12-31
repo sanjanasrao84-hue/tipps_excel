@@ -44,18 +44,19 @@ $back = new moodle_url("/login/index.php");
  */
 function theme_eadtraining_trial_answer(array $errors): void {
     global $ajax, $back;
+    $sent = get_string(trial_signup::plan_wanted() ? "trial_plansent" : "trial_sent", "theme_eadtraining");
     if ($ajax) {
         @header("Content-Type: application/json; charset=utf-8");
         echo json_encode($errors
             ? ["ok" => false, "errors" => $errors]
-            : ["ok" => true, "message" => get_string("trial_sent", "theme_eadtraining")]);
+            : ["ok" => true, "message" => $sent]);
         exit;
     }
     if ($errors) {
         redirect(new moodle_url($back, ["tlopen" => "signup"]), reset($errors), null,
             \core\output\notification::NOTIFY_ERROR);
     }
-    redirect($back, get_string("trial_sent", "theme_eadtraining"), null, \core\output\notification::NOTIFY_SUCCESS);
+    redirect($back, $sent, null, \core\output\notification::NOTIFY_SUCCESS);
 }
 
 if (!trial_signup::enabled() || isloggedin() && !isguestuser()) {

@@ -41,9 +41,9 @@ if ($form->is_cancelled()) {
     redirect(new moodle_url('/', ['redirect' => 0]));
 }
 if ($data = $form->get_data()) {
-    $id = system_updates::add($data, $form);
-    // The update's page as it opens from Home, with "Back to Home".
-    redirect(new moodle_url('/mod/forum/discuss.php', ['d' => $id, 'hfread' => 1]), get_string('system_saved', 'local_editorial'),
+    system_updates::add($data, $form);
+    // Home, on the System updates tab: the new one is first.
+    redirect(new moodle_url('/', ['redirect' => 0, 'tab' => 'system']), get_string('system_saved', 'local_editorial'),
         null, \core\output\notification::NOTIFY_SUCCESS);
 }
 

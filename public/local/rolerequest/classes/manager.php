@@ -106,6 +106,21 @@ class manager {
     }
 
     /**
+     * The plan someone signing up is about to pay for (local_lmssub): it gives them their role in its courses, so they ask for none.
+     *
+     * @return array|null local_lmssub\plan_details::wanted(), with choices: those of CHOICES the plan is for; null also when
+     *                    the plan is for everyone or for a role that cannot be chosen
+     */
+    public static function plan_wanted(): ?array {
+        if (!class_exists('\local_lmssub\plan_details') || !($plan = \local_lmssub\plan_details::wanted())) {
+            return null;
+        }
+        $plan['choices'] = array_values(array_diff(
+            \local_lmssub\account_role::choices_for(self::CHOICES, $plan['roleshortnames']), ['Other']));
+        return $plan['choices'] ? $plan : null;
+    }
+
+    /**
      * The role a user asked for at signup (faculty or admin), or null.
      *
      * @param int $userid

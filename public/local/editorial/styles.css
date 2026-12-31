@@ -67,34 +67,62 @@
     object-fit: contain;
 }
 
-/* Posts as in a social media feed, here and on Home (template social), two or three side by side: who and when, the video or picture from edge to
-   edge, the words below. Without a picture the words are the post. */
+/* Posts of the feed, here and on Home (template social), packed two or three side by side (template pack). Each type has a
+   form of its own: a player, a whole picture, a drawn cover, a case on a note, a few words on a coloured ground. */
 .led-feed {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
     gap: 24px;
 }
 
-.led-feed__post {
-    overflow: hidden;
-    border: 1px solid var(--g-line-strong, var(--bs-border-color));
-    border-radius: 16px;
-    background: var(--ui-card-bg, var(--bs-body-bg));
+.led-feed.is-packed {
+    grid-auto-flow: dense;
+    grid-auto-rows: 1px;
+    row-gap: 0;
 }
 
-/* As high as the others in its row. */
-.led-social {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
+.led-feed.is-packed > * {
+    align-self: start;
 }
+
+.led-feed__post {
+    overflow: hidden;
+    border: 1px solid var(--g-line, var(--bs-border-color));
+    border-radius: var(--ui-card-r, 18px);
+    background: var(--ui-card-bg, var(--bs-body-bg));
+    box-shadow: var(--ui-shadow-card, none);
+}
+
+.led-social {
+    --led-hue: var(--g-teal, var(--bs-primary));
+    --led-ink: var(--g-ink, var(--bs-body-color));
+    padding-bottom: 20px;
+    color: var(--led-ink);
+}
+
+.led-social--blog {
+    --led-hue: #8b7fdc;
+}
+
+.led-social--video {
+    --led-hue: #e0709b;
+}
+
+.led-social--link {
+    --led-hue: var(--g-blue, var(--bs-primary));
+}
+
+.led-social--casestudy {
+    --led-hue: #e2a03f;
+}
+
 
 .led-social__head {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 12px 60px 12px 16px;
-    line-height: 1.3;
+    padding: 14px 60px 14px 20px;
+    line-height: 1.35;
 }
 
 .led-social__avatar {
@@ -104,20 +132,19 @@
     justify-content: center;
     width: 40px;
     height: 40px;
-    border-radius: 50%;
-    background: var(--g-teal, var(--bs-primary));
-    color: var(--g-on-teal, #fff);
-    font-weight: 700;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--led-hue) 30%, transparent);
+    font-size: 1rem;
 }
 
 .led-social__name {
     display: block;
-    color: var(--g-ink, var(--bs-body-color));
+    font-size: .9375rem;
     font-weight: 700;
-    overflow-wrap: anywhere;
 }
 
 .led-social__when {
+    display: block;
     color: var(--g-muted, var(--bs-secondary-color));
     font-size: .8125rem;
 }
@@ -142,67 +169,77 @@
     aspect-ratio: 9 / 16;
 }
 
-.led-social__photo {
-    display: block;
-}
-
-.led-social__photo img {
+.led-social__photo,
+.led-social__photo img,
+.led-social__link img {
     display: block;
     width: 100%;
+}
+
+/* A picture post: whole. */
+.led-social__photo img {
     height: auto;
     max-height: 80vh;
     object-fit: contain;
 }
 
+/* The cover of an article or a link, set into the card. */
+.led-social .led-social__cover,
+.led-social .led-social__link {
+    width: auto;
+    margin: 0 12px;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+.led-social__cover img,
+.led-social__link img {
+    max-height: none;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}
+
 .led-social .led-social__link {
     display: block;
-    margin: 0 16px;
-    overflow: hidden;
-    border: 1px solid var(--g-line-strong, var(--bs-border-color));
-    border-radius: 12px;
-    background: rgba(var(--g-teal-rgb, 13, 110, 253), .08);
-    color: var(--g-ink, var(--bs-body-color));
+    background: color-mix(in srgb, var(--led-hue) 16%, transparent);
+    color: var(--led-ink);
     text-decoration: none;
 }
 
-.led-social__link img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 1.91;
-    object-fit: cover;
+.led-social .led-social__link:hover .led-social__linktext > span {
+    text-decoration: underline;
 }
 
 .led-social__linktext {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 12px;
-    min-height: 56px;
-    padding: 12px 16px;
-    font-weight: 700;
+    min-height: 48px;
+    padding: 10px 16px;
+    font-size: .9375rem;
+    font-weight: 600;
     overflow-wrap: anywhere;
-}
-
-.led-social__linktext small {
-    display: block;
-    color: var(--g-muted, var(--bs-secondary-color));
-    font-weight: 400;
 }
 
 .led-social__body {
-    padding: 12px 16px 16px;
+    padding: 16px 20px 0;
 }
 
 .led-social .led-social__title {
-    --ui-link: var(--g-ink, var(--bs-body-color));
-    margin: 0 0 4px;
-    font-size: 1rem;
+    margin: 0;
+    font-family: var(--g-head, inherit);
+    font-size: 1.1875rem;
     font-weight: 700;
-    line-height: 1.4;
+    line-height: 1.35;
+    letter-spacing: -.01em;
     overflow-wrap: anywhere;
+    text-wrap: balance;
 }
 
 .led-social .led-social__title a {
-    color: var(--g-ink, var(--bs-body-color));
+    --ui-link: var(--led-ink);
+    color: var(--led-ink);
     text-decoration: none;
 }
 
@@ -210,40 +247,77 @@
     text-decoration: underline;
 }
 
+.led-social .led-social__photo:focus-visible,
+.led-social .led-social__link:focus-visible,
+.led-social .led-social__title a:focus-visible {
+    outline: 2px solid var(--g-teal, var(--bs-primary));
+    outline-offset: 2px;
+}
+
 .led-social__text {
-    margin: 0;
-    color: var(--g-ink, var(--bs-body-color));
+    display: -webkit-box;
+    margin: 8px 0 0;
+    overflow: hidden;
     font-size: .9375rem;
+    line-height: 1.55;
     overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
 }
 
 .led-social__tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px 10px;
-    margin: 6px 0 0;
-    color: var(--g-muted, var(--bs-secondary-color));
-    font-size: .875rem;
+    gap: 6px;
+    margin: 14px 0 0;
+    font-size: .8125rem;
 }
 
-.led-social--words .led-social__body {
-    flex: 1 1 auto;
+.led-social__tags span {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--led-hue) 16%, transparent);
 }
 
-/* Words only: large, on a tinted ground, where the picture would be. */
-.led-social--words .led-social__body {
-    padding: 28px 24px;
-    background: linear-gradient(135deg, rgba(var(--g-teal-rgb, 13, 110, 253), .2), rgba(var(--g-teal-rgb, 13, 110, 253), .06));
+/* A case: its story on a note. */
+.led-social--casestudy .led-social__text {
+    margin-top: 12px;
+    -webkit-line-clamp: 7;
 }
 
-.led-social--words .led-social__title {
-    margin-bottom: 10px;
-    font-size: 1.375rem;
-    line-height: 1.3;
+.led-social--casestudy .led-social__body {
+    margin: 0 12px;
+    padding: 18px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--led-hue) 14%, transparent);
 }
 
-.led-social--words .led-social__text {
+.led-social--casestudy {
+    padding-bottom: 12px;
+}
+
+.led-social--casestudy .led-social__tags span,
+.led-social--text .led-social__tags span {
+    background: color-mix(in srgb, var(--led-hue) 22%, transparent);
+}
+
+/* A few words: the whole card is the message. */
+.led-social--text {
+    padding-bottom: 24px;
+    background: color-mix(in srgb, var(--led-hue) 20%, transparent);
+}
+
+.led-social--text .led-social__title {
+    font-size: 1.625rem;
+    font-weight: 800;
+    line-height: 1.22;
+    letter-spacing: -.02em;
+}
+
+.led-social--text .led-social__text {
+    margin-top: 12px;
     font-size: 1.0625rem;
+    -webkit-line-clamp: 7;
 }
 
 .led-post {

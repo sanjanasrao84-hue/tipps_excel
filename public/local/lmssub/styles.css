@@ -765,3 +765,105 @@
 #id_lmssubplanshdr > .fs-summary {
     display: none;
 }
+
+/* The details of one plan (plan.php): what it is on the left, durations and payment on the right. */
+.lmssub-details {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+@media (max-width: 991.98px) {
+    .lmssub-details {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.lmssub-details h2 {
+    margin: 0 0 16px;
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.lmssub-details h3,
+.lmssub-details legend {
+    margin: 24px 0 12px;
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.lmssub-details legend {
+    margin-top: 0;
+}
+
+.lmssub-details dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+    margin: 0 0 16px;
+}
+
+.lmssub-details dt {
+    font-size: .875rem;
+    font-weight: 400;
+}
+
+.lmssub-details dd {
+    margin: 0;
+    font-weight: 700;
+}
+
+.lmssub-details-text {
+    max-width: 70ch;
+}
+
+.lmssub-details ul {
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+}
+
+.lmssub-details li {
+    display: flex;
+    gap: 10px;
+    padding: 6px 0;
+}
+
+.lmssub-details li .fa {
+    margin-top: 5px;
+    color: var(--bs-primary);
+}
+
+.lmssub-details-buy {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    border: 1px solid var(--lmssub-border);
+    border-radius: var(--lmssub-radius);
+    background: var(--ui-card-bg, var(--bs-body-bg));
+    box-shadow: var(--lmssub-shadow);
+}
+
+.lmssub-details-note {
+    margin: 0;
+    font-size: .875rem;
+}
+
+.lmssub-details-others {
+    grid-column: 1 / -1;
+}
+
+.lmssub-details .lmssub-durations {
+    row-gap: 20px;
+}
+
+.lmssub-details .btn-check:not(:checked) + .lmssub-duration-label {
+    background: var(--bs-body-bg);
+}
+
+.lmssub-details .lmssub-durations .lmssub-duration-name {
+    color: inherit;
+}

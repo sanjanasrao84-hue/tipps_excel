@@ -14,11 +14,11 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * "← Back" link at the top of the content panel, on every page but the home, Dashboard and login ones
+ * "← Back" button at the right end, on every page but the home, Dashboard and login ones
  * (hook_callbacks::back_link()). It goes to the previous page like the browser's Back button (Moodle still warns about
  * unsaved changes). When the visitor did not come from a page of this site (new tab, bookmark, typed address, login),
- * it goes to the page one level up instead. On course pages it is a button at the right end: of the tabs bar (Course,
- * Participants, Grades...) as on Site administration pages, or of the content panel where there is no such bar.
+ * it goes to the page one level up instead. It is at the right end of the tabs bar (Course, Participants, Grades...), as on
+ * Site administration pages, or of a row of its own above the content where there is no such bar.
  * Pages with their own (Site administration, layout/drawers.php) keep it.
  *
  * @module     theme_eadtraining/back_link
@@ -29,17 +29,17 @@
 /**
  * @param {string} label
  * @param {string} parent Address of the page one level up.
- * @param {boolean} atend Show it at the right end (course pages).
  */
-export const init = (label, parent, atend = false) => {
+export const init = (label, parent) => {
     const main = document.querySelector('#region-main');
-    if (!main || document.querySelector('.ce-back, [data-region="page-back"]')) {
+    if (!main || document.querySelector('[data-region="page-back"]')) {
         return;
     }
     const from = document.referrer;
     const internal = from.startsWith(M.cfg.wwwroot + '/') && !from.startsWith(M.cfg.wwwroot + '/login/');
     const back = document.createElement('a');
-    back.className = 'ce-back d-print-none';
+    back.className = 'btn btn-outline-secondary rounded-pill page-back-btn d-print-none';
+    back.dataset.region = 'page-back';
     back.href = parent;
     const arrow = document.createElement('span');
     arrow.className = 'ce-back-arrow';
@@ -54,12 +54,6 @@ export const init = (label, parent, atend = false) => {
             window.history.back();
         }
     });
-    if (!atend) {
-        main.prepend(back);
-        return;
-    }
-    back.className = 'btn btn-outline-secondary rounded-pill page-back-btn d-print-none';
-    back.dataset.region = 'page-back';
     const bar = document.querySelector('#page .secondary-navigation:not(.ce-nav-host)');
     if (bar) {
         bar.classList.add('has-page-back');

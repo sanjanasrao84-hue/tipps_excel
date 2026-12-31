@@ -58,7 +58,7 @@ if ($data = $form->get_data()) {
     trial_signup::set_password($user, $data->password);
     $user = get_complete_user_data("id", $user->id);
     complete_user_login($user);
-    redirect(new moodle_url("/"), get_string("trial_welcome", "theme_eadtraining", fullname($user)), null,
+    redirect(trial_signup::next_page($user), get_string("trial_welcome", "theme_eadtraining", fullname($user)), null,
         \core\output\notification::NOTIFY_SUCCESS);
 }
 

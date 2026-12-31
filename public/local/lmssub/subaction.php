@@ -127,5 +127,4 @@ foreach (subs::get_events($id) as $event) {
     ];
 }
 echo html_writer::table($table);
-echo $OUTPUT->single_button(new moodle_url('/local/lmssub/subscribers.php'), get_string('back'), 'get');
 echo $OUTPUT->footer();

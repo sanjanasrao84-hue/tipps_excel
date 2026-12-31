@@ -245,9 +245,9 @@ final class get_announcements_test extends \core_external\tests\externallib_test
             $result['announcements'][0]['coursename']);
         $this->assertFalse($result['announcements'][1]['issite']);
 
-        // Someone in no course gets only the site's.
+        // Someone in no course gets none: system updates are for people in a course (local_editorial\system_updates).
         $this->setUser($gen->create_user());
-        $this->assertSame(['Site news'], $this->titles($this->call()));
+        $this->assertSame([], $this->titles($this->call()));
     }
 
     public function test_unread_until_opened(): void {

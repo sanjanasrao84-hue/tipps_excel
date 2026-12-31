@@ -87,5 +87,4 @@ if ($plan->type === plan_manager::TYPE_ALLACCESS && ($excluded = plan_manager::g
 }
 
 echo $OUTPUT->single_button(new moodle_url('/local/lmssub/editplan.php', ['id' => $id]), get_string('edit'), 'get');
-echo $OUTPUT->single_button(new moodle_url('/local/lmssub/plans.php'), get_string('back'), 'get');
 echo $OUTPUT->footer();

@@ -317,6 +317,8 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
 .tl-signup .mform .form-control, .tl-signup .mform .form-select { min-height: 44px; border-radius: var(--tl-radius-sm); }
 .tl-signup .mform .form-select { width: 100%; }
 /* The tipps site's "Start Free Trial" dialog (trialform). */
+.tl-plan-wanted { margin: 0 0 var(--tl-space-4); padding: 12px 16px; border-radius: 12px; background: color-mix(in srgb, var(--tl-brand-500) 12%, transparent); line-height: 1.45; }
+.tl-plan-wanted strong, .tl-plan-wanted span { display: block; }
 .tl-trial .tl-card { border-top: 5px solid var(--tl-brand-500); }
 .tl-trial-badge { display: inline-block; margin-bottom: var(--tl-space-2); padding: 3px 12px; border-radius: var(--tl-radius-pill); background: color-mix(in srgb, var(--tl-brand-500) 12%, transparent); color: var(--tl-p-highlight, var(--g-highlight)); font-size: 13px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
 .tl-page .tl-trial .tl-login-head h2 { font-size: 26px; font-weight: 800; margin-bottom: var(--tl-space-2); }
@@ -781,6 +783,7 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
                 <h2 id="tl-signup-title">{{#str}} tealglass_signup_title, theme_eadtraining {{/str}}</h2>
                 <p>{{#str}} tealglass_signup_sub, theme_eadtraining {{/str}}</p>
             </div>
+            {{> theme_eadtraining/login_wantedplan }}
             {{{signupformhtml}}}
             <p class="tl-switch">
                 {{#str}} tealglass_haveaccount, theme_eadtraining {{/str}}
@@ -799,10 +802,17 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
             </button>
             <div id="tl-trial-start">
                 <div class="tl-login-head">
+                    {{^wantedplan}}
                     <span class="tl-trial-badge">{{#str}} trial_badge, theme_eadtraining {{/str}}</span>
                     <h2 id="tl-trial-title">{{#str}} trial_title, theme_eadtraining {{/str}}</h2>
                     <p>{{#str}} trial_sub, theme_eadtraining {{/str}}</p>
+                    {{/wantedplan}}
+                    {{#wantedplan}}
+                    <h2 id="tl-trial-title">{{#str}} trial_plan_submit, theme_eadtraining {{/str}}</h2>
+                    <p>{{#str}} trial_plan_sub, theme_eadtraining {{/str}}</p>
+                    {{/wantedplan}}
                 </div>
+                {{> theme_eadtraining/login_wantedplan }}
                 <div class="tl-alert" id="tl-trial-error" role="alert" hidden></div>
                 <form class="tl-form" id="tl-trial-form" action="{{actionurl}}" method="post" novalidate>
                     <input type="hidden" name="sesskey" value="{{sesskey}}">
@@ -823,7 +833,7 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
                                data-required="{{#cleanstr}} trial_required_email, theme_eadtraining {{/cleanstr}}">
                         <span class="tl-field-error" id="tl-trial-email-error" aria-live="polite"></span>
                     </div>
-                    <div class="tl-field">
+                    <div class="tl-field"{{#wantedplan}}{{#profession}} hidden{{/profession}}{{/wantedplan}}>
                         <label class="tl-sr-only" for="tl-trial-profession">{{#str}} trial_profession, theme_eadtraining {{/str}}</label>
                         <select class="tl-input" id="tl-trial-profession" name="profession" required
                                 aria-describedby="tl-trial-profession-error">
@@ -834,9 +844,9 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
                         <span class="tl-field-error" id="tl-trial-profession-error" aria-live="polite"></span>
                     </div>
                     <button class="tl-btn tl-btn-primary tl-btn-block tl-trial-submit" type="submit" id="tl-trial-submit"
-                            data-busy="{{#cleanstr}} trial_sending, theme_eadtraining {{/cleanstr}}">
+                            data-busy="{{^wantedplan}}{{#cleanstr}} trial_sending, theme_eadtraining {{/cleanstr}}{{/wantedplan}}{{#wantedplan}}{{#cleanstr}} trial_plan_busy, theme_eadtraining {{/cleanstr}}{{/wantedplan}}">
                         <span class="tl-spinner" aria-hidden="true"></span>
-                        <span class="tl-btn-label">{{#str}} trial_submit, theme_eadtraining {{/str}}</span>
+                        <span class="tl-btn-label">{{^wantedplan}}{{#str}} trial_submit, theme_eadtraining {{/str}}{{/wantedplan}}{{#wantedplan}}{{#str}} trial_plan_submit, theme_eadtraining {{/str}}{{/wantedplan}}</span>
                         <svg class="tl-btn-arrow" width="18" height="18" aria-hidden="true" focusable="false"><use href="#tl-i-arrow"/></svg>
                     </button>
                 </form>
@@ -847,7 +857,7 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
             </div>
             <div id="tl-trial-done" hidden>
                 <div class="tl-login-head">
-                    <span class="tl-trial-badge">{{#str}} trial_badge, theme_eadtraining {{/str}}</span>
+                    {{^wantedplan}}<span class="tl-trial-badge">{{#str}} trial_badge, theme_eadtraining {{/str}}</span>{{/wantedplan}}
                     <h2 tabindex="-1" id="tl-trial-done-title">{{#str}} trial_done_title, theme_eadtraining {{/str}}</h2>
                     <p id="tl-trial-done-text"></p>
                 </div>
@@ -1085,9 +1095,11 @@ html:has(.tl-dialog[open]) { overflow: hidden; }
         }
     } catch (e) {}
     try {
-        if (sessionStorage.getItem('tl-loginnext')) {
+        var next = sessionStorage.getItem('tl-loginnext');
+        if (next) {
             sessionStorage.removeItem('tl-loginnext');
-            wanted = wanted || 'login';
+            /* A plan was chosen: most have no account yet. Those who do switch to the login dialog. */
+            wanted = wanted || (next === 'signup' && document.getElementById('tl-dialog-signup') ? 'signup' : 'login');
         }
     } catch (e) {}
     if (hasMessage) {

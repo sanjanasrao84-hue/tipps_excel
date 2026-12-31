@@ -22,7 +22,9 @@ use local_lmssub\subscription_manager;
 /**
  * The subscription plans (local_lmssub) as shown on the landing page, for the template theme_eadtraining/landing_plans.
  *
- * Everything comes from the plans the admin saved: what can be bought now, in the admin's order.
+ * Everything comes from the plans the admin saved: what can be bought now, in the admin's order. The TIPPS sites show three of
+ * them: the channel subscription, one plan for Practitioners and one for Psychologists (chosen()). The Subscription plans page
+ * lists them all.
  *
  * @package    theme_eadtraining
  * @copyright  2026
@@ -32,6 +34,9 @@ class landing_plans {
 
     /** @var int Course names listed on a card when the description has no points of its own. */
     const MAX_COURSES = 4;
+
+    /** @var string[] Short names of the roles (local_rolerequest\teacher_roles) that get one plan each on the TIPPS sites. */
+    const ROLES = ['practitioner', 'psychologist'];
 
     /** @var int Smallest saving (percent) worth showing, as on the plans page of local_lmssub. */
     const MIN_SAVING = 5;
@@ -52,6 +57,11 @@ class landing_plans {
         }
         // The admin's order; get_purchasable_plans() puts the full LMS plans first.
         uasort($plans, fn($a, $b) => [(int) $a->sortorder, (int) $a->id] <=> [(int) $b->sortorder, (int) $b->id]);
+
+        $labels = [];
+        if (landing_texts::is_tipps()) {
+            [$plans, $labels] = self::chosen($plans);
+        }
 
         $hidden = plan_manager::prices_hidden();
 
@@ -90,12 +100,13 @@ class landing_plans {
                     'saving' => $saving ? get_string('save', 'local_lmssub', $saving) : '',
                     // Without prices there is nothing to buy: no button.
                     'url' => $hidden ? ''
-                        : (new \moodle_url('/local/lmssub/checkout.php', ['priceid' => $price->id]))->out(false),
+                        : (new \moodle_url('/local/lmssub/plan.php', ['priceid' => $price->id]))->out(false),
                 ];
             }
             [$subtitle, $points] = self::details($plan, $text);
             $cards[] = [
                 'name' => format_string($plan->name),
+                'for' => $labels[$plan->id] ?? '',
                 'subtitle' => $subtitle,
                 'points' => $points,
                 'popular' => (int) $plan->id === $popular,
@@ -127,6 +138,81 @@ class landing_plans {
             'hasswitch' => count($durations) > 1,
             'plans' => $cards,
         ];
+    }
+
+    /**
+     * The three plans of the TIPPS sites: the channel, then one per role. All of them when a role has no plan of its own.
+     *
+     * @param \stdClass[] $plans id => plan, in the admin's order
+     * @return array [plans, labels of the role plans by plan id]
+     */
+    protected static function chosen(array $plans): array {
+        global $DB;
+
+        $roles = $DB->get_records_list('role', 'shortname', self::ROLES);
+        $roleids = [];
+        foreach (self::ROLES as $shortname) {
+            foreach ($roles as $role) {
+                if ($role->shortname === $shortname) {
+                    $roleids[] = (int) $role->id;
+                }
+            }
+        }
+        // The course Feeds (seedfeedscourse.php) is the channel; else a plan sold without a course.
+        $feeds = (int) $DB->get_field('course', 'id', ['idnumber' => 'feeds-course'], IGNORE_MULTIPLE);
+        $given = $channels = [];
+        foreach ($plans as $id => $plan) {
+            $given[$id] = \local_lmssub\access_engine::roles_for_plan($plan);
+            if ($feeds && array_map('intval', array_values($plan->courseids)) === [$feeds]) {
+                $channels[$id] = 0;
+            } else if (!$plan->courseids && !array_intersect($given[$id], $roleids)) {
+                $channels[$id] = 1;
+            }
+        }
+        $ids = count($roleids) === count(self::ROLES) ? self::pick($given, $channels, $roleids) : [];
+        if (!$ids) {
+            return [$plans, []];
+        }
+        $labels = [];
+        // Until the upgrade has refreshed the texts, no label, instead of a warning in the page.
+        $haslabel = get_string_manager()->string_exists('landingplans_for', 'theme_eadtraining');
+        foreach ($ids as $roleid => $id) {
+            if ($roleid && $haslabel) {
+                $labels[$id] = get_string('landingplans_for', 'theme_eadtraining', role_get_name($roles[$roleid]));
+            }
+        }
+        return [array_replace(array_flip($ids), array_intersect_key($plans, array_flip($ids))), $labels];
+    }
+
+    /**
+     * Picks the plans: for a role, first one that gives none of the other roles, then the one that gives the fewest, then the
+     * admin's order. No plan twice.
+     *
+     * @param array $given plan id => ids of the roles it gives, in the admin's order
+     * @param int[] $channels plan id => rank, of the plans that are a channel
+     * @param int[] $roleids
+     * @return int[] 0 (the channel, when there is one) and role id => plan id; empty when a role has no plan of its own
+     */
+    public static function pick(array $given, array $channels, array $roleids): array {
+        $ids = [];
+        if ($channels) {
+            asort($channels);
+            $ids[0] = array_key_first($channels);
+        }
+        foreach ($roleids as $roleid) {
+            $ranks = [];
+            foreach ($given as $id => $roles) {
+                if (in_array($roleid, $roles) && !isset($channels[$id]) && !in_array($id, $ids, true)) {
+                    $ranks[$id] = [count(array_intersect($roles, $roleids)), count($roles)];
+                }
+            }
+            if (!$ranks) {
+                return [];
+            }
+            asort($ranks);
+            $ids[$roleid] = array_key_first($ranks);
+        }
+        return $ids;
     }
 
     /**

@@ -115,12 +115,14 @@ class course_card {
         }
 
         // Any enabled method that learners can use themselves (subscriptions, self enrolment, payments...).
-        foreach (enrol_get_instances($course->id, true) as $instance) {
-            if (!in_array($instance->enrol, self::NON_SELF_SERVICE_ENROL)) {
-                $url = new moodle_url('/enrol/index.php', ['id' => $course->id]);
-                return ['label' => get_string('coursecard_enrol', 'theme_eadtraining'), 'url' => $url->out(false),
-                    'primary' => true];
-            }
+        $methods = array_diff(array_column(enrol_get_instances($course->id, true), 'enrol'), self::NON_SELF_SERVICE_ENROL);
+        if ($methods) {
+            // Sold by subscription only: straight to the plan, which visitors can read without an account.
+            $url = array_values(array_unique($methods)) === ['lmssub']
+                ? new moodle_url('/local/lmssub/plan.php', ['courseid' => $course->id])
+                : new moodle_url('/enrol/index.php', ['id' => $course->id]);
+            return ['label' => get_string('coursecard_enrol', 'theme_eadtraining'), 'url' => $url->out(false),
+                'primary' => true];
         }
 
         return ['label' => get_string('coursecard_view', 'theme_eadtraining'), 'url' => $viewurl->out(false),

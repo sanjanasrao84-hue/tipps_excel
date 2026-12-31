@@ -37,30 +37,8 @@ $ce-dates: "date_time_selector", "date_selector";
     }
 }
 
-// Back to the previous page (form_layout.js): a quiet text link above the page title.
-.ce-back {
-    display: flex;
-    width: fit-content;
-    align-items: center;
-    gap: .4rem;
-    min-height: 32px;
-    margin-bottom: .35rem;
-    padding: 0 .75rem 0 .5rem;
-    border-radius: 999px;
-    color: var(--bs-secondary-color);
-    font-size: .875rem;
-    font-weight: 600;
-    text-decoration: none !important; // stylelint-disable-line declaration-no-important
-
-    &:hover,
-    &:focus-visible {
-        background: color-mix(in srgb, var(--bs-primary) 8%, transparent);
-        color: var(--g-highlight, #000);
-    }
-}
-
-// Messages fill the panel's height: the link takes its share of it.
-#page-message-index #region-main:has(> .ce-back) {
+// Messages fill the panel's height: Back (back_link.js) takes its share of it.
+#page-message-index #region-main:has(> .page-back-btn) {
     display: flex;
     flex-direction: column;
 
@@ -75,7 +53,7 @@ $ce-dates: "date_time_selector", "date_selector";
     line-height: 1;
     transition: transform .15s ease;
 
-    .ce-back:hover & {
+    .page-back-btn:hover & {
         transform: translateX(-3px);
     }
 }

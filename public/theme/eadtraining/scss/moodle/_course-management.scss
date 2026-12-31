@@ -319,6 +319,11 @@ html[data-bs-theme="dark"] #page-course-management {
             display: none;
         }
 
+        // Back, on search results: at the right end, as on every page.
+        > .singlebutton {
+            margin-left: auto;
+        }
+
         .urlselect,
         form {
             max-width: 100%;

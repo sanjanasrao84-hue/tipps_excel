@@ -138,6 +138,11 @@ class upi_manager {
         // The amount is always calculated on the server. No gateway surcharge: the money goes
         // straight to the bank, so there is no Razorpay fee to cover.
         $payable = payment_helper::get_payable($component, $paymentarea, $itemid);
+        // The component may refuse the buyer (local_lmssub: the plan is for another role). Only before the payment.
+        $provider = "\\{$component}\\payment\\service_provider";
+        if (method_exists($provider, 'check_buyer')) {
+            $provider::check_buyer($paymentarea, $itemid, $userid);
+        }
         $cost = payment_helper::get_rounded_cost($payable->get_amount(), $payable->get_currency(), 0);
         $amount = razorpay_helper::to_paise((float) $cost);
         $currency = $payable->get_currency();

@@ -62,6 +62,7 @@ class attempt_manager {
 
         // Same checks as the checkout page itself.
         [$price, $plan] = payment\service_provider::get_purchasable($priceid);
+        payment\service_provider::check_buyer(payment\service_provider::AREA, $priceid, $userid);
         $now = time();
 
         // Several clicks in a row (closing and reopening the payment window) are one attempt.

@@ -80,6 +80,11 @@ class get_config_for_js extends external_api {
 
         $config = helper::get_gateway_configuration($component, $paymentarea, $itemid, 'razorpay');
         $payable = helper::get_payable($component, $paymentarea, $itemid);
+        // The component may refuse the buyer (local_lmssub: the plan is for another role). Only before the payment.
+        $provider = "\\{$component}\\payment\\service_provider";
+        if (method_exists($provider, 'check_buyer')) {
+            $provider::check_buyer($paymentarea, $itemid, (int) $USER->id);
+        }
         $surcharge = helper::get_gateway_surcharge('razorpay');
         // The amount is always calculated on the server, never taken from the browser.
         $cost = helper::get_rounded_cost($payable->get_amount(), $payable->get_currency(), $surcharge);

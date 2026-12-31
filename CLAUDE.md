@@ -72,6 +72,8 @@ See `TENANTS.md` for the full operator guide.
   The TIPPS texts, samples, logo and Start Free Trial signup are built in for the TIPPS sites only, the main site and the
   tipps tenant (`landing_texts::SITES`, by `$CFG->tenantslug`, which `config.php` sets); every other site starts with
   `_editor/model/tipps-defaults.php` (`landing_texts::defaults()`).
+  Plans (TIPPS sites): three cards, the channel (course Feeds, else a plan without a course) and one plan each for the
+  `practitioner` and `psychologist` roles (`landing_plans::pick()`); other sites, or without a plan for each role: all plans.
   Psychotherapy hub (TIPPS sites): the courses of the Psychologist level plus those a plan on sale gives the `psychologist`
   role in, with topics and lowest price (`landing_rolecourses.php`). The Guidelines page likewise shows the guidelines of the
   `practitioner` role's courses, unless the admin chooses another level for it than Level 2.
@@ -97,7 +99,11 @@ php -r '$s=json_decode(file_get_contents("lib/plugins.json"),true)["standard"];$
     get come from the plan (`local_lmssub_plan.roleids`, comma separated, one or more set on the plan form) or, when
     empty, from its plan type (`local_lmssub/role_<type>`, Student by default); see
     `access_engine::roles_for_plan()`. A single course plan can be sold without a course (`SCOPE_NOCOURSE`, "Without a course"
-    on the plan form): its subscribers are enrolled in nothing. The course settings page
+    on the plan form): its subscribers are enrolled in nothing. `plan.php` (public) shows a plan's details and leads to `checkout.php`; the landing page's Choose plan and Enroll now
+    buttons open it, and login is asked for at the checkout: visitors get Create account, which keeps the plan (`plan_details::wanted()`) up to
+    the payment and offers only the roles it is for, with no role request. Buyers join with the role of their account (`account_role`: signup choice and
+    roles held), and only that one of the plan's roles; without a match the plan and checkout pages show "Role mismatch" and the gateways refuse to start
+    a payment (`service_provider::check_buyer()`, never when confirming one). Plans without a course or with only Feeds are for everyone. The course settings page
     lists the plans that open the course, with Edit and Add links (`hook_callbacks::course_form()`, capability `manageplans`). `sync_user()` keeps the `enrol_lmssub` role assignments in line with them.
   - The payment gateways `paygw_lmspay` and `paygw_razorpay` support UPI.
   - `report_orgreports` reports on organisation sales and payments and reads the lmssub payment data.
@@ -175,7 +181,7 @@ php -r '$s=json_decode(file_get_contents("lib/plugins.json"),true)["standard"];$
   `hook_callbacks::after_config` switches core's `enablemyhome` / `enabledashboard` / `enablemycourses` off for the request, so
   core hides and forwards those pages; the subscription pages forward there too.
 - **Home: three separate kinds of news.** `theme_eadtraining\local\home_feed` shows them as tabs. *Featured Feed* (`local_editorial`, called the editorial feed in the code):
-  news of the field (blog, video, picture, link, case study, text; shown like social media posts, two or three side by side, with the video, picture or link in the feed itself: `post::media()`, templates `local_editorial/social`, `home_post`), written by site administrators and the people they pick on Appearance > Who can write in the Featured Feed
+  news of the field (blog, video, picture, link, case study, text; shown like social media posts, two or three side by side, with the video, picture or link in the feed itself: `post::media()`, templates `local_editorial/social` (a form per type), `pack`, `home_post`), written by site administrators and the people they pick on Appearance > Who can write in the Featured Feed
   (`writers.php`, config `local_editorial/writers`, `post::can_write()`; they change only their own posts, `post::can_edit()`), read by
   everyone, visitors too (landing page: `landing_updates.php`; `/local/editorial/index.php`). *Course updates*
   (`block_courseupdates`, course announcements): only the user's own courses. *System updates*: the site announcements forum;

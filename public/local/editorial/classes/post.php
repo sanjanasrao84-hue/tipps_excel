@@ -158,6 +158,7 @@ class post {
      */
     public static function editor_options(): array {
         global $CFG;
+        require_once($CFG->libdir . '/formslib.php'); // EDITOR_UNLIMITED_FILES.
         return ['context' => context_system::instance(), 'maxfiles' => EDITOR_UNLIMITED_FILES, 'maxbytes' => $CFG->maxbytes,
             'subdirs' => 0];
     }
@@ -265,6 +266,35 @@ class post {
             \core_tag_tag::set_item_tags('local_editorial', self::TAGITEM, $data->id, context_system::instance(), $data->topics);
         }
         return (int) $data->id;
+    }
+
+    /**
+     * Saves what form\post_form sent, with its files.
+     *
+     * @param stdClass $data
+     * @param int $id 0: a new post
+     * @return int The post's id.
+     */
+    public static function save_form(stdClass $data, int $id = 0): int {
+        global $CFG, $DB;
+        require_once($CFG->libdir . '/filelib.php');
+        $context = context_system::instance();
+        $haslink = in_array($data->kind, ['video', 'link'], true);
+        $record = (object) ['id' => $id, 'kind' => $data->kind, 'title' => $data->title, 'summary' => $data->summary ?? '',
+            'url' => $haslink ? trim($data->url ?? '') : '', 'published' => (int) $data->published,
+            'topics' => $data->topics ?? []];
+        if (!empty($data->timepublished)) {
+            $record->timepublished = $data->timepublished;
+        }
+        $newid = self::save($record);
+        // The files need the post's id.
+        $data->id = $newid;
+        $data = file_postupdate_standard_editor($data, 'content', self::editor_options(), $context, 'local_editorial', 'content',
+            $newid);
+        $data = file_postupdate_standard_filemanager($data, 'image', self::image_options(), $context, 'local_editorial', 'image',
+            $newid);
+        $DB->update_record(self::TABLE, ['id' => $newid, 'content' => $data->content, 'contentformat' => $data->contentformat]);
+        return $newid;
     }
 
     /**
@@ -426,7 +456,7 @@ class post {
         global $SITE;
         $context = context_system::instance();
         $sitename = format_string($SITE->shortname, true, ['context' => $context]);
-        $initial = \core_text::strtoupper(\core_text::substr(trim(html_entity_decode(strip_tags($sitename), ENT_QUOTES)), 0, 1));
+        $covers = '\theme_eadtraining\local\update_cover';
         $ids = array_map(fn($post) => (int) $post->id, array_values($posts));
         $images = self::images($ids);
         $textimages = self::text_images(array_diff($ids, array_keys($images)));
@@ -445,24 +475,29 @@ class post {
             }
             $media = self::media($post, $images[$post->id] ?? '');
             $preview = $images[$post->id] ?? $textimages[$post->id] ?? '';
+            $title = format_string($post->title, true, ['context' => $context]);
+            // An article or a link without a picture gets a drawn cover (theme_eadtraining).
+            $cover = $preview;
+            if ($cover === '' && in_array($post->kind, ['blog', 'link'], true) && method_exists($covers, 'url')) {
+                $cover = $covers::url(self::key((int) $post->id), $title, $post->kind, array_column($topics, 'key'));
+            }
             $cards[] = [
                 'id' => (int) $post->id,
                 'key' => self::key((int) $post->id),
                 'kind' => $post->kind,
                 'kindlabel' => get_string('kind_' . $post->kind, 'local_editorial'),
                 'icon' => self::KINDS[$post->kind],
-                'title' => format_string($post->title, true, ['context' => $context]),
+                'title' => $title,
                 'summary' => shorten_text($summary, self::EXCERPT),
                 'url' => self::url((int) $post->id)->out(false),
                 'image' => $images[$post->id] ?? '',
-                // For the feed (template social): also a picture from the text. photo: shown by itself, not beside a
-                // player, the whole picture or a link's preview; words: nothing to look at.
+                // For the feed (template social): also a picture from the text. photo: the cover of an article, not beside a
+                // player, the whole picture or a link (cover).
                 'preview' => $preview,
                 'media' => $media ?? false,
-                'photo' => $media ? '' : $preview,
-                'words' => !$media && $preview === '',
+                'photo' => $media ? '' : $cover,
+                'cover' => $cover,
                 'sitename' => $sitename,
-                'initial' => $initial,
                 'when' => userdate($post->timepublished, get_string('strftimedate', 'langconfig')),
                 'wholeimage' => $post->kind === 'image',
                 'topics' => $topics,

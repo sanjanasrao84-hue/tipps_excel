@@ -24,7 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version   = 2026101502;
+$plugin->version   = 2026101503;
 $plugin->requires  = 2023100400;
 $plugin->component = 'paygw_lmspay';
 $plugin->maturity  = MATURITY_ALPHA;

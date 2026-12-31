@@ -153,8 +153,7 @@ echo "<div class=\"theme-eadtraining-banner-preview mb-4\">" . section_manager::
 if (!section_manager::has_settings($fields)) {
     echo $OUTPUT->notification(get_string("banners_notexts", "theme_eadtraining"), "info");
     echo html_writer::div(
-        html_writer::link($editorurl, get_string("banners_visualeditor", "theme_eadtraining"), ["class" => "btn btn-primary me-2"]) .
-        html_writer::link($backurl, get_string("back"), ["class" => "btn btn-secondary"])
+        html_writer::link($editorurl, get_string("banners_visualeditor", "theme_eadtraining"), ["class" => "btn btn-primary"])
     );
 } else {
     echo html_writer::tag("p", get_string("sections_edit_desc", "theme_eadtraining", $editorurl->out(false)));

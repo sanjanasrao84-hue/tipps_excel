@@ -25,6 +25,7 @@
 require_once(__DIR__ . '/../../config.php');
 
 use local_lmssub\access_engine;
+use local_lmssub\plan_details;
 use local_lmssub\plan_manager;
 use local_lmssub\subscription_manager as subs;
 
@@ -67,62 +68,6 @@ foreach ($livesubs as $sub) {
     }
 }
 
-// Duration choices of a plan, with the saving against the shortest duration's daily rate.
-$priceitems = function(array $prices): array {
-    $prices = array_values(plan_manager::prices_by_duration($prices));
-    if (plan_manager::prices_hidden()) {
-        // One placeholder instead of the durations, their prices and savings.
-        return [[
-            'id' => $prices[0]->id,
-            'days' => 0,
-            'duration' => '',
-            'amount' => get_string('pricehidden', 'local_lmssub'),
-            'permonth' => '',
-            'showpermonth' => false,
-            'saving' => 0,
-            'best' => false,
-            'checked' => true,
-        ]];
-    }
-    $baserate = $prices[0]->amount / max(1, $prices[0]->durationdays);
-    $items = [];
-    $bestsaving = 0;
-    foreach ($prices as $i => $price) {
-        $days = max(1, (int) $price->durationdays);
-        $saving = $i ? (int) floor((1 - ($price->amount / $days) / $baserate) * 100) : 0;
-        $saving = $saving >= 5 ? $saving : 0;
-        $bestsaving = max($bestsaving, $saving);
-        $items[] = [
-            'id' => $price->id,
-            'days' => $days,
-            'duration' => local_lmssub_duration_name($days),
-            'amount' => plan_manager::format_amount((int) $price->amount, $price->currency),
-            'permonth' => plan_manager::format_amount((int) round($price->amount * 30 / $days), $price->currency),
-            // The monthly rate only adds information for durations longer than a month.
-            'showpermonth' => $days > 31,
-            'saving' => $saving,
-            'best' => false,
-            'checked' => $i === 0,
-        ];
-    }
-    foreach ($items as &$item) {
-        $item['best'] = $bestsaving && $item['saving'] === $bestsaving;
-    }
-    return $items;
-};
-
-/**
- * Name of a duration as shown on the plan cards.
- *
- * @param int $days
- * @return string
- */
-function local_lmssub_duration_name(int $days): string {
-    return $days % 30 === 0 || $days === 365
-        ? get_string($days === 30 ? 'duration_onemonth' : 'duration_months', 'local_lmssub', $days === 365 ? 12 : $days / 30)
-        : plan_manager::duration_label($days);
-}
-
 // The learner's subscription to a plan, for the status lines of the cards.
 $planstatus = function(\stdClass $plan) use ($USER, $dateformat): array {
     $current = subs::find_current((int) $USER->id, (int) $plan->id);
@@ -147,7 +92,7 @@ $planstatus = function(\stdClass $plan) use ($USER, $dateformat): array {
 // price and durations show once the learner picks a plan.
 // $chosen: a plan to start with (a bundle the learner is renewing).
 $picker = function(string $key, string $type, array $plans, bool $popup = false, ?int $chosen = null)
-        use ($DB, $OUTPUT, $priceitems, $planstatus, $types): ?array {
+        use ($DB, $OUTPUT, $planstatus, $types): ?array {
     $plans = array_values(array_filter($plans, fn($plan) => $plan->type === $type));
     if (!$plans) {
         return null;
@@ -183,7 +128,7 @@ $picker = function(string $key, string $type, array $plans, bool $popup = false,
         foreach ($plan->prices as $price) {
             $cheapest = !$cheapest || $price->amount < $cheapest->amount ? $price : $cheapest;
         }
-        $prices = $priceitems($plan->prices);
+        $prices = plan_details::price_items($plan->prices);
         $selected = $i === $chosenindex;
         if ($selected) {
             $headline = $prices[0];

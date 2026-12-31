@@ -36,6 +36,9 @@ class trial_signup {
     /** @var string User preference with "<sha256 of the token>:<expiry time>". */
     const PREF = 'theme_eadtraining_trialtoken';
 
+    /** @var string User preference with the price (local_lmssub) they were about to pay for when they signed up. */
+    const PLANPREF = 'theme_eadtraining_trialprice';
+
     /** @var int How long the set-password link works. */
     const LINK_LIFETIME = 7 * DAYSECS;
 
@@ -56,6 +59,33 @@ class trial_signup {
         global $CFG;
         require_once($CFG->libdir . '/authlib.php');
         return landing_texts::is_tipps() && signup_is_enabled() !== false;
+    }
+
+    /**
+     * The plan the visitor is about to pay for, with the professions it is for: the account must have its role.
+     *
+     * @return array|null local_lmssub\plan_details::wanted(), professions and profession (the only one, not asked; '': ask)
+     */
+    public static function plan_wanted(): ?array {
+        if (!class_exists('\local_lmssub\plan_details') || !($plan = \local_lmssub\plan_details::wanted())) {
+            return null;
+        }
+        $plan['professions'] = \local_lmssub\account_role::choices_for(self::PROFESSIONS, $plan['roleshortnames'])
+            ?: self::PROFESSIONS;
+        $plan['profession'] = count($plan['professions']) === 1 ? $plan['professions'][0] : '';
+        return $plan;
+    }
+
+    /**
+     * Where someone goes after choosing their password: on to the payment of the plan they signed up for, else Home.
+     *
+     * @param \stdClass $user
+     * @return \moodle_url
+     */
+    public static function next_page(\stdClass $user): \moodle_url {
+        $priceid = (int) get_user_preferences(self::PLANPREF, 0, $user);
+        unset_user_preference(self::PLANPREF, $user);
+        return $priceid ? new \moodle_url('/local/lmssub/checkout.php', ['priceid' => $priceid]) : new \moodle_url('/');
     }
 
     /**
@@ -122,6 +152,10 @@ class trial_signup {
         $fullname = trim(preg_replace('/\s+/u', ' ', $fullname));
         $email = trim(\core_text::strtolower($email));
         $errors = [];
+        $plan = self::plan_wanted();
+        if ($plan && $plan['profession'] !== '') {
+            $profession = $plan['profession'];
+        }
 
         if ($fullname === '') {
             $errors['fullname'] = get_string('trial_required_fullname', 'theme_eadtraining');
@@ -137,6 +171,8 @@ class trial_signup {
         }
         if (!in_array($profession, self::PROFESSIONS, true)) {
             $errors['profession'] = get_string('trial_required_profession', 'theme_eadtraining');
+        } else if ($plan && !in_array($profession, $plan['professions'], true)) {
+            $errors['profession'] = get_string('trial_plan_joinas', 'theme_eadtraining', $plan['roles']);
         }
         if ($errors) {
             return $errors;
@@ -148,6 +184,10 @@ class trial_signup {
             $user = reset($existing);
             // Signed up before but never chose a password: send the link again.
             if (count($existing) === 1 && !$user->confirmed && get_user_preferences(self::PREF, null, $user)) {
+                // With what they chose this time: the plan may be for another role than the first one.
+                self::ensure_field();
+                profile_save_data((object) ['id' => $user->id, 'profile_field_' . self::FIELD => $profession]);
+                set_user_preference(self::PLANPREF, $plan['priceid'] ?? null, $user);
                 self::send_link($user);
                 return [];
             }
@@ -174,7 +214,9 @@ class trial_signup {
         profile_save_data((object) ['id' => $user->id, 'profile_field_' . self::FIELD => $profession]);
         \core\event\user_created::create_from_userid($user->id)->trigger();
 
-        self::send_link($DB->get_record('user', ['id' => $user->id], '*', MUST_EXIST));
+        $user = $DB->get_record('user', ['id' => $user->id], '*', MUST_EXIST);
+        set_user_preference(self::PLANPREF, $plan['priceid'] ?? null, $user);
+        self::send_link($user);
         return [];
     }
 
@@ -196,8 +238,9 @@ class trial_signup {
             'days' => self::LINK_LIFETIME / DAYSECS,
             'admin' => generate_email_signoff(),
         ];
-        $subject = get_string('trial_email_subject', 'theme_eadtraining', $a);
-        $text = get_string('trial_email_body', 'theme_eadtraining', $a);
+        $kind = get_user_preferences(self::PLANPREF, 0, $user) ? 'trial_planemail' : 'trial_email';
+        $subject = get_string("{$kind}_subject", 'theme_eadtraining', $a);
+        $text = get_string("{$kind}_body", 'theme_eadtraining', $a);
         $html = text_to_html($text, false, false, true);
         return email_to_user($user, \core_user::get_support_user(), $subject, $text, $html);
     }

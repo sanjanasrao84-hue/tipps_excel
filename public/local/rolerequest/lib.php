@@ -30,7 +30,23 @@
  * @return void
  */
 function local_rolerequest_extend_signup_form($mform) {
-    if ($mform->elementExists('profile_field_' . \local_rolerequest\manager::FIELD)) {
+    $field = 'profile_field_' . \local_rolerequest\manager::FIELD;
+    if ($mform->elementExists($field) && ($plan = \local_rolerequest\manager::plan_wanted())) {
+        // On the way to the payment of a plan: only the roles it is for, not asked when there is one.
+        $mform->removeElement($field);
+        if (count($plan['choices']) === 1) {
+            $mform->addElement('hidden', $field);
+            $mform->setConstant($field, $plan['choices'][0]);
+        } else {
+            $mform->addElement('select', $field, get_string('profilefield', 'local_rolerequest'),
+                array_combine($plan['choices'], $plan['choices']));
+        }
+        $mform->setType($field, PARAM_TEXT);
+        $mform->addElement('static', 'local_rolerequest_note', '',
+            html_writer::span(get_string('signupplan', 'local_rolerequest', s($plan['roles'])), 'small'));
+        return;
+    }
+    if ($mform->elementExists($field)) {
         $mform->addElement('static', 'local_rolerequest_note', '',
             html_writer::span(get_string('signupnote', 'local_rolerequest'), 'text-muted small'));
     }

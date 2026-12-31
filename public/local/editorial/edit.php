@@ -24,6 +24,7 @@
 
 require(__DIR__ . '/../../config.php');
 require_once($CFG->libdir . '/adminlib.php');
+require_once($CFG->libdir . '/filelib.php'); // Loaded with the administration pages, not for the other writers.
 
 use local_editorial\form\post_form;
 use local_editorial\post;
@@ -55,20 +56,7 @@ if ($form->is_cancelled()) {
     redirect(new moodle_url('/local/editorial/manage.php'));
 }
 if ($data = $form->get_data()) {
-    $haslink = in_array($data->kind, ['video', 'link'], true);
-    $record = (object) ['id' => $id, 'kind' => $data->kind, 'title' => $data->title, 'summary' => $data->summary ?? '',
-        'url' => $haslink ? trim($data->url ?? '') : '', 'published' => (int) $data->published, 'topics' => $data->topics ?? []];
-    if (!empty($data->timepublished)) {
-        $record->timepublished = $data->timepublished;
-    }
-    $newid = post::save($record);
-    // The files need the post's id.
-    $data->id = $newid;
-    $data = file_postupdate_standard_editor($data, 'content', post::editor_options(), $context, 'local_editorial', 'content',
-        $newid);
-    $data = file_postupdate_standard_filemanager($data, 'image', post::image_options(), $context, 'local_editorial', 'image',
-        $newid);
-    $DB->update_record(post::TABLE, ['id' => $newid, 'content' => $data->content, 'contentformat' => $data->contentformat]);
+    $newid = post::save_form($data, $id);
     redirect(post::url($newid), get_string('saved', 'local_editorial'), null, \core\output\notification::NOTIFY_SUCCESS);
 }
 

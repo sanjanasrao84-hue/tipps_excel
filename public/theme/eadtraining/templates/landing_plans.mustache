@@ -18,6 +18,7 @@
     @template theme_eadtraining/landing_plans
 
     Subscription plans on the landing page. Context: theme_eadtraining\local\landing_plans::export().
+    for: who the plan is for, above its name (TIPPS sites).
     Styles: _editor/model/tipps-plans/style.css. The duration switch is radio buttons and CSS, no script.
 
     Example context (json):
@@ -25,7 +26,7 @@
         "kicker": "Transparent Pricing", "title": "Invest in Your Clinical Mastery", "text": "Choose a plan.",
         "populartag": "Most popular", "choose": "Choose plan", "durationlabel": "Duration", "hasswitch": true,
         "durations": [{"index": 0, "label": "6 months", "saving": "", "checked": true}],
-        "plans": [{"name": "All access", "subtitle": "Every course", "popular": true, "points": ["3 courses"],
+        "plans": [{"name": "All access", "for": "For Practitioner", "subtitle": "Every course", "popular": true, "points": ["3 courses"],
             "options": [{"index": 0, "amount": "₹4,999", "duration": "6 months", "saving": "", "url": "#"}]}]
     }
 }}
@@ -53,6 +54,7 @@
             {{#plans}}
             <article class="tipps-plan{{#popular}} tipps-plan--popular{{/popular}}">
                 {{#popular}}<span class="tipps-plan__tag">{{populartag}}</span>{{/popular}}
+                {{#for}}<p class="tipps-plan__for">{{for}}</p>{{/for}}
                 <h3>{{{name}}}</h3>
                 {{#subtitle}}<p class="tipps-plan__subtitle">{{subtitle}}</p>{{/subtitle}}
                 {{#options}}
@@ -68,7 +70,7 @@
                 </ul>
                 {{#options}}
                 <div class="tipps-plan__option tipps-plan__option--{{index}}">
-                    {{#url}}<a class="tipps-plan__btn" href="{{url}}" data-tl-loginnext aria-label="{{choose}}: {{{name}}}, {{duration}}, {{amount}}">{{choose}}</a>{{/url}}
+                    {{#url}}<a class="tipps-plan__btn" href="{{url}}" aria-label="{{choose}}: {{{name}}}, {{duration}}, {{amount}}">{{choose}}</a>{{/url}}
                 </div>
                 {{/options}}
             </article>

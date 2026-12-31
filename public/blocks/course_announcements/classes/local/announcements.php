@@ -278,7 +278,8 @@ class announcements {
         foreach (\core_user\fields::get_name_fields() as $field) {
             $user->$field = $row->$field ?? '';
         }
-        $issite = (int) $row->courseid === SITEID;
+        // SITEID is a string with MySQL.
+        $issite = (int) $row->courseid === (int) SITEID;
         return [
             'id' => (int) $row->discussionid,
             'title' => format_string($row->name, true, ['context' => $context]),

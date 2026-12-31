@@ -134,6 +134,24 @@ class service_provider implements \core_payment\local\callback\service_provider 
     }
 
     /**
+     * Refuses a buyer whose role is none of the plan's. Called by the gateways when they start a payment, never when they
+     * confirm one: what was paid is delivered.
+     *
+     * @param string $paymentarea
+     * @param int $priceid
+     * @param int $userid
+     * @return void
+     * @throws \moodle_exception
+     */
+    public static function check_buyer(string $paymentarea, int $priceid, int $userid): void {
+        [, $plan] = self::get_purchasable($priceid);
+        $check = \local_lmssub\account_role::check($userid, $plan);
+        if (!$check['ok']) {
+            throw new \moodle_exception('rolemismatch_error', 'local_lmssub', '', $check['message']);
+        }
+    }
+
+    /**
      * Returns a duration option and its plan, if they can be bought now.
      *
      * @param int $priceid

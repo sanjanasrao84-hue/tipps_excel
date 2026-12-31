@@ -259,6 +259,11 @@ pick one of five themes in the **Colour theme** section of their profile.
 a landing page with **Get started**, **Log in** and **Create new account**; the login and signup forms open in a
 window.
 
+On the main site and the TIPPS tenant, the plans section shows three plans: the channel subscription, one plan for
+Practitioners and one for Psychologists. The site picks, for each role, the plan that gives the fewest other roles; the oldest
+one when several are alike. To show another plan, untick **Available for purchase** on the one shown. When one of the two roles has no plan,
+all plans show. The **Subscription plans** page always lists them all.
+
 The **Updates** menu link opens a page with the newest posts of the Featured Feed (up to 60). Course and system updates are
 not on the public page. The
 **Guidelines** link opens the guidelines page, which says **Coming Soon** while no guideline is shown.

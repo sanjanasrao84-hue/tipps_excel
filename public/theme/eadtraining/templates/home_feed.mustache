@@ -111,6 +111,7 @@
             {{^social}}{{> theme_eadtraining/home_card }}{{/social}}
             {{/items}}
         </div>
+        {{#hasitems}}{{> local_editorial/pack }}{{/hasitems}}
         <div class="hf-empty" data-region="hf-empty"{{^nocards}} hidden{{/nocards}}>
             <i class="fa fa-newspaper" aria-hidden="true"></i>
             <p>{{#str}}hf_empty, theme_eadtraining{{/str}}</p>

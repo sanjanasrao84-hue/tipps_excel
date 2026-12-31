@@ -346,6 +346,7 @@ $string['courselevels_tag'] = 'Tag (optional)';
 $string['courselevels_tag_example'] = 'e.g. Applied Skills';
 $string['courselevels_text'] = 'Short description (optional)';
 $string['courselevels_text_example'] = 'e.g. Start here if you are new to psychiatry.';
+$string['landingplans_for'] = 'For {$a}';
 $string['landingcards_add'] = 'Add card';
 $string['landingcards_button2'] = 'Second button text (optional)';
 $string['landingcards_course'] = 'Course';
@@ -808,6 +809,21 @@ $string['trial_emailexists'] = 'An account with this email already exists. Log i
 $string['trial_fullname_placeholder'] = 'Full Name (e.g., Dr. Ananya Sharma)';
 $string['trial_fullname_toolong'] = 'Please enter a shorter name.';
 $string['trial_linkinvalid'] = 'This link is no longer valid: it has expired, or the password was already set. If you have set your password, log in. Otherwise <a href="{$a}">start your free trial again</a> to get a new link.';
+$string['trial_plan_busy'] = 'Creating your account...';
+$string['trial_plan_joinas'] = 'This plan is for: {$a}';
+$string['trial_plan_sub'] = 'With an account you can pay for your plan and use it at once.';
+$string['trial_plan_submit'] = 'Create account';
+$string['trial_planemail_body'] = 'Hello {$a->name},
+
+Your account on {$a->sitename} is ready. Choose your password with the link below. You then go straight to the payment of the plan you chose:
+
+{$a->link}
+
+The link works for {$a->days} days. If you did not ask for this account, you can ignore this email.
+
+{$a->admin}';
+$string['trial_planemail_subject'] = '{$a->sitename}: choose your password and pay for your plan';
+$string['trial_plansent'] = 'We have emailed you a link to choose your password. Open it, and you go straight to the payment of your plan. If you do not see the email, check your spam folder.';
 $string['trial_profession'] = 'Profession';
 $string['trial_profilecategory'] = 'Free trial';
 $string['trial_required_email'] = 'Please enter your email address.';

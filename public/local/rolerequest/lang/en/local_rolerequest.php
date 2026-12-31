@@ -99,6 +99,7 @@ $string['role_psychiatrist'] = 'Psychiatrist';
 $string['role_psychiatrist_desc'] = 'Teaches in the courses they are enrolled in, with the same permissions as Teacher.';
 $string['rolerequest:managepages'] = 'Choose the pages each role sees';
 $string['settings'] = 'Role request settings';
+$string['signupplan'] = 'The plan you chose is for: {$a}. Your account is created with that role, and you get it in the courses when the payment is confirmed.';
 $string['signupnote'] = 'Practitioner, Psychologist, Faculty and Admin accounts are checked by a site administrator first. Until then your account works as a student account.';
 $string['status_approved'] = 'Approved';
 $string['status_pending'] = 'Pending';

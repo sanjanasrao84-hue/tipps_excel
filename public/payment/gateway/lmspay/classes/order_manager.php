@@ -73,6 +73,11 @@ class order_manager {
 
         $config = payment_helper::get_gateway_configuration($component, $paymentarea, $itemid, 'lmspay');
         $payable = payment_helper::get_payable($component, $paymentarea, $itemid);
+        // The component may refuse the buyer (local_lmssub: the plan is for another role). Only before the payment.
+        $provider = "\\{$component}\\payment\\service_provider";
+        if (method_exists($provider, 'check_buyer')) {
+            $provider::check_buyer($paymentarea, $itemid, $userid);
+        }
         $surcharge = payment_helper::get_gateway_surcharge('lmspay');
         $cost = payment_helper::get_rounded_cost($payable->get_amount(), $payable->get_currency(), $surcharge);
         $amount = (int) round($cost * 100);

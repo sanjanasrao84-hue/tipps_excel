@@ -38,6 +38,9 @@ class observer {
         if ($event->userid && !isguestuser($event->userid)) {
             return;
         }
+        if (manager::plan_wanted()) {
+            return; // They subscribe: they get their role in the plan's courses, once it is paid.
+        }
         if ($role = manager::requested_role((int) $event->objectid)) {
             manager::create_request((int) $event->objectid, $role);
         }
