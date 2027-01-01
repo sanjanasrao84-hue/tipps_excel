@@ -78,13 +78,15 @@ if (!$subs) {
     echo $OUTPUT->footer();
     die;
 }
-// Bundles the learner built are renewed by picking the same courses again.
 $purchasable = plan_manager::get_purchasable_plans(0, true);
 
+$ended = '';
 foreach ($subs as $sub) {
     $plan = plan_manager::get_plan((int) $sub->planid);
     $end = access_engine::effective_end($sub, $plan);
     $live = $end > time();
+    // Revoked subscriptions start over as a new purchase.
+    $renewable = isset($purchasable[$plan->id]) && $sub->status !== subs::STATUS_REVOKED;
 
     $feedonly = plan_manager::is_feed_only($plan);
 
@@ -119,7 +121,7 @@ foreach ($subs as $sub) {
         } else {
             $courses = html_writer::tag('p', plan_manager::nocourse_text($plan));
         }
-    } else {
+    } else if ($renewable && !$feedonly) {
         $courses = html_writer::tag('p', get_string('progresswaiting', 'local_lmssub'));
     }
 
@@ -134,12 +136,23 @@ foreach ($subs as $sub) {
         html_writer::span(subs::get_status_name($sub->status), 'badge ' . ($live ? 'bg-success' : 'bg-secondary')),
         'd-flex justify-content-between align-items-start gap-3') .
         html_writer::tag('dl', $dl) . $courses;
-    // Renew: back to the plans page to choose a duration, then pay. Revoked subscriptions start over as a new purchase.
-    if (isset($purchasable[$plan->id]) && $sub->status !== subs::STATUS_REVOKED) {
+    // Renew: straight to the payment page of this plan, with the duration bought last when it is still sold.
+    if ($renewable) {
+        $prices = $purchasable[$plan->id]->prices;
         $body .= html_writer::div(html_writer::link(
-            new moodle_url('/local/lmssub/index.php', $plan->bundlekey ? ['bundle' => $plan->id] : []),
+            new moodle_url('/local/lmssub/checkout.php', ['priceid' => ($prices[$sub->priceid ?? 0] ?? reset($prices))->id]),
             get_string('renew', 'local_lmssub'), ['class' => 'btn btn-outline-primary']), 'text-end');
     }
-    echo html_writer::div($body, 'lmssub-order lmssub-mysub');
+    $card = html_writer::div($body, 'lmssub-order lmssub-mysub');
+    if ($live) {
+        echo $card;
+    } else {
+        $ended .= $card;
+    }
+}
+// What has ended comes last, folded away.
+if ($ended) {
+    echo html_writer::tag('details', html_writer::tag('summary', get_string('endedsubscriptions', 'local_lmssub')) . $ended,
+        ['class' => 'lmssub-ended']);
 }
 echo $OUTPUT->footer();

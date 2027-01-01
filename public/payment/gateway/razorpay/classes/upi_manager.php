@@ -237,6 +237,26 @@ class upi_manager {
      * @return bool false when the payment is no longer waiting for approval
      */
     public static function approve(int $id, int $reviewerid): bool {
+        // One at a time: a double click must not deliver the same payment twice.
+        $lock = \core\lock\lock_config::get_lock_factory('paygw_razorpay')->get_lock('upi' . $id, 15);
+        if (!$lock) {
+            throw new \moodle_exception('locktimeout', 'moodle');
+        }
+        try {
+            return self::approve_locked($id, $reviewerid);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /**
+     * approve(), while no other request works on the payment.
+     *
+     * @param int $id
+     * @param int $reviewerid
+     * @return bool
+     */
+    private static function approve_locked(int $id, int $reviewerid): bool {
         global $DB;
 
         $transaction = $DB->start_delegated_transaction();

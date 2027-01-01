@@ -10,11 +10,6 @@ $fc-min: 300px;
 $fc-gap: 24px;
 $fc-radius: 20px;
 
-// Keyboard focus and "scroll to the error" stop above the bar.
-html:has(#{$fc-page} .fs-bar) {
-    scroll-padding-bottom: 110px;
-}
-
 #{$fc-main} {
     --ui-panel-pad: clamp(20px, 2.4vw, 32px);
     border: 1px solid var(--g-glass-border);
@@ -191,15 +186,5 @@ html:has(#{$fc-page} .fs-bar) {
         > .invalid-feedback {
             grid-column: 1 / -1;
         }
-    }
-
-    // The footer: the full width of the card, down to its rounded corners.
-    > .fs-bar {
-        width: auto;
-        margin: 0 calc(-1 * var(--ui-panel-pad)) calc(-1 * var(--ui-panel-pad)) !important; /* stylelint-disable-line declaration-no-important */
-        padding-inline: var(--ui-panel-pad) !important; /* stylelint-disable-line declaration-no-important */
-        border-width: 1px 0 0 !important; /* stylelint-disable-line declaration-no-important */
-        border-radius: 0 0 $fc-radius $fc-radius;
-        background: linear-gradient(var(--ui-card-bg), var(--ui-card-bg)), var(--bs-body-bg) !important; /* stylelint-disable-line declaration-no-important */
     }
 }

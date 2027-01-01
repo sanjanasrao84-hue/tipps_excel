@@ -56,6 +56,18 @@ class access_engine {
         return 0;
     }
 
+    /**
+     * The end date to show to people: the day paid for, or the end of the grace period once that day has passed.
+     *
+     * @param \stdClass $sub
+     * @param \stdClass $plan
+     * @return int 0 when it gives no access
+     */
+    public static function shown_end(\stdClass $sub, \stdClass $plan): int {
+        $end = self::effective_end($sub, $plan);
+        return $end && (int) $sub->timeend > time() ? (int) $sub->timeend : $end;
+    }
+
     /** @var int The version that added the plans' feed column: pages may run between a code update and the upgrade. */
     const FEED_VERSION = 2027010100;
 

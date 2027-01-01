@@ -119,12 +119,6 @@ $table->head = [
     get_string('startdate', 'local_lmssub'), get_string('enddate', 'local_lmssub'), get_string('actions'),
 ];
 $table->colclasses = ['', 'lmssub-col-plan', '', 'text-nowrap', 'text-nowrap', 'text-end'];
-$badges = [
-    subscription_manager::STATUS_ACTIVE => 'bg-success',
-    subscription_manager::STATUS_GRACE => 'bg-warning text-dark',
-    subscription_manager::STATUS_PENDING => 'bg-info text-dark',
-    subscription_manager::STATUS_REVOKED => 'bg-danger',
-];
 $fmt = get_string('strftimedatemonthabbr', 'langconfig');
 foreach ($subs as $sub) {
     $items = [];
@@ -154,8 +148,7 @@ foreach ($subs as $sub) {
             html_writer::div(get_string('level', 'local_lmssub') . ': ' . get_string('level_' . $sub->level, 'local_lmssub') .
                 ' · ' . get_string('source', 'local_lmssub') . ': ' . get_string('source_' . $sub->source, 'local_lmssub'),
                 'small text-body-secondary mt-1'),
-        html_writer::span(subscription_manager::get_status_name($sub->status),
-            'badge ' . ($badges[$sub->status] ?? 'bg-secondary')),
+        subscription_manager::status_badge($sub->status),
         $sub->timestart ? userdate($sub->timestart, $fmt) : '-',
         $end,
         lists::menu($items, fullname($user)),

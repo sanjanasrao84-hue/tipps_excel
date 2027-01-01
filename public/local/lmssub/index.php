@@ -30,8 +30,6 @@ use local_lmssub\plan_manager;
 use local_lmssub\subscription_manager as subs;
 
 $courseid = optional_param('courseid', 0, PARAM_INT);
-// A bundle the learner bought before, to tick its courses again when they renew it.
-$renewbundle = optional_param('bundle', 0, PARAM_INT);
 
 require_login(null, false);
 if (isguestuser()) {
@@ -62,7 +60,7 @@ foreach ($livesubs as $sub) {
     if ($until > time()) {
         $active[] = [
             'name' => format_string($plan->name),
-            'until' => userdate($until, $dateformat),
+            'until' => userdate(access_engine::shown_end($sub, $plan), $dateformat),
             'ingrace' => $sub->status === subs::STATUS_GRACE,
         ];
     }
@@ -77,7 +75,7 @@ $planstatus = function(\stdClass $plan) use ($USER, $dateformat): array {
     return [
         'owned' => $owned,
         'ingrace' => $owned && $current->status === subs::STATUS_GRACE,
-        'until' => $owned ? userdate($until, $dateformat) : '',
+        'until' => $owned ? userdate(access_engine::shown_end($current, $plan), $dateformat) : '',
         'expired' => $expired,
         // An ended subscription no longer has an access end, so show when it actually ended:
         // its end date, or the moment it was ended early.
@@ -90,22 +88,13 @@ $planstatus = function(\stdClass $plan) use ($USER, $dateformat): array {
 // one of its durations. The first plan is chosen to start with; only the chosen plan's durations are sent.
 // With $popup, the plans are listed in a pop-up and nothing is chosen at first (unless there is only one): the
 // price and durations show once the learner picks a plan.
-// $chosen: a plan to start with (a bundle the learner is renewing).
-$picker = function(string $key, string $type, array $plans, bool $popup = false, ?int $chosen = null)
+$picker = function(string $key, string $type, array $plans, bool $popup = false)
         use ($DB, $OUTPUT, $planstatus, $types): ?array {
     $plans = array_values(array_filter($plans, fn($plan) => $plan->type === $type));
     if (!$plans) {
         return null;
     }
-    $chosenindex = null;
-    foreach ($plans as $i => $plan) {
-        if ($chosen && (int) $plan->id === $chosen) {
-            $chosenindex = $i;
-        }
-    }
-    if ($chosenindex === null && (!$popup || count($plans) === 1)) {
-        $chosenindex = 0;
-    }
+    $chosenindex = !$popup || count($plans) === 1 ? 0 : null;
     $preselect = $chosenindex !== null;
     $items = [];
     $headline = null;
@@ -170,17 +159,8 @@ $picker = function(string $key, string $type, array $plans, bool $popup = false,
 $allaccesspicker = $picker('allaccess', plan_manager::TYPE_ALLACCESS, $plans, true);
 
 // Bundles made by an admin. A bundle a learner built themselves (before "Build your own bundle" was removed) is not
-// listed, except when they renew it (?bundle=<plan id>, from my.php): then it is in the list, already chosen.
-$bundleplans = $plans;
-$renewing = null;
-if ($renewbundle) {
-    $own = plan_manager::get_purchasable_plans($course ? (int) $course->id : 0, true)[$renewbundle] ?? null;
-    if ($own && $own->type === plan_manager::TYPE_BUNDLE) {
-        $bundleplans[$own->id] = $own;
-        $renewing = (int) $own->id;
-    }
-}
-$bundlepicker = $picker('bundles', plan_manager::TYPE_BUNDLE, $bundleplans, true, $renewing);
+// listed; they renew it from My subscriptions.
+$bundlepicker = $picker('bundles', plan_manager::TYPE_BUNDLE, $plans, true);
 // A plan that sells only the Featured Feed has a card of its own: it is not a course.
 $feedplans = array_filter($plans, fn($plan) => plan_manager::is_feed_only($plan));
 $feedpicker = $picker('feed', plan_manager::TYPE_COURSE, $feedplans, true);

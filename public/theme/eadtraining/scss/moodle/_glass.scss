@@ -1343,12 +1343,22 @@ label {
 // ---------------------------------------------------------------------------
 // Feedback: alerts, badges, progress, toasts
 // ---------------------------------------------------------------------------
+// Slim: one line of text needs one line of space.
 .alert {
+    --bs-alert-padding-y: .5rem;
     border: 1px solid transparent;
-    border-radius: var(--g-r-lg);
+    border-radius: 12px;
     -webkit-backdrop-filter: var(--g-blur);
     backdrop-filter: var(--g-blur);
     box-shadow: var(--g-shadow-sm);
+
+    > p:last-of-type {
+        margin-bottom: 0;
+    }
+
+    > .btn-close {
+        padding-block: .75rem;
+    }
 }
 
 .alert-info,
@@ -1362,6 +1372,33 @@ label {
     color: #000;
     background: rgba(220, 246, 233, .8);
     border-color: rgba(34, 139, 90, .2);
+}
+
+// "Changes saved" and the like, at the top of the page after an action: they go by themselves. Not while the mouse is on
+// them, and never warnings or errors. The reduced motion settings only take away the fading.
+@keyframes g-saved-away {
+    from {
+        max-height: 12rem;
+    }
+
+    to {
+        visibility: hidden;
+        max-height: 0;
+        margin-block: 0;
+        padding-block: 0;
+        border-width: 0;
+        opacity: 0;
+    }
+}
+
+#user-notifications > .alert-success,
+[id^="page-admin-setting"] [role="main"] > .alert-success.alert-dismissible {
+    overflow: hidden;
+    animation: g-saved-away .5s var(--g-ease) 5s forwards !important; /* stylelint-disable-line declaration-no-important */
+
+    &:hover {
+        animation-play-state: paused !important; /* stylelint-disable-line declaration-no-important */
+    }
 }
 
 .alert-warning {
@@ -2024,7 +2061,8 @@ label {
     --orgr-muted: var(--g-muted);
     --orgr-sky: var(--g-chart-1);
     --orgr-sky-600: var(--g-teal);
-    --orgr-sky-700: var(--g-teal-deep);
+    // Used for text: the palettes are light pastels, which cannot be read on white.
+    --orgr-sky-700: var(--g-ink);
     --orgr-sky-50: rgba(var(--g-teal-rgb), .06);
     --orgr-sky-100: rgba(var(--g-teal-rgb), .12);
     --orgr-sky-200: rgba(var(--g-teal-rgb), .22);
@@ -2032,6 +2070,14 @@ label {
     --orgr-shadow: var(--g-shadow);
     --orgr-radius: var(--g-r-lg);
     --orgr-radius-sm: var(--g-r-sm);
+}
+
+.orgr .orgr-btn-primary,
+.orgr .orgr-btn-primary:hover,
+.orgr .orgr-page.active {
+    color: var(--g-on-teal);
+    background: var(--g-teal);
+    border-color: var(--g-teal);
 }
 
 // Google Calendar (local_gcal / block_gcal_calendar): styled by its own stylesheet, local/gcal/styles.css

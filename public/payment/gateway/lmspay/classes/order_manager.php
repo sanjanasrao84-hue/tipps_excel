@@ -86,6 +86,10 @@ class order_manager {
         $brand = trim($config['brandname'] ?? '') ?: format_string($SITE->fullname);
         $description = self::describe($component, $paymentarea, $itemid);
         $api = self::get_api($config);
+        // Razorpay chosen but its keys are missing: no checkout at all, never the free model checkout.
+        if (!$api && ($config['provider'] ?? '') === 'razorpay') {
+            throw new \moodle_exception('notconfigured', 'paygw_lmspay');
+        }
 
         $now = time();
         $order = (object) [
@@ -668,7 +672,9 @@ class order_manager {
         if ($methoddetail === null) {
             return [false, get_string('detailsinvalid', 'paygw_lmspay')];
         }
-        self::finish($order, $method, $methoddetail, null);
+        if (!self::finish($order, $method, $methoddetail, null)) {
+            return [false, get_string('alreadypaid', 'paygw_lmspay')];
+        }
         return [true, get_string('paymentdone', 'paygw_lmspay', $order->reference)];
     }
 
@@ -721,10 +727,32 @@ class order_manager {
      * @return bool false when the order was paid in the meantime
      */
     protected static function finish(\stdClass $order, string $method, string $methoddetail, ?string $rppaymentid): bool {
+        // One at a time: a QR check and a checkout callback may arrive together, and the order must be delivered once.
+        $lock = \core\lock\lock_config::get_lock_factory('paygw_lmspay')->get_lock('order' . $order->id, 15);
+        if (!$lock) {
+            throw new \moodle_exception('locktimeout', 'moodle');
+        }
+        try {
+            return self::finish_locked($order, $method, $methoddetail, $rppaymentid);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /**
+     * finish(), while no other request works on the order.
+     *
+     * @param \stdClass $order
+     * @param string $method
+     * @param string $methoddetail
+     * @param string|null $rppaymentid
+     * @return bool
+     */
+    private static function finish_locked(\stdClass $order, string $method, string $methoddetail, ?string $rppaymentid): bool {
         global $DB;
 
         $transaction = $DB->start_delegated_transaction();
-        // Read again inside the transaction: a QR check and a checkout callback may arrive together.
+        // Read again: another request may have completed it just before.
         if (!in_array($DB->get_field('paygw_lmspay_order', 'status', ['id' => $order->id]), ['created', 'pending'], true)
                 || ($rppaymentid && $DB->record_exists('paygw_lmspay_order', ['rp_paymentid' => $rppaymentid]))) {
             $transaction->allow_commit();

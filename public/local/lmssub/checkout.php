@@ -78,11 +78,23 @@ $cost = plan_manager::format_amount((int) $price->amount, $price->currency);
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('ordersummary', 'local_lmssub'));
 
+// What to know first, above the order.
+if ($renewing) {
+    echo $OUTPUT->notification(get_string('renewnote', 'local_lmssub',
+        userdate($current->timeend, get_string('strftimedate'))), 'info', false);
+}
+if (!$rolecheck['ok']) {
+    echo $OUTPUT->notification(html_writer::tag('strong', get_string('rolemismatch_title', 'local_lmssub') . ':') . ' ' .
+        s($rolecheck['message']), 'error', false);
+}
+
 $fmt = get_string('strftimedate');
 $rows = [
     get_string($rolecheck['ok'] ? 'plan_joinas' : 'plan_yourrole', 'local_lmssub') => $rolecheck['joinas'],
     get_string('duration', 'local_lmssub') => plan_manager::duration_label($days) .
-        ' ' . html_writer::link($plansurl, get_string('changeduration', 'local_lmssub'), ['class' => 'small ms-2']),
+        (count(plan_manager::get_prices((int) $plan->id)) > 1 ? ' ' . html_writer::link(
+            new moodle_url('/local/lmssub/plan.php', ['priceid' => $priceid] + ($courseid ? ['courseid' => $courseid] : [])),
+            get_string('changeduration', 'local_lmssub'), ['class' => 'small ms-2']) : ''),
     get_string('accessuntil', 'local_lmssub') => userdate($newend, $fmt),
 ];
 $dl = '';
@@ -95,14 +107,8 @@ $summary = html_writer::tag('h3', format_string($plan->name), ['class' => 'h4 mb
     html_writer::tag('dl', $dl);
 $buy = html_writer::div(html_writer::div(get_string('total', 'local_lmssub')) . html_writer::div($cost, 'lmssub-order-total'));
 
-if ($renewing) {
-    $summary .= $OUTPUT->notification(get_string('renewnote', 'local_lmssub', userdate($current->timeend, $fmt)), 'info', false);
-}
-
 if (!$rolecheck['ok']) {
     // Another role than the plan's: no payment. The gateways refuse it too (service_provider::check_buyer()).
-    $title = html_writer::tag('strong', get_string('rolemismatch_title', 'local_lmssub'), ['class' => 'd-block']);
-    $buy .= html_writer::div($title . s($rolecheck['message']), 'alert alert-danger mb-0', ['role' => 'alert']);
     echo html_writer::div(html_writer::div($summary) . html_writer::div($buy, 'lmssub-order-buy'), 'lmssub-order');
     echo $OUTPUT->footer();
     exit;

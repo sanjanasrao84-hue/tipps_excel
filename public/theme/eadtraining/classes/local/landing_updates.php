@@ -23,7 +23,8 @@ use moodle_url;
  * theme_eadtraining/landing_updates) and the page of the updates (layout/login.php, ?tlpage=updates).
  *
  * The page is public. News of the courses and of the site are only for people who are logged in, so they are not here;
- * the feed is for everybody and its posts open without a login.
+ * the feed is for everybody and its posts open without a login, until a subscription plan includes it: then visitors see
+ * that it comes with a plan, and a link to the plans.
  *
  * @package    theme_eadtraining
  * @copyright  2026
@@ -57,6 +58,20 @@ class landing_updates {
         // With "Force users to log in" the feed asks for a login too: nothing of it here.
         $post = '\local_editorial\post';
         $shown = class_exists($post) && $post::available() && empty($CFG->forcelogin);
+        if ($shown && !$post::can_read()) {
+            return [
+                'kicker' => $text['tipps_updates_kicker'],
+                'title' => $text['tipps_updates_title'],
+                'text' => $text['tipps_updates_lockedtext'],
+                'lists' => [[
+                    'heading' => $text['tipps_updates_lockedheading'],
+                    'items' => [],
+                    'empty' => $text['tipps_updates_locked'],
+                    'allurl' => (new moodle_url('/login/index.php', null, 'tipps-plans'))->out(false),
+                    'all' => $text['tipps_updates_seeplans'],
+                ]],
+            ];
+        }
         $lists = [];
         foreach (self::LISTS as [$heading, $empty, $all, $kinds]) {
             $items = [];

@@ -810,25 +810,19 @@ $fs-target: 44px;
     }
 
     // -----------------------------------------------------------------------
-    // Buttons: a bar pinned to the bottom of the screen while the form is in view. Sticky, not fixed: it takes its place
-    // at the end of the form, so it never covers the last field or the page's footer.
+    // Buttons: Cancel and Save changes at the end of the form, just the buttons: no card around them, not pinned.
     // -----------------------------------------------------------------------
     .fs-bar {
-        position: sticky;
-        bottom: 0;
-        z-index: 6;
+        position: static;
         margin: 0 0 1rem !important; /* stylelint-disable-line declaration-no-important */
-        padding: 12px 20px !important; /* stylelint-disable-line declaration-no-important */
-        padding-bottom: calc(12px + env(safe-area-inset-bottom)) !important; /* stylelint-disable-line declaration-no-important */
-        border: 1px solid var(--g-line-strong) !important; /* stylelint-disable-line declaration-no-important */
-        border-radius: var(--ui-card-r);
-        // Solid: the form scrolls under it.
-        background: linear-gradient(var(--ui-card-bg), var(--ui-card-bg)), var(--g-pearl) !important; /* stylelint-disable-line declaration-no-important */
-        box-shadow: 0 -8px 24px -14px rgba(16, 40, 74, .35);
+        padding: 8px 0 !important; /* stylelint-disable-line declaration-no-important */
+        border: 0 !important; /* stylelint-disable-line declaration-no-important */
+        background: none !important; /* stylelint-disable-line declaration-no-important */
+        box-shadow: none;
 
         .sticky-footer-content {
             gap: .75rem 1rem;
-            justify-content: space-between !important; /* stylelint-disable-line declaration-no-important */
+            justify-content: flex-end !important; /* stylelint-disable-line declaration-no-important */
         }
 
         // Without core's sticky footer around it, the bar is the row of buttons itself.
@@ -862,9 +856,10 @@ $fs-target: 44px;
         }
 
         .btn {
+            min-width: 8.5rem;
             min-height: $fs-target;
             padding: 0 1.25rem;
-            border-radius: var(--g-r);
+            border-radius: 999px;
             font-size: .9375rem;
             font-weight: 600;
 
@@ -889,12 +884,11 @@ $fs-target: 44px;
         }
 
         .btn.fs-text {
-            border: 1.5px solid transparent !important;
-            background: transparent !important;
+            border: 1.5px solid var(--g-teal) !important;
+            background: var(--bs-body-bg) !important;
             color: var(--g-ink) !important;
             box-shadow: none;
-            text-decoration: underline;
-            text-underline-offset: .2em;
+            text-decoration: none;
         }
 
         .btn:is(.fs-secondary, .fs-text):hover {
@@ -907,31 +901,9 @@ $fs-target: 44px;
         /* stylelint-enable declaration-no-important */
     }
 
+    // "No unsaved changes" is not shown; the browser still warns before unsaved changes are lost.
     .fs-bar__status {
-        display: flex;
-        align-items: center;
-        gap: .5rem;
-        margin: 0;
-        color: var(--g-ink-2);
-        font-size: .875rem;
-
-        &::before {
-            content: "";
-            width: 9px;
-            height: 9px;
-            border: 1.5px solid var(--ui-field-line);
-            border-radius: 50%;
-        }
-
-        &.is-dirty {
-            color: var(--g-ink);
-            font-weight: 600;
-
-            &::before {
-                border-color: var(--g-amber);
-                background: var(--g-amber);
-            }
-        }
+        display: none;
     }
 
     > .fdescription.required {
@@ -1341,14 +1313,6 @@ $fs-target: 44px;
 
         .fs-bar {
             margin-inline: 0 !important; /* stylelint-disable-line declaration-no-important */
-            padding: 8px 10px !important; /* stylelint-disable-line declaration-no-important */
-            padding-bottom: calc(8px + env(safe-area-inset-bottom)) !important; /* stylelint-disable-line declaration-no-important */
-
-            .fs-bar__status {
-                width: 100%;
-                justify-content: center;
-                font-size: .8125rem;
-            }
 
             // All three on one line.
             .felement > div,
@@ -1364,7 +1328,7 @@ $fs-target: 44px;
             }
 
             .btn {
-                min-width: 0;
+                min-width: 6rem;
                 padding: .2rem .4rem;
                 font-size: .8125rem;
                 line-height: 1.2;
@@ -1372,25 +1336,5 @@ $fs-target: 44px;
                 overflow-wrap: normal; // Between words only (_formlayout.scss: anywhere).
             }
         }
-    }
-}
-
-// Tablets and phones: the round drawer buttons stay above the bar.
-@include media-breakpoint-down(md) {
-    #page.fs-has-bar .drawer-toggles .drawer-toggler {
-        top: calc(99dvh - (#{$navbar-height} * 2.5) - 80px);
-    }
-}
-
-// Site administration: the bar is not pinned. It has its own place under the last setting, so it never covers one, and its
-// text and buttons share a line or wrap, whatever the width.
-body.path-admin #{$fs-form} .fs-bar {
-    position: static;
-    box-shadow: none;
-
-    .fs-bar__status {
-        flex: 0 1 auto;
-        width: auto;
-        justify-content: flex-start;
     }
 }

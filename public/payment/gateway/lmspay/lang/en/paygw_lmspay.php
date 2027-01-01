@@ -67,6 +67,7 @@ $string['methods_desc'] = 'The ways learners can pay.';
 $string['modelnotice'] = 'Model checkout: no money is charged. Use it to try the payment flow.';
 $string['modelnotice_admin'] = 'This is a model checkout: it shows every payment mode, but no payment provider is connected, so no money is collected and every completed checkout gives access for free. Do not offer it to real learners until a payment provider is connected.';
 $string['nomethods'] = 'Enable at least one payment method.';
+$string['notconfigured'] = 'Online payment is not set up completely. Please contact the administrator.';
 $string['ordernotfound'] = 'This order was not found. Please close this window and try again.';
 $string['orderexpired'] = 'This checkout has expired. Please close this window and start again.';
 $string['orderref'] = 'Order {$a}';

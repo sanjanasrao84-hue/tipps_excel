@@ -44,7 +44,7 @@
     font-weight: 700;
     letter-spacing: .08em;
     text-transform: uppercase;
-    color: var(--bs-primary);
+    color: var(--g-ink, var(--bs-body-color));
 }
 
 .lmssub-plans .lmssub-hero-title {
@@ -158,13 +158,13 @@
 
 .lmssub-plans .lmssub-filter:hover {
     border-color: var(--bs-primary);
-    color: var(--bs-primary);
+    color: var(--g-ink, var(--bs-body-color));
 }
 
 .lmssub-plans .lmssub-filter.active {
     border-color: var(--bs-primary);
     background: var(--bs-primary);
-    color: #fff;
+    color: var(--g-on-teal, #fff);
 }
 
 .lmssub-plans .lmssub-filter-count {
@@ -247,7 +247,7 @@
 .lmssub-plans .lmssub-type {
     padding: .35em .7em;
     border-radius: 999px;
-    color: var(--bs-primary);
+    color: var(--g-ink, var(--bs-body-color));
     background: var(--lmssub-tint);
     font-weight: 600;
     white-space: normal;
@@ -417,7 +417,7 @@
     right: .5rem;
     padding: .05rem .45rem;
     border-radius: 6px;
-    color: #fff;
+    color: var(--g-on-teal, #fff);
     background: var(--bs-primary);
     font-size: .72rem;
     font-weight: 700;
@@ -559,7 +559,7 @@
     width: 2rem;
     height: 2rem;
     border-radius: 50%;
-    color: #fff;
+    color: var(--g-on-teal, #fff);
     background: var(--bs-primary);
     font-weight: 700;
 }
@@ -988,43 +988,6 @@
     }
 }
 
-/* Cancel and Save changes: just the two buttons, no bar around them. As specific as the theme's rule (_formsystem.scss). */
-/* stylelint-disable declaration-no-important */
-#page#page#page#page #region-main form.lmssub-planform .fs-bar.fs-bar {
-    position: static;
-    padding: 0 !important;
-    border: 0 !important;
-    background: none !important;
-    box-shadow: none;
-}
-
-#page#page#page#page #region-main form.lmssub-planform .fs-bar .fs-bar__status {
-    display: none;
-}
-
-#page#page#page#page #region-main form.lmssub-planform .fs-bar .btn {
-    min-width: 8.5rem;
-    border-radius: 999px;
-    text-decoration: none;
-}
-
-#page#page#page#page #region-main form.lmssub-planform .fs-bar .btn.fs-text {
-    border: 1.5px solid var(--bs-primary) !important;
-    background: var(--bs-body-bg) !important;
-}
-
-#page#page#page#page #region-main form.lmssub-planform .fs-bar .btn.fs-text:hover,
-#page#page#page#page #region-main form.lmssub-planform .fs-bar .btn.fs-text:focus-visible {
-    background: rgba(var(--bs-primary-rgb), .15) !important;
-}
-/* stylelint-enable declaration-no-important */
-
-@media (min-width: 768px) {
-    #page#page#page#page #region-main form.lmssub-planform .fs-bar .btn.fs-text {
-        margin-right: 10px;
-    }
-}
-
 /* "Add more duration options" at the right end, like the other buttons. */
 #page #region-main form.lmssub-planform .fitem:has([name="priceadd"]) .felement {
     justify-content: flex-end;
@@ -1036,6 +999,12 @@
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
     gap: 12px;
     margin: .5rem 0 1.75rem;
+}
+
+/* The three dates of a subscription (subaction.php) share the full width. */
+.lmssub-preview-grid.lmssub-dates {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    margin-bottom: 0;
 }
 
 .lmssub-preview-box {
@@ -1109,7 +1078,7 @@
     background: var(--bs-success-bg-subtle);
 }
 
-.lmssub-success-icon {
+.lmssub-success .lmssub-success-icon {
     display: grid;
     place-items: center;
     width: 44px;
@@ -1158,6 +1127,10 @@
 
 .lms-list .singlebutton {
     margin: 0;
+}
+
+.lms-list code {
+    color: inherit;
 }
 
 /* Lists on phones and tablets: every row is a card, each value beside its column's heading (theme_eadtraining/local/lists). */
@@ -1227,3 +1200,28 @@
     }
 }
 /* stylelint-enable declaration-no-important */
+
+/* Change / Remove on the plan cards: big enough for a finger. */
+.lmssub-plans :is(.lmssub-chosen-change, .lmssub-chosen-remove) {
+    min-height: 32px;
+}
+
+/* Approve and Reject in a list: in line with each other when they wrap. */
+.lms-list .singlebutton {
+    margin: 0;
+}
+
+.lms-list code {
+    color: inherit;
+}
+
+/* Ended subscriptions, folded away below the live ones (my.php). */
+.lmssub-ended {
+    margin-top: 1.5rem;
+}
+
+.lmssub-ended > summary {
+    padding: .75rem 0;
+    font-weight: 600;
+    cursor: pointer;
+}

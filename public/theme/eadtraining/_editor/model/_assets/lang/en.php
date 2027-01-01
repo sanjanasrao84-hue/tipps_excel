@@ -877,6 +877,10 @@ $stringlang['tipps_updates_allannouncements'] = 'View all';
 $stringlang['tipps_updates_allupdates'] = 'View all';
 $stringlang['tipps_updates_noannouncements'] = 'No articles yet.';
 $stringlang['tipps_updates_noupdates'] = 'No videos or links yet.';
+$stringlang['tipps_updates_lockedtext'] = 'Recent trends, articles, videos and case studies from the field.';
+$stringlang['tipps_updates_lockedheading'] = 'Part of a subscription plan';
+$stringlang['tipps_updates_locked'] = 'Subscribe to a plan that includes the Featured Feed to read it.';
+$stringlang['tipps_updates_seeplans'] = 'See the plans';
 $stringlang['tipps_students_title'] = 'Meet Our Students';
 $stringlang['tipps_students_text'] = 'Learners growing their clinical skills with us.';
 

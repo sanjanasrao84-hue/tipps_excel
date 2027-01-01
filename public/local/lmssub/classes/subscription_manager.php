@@ -84,6 +84,22 @@ class subscription_manager {
     }
 
     /**
+     * A status as a coloured badge, for the admin pages.
+     *
+     * @param string $status
+     * @return string HTML
+     */
+    public static function status_badge(string $status): string {
+        $colours = [
+            self::STATUS_ACTIVE => 'bg-success',
+            self::STATUS_GRACE => 'bg-warning text-dark',
+            self::STATUS_PENDING => 'bg-info text-dark',
+            self::STATUS_REVOKED => 'bg-danger',
+        ];
+        return \html_writer::span(self::get_status_name($status), 'badge ' . ($colours[$status] ?? 'bg-secondary'));
+    }
+
+    /**
      * Returns a subscription.
      *
      * @param int $subid

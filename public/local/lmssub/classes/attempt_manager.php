@@ -356,7 +356,7 @@ class attempt_manager {
         if (!$sub) {
             return 0;
         }
-        $until = access_engine::effective_end($sub, plan_manager::get_plan($planid));
+        $until = access_engine::shown_end($sub, plan_manager::get_plan($planid));
         return $until > time() ? $until : 0;
     }
 

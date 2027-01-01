@@ -74,40 +74,56 @@ if ($action !== 'view') {
 
 $PAGE->navbar->add(fullname($user));
 echo $OUTPUT->header();
-echo $OUTPUT->heading(get_string('subscriptionof', 'local_lmssub', (object) [
-    'user' => fullname($user), 'plan' => format_string($plan->name)]));
+echo $OUTPUT->heading(get_string('subscriptiondetails', 'local_lmssub'));
 
-$fmt = get_string('strftimedatetime');
-$details = [
-    get_string('user') => html_writer::link(new moodle_url('/user/profile.php', ['id' => $user->id]), fullname($user)) .
-        ' (' . s($user->email) . ')',
-    get_string('plan', 'local_lmssub') => format_string($plan->name),
-    get_string('level', 'local_lmssub') => get_string('level_' . $sub->level, 'local_lmssub'),
-    get_string('status') => subs::get_status_name($sub->status),
-    get_string('startdate', 'local_lmssub') => $sub->timestart ? userdate($sub->timestart, $fmt) : '-',
-    get_string('enddate', 'local_lmssub') => $sub->timeend ? userdate($sub->timeend, $fmt) : '-',
-    get_string('accessuntil', 'local_lmssub') => ($end = \local_lmssub\access_engine::effective_end($sub, $plan))
-        ? userdate($end, $fmt) : '-',
-    get_string('source', 'local_lmssub') => get_string('source_' . $sub->source, 'local_lmssub'),
-];
-$dl = '';
-foreach ($details as $label => $value) {
-    $dl .= html_writer::tag('dt', $label, ['class' => 'col-sm-3']) . html_writer::tag('dd', $value, ['class' => 'col-sm-9']);
+// Who, what and the status; the three dates that matter; and what can be done.
+$end = \local_lmssub\access_engine::effective_end($sub, $plan);
+$daysleft = (int) ceil(($sub->timeend - time()) / DAYSECS);
+$date = fn(int $time): string => $time ? html_writer::tag('time', userdate($time, get_string('strftimedate', 'langconfig')),
+    ['title' => userdate($time, get_string('strftimedatetime', 'langconfig'))]) : '-';
+$box = fn(string $label, string $value, string $note = ''): string => html_writer::div(
+    html_writer::div($label, 'small') . html_writer::div($value, 'h5 my-1') . html_writer::div($note, 'small'),
+    'lmssub-preview-box');
+
+$card = html_writer::div(
+    html_writer::div(
+        $OUTPUT->user_picture($user, ['size' => 50, 'link' => false, 'alttext' => false]) .
+        html_writer::div(html_writer::link(new moodle_url('/user/profile.php', ['id' => $user->id]), fullname($user),
+            ['class' => 'fw-bold']) . html_writer::div(s($user->email), 'small text-break')),
+        'd-flex align-items-center gap-3') .
+    subs::status_badge($sub->status),
+    'd-flex justify-content-between align-items-start gap-3 mb-4');
+$card .= html_writer::tag('h3', format_string($plan->name), ['class' => 'h4 mb-1']);
+$card .= html_writer::div(implode(' · ', [
+    plan_manager::type_label($plan),
+    get_string('level', 'local_lmssub') . ': ' . get_string('level_' . $sub->level, 'local_lmssub'),
+    get_string('source', 'local_lmssub') . ': ' . get_string('source_' . $sub->source, 'local_lmssub'),
+]), 'small mb-3');
+$card .= html_writer::div(
+    $box(get_string('startdate', 'local_lmssub'), $date((int) $sub->timestart)) .
+    $box(get_string('enddate', 'local_lmssub'), $date((int) $sub->timeend),
+        $end > time() && $daysleft > 0 ? get_string($daysleft === 1 ? 'dayleft' : 'daysleft', 'local_lmssub', $daysleft) : '') .
+    $box(get_string('accessuntil', 'local_lmssub'),
+        $end > time() ? $date($end) : get_string('noaccessnow', 'local_lmssub'),
+        $end > time() && $end > $sub->timeend
+            ? get_string('graceincluded', 'local_lmssub', (int) round(($end - $sub->timeend) / DAYSECS)) : ''),
+    'lmssub-preview-grid lmssub-dates');
+
+if (!$form) {
+    $buttons = '';
+    foreach (['extend' => 'btn-primary', 'cancel' => 'btn-outline-primary', 'revoke' => 'btn-danger'] as $name => $class) {
+        if (subs::can_transition($sub->status, $targets[$name])) {
+            $buttons .= html_writer::link(new moodle_url('/local/lmssub/subaction.php', ['id' => $id, 'action' => $name]),
+                get_string('action_' . $name, 'local_lmssub'), ['class' => 'btn ' . $class]);
+        }
+    }
+    $card .= $buttons ? html_writer::div($buttons, 'd-flex flex-wrap justify-content-end gap-2 mt-4') : '';
 }
-echo html_writer::tag('dl', $dl, ['class' => 'row']);
+echo html_writer::div($card, 'lmssub-mysub mt-3 mb-4');
 
 if ($form) {
     echo $OUTPUT->heading(get_string('action_' . $action, 'local_lmssub'), 3);
     $form->display();
-} else {
-    $buttons = '';
-    foreach ($targets as $name => $to) {
-        if (subs::can_transition($sub->status, $to)) {
-            $buttons .= $OUTPUT->single_button(new moodle_url('/local/lmssub/subaction.php', ['id' => $id, 'action' => $name]),
-                get_string('action_' . $name, 'local_lmssub'), 'get');
-        }
-    }
-    echo html_writer::div($buttons, 'd-flex gap-2 mb-3');
 }
 
 echo $OUTPUT->heading(get_string('history', 'local_lmssub'), 3);
@@ -119,8 +135,7 @@ foreach (subs::get_events($id) as $event) {
     $table->data[] = [
         userdate($event->timecreated, get_string('strftimedatetimeshort')),
         get_string('event_' . $event->action, 'local_lmssub'),
-        ($event->fromstatus ? subs::get_status_name($event->fromstatus) . ' → ' : '') .
-            ($event->tostatus ? subs::get_status_name($event->tostatus) : ''),
+        $event->tostatus ? subs::status_badge($event->tostatus) : '',
         $event->timeend ? userdate($event->timeend, get_string('strftimedatetimeshort')) : '-',
         $actor ? fullname($actor) : get_string('system', 'local_lmssub'),
         s($event->reason),
