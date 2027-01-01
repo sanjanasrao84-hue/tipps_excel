@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Install: only administrators post system updates.
+ * Install: only administrators post system updates; the role Feed editor.
  *
  * @package    local_editorial
  * @copyright  2026
@@ -23,11 +23,12 @@
  */
 
 /**
- * Closes the site announcements for everyone but administrators.
+ * Closes the site announcements for everyone but administrators, and creates the role Feed editor.
  *
  * @return bool
  */
 function xmldb_local_editorial_install() {
     \local_editorial\system_updates::restrict_posting();
+    \local_editorial\editor_role::ensure();
     return true;
 }

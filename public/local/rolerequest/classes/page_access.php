@@ -70,6 +70,9 @@ class page_access {
     /** @var string[] Role archetypes that are not listed: they see every page, or are not given to people. */
     const SKIP_ARCHETYPES = ['manager', 'guest', 'user', 'frontpage'];
 
+    /** @var string Short name of the role Feed editor (local_editorial): it adds to someone's role and decides no pages. */
+    const FEED_EDITOR = 'feededitor';
+
     /**
      * @var string[] Pages that cannot be added: the site needs them for everyone (login, account set-up, payment, files), or
      * enrolment decides about them (courses and activities). A path ending in "/" covers the folder.
@@ -115,7 +118,8 @@ class page_access {
         $assignable = array_merge(get_roles_for_contextlevels(CONTEXT_COURSE), get_roles_for_contextlevels(CONTEXT_SYSTEM));
         $roles = [];
         foreach (role_fix_names(get_all_roles(), \context_system::instance(), ROLENAME_ORIGINAL) as $role) {
-            if (in_array($role->id, $assignable) && !in_array($role->archetype, self::SKIP_ARCHETYPES, true)) {
+            if (in_array($role->id, $assignable) && !in_array($role->archetype, self::SKIP_ARCHETYPES, true)
+                    && $role->shortname !== self::FEED_EDITOR) {
                 $roles[$role->shortname] = $role->localname;
             }
         }
@@ -472,7 +476,8 @@ class page_access {
                FROM {role_assignments} ra
                JOIN {role} r ON r.id = ra.roleid
                JOIN {context} ctx ON ctx.id = ra.contextid
-              WHERE ra.userid = :userid AND ctx.contextlevel $in", $params + ['userid' => $userid]);
+              WHERE ra.userid = :userid AND r.shortname <> :editor AND ctx.contextlevel $in",
+            $params + ['userid' => $userid, 'editor' => self::FEED_EDITOR]);
         if ($roles) {
             return $roles;
         }

@@ -143,6 +143,25 @@ class access_engine {
     }
 
     /**
+     * The plans a user's subscriptions give access to now, those without a course too.
+     *
+     * @param int $userid
+     * @return int[] Plan ids.
+     */
+    public static function live_planids(int $userid): array {
+        global $DB;
+        [$insql, $params] = $DB->get_in_or_equal(subscription_manager::LIVE_STATUSES, SQL_PARAMS_NAMED);
+        $ids = [];
+        foreach ($DB->get_records_select('local_lmssub_sub', "userid = :userid AND status $insql",
+                $params + ['userid' => $userid]) as $sub) {
+            if (self::effective_end($sub, plan_manager::get_plan((int) $sub->planid)) > time()) {
+                $ids[(int) $sub->planid] = (int) $sub->planid;
+            }
+        }
+        return array_values($ids);
+    }
+
+    /**
      * Recalculates a user's subscription access and writes it into their enrolments.
      *
      * Runs after every payment, renewal, cancellation, refund, admin action and course change.

@@ -109,6 +109,34 @@ final class editorial_test extends \advanced_testcase {
         post::set_writers([$writer->id]);
     }
 
+    public function test_feed_editors_change_every_post(): void {
+        $editor = $this->getDataGenerator()->create_user();
+        $manager = $this->getDataGenerator()->create_user();
+        $theirs = $this->post(['published' => 0]);
+        $roleid = editor_role::ensure();
+        $this->assertSame($roleid, editor_role::ensure());
+        role_assign($this->manager_role(), $manager->id, \context_system::instance());
+        role_assign($roleid, $editor->id, \context_system::instance());
+        $this->assertSame([(int) $editor->id], writer_list::current());
+        $this->assertArrayHasKey($roleid, get_assignable_roles(\context_system::instance()));
+
+        $this->setUser($editor);
+        $this->assertTrue(post::can_write());
+        $this->assertTrue(post::can_edit(post::get($theirs)));
+        $this->assertFalse(post::can_manage());
+        $this->assertSame('', system_updates::write_url());
+
+        // Managers neither edit the feed nor give the role.
+        $this->setUser($manager);
+        $this->assertFalse(post::can_write());
+        $this->assertArrayNotHasKey($roleid, get_assignable_roles(\context_system::instance()));
+
+        role_unassign($roleid, $editor->id, \context_system::instance()->id);
+        $this->setUser($editor);
+        $this->assertFalse(post::can_write());
+        $this->assertNull(post::get($theirs));
+    }
+
     public function test_writers_are_picked_by_role(): void {
         $generator = $this->getDataGenerator();
         $manager = $generator->create_user(['firstname' => 'Asha']);

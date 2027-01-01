@@ -79,7 +79,7 @@ class account_role {
             $learners[] = array_merge([$shortname], array_diff(self::LEARNERS, [$shortname]));
         }
         $others = array_map(fn($shortname) => [$shortname], array_values(array_diff($assigned, self::PROFESSIONALS,
-            self::LEARNERS, ['user', 'guest', 'frontpage'])));
+            self::LEARNERS, ['user', 'guest', 'frontpage', 'feededitor'])));
 
         if (is_siteadmin($userid)) {
             // An administrator has every permission already and is no learner, unless they hold a profession's role.

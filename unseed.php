@@ -22,6 +22,7 @@
 // Psychiatry) are deleted when nothing is left in them. Logs of the removed courses and users go too.
 //
 // Not removed here:
+//   - the course Feeds and its plan "Channel subscription" (seedfeedscourse.php, seedplans.php): real people may subscribe;
 //   - the demo tenants of seedtenants.php: delete each with  php tenants.php delete <slug>  (tipps, bizacademy,
 //     techskills) if you want them gone completely;
 //   - the homepage of samples/install_psychiatry_homepage.php (site settings, not data): undo it with that script's
@@ -49,10 +50,11 @@ if ($options['help']) {
     exit(0);
 }
 
-/** @var string[] Course codes of seed.php's catalogue, seedpsychiatry.php and seedpsychology.php. */
+/** @var string[] Course codes of seed.php's catalogue, seedpsychiatry.php, seedpsychology.php and seedplans.php. */
 const UNSEED_CODES = ['PSY101', 'HLT201', 'XLS110', 'COM120', 'MKT130', 'CS140', 'PSY210', 'ACC150', 'HLT160', 'PM170',
     'PSY180', 'ENG190', 'PSYC310', 'PSYC320', 'PSYC330',
-    'PSYD410', 'PSYD420', 'PSYD430', 'PSYDCH'];
+    'PSYD410', 'PSYD420', 'PSYD430', 'PSYDCH',
+    'PLNA01', 'PLNA02', 'PLNC01', 'PLNC02'];
 /** @var string[] Short names of the courses the samples/ scripts create. */
 const UNSEED_SAMPLE_COURSES = ['PSY-SAMPLE-101', 'PSY-SAMPLE-201'];
 /** @var string[] ID numbers of the activities create_level2_health_stress_content.php adds. */

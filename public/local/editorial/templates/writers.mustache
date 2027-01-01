@@ -6,7 +6,7 @@
     Example context (json):
     {
         "roleselect": "", "chosen": true, "role": 3, "search": "", "hasusers": true, "toggleall": "",
-        "users": [{"id": 5, "name": "Asha Rao", "email": "asha@example.com", "admin": false, "checked": true, "canremove": true,
+        "users": [{"id": 5, "name": "Asha Rao", "email": "asha@example.com", "byrole": false, "rolename": "", "checked": true, "canremove": true,
             "status": "Can write"}],
         "total": 1,
         "baseurl": "#", "saveurl": "#", "sesskey": "abc", "manageurl": "#"
@@ -48,13 +48,13 @@
                     {{#users}}
                     <tr>
                         <td>
-                            {{#admin}}<input type="checkbox" id="led-writer-{{id}}" checked disabled>{{/admin}}
-                            {{^admin}}
+                            {{#byrole}}<input type="checkbox" id="led-writer-{{id}}" checked disabled>{{/byrole}}
+                            {{^byrole}}
                             <input type="checkbox" id="led-writer-{{id}}" name="writers[]" value="{{id}}" data-action="toggle" data-toggle="target" data-togglegroup="led-writers"{{#checked}} checked{{/checked}}>
                             <input type="hidden" name="shown[]" value="{{id}}">
-                            {{/admin}}
+                            {{/byrole}}
                         </td>
-                        <td><label class="mb-0" for="led-writer-{{id}}">{{name}}</label>{{#admin}} <span class="badge bg-secondary text-dark">{{#str}}administrator{{/str}}</span>{{/admin}}</td>
+                        <td><label class="mb-0" for="led-writer-{{id}}">{{name}}</label>{{#byrole}} <span class="badge bg-secondary text-dark">{{rolename}}</span>{{/byrole}}</td>
                         <td>{{email}}</td>
                         <td><span class="badge {{#checked}}bg-success text-white{{/checked}}{{^checked}}bg-secondary text-dark{{/checked}}">{{status}}</span></td>
                         <td>{{#canremove}}<button class="btn btn-sm btn-outline-danger" type="submit" form="led-writers-remove" name="remove" value="{{id}}">{{#str}}writers_remove, local_editorial{{/str}}<span class="visually-hidden">: {{name}}</span></button>{{/canremove}}</td>

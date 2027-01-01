@@ -182,11 +182,15 @@ php -r '$s=json_decode(file_get_contents("lib/plugins.json"),true)["standard"];$
   core hides and forwards those pages; the subscription pages forward there too.
 - **Home: three separate kinds of news.** `theme_eadtraining\local\home_feed` shows them as tabs. *Featured Feed* (`local_editorial`, called the editorial feed in the code):
   news of the field (blog, video, picture, link, case study, text; shown like social media posts, two or three side by side, with the video, picture or link in the feed itself: `post::media()`, templates `local_editorial/social` (a form per type), `pack`, `home_post`), written by site administrators and the people they pick on Appearance > Who can write in the Featured Feed
-  (`writers.php`, config `local_editorial/writers`, `post::can_write()`; they change only their own posts, `post::can_edit()`), read by
+  (`writers.php`, config `local_editorial/writers`, `post::can_write()`; they change only their own posts, `post::can_edit()`)
+  and people with the system role Feed editor (`feededitor`, `editor_role.php`, made on install/upgrade, assignable by administrators only; every post,
+  `post::can_edit_all()`; it has no capabilities and does not count as an account role or for page access), read by
   everyone, visitors too (landing page: `landing_updates.php`; `/local/editorial/index.php`), until a subscription plan includes
   the feed (tick box on the plan form, `local_lmssub_plan.feed`): from then only by live subscribers of such a plan, administrators
   and writers. `post::can_read()` is the one check for it (`access_engine::feed_sold()` / `has_feed()`; `published()`, `count()`, `get()`
-  give nothing without it, `require_read()` stops the pages, Home asks `home_feed::reads_feed()`). *Course updates*
+  give nothing without it, `require_read()` stops the pages, Home asks `home_feed::reads_feed()`). `seedplans.php` ticks it for the Channel subscription and
+  seeds Plan A, Plan C and test users: every combination for PG, Practitioner and Psychologist, the channel only for Students, an admin, a Manager and a
+  Feed editor; `seedplans.php --check` tests the matrix, `feedflowtest.php` the way from payment to reading and writing, `plans.bat` is a menu for them. *Course updates*
   (`block_courseupdates`, course announcements): only the user's own courses. *System updates*: the site announcements forum;
   only administrators post (`system_updates::restrict_posting()` takes `mod/forum:addnews` from every role there), everyone
   logged in reads them, in a course or not, except people whose only course is Feeds (`system_updates::can_see()`, enforced on the forum's pages and files in its

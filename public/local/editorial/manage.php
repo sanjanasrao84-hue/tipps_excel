@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * The posts of the editorial feed, drafts too: every one for administrators, their own for the other writers.
+ * The posts of the editorial feed, drafts too: every one for administrators and feed editors, their own for the other writers.
  *
  * @package    local_editorial
  * @copyright  2026
@@ -34,7 +34,7 @@ $perpage = 30;
 
 $url = new moodle_url('/local/editorial/manage.php');
 post::setup_page($url);
-$mine = post::can_manage() ? [] : ['userid' => $USER->id];
+$mine = post::can_edit_all() ? [] : ['userid' => $USER->id];
 
 if ($delete) {
     $post = $DB->get_record(post::TABLE, ['id' => $delete], '*', MUST_EXIST);

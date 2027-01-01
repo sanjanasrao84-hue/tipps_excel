@@ -240,6 +240,10 @@ class feed {
             }
         }
         unset($courses[SITEID]);
+        // Feeds (the channel subscription, local_editorial) is no course to its subscribers: not among their course updates.
+        if (class_exists('\local_editorial\system_updates') && !is_siteadmin()) {
+            unset($courses[\local_editorial\system_updates::feeds_id()]);
+        }
         return $courses;
     }
 

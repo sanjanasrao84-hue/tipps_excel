@@ -82,7 +82,7 @@ class system_updates {
      *
      * @return int 0: the site has none.
      */
-    private static function feeds_id(): int {
+    public static function feeds_id(): int {
         global $DB;
         return (int) $DB->get_field('course', 'id', ['idnumber' => self::FEEDS_IDNUMBER], IGNORE_MULTIPLE);
     }

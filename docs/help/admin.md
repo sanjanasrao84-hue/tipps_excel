@@ -278,7 +278,7 @@ not on the public page. The
 
 | Tab | What it is for | Who writes it | Who sees it |
 |---|---|---|---|
-| **Featured Feed** | Trends, blogs, videos, pictures, links, case studies, short texts | Site administrators, and the people they allow | Everyone, visitors too. Once a plan has **Includes the Featured Feed** ticked: only subscribers of such a plan, administrators and the feed's writers |
+| **Featured Feed** | Trends, blogs, videos, pictures, links, case studies, short texts | Site administrators, feed editors, and the people they allow | Everyone, visitors too. Once a plan has **Includes the Featured Feed** ticked: only subscribers of such a plan, administrators and the feed's writers |
 | **Course updates** | News of a course | Faculty, on the course page | People in that course |
 | **System updates** | Maintenance, new features, site notices | Site administrators | Everyone who is logged in |
 
@@ -297,12 +297,25 @@ To let someone else write: **Site administration → Appearance → Who can writ
 people of that role and save. They get the **Write a feed** button on Home and can change or delete only their own posts. To take
 the permission away, click **Remove permission** next to their status, or untick them and save; **Everyone who can write now** in the same menu lists them all. Only site administrators can do this.
 
+To let someone look after the whole feed, give them the role **Feed editor**: **Site administration → Users → Permissions → Assign
+system roles → Feed editor**, then add the person. Feed editors write posts and change or delete every post, also those of others.
+They cannot choose who writes or post system updates. Only site administrators can give this role; it is an addition, so a
+student who gets it stays a student.
+
 To post a system update: on **Home**, open **System updates** and click **Write a system update**. Enter the title and
 the text, add a picture or topics if you like, and click **Publish**. Tabs above the form switch between a feed post and a system
 update.
 
 People whose only course is Feeds do not get the **Course updates** and **System updates** tabs, the announcements and updates cards
 on the Dashboard, or the updates they starred earlier. They come back once the person is enrolled in another course.
+
+With **Includes the Featured Feed** ticked on the Channel subscription only, and the plans adding up:
+
+| Active plans | Featured Feed | Course updates | System updates |
+|---|---|---|---|
+| Channel subscription | Yes | No | No |
+| A plan with courses | No | Yes, of its courses | Yes |
+| Both | Yes | Yes, of its courses | Yes |
 
 The **Feeds** course (Channel subscription) does not count as a course here. Someone who is only in Feeds gets **Home** with the
 **Featured Feed**, and no **Dashboard** or **My courses**. **Subscription plans** and **My subscriptions** stay, so they can renew.

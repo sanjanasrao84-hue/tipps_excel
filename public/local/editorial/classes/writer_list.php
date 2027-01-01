@@ -29,6 +29,15 @@ class writer_list {
     const CURRENT = -1;
 
     /**
+     * Everyone who can write besides the administrators: those with the permission and the feed editors.
+     *
+     * @return int[] User ids
+     */
+    public static function current(): array {
+        return array_values(array_unique(array_merge(post::writers(), editor_role::userids())));
+    }
+
+    /**
      * The roles somebody has, on the site or in any course.
      *
      * @return string[] Role id => name and number of people
@@ -61,7 +70,7 @@ class writer_list {
         global $DB;
         [$where, $params] = users_search_sql($search, 'u', USER_SEARCH_CONTAINS, ['email', 'username']);
         if ($roleid === self::CURRENT) {
-            [$in, $inparams] = $DB->get_in_or_equal(post::writers() ?: [0], SQL_PARAMS_NAMED, 'writer');
+            [$in, $inparams] = $DB->get_in_or_equal(self::current() ?: [0], SQL_PARAMS_NAMED, 'writer');
             $where .= " AND u.id $in";
             $params += $inparams;
         } else {

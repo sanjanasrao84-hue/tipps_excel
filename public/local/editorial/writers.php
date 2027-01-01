@@ -26,6 +26,7 @@
 require(__DIR__ . '/../../config.php');
 require_once($CFG->libdir . '/adminlib.php');
 
+use local_editorial\editor_role;
 use local_editorial\post;
 use local_editorial\writer_list;
 
@@ -54,16 +55,20 @@ if ($remove = optional_param('remove', 0, PARAM_INT)) {
     redirect($pageurl, get_string('writers_removed', 'local_editorial'), null, \core\output\notification::NOTIFY_SUCCESS);
 }
 
-$roles = [writer_list::CURRENT => get_string('writers_current', 'local_editorial', count(post::writers()))] + writer_list::roles();
+$roles = [writer_list::CURRENT => get_string('writers_current', 'local_editorial', count(writer_list::current()))] + writer_list::roles();
 $chosen = isset($roles[$roleid]);
 [$users, $total] = $chosen ? writer_list::users($roleid, $search, $page * $perpage, $perpage) : [[], 0];
 $writers = post::writers();
+$editors = editor_role::userids(); // They write because of their role, which is taken away on Assign system roles.
 $rows = [];
 foreach ($users as $user) {
     $admin = is_siteadmin($user->id);
-    $canwrite = $admin || in_array((int) $user->id, $writers, true);
-    $rows[] = ['id' => (int) $user->id, 'name' => fullname($user), 'email' => $user->email, 'admin' => $admin,
-        'checked' => $canwrite, 'canremove' => $canwrite && !$admin, 'status' => get_string($canwrite ? 'writers_yes' : 'writers_no', 'local_editorial')];
+    $byrole = $admin || in_array((int) $user->id, $editors, true);
+    $canwrite = $byrole || in_array((int) $user->id, $writers, true);
+    $rows[] = ['id' => (int) $user->id, 'name' => fullname($user), 'email' => $user->email, 'byrole' => $byrole,
+        'rolename' => $byrole ? get_string($admin ? 'administrator' : 'role_feededitor', $admin ? '' : 'local_editorial') : '',
+        'checked' => $canwrite, 'canremove' => $canwrite && !$byrole,
+        'status' => get_string($canwrite ? 'writers_yes' : 'writers_no', 'local_editorial')];
 }
 $select = new single_select($base, 'role', $roles, $chosen ? $roleid : '',
     ['' => get_string('writers_chooserole', 'local_editorial')], 'led-writers-role');

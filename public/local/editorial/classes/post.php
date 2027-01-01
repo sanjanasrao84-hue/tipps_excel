@@ -23,7 +23,8 @@ use stdClass;
 /**
  * The posts of the editorial feed: news of the field (trends, blogs, videos, links, case studies, short texts), not of a
  * course or of the site. Everybody reads the published ones, visitors too. Administrators write them, and the people an
- * administrator has given the permission to (writers.php), who change and delete only their own.
+ * administrator has given the permission to (writers.php), who change and delete only their own. People with the role Feed editor
+ * (editor_role) write, and change and delete every post.
  *
  * @package    local_editorial
  * @copyright  2026
@@ -69,13 +70,26 @@ class post {
     }
 
     /**
-     * Whether the current user may write in the feed: administrators and the people they gave the permission to.
+     * Whether the current user may change and delete every post: administrators and people with the role Feed editor.
+     *
+     * @return bool
+     */
+    public static function can_edit_all(): bool {
+        global $USER;
+        // A site does not know the class before its upgrade has run.
+        return self::can_manage() || (isloggedin() && !isguestuser() && class_exists(editor_role::class)
+            && editor_role::has((int) $USER->id));
+    }
+
+    /**
+     * Whether the current user may write in the feed: administrators, feed editors and the people an administrator gave the
+     * permission to.
      *
      * @return bool
      */
     public static function can_write(): bool {
         global $USER;
-        return self::can_manage() ||
+        return self::can_edit_all() ||
             (isloggedin() && !isguestuser() && in_array((int) $USER->id, self::writers(), true));
     }
 
@@ -123,18 +137,18 @@ class post {
     }
 
     /**
-     * Whether the current user may change or delete a post: administrators every one, other writers their own.
+     * Whether the current user may change or delete a post: administrators and feed editors every one, other writers their own.
      *
      * @param stdClass $post
      * @return bool
      */
     public static function can_edit(stdClass $post): bool {
         global $USER;
-        return self::can_manage() || (self::can_write() && (int) $post->userid === (int) $USER->id);
+        return self::can_edit_all() || (self::can_write() && (int) $post->userid === (int) $USER->id);
     }
 
     /**
-     * The people who may write besides the administrators. A list of its own and not a capability, so that nobody but an
+     * The people who may write besides the administrators and the feed editors. A list of its own and not a capability, so that nobody but an
      * administrator can give the permission (managers can assign roles).
      *
      * @return int[] User ids
