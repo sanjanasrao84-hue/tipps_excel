@@ -286,7 +286,7 @@ class hook_callbacks {
     }
 
     /**
-     * "Back" at the bottom right of every page (theme_eadtraining/back_link), except the home, Dashboard, My courses and
+     * "Back" at the top left of every page (theme_eadtraining/back_link), except the home, Dashboard, My courses and
      * login pages, the layouts without the site's navigation (popups, secure exams, SCORM player...), the course page and
      * activity pages (they have the breadcrumb and Previous / Next).
      *

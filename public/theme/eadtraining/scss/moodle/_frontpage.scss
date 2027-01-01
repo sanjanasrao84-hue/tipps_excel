@@ -575,7 +575,7 @@
 }
 
 // An update opened from Home (layout/drawers.php: body.hf-read-page): its page on its own. Without the page header
-// (course name, breadcrumb), the course tabs, Previous / Next and the drawer buttons. "Back to Home" is at the right
+// (course name, breadcrumb), the course tabs, Previous / Next and the drawer buttons. "Back to Home" is at the left
 // of the title row in the content card (.hf-titlebar).
 /* stylelint-disable declaration-no-important */
 body.hf-read-page {
@@ -614,12 +614,12 @@ body.hf-read-page #page-content {
     }
 
     &:not(:has(h1, h2)) {
-        justify-content: flex-end;
+        justify-content: flex-start;
         margin-bottom: 16px;
     }
 }
 
-// "Back to Home" is at the right edge of the screen: the content takes the full width, not only --ui-content-max.
+// The content takes the full width, not only --ui-content-max.
 body.hf-read-page #page.drawers #topofscroll {
     max-width: none;
 }
@@ -634,7 +634,7 @@ body.hf-read-page .discussionheader {
     }
 }
 
-// A post of the Featured Feed keeps its reading width, but its title row reaches the right edge, with the button there.
+// A post of the Featured Feed keeps its reading width, but its title row reaches the right edge.
 body.hf-read-page .led-post {
     max-width: none;
 
@@ -646,7 +646,6 @@ body.hf-read-page .led-post {
 
 .hf-backhome {
     flex: none;
-    margin-inline-start: auto;
     min-height: 44px;
     white-space: nowrap;
 }

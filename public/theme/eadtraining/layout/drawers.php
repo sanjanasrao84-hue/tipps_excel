@@ -118,8 +118,8 @@ if ($currentadminnode) {
 if ($hfread) {
     $secondarynavigation = false;
     $overflow = '';
-    // "Back to Home" at the right end of the title row in the content card (the page header is hidden:
-    // scss/moodle/_frontpage.scss), or at the top right of the card when the page has no title there.
+    // "Back to Home" at the left end of the title row in the content card (the page header is hidden:
+    // scss/moodle/_frontpage.scss), or at the top left of the card when the page has no title there.
     $hfback = html_writer::link(
         new moodle_url('/', ['redirect' => 0]),
         html_writer::tag('i', '', ['class' => 'fa fa-arrow-left me-1', 'aria-hidden' => 'true']) .
@@ -138,7 +138,7 @@ if ($hfread) {
             } else {
                 main.prepend(bar);
             }
-            bar.insertAdjacentHTML('beforeend', " . json_encode($hfback) . ");
+            bar.insertAdjacentHTML('afterbegin', " . json_encode($hfback) . ");
         }
     ");
 }
@@ -152,7 +152,7 @@ $buildregionmainsettings = !$PAGE->include_region_main_settings_in_header_action
 // If the settings menu will be included in the header then don't add it here.
 $regionmainsettingsmenu = $buildregionmainsettings ? $OUTPUT->region_main_settings_menu() : false;
 
-// "Back" at the bottom right, on every Site administration page: those under /admin/, the other
+// "Back" at the top left, above the content, on every Site administration page: those under /admin/, the other
 // site-level pages in the admin layout (Manage courses and categories, Add a new course, cohorts, badges...) and any
 // page whose breadcrumb starts at Site administration (site reports...). It goes
 // to the page one level up in the breadcrumb, or the Site administration home. From that home itself (admin/search.php
@@ -187,7 +187,7 @@ if ($siteadminpage && preg_match('~/admin/(search|index)\.php$~', $adminpath)) {
     }
     $backurl = $backurl->out(false);
 }
-// Rendered in the page header's actions (core/full_header), then moved to the bottom right of the content, as on all other
+// Rendered in the page header's actions (core/full_header), then moved to the top left of the content, as on all other
 // pages (theme_eadtraining/back_link).
 // Not on an existing course's settings form: Cancel is in its bar of buttons (theme_eadtraining/form_system).
 if ($backurl && ($PAGE->pagetype !== 'course-edit' || $PAGE->course->id == SITEID)) {
@@ -200,8 +200,7 @@ if ($backurl && ($PAGE->pagetype !== 'course-edit' || $PAGE->course->id == SITEI
         const back = document.querySelector('#page-header [data-region=\"page-back\"]');
         const main = document.querySelector('#region-main');
         if (back && main) {
-            back.classList.add('page-back-btn--end');
-            main.append(back);
+            main.prepend(back);
         }
     ");
     $backurl = null;

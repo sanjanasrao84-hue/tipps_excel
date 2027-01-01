@@ -14,10 +14,10 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * "← Back" button at the bottom right, on every page but the home, Dashboard and login ones
+ * "← Back" button at the top left, above the content, on every page but the home, Dashboard and login ones
  * (hook_callbacks::back_link()). It goes to the previous page like the browser's Back button (Moodle still warns about
  * unsaved changes). When the visitor did not come from a page of this site (new tab, bookmark, typed address, login),
- * it goes to the page one level up instead. It is at the bottom right, after the page's content.
+ * it goes to the page one level up instead.
  * Pages with their own (Site administration, layout/drawers.php) keep it, in the same place.
  *
  * @module     theme_eadtraining/back_link
@@ -53,7 +53,5 @@ export const init = (label, parent) => {
             window.history.back();
         }
     });
-    // At the bottom right, after the page's content.
-    back.classList.add('page-back-btn--end');
-    main.append(back);
+    main.prepend(back);
 };

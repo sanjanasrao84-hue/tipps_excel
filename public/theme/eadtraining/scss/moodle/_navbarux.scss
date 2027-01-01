@@ -44,16 +44,16 @@ html {
     }
 }
 
-// Back on Site administration pages (layout/drawers.php) and all others (amd/src/back_link.js): at the bottom right,
-// after the content.
+// Back on Site administration pages (layout/drawers.php) and all others (amd/src/back_link.js): at the top left,
+// above the content.
 .page-back-btn .ce-back-arrow {
     margin-right: .35rem;
 }
 
-.page-back-btn--end {
+#region-main > .page-back-btn {
     display: block;
     width: fit-content;
-    margin: 1rem 0 .5rem auto;
+    margin: 0 auto .75rem 0;
 }
 
 // Phones and tablets inside a course: the menu button comes back, so Dashboard, My courses and the rest of the site
