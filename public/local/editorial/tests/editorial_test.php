@@ -145,11 +145,12 @@ final class editorial_test extends \advanced_testcase {
         return (int) $DB->get_field('role', 'id', ['shortname' => 'manager'], MUST_EXIST);
     }
 
-    public function test_system_updates_need_a_course(): void {
+    public function test_who_sees_system_updates(): void {
         $this->assertTrue(system_updates::can_see());
+        // In no course yet: they see them too.
         $user = $this->getDataGenerator()->create_user();
         $this->setUser($user);
-        $this->assertFalse(system_updates::can_see());
+        $this->assertTrue(system_updates::can_see());
         $course = $this->getDataGenerator()->create_course();
         $this->getDataGenerator()->enrol_user($user->id, $course->id);
         $this->assertTrue(system_updates::can_see());

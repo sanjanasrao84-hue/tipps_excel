@@ -200,7 +200,7 @@ class glass_dashboard implements renderable, templatable {
 
     /**
      * The announcements widget of block_course_announcements (it loads them through its web service, which checks
-     * course membership on the server). Nothing when that plugin is not installed, or for someone in no course.
+     * course membership on the server). Nothing when that plugin is not installed, or for someone whose only course is Feeds.
      *
      * @param renderer_base $output
      * @return array
@@ -221,7 +221,7 @@ class glass_dashboard implements renderable, templatable {
 
     /**
      * The latest updates widget of block_courseupdates (it loads them through its web service, which checks what
-     * the user may see on the server). Nothing when that plugin is not installed, or for someone in no course.
+     * the user may see on the server). Nothing when that plugin is not installed, or for someone whose only course is Feeds.
      *
      * @param renderer_base $output
      * @return array

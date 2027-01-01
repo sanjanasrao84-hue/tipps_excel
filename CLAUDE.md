@@ -185,8 +185,8 @@ php -r '$s=json_decode(file_get_contents("lib/plugins.json"),true)["standard"];$
   (`writers.php`, config `local_editorial/writers`, `post::can_write()`; they change only their own posts, `post::can_edit()`), read by
   everyone, visitors too (landing page: `landing_updates.php`; `/local/editorial/index.php`). *Course updates*
   (`block_courseupdates`, course announcements): only the user's own courses. *System updates*: the site announcements forum;
-  only administrators post (`system_updates::restrict_posting()` takes `mod/forum:addnews` from every role there), only people with
-  an active enrolment and administrators read them (`system_updates::can_see()`, enforced on the forum's pages and files in its
+  only administrators post (`system_updates::restrict_posting()` takes `mod/forum:addnews` from every role there), everyone
+  logged in reads them, in a course or not, except people whose only course is Feeds (`system_updates::can_see()`, enforced on the forum's pages and files in its
   `hook_callbacks`). The same rule hides course updates too, wherever they show (`home_feed::sees_updates()`: Home tabs, Dashboard
   cards, starred updates; the two blocks and their `all.php`). `sortupdates.php` moves old site articles to the feed, `seedfeed.php` adds samples.
   Apart from that, `seedfeedscourse.php` makes the course Feeds (10 feeds, changed by administrators only), sold by the monthly

@@ -187,8 +187,8 @@ class announcements {
         if (class_exists($teaching) && ($taught = $teaching::course_ids((int) $USER->id))) {
             $courses = array_intersect_key($courses, array_flip($taught));
         }
-        // Plus the site announcements (the front page's news forum), for people who are in a course (system updates of
-        // local_editorial, when installed): the checks below (visibility, mod/forum:viewdiscussion in that forum) apply
+        // Plus the site announcements (the front page's news forum), unless their only course is Feeds (system updates
+        // of local_editorial, when installed): the checks below (visibility, mod/forum:viewdiscussion in that forum) apply
         // to it as to any course's.
         $courseids = array_keys($courses);
         $system = '\\local_editorial\\system_updates';

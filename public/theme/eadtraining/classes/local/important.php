@@ -92,7 +92,7 @@ class important {
 
     /**
      * The current user's important updates as cards (home_card.mustache), the last marked first. Those of courses and of
-     * the site are kept but not shown while the user is in no course (home_feed::sees_updates()).
+     * the site are kept but not shown while the user does not get them (home_feed::sees_updates()).
      *
      * @return array
      */

@@ -30,7 +30,7 @@ use theme_eadtraining\local\important;
  */
 final class home_feed_test extends \advanced_testcase {
 
-    public function test_updates_are_for_people_in_a_course(): void {
+    public function test_who_gets_updates(): void {
         global $DB;
         $this->resetAfterTest();
         $this->setAdminUser();
@@ -42,12 +42,15 @@ final class home_feed_test extends \advanced_testcase {
             $DB->insert_record(important::TABLE, (object) ['userid' => $user->id, 'itemkey' => $kind, 'kind' => $kind,
                 'typelabel' => $kind, 'title' => $kind, 'url' => '/', 'timecreated' => time()]);
         }
+        // In no course yet.
+        $this->assertTrue(home_feed::sees_updates());
+        $this->assertCount(3, important::cards());
+
+        // In Feeds only.
+        $feeds = $this->getDataGenerator()->create_course(['idnumber' => \local_editorial\system_updates::FEEDS_IDNUMBER]);
+        $this->getDataGenerator()->enrol_user($user->id, $feeds->id);
         $this->assertFalse(home_feed::sees_updates());
         $this->assertEquals(['blog'], array_column(important::cards(), 'key'));
-
-        $course = $this->getDataGenerator()->create_course();
-        $this->getDataGenerator()->enrol_user($user->id, $course->id, 'student', 'manual', 0, 0, ENROL_USER_SUSPENDED);
-        $this->assertFalse(home_feed::sees_updates());
 
         $this->getDataGenerator()->enrol_user($user->id, $this->getDataGenerator()->create_course()->id);
         $this->assertTrue(home_feed::sees_updates());

@@ -90,7 +90,7 @@ class block_courseupdates extends block_base {
         if ($incourse && !feed::can_view_course($course)) {
             return $this->content;
         }
-        // Only for people who are in a course, and administrators (local_editorial, when installed).
+        // Not for people whose only course is Feeds (local_editorial, when installed).
         $system = '\\local_editorial\\system_updates';
         if (!$incourse && class_exists($system) && !$system::can_see()) {
             return $this->content;

@@ -19,9 +19,8 @@ namespace local_editorial;
 /**
  * System updates: news about the site itself (maintenance, new features), kept in the site announcements forum.
  *
- * Only administrators post them. They are for administrators and for people who are in a course (an active enrolment);
- * visitors and people without a course do not see them, on Home, in lists or by their address (hook_callbacks). The course
- * Feeds (seedfeedscourse.php) does not count: to its subscribers it is updates, not a course.
+ * Only administrators post them. Everyone logged in reads them, in a course or not. Visitors and people whose only course
+ * is Feeds (seedfeedscourse.php) do not see them, on Home, in lists or by their address (hook_callbacks).
  *
  * @package    local_editorial
  * @copyright  2026
@@ -43,7 +42,8 @@ class system_updates {
     }
 
     /**
-     * Whether the current user may read system updates.
+     * Whether the current user may read system updates: everyone logged in, in a course or not, except those whose only
+     * course is Feeds.
      *
      * @return bool
      */
@@ -52,7 +52,7 @@ class system_updates {
         if (!isloggedin() || isguestuser()) {
             return false;
         }
-        return is_siteadmin() || (bool) array_diff(self::course_ids((int) $USER->id), [self::feeds_id()]);
+        return is_siteadmin() || !self::only_feeds((int) $USER->id);
     }
 
     /**

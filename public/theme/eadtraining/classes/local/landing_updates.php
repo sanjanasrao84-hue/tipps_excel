@@ -22,7 +22,7 @@ use moodle_url;
  * The editorial feed (local_editorial) on the landing page: the "Recent Updates" tab (template
  * theme_eadtraining/landing_updates) and the page of the updates (layout/login.php, ?tlpage=updates).
  *
- * The page is public. News of the courses and of the site are only for people who are in a course, so they are not here;
+ * The page is public. News of the courses and of the site are only for people who are logged in, so they are not here;
  * the feed is for everybody and its posts open without a login.
  *
  * @package    theme_eadtraining

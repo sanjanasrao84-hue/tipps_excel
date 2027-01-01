@@ -27,8 +27,9 @@ require_once(__DIR__ . '/important.php');
  * Home for a logged-in user (layout/frontpage.php, template theme_eadtraining/home_feed): article cards in three
  * separate parts (SECTIONS), with filters (type, topic, course).
  * - feed: the editorial feed (local_editorial), news of the field, for everybody; written by administrators and who they allow;
- * - course: announcements and latest updates of the user's own courses, only for people who are in a course;
- * - system: news about the site (the site announcements), also only for them (local_editorial\system_updates).
+ * - course: announcements and latest updates of the user's own courses;
+ * - system: news about the site (the site announcements). Both for everyone logged in, except people whose
+ *   only course is Feeds (local_editorial\system_updates).
  *
  * Read only, from what other plugins already offer, each checking what the user may see: the announcements from
  * block_course_announcements, the updates from block_courseupdates, the courses on sale and their prices from
@@ -101,8 +102,8 @@ class home_feed {
     }
 
     /**
-     * Whether the user gets course updates and system updates anywhere (Home, Dashboard, starred updates): administrators
-     * and people with an active enrolment in a course.
+     * Whether the user gets course updates and system updates anywhere (Home, Dashboard, starred updates): everyone
+     * logged in, except people whose only course is Feeds.
      *
      * @return bool
      */
@@ -111,11 +112,11 @@ class home_feed {
         if (class_exists($system)) {
             return $system::can_see();
         }
-        return isloggedin() && !isguestuser() && (is_siteadmin() || enrol_get_my_courses(['id']));
+        return isloggedin() && !isguestuser();
     }
 
     /**
-     * The parts of Home the user has: the feed is for everybody, the others for people in a course and administrators.
+     * The parts of Home the user has: the feed is for everybody, the others as sees_updates() says.
      *
      * @return string[]
      */

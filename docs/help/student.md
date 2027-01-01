@@ -71,7 +71,7 @@ top (**Star this course** / **Unstar this course**).
 - **Course updates**: announcements, new content, deadlines and grades from your own courses.
 - **System updates**: notices about the site, such as maintenance.
 
-You get **Course updates** and **System updates** once you are in a course.
+**Course updates** stays empty until you are in a course.
 
 **Starred updates:** on **Home**, click the **star** at the top of an update to keep it. Click the star icon at the top
 right of any page to see all your starred updates. They stay there until you click their star again.

@@ -276,7 +276,7 @@ not on the public page. The
 |---|---|---|---|
 | **Featured Feed** | Trends, blogs, videos, pictures, links, case studies, short texts | Site administrators, and the people they allow | Everyone, visitors too |
 | **Course updates** | News of a course | Faculty, on the course page | People in that course |
-| **System updates** | Maintenance, new features, site notices | Site administrators | People who are in a course, and administrators |
+| **System updates** | Maintenance, new features, site notices | Site administrators | Everyone who is logged in |
 
 To post news:
 
@@ -295,11 +295,10 @@ the permission away, click **Remove permission** next to their status, or untick
 
 To post a system update: on **Home**, open **System updates** and click **Write a system update**. Enter the title and
 the text, add a picture or topics if you like, and click **Publish**. Tabs above the form switch between a feed post and a system
-update. People who are in no course do
-not see it, so tell them another way if it matters to them.
+update.
 
-People who are in no course do not get the **Course updates** and **System updates** tabs, the announcements and updates cards
-on the Dashboard, or the updates they starred earlier. They come back once the person is enrolled in a course.
+People whose only course is Feeds do not get the **Course updates** and **System updates** tabs, the announcements and updates cards
+on the Dashboard, or the updates they starred earlier. They come back once the person is enrolled in another course.
 
 The **Feeds** course (Channel subscription) does not count as a course here. Someone who is only in Feeds gets **Home** with the
 **Featured Feed**, and no **Dashboard** or **My courses**. **Subscription plans** and **My subscriptions** stay, so they can renew.
