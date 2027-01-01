@@ -35,7 +35,7 @@ if (isguestuser()) {
     throw new require_login_exception('Guests cannot have subscriptions');
 }
 
-$PAGE->set_context(context_user::instance($USER->id));
+$PAGE->set_context(context_system::instance());
 $PAGE->set_url(new moodle_url('/local/lmssub/my.php'));
 $PAGE->set_pagelayout('standard');
 $PAGE->set_title(get_string('mysubscriptions', 'local_lmssub'));
@@ -45,12 +45,30 @@ $paid = optional_param('paid', 0, PARAM_INT);
 
 echo $OUTPUT->header();
 
-if ($paid) {
-    echo $OUTPUT->notification(get_string('paymentsuccess', 'local_lmssub'), 'success');
+$fmt = get_string('strftimedate');
+// Just paid (service_provider::get_success_url()): say so, with a button to what was bought. Only when the plan is
+// really open: the number in the address proves nothing.
+$price = $paid ? $DB->get_record('local_lmssub_price', ['id' => $paid], 'id, planid') : false;
+$sub = $price ? subs::find_current((int) $USER->id, (int) $price->planid) : null;
+if ($sub && access_engine::effective_end($sub, $plan = plan_manager::get_plan((int) $sub->planid)) > time()) {
+    $feedonly = plan_manager::is_feed_only($plan);
+    $nocourse = plan_manager::is_without_course((int) $plan->id);
+    $text = html_writer::tag('h3', get_string('paymentsuccess_title', 'local_lmssub'), ['class' => 'h4 mb-1']) .
+        html_writer::tag('p', get_string('paymentsuccess', 'local_lmssub', (object) [
+            'plan' => format_string($plan->name),
+            'until' => userdate($sub->timeend, $fmt),
+        ]), ['class' => 'mb-0']);
+    $open = $nocourse && !$feedonly ? '' : html_writer::link(
+        $feedonly ? new moodle_url('/', ['redirect' => 0, 'tab' => 'feed']) : new moodle_url('/my/courses.php'),
+        get_string($feedonly ? 'openfeed' : 'openmycourses', 'local_lmssub'), ['class' => 'btn btn-primary']);
+    echo html_writer::div(
+        html_writer::span('', 'fa fa-check lmssub-success-icon', ['aria-hidden' => 'true']) .
+        html_writer::div($text, 'flex-grow-1') . $open,
+        'lmssub-success', ['role' => 'status']);
 }
 if (plan_manager::get_purchasable_plans()) {
-    echo $OUTPUT->single_button(new moodle_url('/local/lmssub/index.php'), get_string('browseplans', 'local_lmssub'),
-        'get', ['type' => single_button::BUTTON_PRIMARY]);
+    echo html_writer::div(html_writer::link(new moodle_url('/local/lmssub/index.php'), get_string('browseplans', 'local_lmssub'),
+        ['class' => 'btn btn-outline-primary']), 'text-end mb-3');
 }
 
 $subs = $DB->get_records_select('local_lmssub_sub', 'userid = :userid AND status <> :pending',
@@ -63,19 +81,24 @@ if (!$subs) {
 // Bundles the learner built are renewed by picking the same courses again.
 $purchasable = plan_manager::get_purchasable_plans(0, true);
 
-$fmt = get_string('strftimedate');
 foreach ($subs as $sub) {
     $plan = plan_manager::get_plan((int) $sub->planid);
     $end = access_engine::effective_end($sub, $plan);
     $live = $end > time();
 
-    $lines = [
-        get_string('status') . ': ' . subs::get_status_name($sub->status),
-        get_string('level', 'local_lmssub') . ': ' . get_string('level_' . $sub->level, 'local_lmssub'),
-    ];
+    $feedonly = plan_manager::is_feed_only($plan);
+
+    $rows = [];
+    if (!$feedonly) {
+        $rows[get_string('level', 'local_lmssub')] = get_string('level_' . $sub->level, 'local_lmssub');
+    }
     if ($sub->timeend) {
-        $lines[] = ($live ? get_string('accessuntil', 'local_lmssub') : get_string('endedon', 'local_lmssub')) . ': ' .
-            userdate($live ? $end : $sub->timeend, $fmt);
+        // The date paid for, as at the checkout; the days of grace after it are named apart.
+        $paidfor = $sub->timeend > time();
+        $rows[get_string($live ? 'accessuntil' : 'endedon', 'local_lmssub')] =
+            userdate($live && !$paidfor ? $end : $sub->timeend, $fmt) .
+            ($live && $paidfor && $end > $sub->timeend ? html_writer::div(
+                get_string('feature_grace', 'local_lmssub', (int) $plan->gracedays), 'small fw-normal') : '');
     }
 
     $courses = '';
@@ -91,20 +114,32 @@ foreach ($subs as $sub) {
             if (count($courseids) > 50) {
                 $links[] = get_string('andmore', 'local_lmssub', count($courseids) - 50);
             }
-            $courses = html_writer::alist($links);
+            $courses = html_writer::tag('h5', get_string('coursesincluded', 'local_lmssub', count($courseids)), ['class' => 'h6']) .
+                html_writer::alist($links);
+        } else {
+            $courses = html_writer::tag('p', plan_manager::nocourse_text($plan));
         }
     } else {
-        $lines[] = get_string('progresswaiting', 'local_lmssub');
+        $courses = html_writer::tag('p', get_string('progresswaiting', 'local_lmssub'));
     }
 
-    $body = html_writer::tag('h4', format_string($plan->name), ['class' => 'card-title']) .
-        html_writer::alist($lines, ['class' => 'list-unstyled']) . $courses;
+    $dl = '';
+    foreach ($rows as $label => $value) {
+        $dl .= html_writer::div(html_writer::tag('dt', $label) . html_writer::tag('dd', $value, ['class' => 'text-end']));
+    }
+    $body = html_writer::div(
+        html_writer::div(
+            html_writer::tag('h3', format_string($plan->name), ['class' => 'h4 mb-2']) .
+            html_writer::span(plan_manager::type_label($plan), 'badge bg-info text-dark')) .
+        html_writer::span(subs::get_status_name($sub->status), 'badge ' . ($live ? 'bg-success' : 'bg-secondary')),
+        'd-flex justify-content-between align-items-start gap-3') .
+        html_writer::tag('dl', $dl) . $courses;
     // Renew: back to the plans page to choose a duration, then pay. Revoked subscriptions start over as a new purchase.
     if (isset($purchasable[$plan->id]) && $sub->status !== subs::STATUS_REVOKED) {
-        $body .= html_writer::link(new moodle_url('/local/lmssub/index.php', $plan->bundlekey ? ['bundle' => $plan->id] : []),
-            get_string('renew', 'local_lmssub'),
-            ['class' => 'btn btn-outline-primary']);
+        $body .= html_writer::div(html_writer::link(
+            new moodle_url('/local/lmssub/index.php', $plan->bundlekey ? ['bundle' => $plan->id] : []),
+            get_string('renew', 'local_lmssub'), ['class' => 'btn btn-outline-primary']), 'text-end');
     }
-    echo html_writer::div(html_writer::div($body, 'card-body'), 'card mb-3');
+    echo html_writer::div($body, 'lmssub-order lmssub-mysub');
 }
 echo $OUTPUT->footer();

@@ -33,6 +33,7 @@ if (!empty($CFG->forcelogin)) {
 }
 $PAGE->set_context(context_system::instance());
 $PAGE->set_url(post::url($id));
+post::require_read();
 $post = post::get($id);
 if (!$post) {
     throw new moodle_exception('error_notfound', 'local_editorial', new moodle_url('/local/editorial/index.php'));

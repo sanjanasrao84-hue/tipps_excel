@@ -84,11 +84,12 @@ if (!$records) {
 }
 
 $table = new html_table();
-$table->attributes['class'] = 'generaltable table-sm';
+$table->attributes['class'] = 'generaltable align-middle';
+$table->colclasses = ['', 'lmssub-col-plan'];
 $table->head = [
-    get_string('date'),
     get_string('user'),
     get_string('upiitem', 'paygw_razorpay'),
+    get_string('date'),
     get_string('upiamount', 'paygw_razorpay'),
     get_string('upiutr', 'paygw_razorpay'),
     get_string('upireference', 'paygw_razorpay'),
@@ -98,7 +99,7 @@ $table->head = [
 
 foreach ($records as $record) {
     [$item] = razorpay_helper::describe_item($record->component, $record->paymentarea, (int) $record->itemid);
-    $user = html_writer::link(new moodle_url('/user/profile.php', ['id' => $record->userid]), fullname($record)) .
+    $user = html_writer::link(new moodle_url('/user/profile.php', ['id' => $record->userid]), fullname($record), ['class' => 'fw-bold']) .
         html_writer::div(s($record->email), 'small text-muted');
 
     if ($status === upi_manager::STATUS_PENDING) {
@@ -131,9 +132,9 @@ foreach ($records as $record) {
     }
 
     $table->data[] = [
-        userdate($record->timesubmitted ?: $record->timecreated, get_string('strftimedatetimeshort', 'langconfig')),
         $user,
         s($item),
+        userdate($record->timesubmitted ?: $record->timecreated, get_string('strftimedatetimeshort', 'langconfig')),
         upi_manager::format_amount($record),
         html_writer::tag('code', s($record->utr)),
         html_writer::tag('code', s($record->reference)),
@@ -141,5 +142,5 @@ foreach ($records as $record) {
         $last,
     ];
 }
-echo html_writer::table($table);
+echo \theme_eadtraining\local\lists::table($table);
 echo $OUTPUT->footer();

@@ -71,6 +71,9 @@ export const ICONS = {
     'moodle_picture': 'fa-image',
     'moodle_additional_names': 'fa-signature',
     'moodle_interests': 'fa-tags',
+    scopehdr: 'fa-book-open',
+    priceshdr: 'fa-indian-rupee-sign',
+    policyhdr: 'fa-shield-halved',
 };
 export const DEFAULT_ICON = 'fa-sliders';
 

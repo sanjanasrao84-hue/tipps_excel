@@ -67,7 +67,8 @@ top (**Star this course** / **Unstar this course**).
 
 **Home** has up to three tabs:
 
-- **Featured Feed**: trends, articles, videos, pictures, links and case studies from the field. Everyone can read it.
+- **Featured Feed**: trends, articles, videos, pictures, links and case studies from the field. Everyone can read it, unless the site
+  sells it with a subscription plan: then you see it once you subscribe to a plan that includes it (**Subscription plans**).
 - **Course updates**: announcements, new content, deadlines and grades from your own courses.
 - **System updates**: notices about the site, such as maintenance.
 

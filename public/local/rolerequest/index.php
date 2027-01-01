@@ -61,14 +61,16 @@ $button = function(stdClass $request, string $action, string $type) use ($url, $
 };
 
 $table = new html_table();
-$table->head = [get_string('user'), get_string('email'), get_string('requestedrole', 'local_rolerequest'),
-    get_string('requested', 'local_rolerequest'), get_string('status'), ''];
-$table->attributes['class'] = 'generaltable';
+$table->head = [get_string('user'), get_string('requestedrole', 'local_rolerequest'),
+    get_string('requested', 'local_rolerequest'), get_string('status'), get_string('actions')];
+$table->attributes['class'] = 'generaltable align-middle';
 foreach ($requests as $request) {
-    $name = html_writer::link(new moodle_url('/user/profile.php', ['id' => $request->userid]), fullname($request));
+    $name = html_writer::link(new moodle_url('/user/profile.php', ['id' => $request->userid]), fullname($request),
+        ['class' => 'fw-bold']);
     if (!$request->confirmed) {
         $name .= ' ' . html_writer::span(get_string('notconfirmed', 'local_rolerequest'), 'badge bg-warning text-dark');
     }
+    $name .= html_writer::div(s($request->email), 'small text-body-secondary');
     if ((int) $request->status === manager::PENDING) {
         $status = html_writer::span(get_string('status_pending', 'local_rolerequest'), 'badge bg-info text-dark');
         $actions = $request->deleted ? '' : $button($request, 'approve', 'primary') . $button($request, 'reject', 'secondary');
@@ -81,10 +83,10 @@ foreach ($requests as $request) {
         }
         $actions = userdate($request->timereviewed, get_string('strftimedatetimeshort', 'core_langconfig'));
     }
-    $table->data[] = [$name, s($request->email), 
+    $table->data[] = [$name,
         s(manager::request_name($request->role, (string) ($choices[$request->userid] ?? ''))),
         userdate($request->timecreated, get_string('strftimedatetimeshort', 'core_langconfig')), $status,
-        html_writer::div($actions, 'd-flex gap-2')];
+        html_writer::div($actions, 'd-flex flex-wrap gap-2')];
 }
 
 echo $OUTPUT->header();
@@ -95,5 +97,5 @@ $a = (object) [
     'settings' => (new moodle_url('/admin/settings.php', ['section' => 'local_rolerequest_settings']))->out(false),
 ];
 echo html_writer::tag('p', get_string('intro', 'local_rolerequest', $a));
-echo $requests ? html_writer::table($table) : $OUTPUT->notification(get_string('norequests', 'local_rolerequest'), 'info', false);
+echo $requests ? \theme_eadtraining\local\lists::table($table) : $OUTPUT->notification(get_string('norequests', 'local_rolerequest'), 'info', false);
 echo $OUTPUT->footer();

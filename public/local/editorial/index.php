@@ -41,6 +41,7 @@ $PAGE->set_url($url, $page ? ['page' => $page] : []);
 $PAGE->set_pagelayout('standard');
 $PAGE->set_title($title);
 $PAGE->set_heading($title);
+post::require_read();
 
 $kinds = $kind ? [$kind] : [];
 $cards = post::cards(post::published($perpage, $page * $perpage, $kinds));

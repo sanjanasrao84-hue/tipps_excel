@@ -867,3 +867,363 @@
 .lmssub-details .lmssub-durations .lmssub-duration-name {
     color: inherit;
 }
+
+/* Plans list of the administrator (plans.php). */
+.lms-list .generaltable th,
+.lms-list .generaltable td {
+    padding: 14px 8px;
+}
+
+.lms-list .generaltable {
+    overflow: visible;
+}
+
+.lms-list .generaltable thead th {
+    white-space: normal;
+}
+
+.lms-list .lmssub-col-name {
+    min-width: 190px;
+}
+
+.lms-list .lmssub-col-roles {
+    min-width: 120px;
+}
+
+.lms-list .lmssub-planlist-name {
+    display: block;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: break-word;
+    text-decoration: none;
+}
+
+.lms-list .lmssub-planlist-name:hover,
+.lms-list .lmssub-planlist-name:focus {
+    text-decoration: underline;
+}
+
+/* The open Actions menu is fixed to the window: the scroll box stays as it is (the theme lifts it for other tables), and
+   the panel has no blur, which would make it the menu's frame instead of the window. */
+#page.drawers #region-main .lms-list .table-responsive {
+    overflow-x: auto !important; /* stylelint-disable-line declaration-no-important */
+}
+
+#page.drawers div[role="main"]:has(.lms-list) {
+    -webkit-backdrop-filter: none !important; /* stylelint-disable-line declaration-no-important */
+    backdrop-filter: none !important; /* stylelint-disable-line declaration-no-important */
+}
+
+/* Actions stay in view when the table scrolls sideways (tablets, phones). */
+@media (max-width: 1399.98px) {
+    .lms-list .generaltable :is(th, td):last-child {
+        position: sticky;
+        right: 0;
+        z-index: 1;
+        background: var(--bs-body-bg) !important; /* stylelint-disable-line declaration-no-important */
+        box-shadow: -8px 0 12px -10px rgba(16, 24, 40, .35);
+    }
+}
+
+/* Add / edit plan form, on top of the theme's own form cards. */
+.lmssub-planform .ce-badge {
+    display: none;
+}
+
+.lmssub-planform .lmssub-planform-hint {
+    grid-column: 1 / -1;
+    max-width: 75ch;
+    margin: 0 0 1rem;
+    color: var(--bs-secondary-color);
+}
+
+.lmssub-planform .felement[data-fieldtype="autocomplete"] .form-autocomplete-input,
+.lmssub-planform .felement[data-fieldtype="autocomplete"] .form-autocomplete-input input,
+.lmssub-planform .felement[data-fieldtype="course"] .form-autocomplete-input,
+.lmssub-planform .felement[data-fieldtype="course"] .form-autocomplete-input input {
+    width: 100%;
+    max-width: none;
+}
+
+/* One row per duration: duration, custom days (only when asked for), price. */
+.lmssub-planform [data-groupname^="pricegroup"] {
+    padding: 14px 16px;
+    margin-bottom: 12px !important; /* stylelint-disable-line declaration-no-important */
+    border: 1px solid rgba(var(--bs-primary-rgb), .25);
+    border-radius: 12px;
+    background: rgba(var(--bs-primary-rgb), .05);
+}
+
+.lmssub-planform [data-groupname^="pricegroup"] .felement,
+.lmssub-planform [data-groupname^="pricegroup"] .felement fieldset > div {
+    flex: 1 1 100%;
+    gap: 10px;
+}
+
+.lmssub-planform [data-groupname^="pricegroup"] fieldset {
+    width: 100%;
+}
+
+.lmssub-planform [data-groupname^="pricegroup"] .fitem:has(select, input) {
+    flex: 1 1 9rem;
+    min-width: 0;
+    margin: 0 !important; /* stylelint-disable-line declaration-no-important */
+}
+
+.lmssub-planform [data-groupname^="pricegroup"] :is(select, input) {
+    width: 100%;
+    max-width: none;
+}
+
+@media (min-width: 768px) {
+    .lmssub-planform :is(#id_scopehdrcontainer, #id_priceshdrcontainer).show {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important; /* stylelint-disable-line declaration-no-important */
+    }
+
+    .lmssub-planform #id_priceshdrcontainer.show > [data-groupname^="pricegroup"],
+    .lmssub-planform #id_scopehdrcontainer.show > .fitem:has(> .felement[data-fieldtype="autocomplete"]),
+    .lmssub-planform #id_scopehdrcontainer.show > .fitem:has(> .felement[data-fieldtype="course"]) {
+        grid-column: auto / span 1 !important; /* stylelint-disable-line declaration-no-important */
+    }
+}
+
+/* Cancel and Save changes: just the two buttons, no bar around them. As specific as the theme's rule (_formsystem.scss). */
+/* stylelint-disable declaration-no-important */
+#page#page#page#page #region-main form.lmssub-planform .fs-bar.fs-bar {
+    position: static;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none;
+}
+
+#page#page#page#page #region-main form.lmssub-planform .fs-bar .fs-bar__status {
+    display: none;
+}
+
+#page#page#page#page #region-main form.lmssub-planform .fs-bar .btn {
+    min-width: 8.5rem;
+    border-radius: 999px;
+    text-decoration: none;
+}
+
+#page#page#page#page #region-main form.lmssub-planform .fs-bar .btn.fs-text {
+    border: 1.5px solid var(--bs-primary) !important;
+    background: var(--bs-body-bg) !important;
+}
+
+#page#page#page#page #region-main form.lmssub-planform .fs-bar .btn.fs-text:hover,
+#page#page#page#page #region-main form.lmssub-planform .fs-bar .btn.fs-text:focus-visible {
+    background: rgba(var(--bs-primary-rgb), .15) !important;
+}
+/* stylelint-enable declaration-no-important */
+
+@media (min-width: 768px) {
+    #page#page#page#page #region-main form.lmssub-planform .fs-bar .btn.fs-text {
+        margin-right: 10px;
+    }
+}
+
+/* "Add more duration options" at the right end, like the other buttons. */
+#page #region-main form.lmssub-planform .fitem:has([name="priceadd"]) .felement {
+    justify-content: flex-end;
+}
+
+/* Admin page of one plan (preview.php): boxes for prices and policies. */
+.lmssub-preview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+    gap: 12px;
+    margin: .5rem 0 1.75rem;
+}
+
+.lmssub-preview-box {
+    padding: 14px 18px;
+    border: 1px solid rgba(var(--bs-primary-rgb), .35);
+    border-radius: 14px;
+    background: rgba(var(--bs-primary-rgb), .06);
+}
+
+/* Checkout (checkout.php): the plan, and below it at the right the total with the payment button. */
+.lmssub-order {
+    margin-top: 1rem;
+}
+
+.lmssub-order dl {
+    margin: 1.25rem 0;
+}
+
+.lmssub-order dl > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .25rem 1rem;
+    padding: .8rem 0;
+    border-bottom: 1px solid rgba(var(--bs-primary-rgb), .3);
+}
+
+.lmssub-order dt {
+    font-weight: 400;
+}
+
+.lmssub-order dd {
+    margin: 0;
+    font-weight: 600;
+}
+
+.lmssub-order-buy {
+    display: grid;
+    gap: 1rem;
+    width: min(100%, 400px);
+    margin: 1.5rem 0 0 auto;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid rgba(var(--bs-primary-rgb), .4);
+    border-radius: 18px;
+    background: rgba(var(--bs-primary-rgb), .08);
+}
+
+.lmssub-order-total {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+/* My subscriptions (my.php): one card per subscription, and the message after a payment. */
+.lmssub-mysub {
+    margin-bottom: 1rem;
+    padding: 1.5rem;
+    border: 1px solid rgba(var(--bs-primary-rgb), .4);
+    border-radius: 18px;
+}
+
+.lmssub-success {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--bs-success-border-subtle);
+    border-radius: 18px;
+    background: var(--bs-success-bg-subtle);
+}
+
+.lmssub-success-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--bs-success);
+}
+
+/* Subscribers (subscribers.php): the filters on one line, and room for the plan's name. */
+.lmssub-subfilter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.lmssub-subfilter > :is(select, [type="text"]) {
+    flex: 1 1 180px;
+    width: auto;
+    min-width: 0;
+    max-width: 320px;
+}
+
+.lms-list .lmssub-col-plan {
+    min-width: 240px;
+}
+
+/* Attempted payments: room for the plan's name, the badges give way. */
+.lmssub-attempts td:nth-child(2) {
+    min-width: 200px;
+}
+
+.lmssub-attempts .badge {
+    white-space: normal;
+    text-align: start;
+}
+
+.lms-list .btn {
+    white-space: nowrap;
+}
+
+/* The theme puts what is inside a .table back in the flow: this text would push the menu's arrow to a second line. */
+.lms-list .generaltable .btn .visually-hidden {
+    position: absolute !important; /* stylelint-disable-line declaration-no-important */
+}
+
+.lms-list .singlebutton {
+    margin: 0;
+}
+
+/* Lists on phones and tablets: every row is a card, each value beside its column's heading (theme_eadtraining/local/lists). */
+/* stylelint-disable declaration-no-important */
+@media (max-width: 1199.98px) {
+    .lms-list .generaltable,
+    .lms-list .generaltable tbody,
+    .lms-list .generaltable tr {
+        display: block;
+        width: 100%;
+        min-width: 0 !important;
+        border: 0;
+        background: none;
+        box-shadow: none;
+    }
+
+    .lms-list .generaltable thead {
+        display: none;
+    }
+
+    .lms-list .generaltable tbody {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+        gap: 14px;
+    }
+
+    .lms-list .generaltable tbody tr {
+        padding: 8px 16px;
+        border: 1px solid rgba(var(--bs-primary-rgb), .4) !important;
+        border-radius: 18px;
+    }
+
+    .lms-list .generaltable tbody tr td,
+    .lms-list .generaltable tbody tr td:last-child {
+        position: static;
+        display: grid;
+        grid-template-columns: 6.5rem minmax(0, 1fr);
+        gap: 2px 12px;
+        align-items: center;
+        min-width: 0;
+        padding: 8px 0;
+        border: 0;
+        background: none !important;
+        box-shadow: none !important;
+        text-align: start !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+    }
+
+    .lms-list .generaltable tbody tr td::before {
+        content: attr(data-label);
+        font-size: .875rem;
+    }
+
+    .lms-list .generaltable tbody tr td > * {
+        grid-column: 2;
+        justify-self: start;
+    }
+
+    /* The first cell, what the row is about, is the card's title. */
+    .lms-list .generaltable tbody tr td:first-child {
+        display: block;
+    }
+
+    .lms-list .generaltable tbody tr td:first-child::before {
+        content: none;
+    }
+}
+/* stylelint-enable declaration-no-important */

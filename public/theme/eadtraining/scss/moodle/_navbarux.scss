@@ -44,35 +44,16 @@ html {
     }
 }
 
-// Back on Site administration pages (layout/drawers.php) and all others (amd/src/back_link.js): at the right end of
-// the tabs bar, the tabs taking the rest.
-.secondary-navigation.has-page-back {
-    display: flex;
-    align-items: center;
-    gap: .5rem;
-
-    > .navigation,
-    > .ce-nav {
-        flex: 1 1 auto;
-        min-width: 0;
-    }
-
-    > .page-back-btn {
-        flex: 0 0 auto;
-        margin-right: 4px;
-        white-space: nowrap;
-    }
-}
-
+// Back on Site administration pages (layout/drawers.php) and all others (amd/src/back_link.js): at the bottom right,
+// after the content.
 .page-back-btn .ce-back-arrow {
     margin-right: .35rem;
 }
 
-// Pages without a tabs bar: at the right end, above the content.
 .page-back-btn--end {
     display: block;
     width: fit-content;
-    margin: 0 0 .5rem auto;
+    margin: 1rem 0 .5rem auto;
 }
 
 // Phones and tablets inside a course: the menu button comes back, so Dashboard, My courses and the rest of the site

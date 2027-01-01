@@ -80,8 +80,6 @@ echo $OUTPUT->heading(get_string('ordersummary', 'local_lmssub'));
 
 $fmt = get_string('strftimedate');
 $rows = [
-    get_string('plan', 'local_lmssub') => format_string($plan->name),
-    get_string('plantype', 'local_lmssub') => plan_manager::get_types()[$plan->type],
     get_string($rolecheck['ok'] ? 'plan_joinas' : 'plan_yourrole', 'local_lmssub') => $rolecheck['joinas'],
     get_string('duration', 'local_lmssub') => plan_manager::duration_label($days) .
         ' ' . html_writer::link($plansurl, get_string('changeduration', 'local_lmssub'), ['class' => 'small ms-2']),
@@ -89,11 +87,13 @@ $rows = [
 ];
 $dl = '';
 foreach ($rows as $label => $value) {
-    $dl .= html_writer::tag('dt', $label, ['class' => 'col-sm-4']) . html_writer::tag('dd', $value, ['class' => 'col-sm-8']);
+    $dl .= html_writer::div(html_writer::tag('dt', $label) . html_writer::tag('dd', $value));
 }
-$dl .= html_writer::tag('dt', get_string('total', 'local_lmssub'), ['class' => 'col-sm-4 fs-5']) .
-    html_writer::tag('dd', $cost, ['class' => 'col-sm-8 fs-5 fw-bold']);
-$summary = html_writer::tag('dl', $dl, ['class' => 'row mb-0']);
+// The plan, and below it the total with the payment button ($buy).
+$summary = html_writer::tag('h3', format_string($plan->name), ['class' => 'h4 mb-2']) .
+    html_writer::span(plan_manager::type_label($plan), 'badge bg-info text-dark') .
+    html_writer::tag('dl', $dl);
+$buy = html_writer::div(html_writer::div(get_string('total', 'local_lmssub')) . html_writer::div($cost, 'lmssub-order-total'));
 
 if ($renewing) {
     $summary .= $OUTPUT->notification(get_string('renewnote', 'local_lmssub', userdate($current->timeend, $fmt)), 'info', false);
@@ -102,10 +102,8 @@ if ($renewing) {
 if (!$rolecheck['ok']) {
     // Another role than the plan's: no payment. The gateways refuse it too (service_provider::check_buyer()).
     $title = html_writer::tag('strong', get_string('rolemismatch_title', 'local_lmssub'), ['class' => 'd-block']);
-    $summary .= html_writer::div($title . s($rolecheck['message']), 'alert alert-danger mt-3', ['role' => 'alert']);
-    $back = html_writer::link($plansurl, get_string('backtoplans', 'local_lmssub'), ['class' => 'btn btn-primary btn-lg']);
-    $summary .= html_writer::div($back, 'text-end');
-    echo html_writer::div(html_writer::div($summary, 'card-body'), 'card', ['style' => 'max-width: 72rem']);
+    $buy .= html_writer::div($title . s($rolecheck['message']), 'alert alert-danger mb-0', ['role' => 'alert']);
+    echo html_writer::div(html_writer::div($summary) . html_writer::div($buy, 'lmssub-order-buy'), 'lmssub-order');
     echo $OUTPUT->footer();
     exit;
 }
@@ -122,7 +120,7 @@ if ($courseids) {
     $summary .= html_writer::tag('h4', get_string('coursesincluded', 'local_lmssub', count($courseids)), ['class' => 'h6 mt-3']);
     $summary .= html_writer::alist($names);
 } else {
-    $summary .= html_writer::tag('p', get_string('plan_nocourse', 'local_lmssub'), ['class' => 'mt-3 mb-0']);
+    $summary .= html_writer::tag('p', plan_manager::nocourse_text($plan), ['class' => 'mt-3 mb-0']);
 }
 if ($plan->type === plan_manager::TYPE_ALLACCESS) {
     $summary .= html_writer::tag('p', get_string('newcoursesincluded', 'local_lmssub'), ['class' => 'small text-muted']);
@@ -151,9 +149,7 @@ $PAGE->requires->js_init_code("
         });
     });
 ");
-$back = html_writer::link($plansurl, get_string('backtoplans', 'local_lmssub'), ['class' => 'btn btn-secondary btn-lg ms-auto']);
-$summary .= html_writer::div($pay . $back, 'd-flex flex-wrap gap-2 mt-3');
-$summary .= html_writer::tag('p', get_string('paymentnote', 'local_lmssub'), ['class' => 'small text-muted mt-2 mb-0']);
+$buy .= $pay . html_writer::tag('p', get_string('paymentnote', 'local_lmssub'), ['class' => 'small mb-0']);
 
-echo html_writer::div(html_writer::div($summary, 'card-body'), 'card', ['style' => 'max-width: 72rem']);
+echo html_writer::div(html_writer::div($summary) . html_writer::div($buy, 'lmssub-order-buy'), 'lmssub-order');
 echo $OUTPUT->footer();

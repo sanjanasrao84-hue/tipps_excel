@@ -6,7 +6,7 @@
     Example context (json):
     {
         "posts": [{"title": "New guidelines", "kind": "Blog", "status": "Published", "live": true, "date": "30/12/26, 10:00",
-            "url": "#", "editurl": "#", "deleteurl": "#"}],
+            "url": "#", "actions": ""}],
         "hasposts": true,
         "addurl": "#",
         "writersurl": "#"
@@ -19,8 +19,9 @@
     </div>
     {{^hasposts}}<p class="led-empty">{{#str}}empty, local_editorial{{/str}}</p>{{/hasposts}}
     {{#hasposts}}
+    <div class="lms-list">
     <div class="table-responsive">
-        <table class="table align-middle">
+        <table class="table align-middle generaltable">
             <thead>
                 <tr>
                     <th scope="col">{{#str}}posttitle, local_editorial{{/str}}</th>
@@ -33,18 +34,16 @@
             <tbody>
                 {{#posts}}
                 <tr>
-                    <td><a href="{{url}}">{{{title}}}</a></td>
+                    <td><a class="fw-bold" href="{{url}}">{{{title}}}</a></td>
                     <td>{{kind}}</td>
                     <td><span class="badge {{#live}}bg-success text-white{{/live}}{{^live}}bg-warning text-dark{{/live}}">{{status}}</span></td>
                     <td>{{date}}</td>
-                    <td class="text-nowrap">
-                        <a class="btn btn-sm btn-secondary" href="{{editurl}}">{{#str}}edit{{/str}}<span class="visually-hidden">: {{{title}}}</span></a>
-                        <a class="btn btn-sm btn-outline-danger" href="{{deleteurl}}">{{#str}}delete{{/str}}<span class="visually-hidden">: {{{title}}}</span></a>
-                    </td>
+                    <td>{{{actions}}}</td>
                 </tr>
                 {{/posts}}
             </tbody>
         </table>
+    </div>
     </div>
     {{/hasposts}}
 </div>

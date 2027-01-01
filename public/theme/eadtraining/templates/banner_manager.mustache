@@ -28,13 +28,13 @@
         "hassections": true,
         "sections": [{
             "title": "Hero", "category": "Banners", "iscustom": false, "hidden": false, "language": "English",
-            "position": 1, "total": 5, "isfirst": true, "islast": false, "editurl": "#", "visualeditorurl": "#",
-            "previewurl": "#", "upurl": "#", "downurl": "#", "topurl": "#", "visibilityurl": "#", "removeurl": "#"
+            "position": 1, "total": 5, "isfirst": true, "islast": false, "actions": "",
+            "upurl": "#", "downurl": "#", "topurl": "#"
         }],
         "hascustombanners": true,
         "custombanners": [{
             "name": "Welcome", "title": "Welcome!", "imageurl": false, "onhome": true, "timemodified": "19/10/26",
-            "editurl": "#", "previewurl": "#", "addurl": "#", "deleteurl": "#"
+            "actions": ""
         }],
         "library": [{"name": "Banners", "count": 1, "expanded": true,
             "templates": [{"title": "Banner - No video", "image": "#", "addurl": "#"}]}]
@@ -53,8 +53,8 @@
     <h3 class="mt-4">{{#str}}sections_onhome, theme_eadtraining{{/str}}</h3>
     <p class="text-muted">{{#str}}sections_onhome_desc, theme_eadtraining{{/str}}</p>
     {{#hassections}}
-        <div class="table-responsive">
-            <table class="table table-striped align-middle generaltable">
+        <div class="lms-list"><div class="table-responsive">
+            <table class="table align-middle generaltable">
                 <thead>
                     <tr>
                         <th scope="col">{{#str}}banners_position, theme_eadtraining{{/str}}</th>
@@ -75,7 +75,8 @@
                                 {{#hidden}}<span class="badge bg-warning text-dark">{{#str}}sections_hiddenbadge, theme_eadtraining{{/str}}</span>{{/hidden}}
                             </td>
                             <td>{{language}}</td>
-                            <td class="text-nowrap">
+                            <td>
+                                <div class="d-flex flex-wrap gap-1">
                                 {{^isfirst}}
                                     <a class="btn btn-sm btn-outline-secondary" href="{{topurl}}">
                                         {{#str}}banners_movetop, theme_eadtraining{{/str}}
@@ -89,29 +90,16 @@
                                         {{#pix}}t/down, core, {{#str}}movedown{{/str}}{{/pix}}
                                     </a>
                                 {{/islast}}
+                                </div>
                             </td>
                             <td>
-                                <div class="d-flex flex-wrap gap-1">
-                                    <a class="btn btn-sm btn-primary" href="{{editurl}}">{{#str}}edit{{/str}}</a>
-                                    {{#visualeditorurl}}
-                                        <a class="btn btn-sm btn-outline-primary" href="{{visualeditorurl}}">
-                                            {{#str}}banners_visualeditor, theme_eadtraining{{/str}}
-                                        </a>
-                                    {{/visualeditorurl}}
-                                    <a class="btn btn-sm btn-outline-secondary" href="{{previewurl}}">{{#str}}preview{{/str}}</a>
-                                    <a class="btn btn-sm btn-outline-secondary" href="{{visibilityurl}}">
-                                        {{#hidden}}{{#str}}show{{/str}}{{/hidden}}{{^hidden}}{{#str}}hide{{/str}}{{/hidden}}
-                                    </a>
-                                    <a class="btn btn-sm btn-outline-danger" href="{{removeurl}}">
-                                        {{#str}}banners_removefromhome, theme_eadtraining{{/str}}
-                                    </a>
-                                </div>
+                                {{{actions}}}
                             </td>
                         </tr>
                     {{/sections}}
                 </tbody>
             </table>
-        </div>
+        </div></div>
         <a class="btn btn-outline-secondary mb-2" href="{{homeurl}}">{{#str}}banners_viewhome, theme_eadtraining{{/str}}</a>
     {{/hassections}}
     {{^hassections}}
@@ -123,8 +111,8 @@
         <a class="btn btn-primary" href="{{createurl}}">{{#str}}banners_create, theme_eadtraining{{/str}}</a>
     </p>
     {{#hascustombanners}}
-        <div class="table-responsive">
-            <table class="table table-striped align-middle generaltable">
+        <div class="lms-list"><div class="table-responsive">
+            <table class="table align-middle generaltable">
                 <thead>
                     <tr>
                         <th scope="col">{{#str}}banners_name, theme_eadtraining{{/str}}</th>
@@ -147,22 +135,13 @@
                             <td>{{#onhome}}{{#str}}yes{{/str}}{{/onhome}}{{^onhome}}{{#str}}no{{/str}}{{/onhome}}</td>
                             <td>{{timemodified}}</td>
                             <td>
-                                <div class="d-flex flex-wrap gap-1">
-                                    <a class="btn btn-sm btn-primary" href="{{editurl}}">{{#str}}edit{{/str}}</a>
-                                    <a class="btn btn-sm btn-outline-secondary" href="{{previewurl}}">{{#str}}preview{{/str}}</a>
-                                    {{^onhome}}
-                                        <a class="btn btn-sm btn-outline-success" href="{{addurl}}">
-                                            {{#str}}banners_addtohome, theme_eadtraining{{/str}}
-                                        </a>
-                                    {{/onhome}}
-                                    <a class="btn btn-sm btn-outline-danger" href="{{deleteurl}}">{{#str}}delete{{/str}}</a>
-                                </div>
+                                {{{actions}}}
                             </td>
                         </tr>
                     {{/custombanners}}
                 </tbody>
             </table>
-        </div>
+        </div></div>
     {{/hascustombanners}}
     {{^hascustombanners}}
         <div class="alert alert-info">{{#str}}banners_nocustom, theme_eadtraining{{/str}}</div>

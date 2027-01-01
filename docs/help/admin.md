@@ -152,6 +152,9 @@ people who manage plans (administrators and Managers) see this section. **Exclud
    - **Roles for subscribers**: leave empty for the plan type's default (Student). Choosing a teaching role lets
      subscribers see other learners or edit the course: only do that on purpose.
    - **Available for purchase**.
+   - **Includes the Featured Feed**: tick it to sell the Featured Feed with this plan. It can be a plan of its own
+     (Single course, **Without a course**) or a plan with courses. See *Featured Feed and system updates* for who reads
+     the feed then.
 2. **What the plan covers**
    - Single course: exactly one course. Bundle: two or more courses.
    - Full access: **Categories included** (empty = all), **Include subcategories**, **Categories excluded**,
@@ -164,7 +167,8 @@ people who manage plans (administrators and Managers) see this section. **Exclud
 
 ### Manage plans
 
-The **Plans** table shows type, roles, prices, courses covered, active subscribers and status. Actions: **Edit**,
+The **Plans** table shows type, roles, prices, courses covered, active subscribers and status; a **Featured Feed** badge
+marks the plans that include the feed. Actions: **Edit**,
 **Preview courses covered**, **Subscribers**, **Activate / Deactivate**. A deactivated plan can't be bought or
 renewed, but existing subscribers keep access until their end date.
 
@@ -274,7 +278,7 @@ not on the public page. The
 
 | Tab | What it is for | Who writes it | Who sees it |
 |---|---|---|---|
-| **Featured Feed** | Trends, blogs, videos, pictures, links, case studies, short texts | Site administrators, and the people they allow | Everyone, visitors too |
+| **Featured Feed** | Trends, blogs, videos, pictures, links, case studies, short texts | Site administrators, and the people they allow | Everyone, visitors too. Once a plan has **Includes the Featured Feed** ticked: only subscribers of such a plan, administrators and the feed's writers |
 | **Course updates** | News of a course | Faculty, on the course page | People in that course |
 | **System updates** | Maintenance, new features, site notices | Site administrators | Everyone who is logged in |
 

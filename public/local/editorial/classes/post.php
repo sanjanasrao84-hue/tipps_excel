@@ -80,6 +80,49 @@ class post {
     }
 
     /**
+     * Whether the current user may read the feed. The one place that decides it: Home, the feed's pages and files, the
+     * starred posts and the landing page all ask here (published(), count() and get() give nothing without it).
+     *
+     * While no subscription plan includes the feed (the tick box on local_lmssub's plan form) it is for everybody, visitors
+     * too. Once a plan does: the subscribers of such a plan, the administrators and the people who write in the feed.
+     *
+     * @return bool
+     */
+    public static function can_read(): bool {
+        global $USER;
+        // ponytail: no cache, two small queries a call; a request cache if Home ever gets slow.
+        $plans = '\local_lmssub\access_engine';
+        if (!class_exists($plans) || !$plans::feed_sold() || self::can_write()) {
+            return true;
+        }
+        return isloggedin() && !isguestuser() && $plans::has_feed((int) $USER->id);
+    }
+
+    /**
+     * Stops a page of the feed for someone who may not read it (can_read()): visitors log in first, the others are told
+     * that the feed comes with a subscription plan, with a button to the plans. Call it once the page has its address.
+     *
+     * @return void
+     */
+    public static function require_read(): void {
+        global $OUTPUT, $PAGE;
+        if (self::can_read()) {
+            return;
+        }
+        require_login(null, false);
+        $title = get_string('pluginname', 'local_editorial');
+        $PAGE->set_pagelayout('standard');
+        $PAGE->set_title($title);
+        $PAGE->set_heading($title);
+        echo $OUTPUT->header();
+        echo $OUTPUT->notification(get_string('feedlocked', 'local_editorial'), \core\output\notification::NOTIFY_INFO, false);
+        echo $OUTPUT->single_button(new moodle_url('/local/lmssub/index.php'), get_string('feedlocked_plans', 'local_editorial'),
+            'get', ['type' => \single_button::BUTTON_PRIMARY]);
+        echo $OUTPUT->footer();
+        exit;
+    }
+
+    /**
      * Whether the current user may change or delete a post: administrators every one, other writers their own.
      *
      * @param stdClass $post
@@ -193,11 +236,11 @@ class post {
     public static function get(int $id): ?stdClass {
         global $DB;
         $post = $DB->get_record(self::TABLE, ['id' => $id]);
-        return $post && (self::is_public($post) || self::can_edit($post)) ? $post : null;
+        return $post && ((self::is_public($post) && self::can_read()) || self::can_edit($post)) ? $post : null;
     }
 
     /**
-     * Published posts, the newest first.
+     * Published posts, the newest first. None for someone who may not read the feed (can_read()).
      *
      * @param int $limit
      * @param int $offset
@@ -206,18 +249,24 @@ class post {
      */
     public static function published(int $limit, int $offset = 0, array $kinds = []): array {
         global $DB;
+        if (!self::can_read()) {
+            return [];
+        }
         [$where, $params] = self::public_sql($kinds);
         return $DB->get_records_select(self::TABLE, $where, $params, 'timepublished DESC, id DESC', '*', $offset, $limit);
     }
 
     /**
-     * How many posts are out.
+     * How many posts are out. None for someone who may not read the feed (can_read()).
      *
      * @param string[] $kinds
      * @return int
      */
     public static function count(array $kinds = []): int {
         global $DB;
+        if (!self::can_read()) {
+            return 0;
+        }
         [$where, $params] = self::public_sql($kinds);
         return $DB->count_records_select(self::TABLE, $where, $params);
     }

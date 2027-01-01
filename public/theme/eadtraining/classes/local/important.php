@@ -92,7 +92,8 @@ class important {
 
     /**
      * The current user's important updates as cards (home_card.mustache), the last marked first. Those of courses and of
-     * the site are kept but not shown while the user does not get them (home_feed::sees_updates()).
+     * the site are kept but not shown while the user does not get them (home_feed::sees_updates()), and so are those of the
+     * feed while they may not read it (home_feed::reads_feed()).
      *
      * @return array
      */
@@ -101,9 +102,10 @@ class important {
 
         $cards = [];
         $all = home_feed::sees_updates();
+        $feed = home_feed::reads_feed();
         $feedkinds = class_exists('\local_editorial\post') ? \local_editorial\post::KINDS : [];
         foreach ($DB->get_records(self::TABLE, ['userid' => $USER->id], 'timecreated DESC, id DESC') as $row) {
-            if (!$all && !isset($feedkinds[$row->kind])) {
+            if (isset($feedkinds[$row->kind]) ? !$feed : !$all) {
                 continue;
             }
             $cards[] = [

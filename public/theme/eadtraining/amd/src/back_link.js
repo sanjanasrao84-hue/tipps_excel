@@ -14,12 +14,11 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * "← Back" button at the right end, on every page but the home, Dashboard and login ones
+ * "← Back" button at the bottom right, on every page but the home, Dashboard and login ones
  * (hook_callbacks::back_link()). It goes to the previous page like the browser's Back button (Moodle still warns about
  * unsaved changes). When the visitor did not come from a page of this site (new tab, bookmark, typed address, login),
- * it goes to the page one level up instead. It is at the right end of the tabs bar (Course, Participants, Grades...), as on
- * Site administration pages, or of a row of its own above the content where there is no such bar.
- * Pages with their own (Site administration, layout/drawers.php) keep it.
+ * it goes to the page one level up instead. It is at the bottom right, after the page's content.
+ * Pages with their own (Site administration, layout/drawers.php) keep it, in the same place.
  *
  * @module     theme_eadtraining/back_link
  * @copyright  2026 EAD Training
@@ -54,14 +53,7 @@ export const init = (label, parent) => {
             window.history.back();
         }
     });
-    const bar = document.querySelector('#page .secondary-navigation:not(.ce-nav-host)');
-    if (bar) {
-        bar.classList.add('has-page-back');
-        bar.append(back);
-        // The tabs have less room now: core/moremenu moves those that no longer fit into "More".
-        window.dispatchEvent(new Event('resize'));
-    } else {
-        back.classList.add('page-back-btn--end');
-        main.prepend(back);
-    }
+    // At the bottom right, after the page's content.
+    back.classList.add('page-back-btn--end');
+    main.append(back);
 };

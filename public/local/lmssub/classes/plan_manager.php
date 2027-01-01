@@ -192,6 +192,37 @@ class plan_manager {
     }
 
     /**
+     * Whether a plan sells only the Featured Feed: it includes the feed and has no course.
+     *
+     * @param \stdClass $plan
+     * @return bool
+     */
+    public static function is_feed_only(\stdClass $plan): bool {
+        return !empty($plan->feed) && self::is_without_course((int) $plan->id);
+    }
+
+    /**
+     * Kind of plan as shown to people: its plan type, or "Featured Feed" for a plan that sells only the feed.
+     *
+     * @param \stdClass $plan
+     * @return string
+     */
+    public static function type_label(\stdClass $plan): string {
+        return self::is_feed_only($plan) ? get_string('planfeed_badge', 'local_lmssub')
+            : (self::get_types()[$plan->type] ?? s($plan->type));
+    }
+
+    /**
+     * What a plan without a course gives, in one sentence.
+     *
+     * @param \stdClass $plan
+     * @return string
+     */
+    public static function nocourse_text(\stdClass $plan): string {
+        return get_string(empty($plan->feed) ? 'plan_nocourse' : 'plan_feedonly', 'local_lmssub');
+    }
+
+    /**
      * Roles stored on a plan (local_lmssub_plan.roleids) as a list of ids.
      *
      * @param string|null $text comma separated role ids
@@ -250,6 +281,7 @@ class plan_manager {
             'autorenew' => empty($data->autorenew) ? 0 : 1,
             // Roles subscribers get; none: the default role of the plan type (Subscriptions > Settings).
             'roleids' => self::roleids_to_text($data->roleids ?? []),
+            'feed' => empty($data->feed) ? 0 : 1,
             'usermodified' => $USER->id,
             'timemodified' => $now,
         ];

@@ -27,6 +27,7 @@ require_once($CFG->libdir . '/adminlib.php');
 
 use local_lmssub\plan_manager;
 use local_lmssub\subscription_manager;
+use theme_eadtraining\local\lists;
 
 admin_externalpage_setup('local_lmssub_plans');
 
@@ -42,6 +43,7 @@ if ($toggle && confirm_sesskey()) {
 $PAGE->requires->js_amd_inline("require(['core/utility']);");
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('plans', 'local_lmssub'));
+echo html_writer::tag('p', get_string('planlist_intro', 'local_lmssub'), ['class' => 'text-body-secondary']);
 
 $enabled = plan_manager::get_enabled_types();
 if (!$enabled) {
@@ -63,55 +65,70 @@ $subscribers = $DB->get_records_sql_menu("SELECT planid, COUNT(1)
                                             FROM {local_lmssub_sub}
                                            WHERE status $statusin
                                         GROUP BY planid", $params);
-$types = plan_manager::get_types();
 $rolenames = role_fix_names(get_all_roles(), null, ROLENAME_ORIGINAL, true);
 
+// One row per plan: what it is, what it gives, what it costs, and a menu of what can be done with it.
 $table = new html_table();
+$table->attributes['class'] = 'generaltable align-middle';
 $table->head = [
     get_string('planname', 'local_lmssub'),
-    get_string('plantype', 'local_lmssub'),
+    get_string('planincludes', 'local_lmssub'),
     get_string('planrole', 'local_lmssub'),
     get_string('prices', 'local_lmssub'),
-    get_string('coursescovered', 'local_lmssub'),
     get_string('activesubscribers', 'local_lmssub'),
     get_string('status'),
     get_string('actions'),
 ];
+$table->colclasses = ['lmssub-col-name', '', 'lmssub-col-roles', 'text-nowrap', '', '', 'text-end'];
 foreach ($plans as $plan) {
     $prices = [];
     foreach (plan_manager::get_prices((int) $plan->id) as $price) {
-        $prices[] = plan_manager::duration_label((int) $price->durationdays) . ': ' .
-            plan_manager::format_amount((int) $price->amount, $price->currency);
+        $prices[] = html_writer::div(plan_manager::duration_label((int) $price->durationdays) . ': ' .
+            html_writer::tag('strong', plan_manager::format_amount((int) $price->amount, $price->currency)));
     }
-    $actions = [
-        html_writer::link(new moodle_url('/local/lmssub/editplan.php', ['id' => $plan->id]), get_string('edit')),
-        html_writer::link(new moodle_url('/local/lmssub/preview.php', ['id' => $plan->id]),
-            get_string('previewcourses', 'local_lmssub')),
-        html_writer::link(new moodle_url('/local/lmssub/subscribers.php', ['planid' => $plan->id]),
-            get_string('subscribers', 'local_lmssub')),
-        html_writer::link(new moodle_url($PAGE->url, ['toggle' => $plan->id, 'sesskey' => sesskey()]),
+    // What subscribers get: the courses, and the Featured Feed when the plan includes it.
+    $courses = count(plan_manager::courses_for_plan((int) $plan->id));
+    $includes = html_writer::span($courses ? get_string('plancourses', 'local_lmssub', $courses)
+        : get_string('scope_nocourse', 'local_lmssub'), 'badge bg-secondary');
+    if (!empty($plan->feed)) {
+        $includes .= ' ' . html_writer::span(get_string('planfeed_badge', 'local_lmssub'), 'badge bg-info text-dark');
+    }
+    $menu = lists::menu([
+        ['i/edit', new moodle_url('/local/lmssub/editplan.php', ['id' => $plan->id]), get_string('edit'), []],
+        ['i/preview', new moodle_url('/local/lmssub/preview.php', ['id' => $plan->id]),
+            get_string('previewcourses', 'local_lmssub'), []],
+        ['i/users', new moodle_url('/local/lmssub/subscribers.php', ['planid' => $plan->id]),
+            get_string('subscribers', 'local_lmssub'), []],
+        [$plan->active ? 't/block' : 't/check', new moodle_url($PAGE->url, ['toggle' => $plan->id, 'sesskey' => sesskey()]),
             $plan->active ? get_string('deactivate', 'local_lmssub') : get_string('activate', 'local_lmssub'),
             // Deactivating stops sales, so ask first (core/utility shows the dialog).
             $plan->active ? [
+                'class' => 'text-danger',
                 'data-modal' => 'confirmation',
                 'data-modal-type' => 'delete',
                 'data-modal-title' => get_string('deactivateplan', 'local_lmssub'),
                 'data-modal-content' => get_string('deactivateplan_confirm', 'local_lmssub', format_string($plan->name)),
                 'data-modal-yes-button' => get_string('deactivate', 'local_lmssub'),
-            ] : []),
-    ];
+            ] : []],
+    ], format_string($plan->name));
     $table->data[] = [
-        format_string($plan->name),
-        $types[$plan->type] ?? s($plan->type),
+        html_writer::link(new moodle_url('/local/lmssub/editplan.php', ['id' => $plan->id]), format_string($plan->name),
+            ['class' => 'lmssub-planlist-name']) .
+            html_writer::div(plan_manager::type_label($plan), 'small text-body-secondary mt-1'),
+        $includes,
         // The roles the plan gives: its own, or (marked) the default of its plan type.
-        implode(', ', array_map(fn($id) => $rolenames[$id] ?? '-', \local_lmssub\access_engine::roles_for_plan($plan))) .
-            (empty($plan->roleids) ? ' ' . html_writer::span(get_string('planrole_typedefault', 'local_lmssub'), 'text-muted small') : ''),
-        implode(html_writer::empty_tag('br'), $prices),
-        count(plan_manager::courses_for_plan((int) $plan->id)),
-        (int) ($subscribers[$plan->id] ?? 0),
-        $plan->active ? get_string('active') : get_string('inactive'),
-        implode(' | ', $actions),
+        html_writer::div(implode('', array_map(
+            fn($id) => html_writer::span($rolenames[$id] ?? '-', 'badge bg-light text-dark border'),
+            \local_lmssub\access_engine::roles_for_plan($plan))), 'd-flex flex-wrap gap-1') .
+            (empty($plan->roleids) ? html_writer::div(get_string('planrole_typedefault', 'local_lmssub'),
+                'small text-body-secondary') : ''),
+        implode('', $prices),
+        html_writer::link(new moodle_url('/local/lmssub/subscribers.php', ['planid' => $plan->id]),
+            (int) ($subscribers[$plan->id] ?? 0)),
+        html_writer::span($plan->active ? get_string('active') : get_string('inactive'),
+            'badge ' . ($plan->active ? 'bg-success' : 'bg-secondary')),
+        $menu,
     ];
 }
-echo html_writer::table($table);
+echo lists::table($table);
 echo $OUTPUT->footer();

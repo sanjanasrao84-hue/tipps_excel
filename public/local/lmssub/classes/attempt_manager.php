@@ -298,8 +298,10 @@ class attempt_manager {
                 'reference' => $latest->reference,
                 'subscribed' => (bool) $until,
                 'until' => $until ? userdate($until, get_string('strftimedate', 'langconfig')) : '',
-                'markurl' => $markurl->out(false),
-                'reviewurl' => $reviewurl ? $reviewurl->out(false) : '',
+                'actions' => \theme_eadtraining\local\lists::menu(array_merge(
+                    $reviewurl ? [['i/preview', $reviewurl, get_string('reviewupi', 'local_lmssub')]] : [],
+                    [['i/calendar', $markurl, get_string($until ? 'extendsubscription' : 'markassubscriber', 'local_lmssub')]]
+                ), fullname($user)),
             ];
         }
 

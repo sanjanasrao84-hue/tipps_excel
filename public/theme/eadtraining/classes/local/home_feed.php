@@ -26,7 +26,8 @@ require_once(__DIR__ . '/important.php');
 /**
  * Home for a logged-in user (layout/frontpage.php, template theme_eadtraining/home_feed): article cards in three
  * separate parts (SECTIONS), with filters (type, topic, course).
- * - feed: the editorial feed (local_editorial), news of the field, for everybody; written by administrators and who they allow;
+ * - feed: the editorial feed (local_editorial), news of the field, written by administrators and who they allow; for
+ *   everybody, or once a subscription plan includes it for that plan's subscribers only (local_editorial\post::can_read());
  * - course: announcements and latest updates of the user's own courses;
  * - system: news about the site (the site announcements). Both for everyone logged in, except people whose
  *   only course is Feeds (local_editorial\system_updates).
@@ -89,7 +90,7 @@ class home_feed {
      * @return bool
      */
     public static function available(): bool {
-        return self::has_feed() || (self::sees_updates() && (self::has_updates() || self::has_announcements()));
+        return self::reads_feed() || (self::sees_updates() && (self::has_updates() || self::has_announcements()));
     }
 
     /**
@@ -99,6 +100,15 @@ class home_feed {
      */
     protected static function has_feed(): bool {
         return class_exists('\local_editorial\post') && \local_editorial\post::available();
+    }
+
+    /**
+     * Whether the user reads the editorial feed (Home, starred posts): local_editorial decides, by the subscription plans.
+     *
+     * @return bool
+     */
+    public static function reads_feed(): bool {
+        return self::has_feed() && \local_editorial\post::can_read();
     }
 
     /**
@@ -116,13 +126,13 @@ class home_feed {
     }
 
     /**
-     * The parts of Home the user has: the feed is for everybody, the others as sees_updates() says.
+     * The parts of Home the user has: the feed as reads_feed() says, the others as sees_updates() says.
      *
      * @return string[]
      */
     protected static function sections(): array {
         return array_values(array_filter(self::SECTIONS,
-            fn($section) => $section === 'feed' ? self::has_feed() : self::sees_updates()));
+            fn($section) => $section === 'feed' ? self::reads_feed() : self::sees_updates()));
     }
 
     /**

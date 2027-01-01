@@ -80,6 +80,7 @@ $context = [
     'subscribersurl' => (new moodle_url('/local/lmssub/subscribers.php'))->out(false),
 ];
 
+\theme_eadtraining\local\lists::labels();
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('paymentattempts', 'local_lmssub'));
 echo $OUTPUT->render_from_template('local_lmssub/attempts_page', $context);

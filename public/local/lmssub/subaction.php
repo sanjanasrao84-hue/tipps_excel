@@ -126,5 +126,5 @@ foreach (subs::get_events($id) as $event) {
         s($event->reason),
     ];
 }
-echo html_writer::table($table);
+echo \theme_eadtraining\local\lists::table($table);
 echo $OUTPUT->footer();

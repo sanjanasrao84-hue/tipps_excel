@@ -26,12 +26,13 @@
             "plan": "Level 2 Psychiatry", "duration": "Monthly", "amount": "INR 1.00", "count": 3, "multiple": true,
             "first": "12/10/26, 10:00", "last": "19/10/26, 14:00", "status": "Started, not paid", "statusclass": "secondary",
             "gateway": "Checkout", "reference": "", "subscribed": false, "until": "",
-            "markurl": "#", "reviewurl": ""
+            "actions": ""
         }]
     }
 }}
+<div class="lms-list lmssub-attempts">
 <div class="table-responsive">
-    <table class="table table-striped align-middle generaltable">
+    <table class="table align-middle generaltable">
         <thead>
             <tr>
                 <th scope="col">{{#str}}student, local_lmssub{{/str}}</th>
@@ -74,18 +75,11 @@
                     {{^subscribed}}<span class="text-body-secondary">{{#str}}notsubscribed, local_lmssub{{/str}}</span>{{/subscribed}}
                 </td>
                 <td>
-                    <div class="d-flex flex-wrap gap-1">
-                        {{#reviewurl}}
-                            <a class="btn btn-sm btn-warning" href="{{reviewurl}}">{{#str}}reviewupi, local_lmssub{{/str}}</a>
-                        {{/reviewurl}}
-                        <a class="btn btn-sm {{#subscribed}}btn-outline-primary{{/subscribed}}{{^subscribed}}btn-primary{{/subscribed}}" href="{{markurl}}">
-                            {{#subscribed}}{{#str}}extendsubscription, local_lmssub{{/str}}{{/subscribed}}
-                            {{^subscribed}}{{#str}}markassubscriber, local_lmssub{{/str}}{{/subscribed}}
-                        </a>
-                    </div>
+                    {{{actions}}}
                 </td>
             </tr>
             {{/rows}}
         </tbody>
     </table>
+</div>
 </div>

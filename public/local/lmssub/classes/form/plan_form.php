@@ -45,8 +45,11 @@ class plan_form extends \moodleform {
         $mform->addElement('hidden', 'returncourse', (int) ($this->_customdata['returncourse'] ?? 0));
         $mform->setType('returncourse', PARAM_INT);
 
+        // Look only: styles.css, and every section open (theme_eadtraining/form_system).
+        $mform->updateAttributes(['class' => $mform->getAttribute('class') . ' lmssub-planform', 'data-fs-open' => '1']);
+
         // General.
-        $mform->addElement('header', 'general', get_string('general'));
+        $mform->addElement('header', 'general', get_string('plandetails', 'local_lmssub'));
         $mform->addElement('text', 'name', get_string('planname', 'local_lmssub'), ['size' => 60]);
         $mform->setType('name', PARAM_TEXT);
         $mform->addRule('name', null, 'required', null, 'client');
@@ -62,13 +65,6 @@ class plan_form extends \moodleform {
             $mform->freeze('type');
         }
 
-        // The roles subscribers get in the plan's courses. None: the role set for the plan type in the settings.
-        $mform->addElement('autocomplete', 'roleids', get_string('planrole', 'local_lmssub'),
-            plan_manager::course_role_choices(),
-            ['multiple' => true, 'noselectionstring' => get_string('planrole_default', 'local_lmssub')]);
-        $mform->setType('roleids', PARAM_INT);
-        $mform->addHelpButton('roleids', 'planrole', 'local_lmssub');
-
         $mform->addElement('advcheckbox', 'active', get_string('planactive', 'local_lmssub'));
         $mform->addHelpButton('active', 'planactive', 'local_lmssub');
         $mform->setDefault('active', 1);
@@ -76,11 +72,19 @@ class plan_form extends \moodleform {
         // What the plan covers.
         $mform->addElement('header', 'scopehdr', get_string('scope', 'local_lmssub'));
         $mform->setExpanded('scopehdr');
+        $mform->addElement('html', \html_writer::tag('p', get_string('scope_hint', 'local_lmssub'), ['class' => 'lmssub-planform-hint']));
 
         $mform->addElement('course', 'courses', get_string('scope_courses', 'local_lmssub'),
             ['multiple' => true, 'includefrontpage' => false]);
         $mform->addHelpButton('courses', 'scope_courses', 'local_lmssub');
         $mform->hideIf('courses', 'type', 'eq', plan_manager::TYPE_ALLACCESS);
+
+        // The roles subscribers get in the plan's courses. None: the role set for the plan type in the settings.
+        $mform->addElement('autocomplete', 'roleids', get_string('planrole', 'local_lmssub'),
+            plan_manager::course_role_choices(),
+            ['multiple' => true, 'noselectionstring' => get_string('planrole_default', 'local_lmssub')]);
+        $mform->setType('roleids', PARAM_INT);
+        $mform->addHelpButton('roleids', 'planrole', 'local_lmssub');
 
         $mform->addElement('advcheckbox', 'nocourse', get_string('scope_nocourse', 'local_lmssub'));
         $mform->addHelpButton('nocourse', 'scope_nocourse', 'local_lmssub');
@@ -105,10 +109,16 @@ class plan_form extends \moodleform {
         $mform->addHelpButton('excludecourses', 'scope_excludecourses', 'local_lmssub');
         $mform->hideIf('excludecourses', 'type', 'neq', plan_manager::TYPE_ALLACCESS);
 
+        // Subscribers read the Featured Feed (local_editorial\post::can_read()).
+        if (class_exists('\local_editorial\post')) {
+            $mform->addElement('advcheckbox', 'feed', get_string('planfeed', 'local_lmssub'));
+            $mform->addHelpButton('feed', 'planfeed', 'local_lmssub');
+        }
+
         // Prices, one per duration.
         $mform->addElement('header', 'priceshdr', get_string('prices', 'local_lmssub'));
         $mform->setExpanded('priceshdr');
-        $mform->addElement('static', 'priceshelp', '', get_string('prices_help', 'local_lmssub'));
+        $mform->addElement('html', \html_writer::tag('p', get_string('prices_help', 'local_lmssub'), ['class' => 'lmssub-planform-hint']));
 
         $durations = plan_manager::get_duration_presets() + [0 => get_string('duration_custom', 'local_lmssub')];
         $group = [
@@ -121,12 +131,15 @@ class plan_form extends \moodleform {
         ];
         $repeated = [$mform->createElement('group', 'pricegroup', get_string('priceoption', 'local_lmssub'), $group, ' ', false)];
         $this->repeat_elements($repeated, $pricecount, [
-            'customdays' => ['type' => PARAM_INT],
+            // Only for a duration of your own.
+            'customdays' => ['type' => PARAM_INT, 'hideif' => ['durationpreset', 'neq', 0]],
             'amount' => ['type' => PARAM_LOCALISEDFLOAT],
         ], 'pricerepeats', 'priceadd', 1, get_string('addprice', 'local_lmssub'), true);
 
         // Policies.
         $mform->addElement('header', 'policyhdr', get_string('policies', 'local_lmssub'));
+        $mform->setExpanded('policyhdr');
+        $mform->addElement('html', \html_writer::tag('p', get_string('policies_hint', 'local_lmssub'), ['class' => 'lmssub-planform-hint']));
         $mform->addElement('text', 'devicelimit', get_string('devicelimit', 'local_lmssub'), ['size' => 3]);
         $mform->setType('devicelimit', PARAM_INT);
         $mform->setDefault('devicelimit', 1);

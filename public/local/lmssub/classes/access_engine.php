@@ -56,6 +56,44 @@ class access_engine {
         return 0;
     }
 
+    /** @var int The version that added the plans' feed column: pages may run between a code update and the upgrade. */
+    const FEED_VERSION = 2027010100;
+
+    /**
+     * Whether the Featured Feed is sold on this site: a plan includes it (the plan form's tick box). While none does, the
+     * feed is open to everyone (local_editorial\post::can_read()).
+     *
+     * @return bool
+     */
+    public static function feed_sold(): bool {
+        global $DB;
+        return (int) get_config('local_lmssub', 'version') >= self::FEED_VERSION
+            && $DB->record_exists('local_lmssub_plan', ['feed' => 1]);
+    }
+
+    /**
+     * Whether a user has a subscription that gives the Featured Feed now: to a plan that includes it, live and not over,
+     * by the same rule as for the courses (effective_end()).
+     *
+     * @param int $userid
+     * @return bool
+     */
+    public static function has_feed(int $userid): bool {
+        global $DB;
+        [$insql, $params] = $DB->get_in_or_equal(subscription_manager::LIVE_STATUSES, SQL_PARAMS_NAMED);
+        $subs = $DB->get_records_sql("SELECT s.*
+                                        FROM {local_lmssub_sub} s
+                                        JOIN {local_lmssub_plan} p ON p.id = s.planid
+                                       WHERE s.userid = :userid AND p.feed = 1 AND s.status $insql",
+            $params + ['userid' => $userid]);
+        foreach ($subs as $sub) {
+            if (self::effective_end($sub, plan_manager::get_plan((int) $sub->planid)) > time()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * Works out which courses a user's subscriptions open, until when, and at which level.
      *

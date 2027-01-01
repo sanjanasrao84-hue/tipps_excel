@@ -65,18 +65,19 @@ function paygw_lmspay_upi_table(string $status, int $limit): html_table {
         ['status' => $status], 0, $limit);
 
     $table = new html_table();
-    $table->head = [get_string('upisubmittedon', 'paygw_lmspay'), get_string('user'), get_string('upiitem', 'paygw_lmspay'),
+    $table->head = [get_string('user'), get_string('upiitem', 'paygw_lmspay'), get_string('upisubmittedon', 'paygw_lmspay'),
         get_string('amount', 'paygw_lmspay'), get_string('utr', 'paygw_lmspay'), get_string('upiorder', 'paygw_lmspay')];
     if ($status === 'pending') {
         $table->head[] = get_string('actions');
     }
-    $table->attributes['class'] = 'table table-striped generaltable';
+    $table->colclasses = ['', 'lmssub-col-plan'];
+    $table->attributes['class'] = 'generaltable align-middle';
     foreach ($orders as $order) {
         $row = [
-            userdate($order->timemodified, get_string('strftimedatetimeshort', 'langconfig')),
-            html_writer::link(new moodle_url('/user/profile.php', ['id' => $order->userid]), fullname($order)) .
+            html_writer::link(new moodle_url('/user/profile.php', ['id' => $order->userid]), fullname($order), ['class' => 'fw-bold']) .
                 html_writer::div(s($order->email), 'small text-muted'),
             s(order_manager::describe($order->component, $order->paymentarea, (int) $order->itemid)),
+            userdate($order->timemodified, get_string('strftimedatetimeshort', 'langconfig')),
             html_writer::tag('strong', order_manager::format_amount($order)),
             html_writer::tag('code', s($order->utr), ['class' => 'fs-6']),
             s($order->reference),
@@ -90,7 +91,7 @@ function paygw_lmspay_upi_table(string $status, int $limit): html_table {
             $reject = new single_button(new moodle_url($actionurl, ['action' => 'reject']),
                 get_string('upireject', 'paygw_lmspay'), 'post', single_button::BUTTON_DANGER);
             $reject->add_confirm_action(get_string('upirejectconfirm', 'paygw_lmspay', $order->utr));
-            $row[] = html_writer::div($OUTPUT->render($approve) . $OUTPUT->render($reject), 'd-flex gap-2');
+            $row[] = html_writer::div($OUTPUT->render($approve) . $OUTPUT->render($reject), 'd-flex flex-wrap gap-2');
         }
         $table->data[] = $row;
     }
@@ -99,14 +100,14 @@ function paygw_lmspay_upi_table(string $status, int $limit): html_table {
 
 $pending = paygw_lmspay_upi_table('pending', 0);
 echo $OUTPUT->heading(get_string('upipending', 'paygw_lmspay', count($pending->data ?? [])), 3);
-echo $pending->data ? html_writer::table($pending) :
+echo $pending->data ? \theme_eadtraining\local\lists::table($pending) :
     $OUTPUT->notification(get_string('upinopending', 'paygw_lmspay'), \core\output\notification::NOTIFY_INFO, false);
 
 foreach (['paid' => 'upirecentapproved', 'rejected' => 'upirecentrejected'] as $status => $heading) {
     $table = paygw_lmspay_upi_table($status, 20);
     if ($table->data) {
         echo $OUTPUT->heading(get_string($heading, 'paygw_lmspay'), 3, 'mt-4');
-        echo html_writer::table($table);
+        echo \theme_eadtraining\local\lists::table($table);
     }
 }
 

@@ -152,7 +152,7 @@ $buildregionmainsettings = !$PAGE->include_region_main_settings_in_header_action
 // If the settings menu will be included in the header then don't add it here.
 $regionmainsettingsmenu = $buildregionmainsettings ? $OUTPUT->region_main_settings_menu() : false;
 
-// "Back" in the top bar, on every Site administration page: those under /admin/, the other
+// "Back" at the bottom right, on every Site administration page: those under /admin/, the other
 // site-level pages in the admin layout (Manage courses and categories, Add a new course, cohorts, badges...) and any
 // page whose breadcrumb starts at Site administration (site reports...). It goes
 // to the page one level up in the breadcrumb, or the Site administration home. From that home itself (admin/search.php
@@ -187,9 +187,8 @@ if ($siteadminpage && preg_match('~/admin/(search|index)\.php$~', $adminpath)) {
     }
     $backurl = $backurl->out(false);
 }
-// Shown at the right end of the tabs bar (secondary navigation: General, Users, Courses...). Rendered in the page
-// header's actions (core/full_header), then moved into the tabs bar once the page loads; on a page without that bar it
-// stays in the header. On Add a new course, course_edit.js moves it, as it fills the bar with the form's section chips.
+// Rendered in the page header's actions (core/full_header), then moved to the bottom right of the content, as on all other
+// pages (theme_eadtraining/back_link).
 // Not on an existing course's settings form: Cancel is in its bar of buttons (theme_eadtraining/form_system).
 if ($backurl && ($PAGE->pagetype !== 'course-edit' || $PAGE->course->id == SITEID)) {
     $PAGE->add_header_action(html_writer::link(
@@ -199,11 +198,10 @@ if ($backurl && ($PAGE->pagetype !== 'course-edit' || $PAGE->course->id == SITEI
     ));
     $PAGE->requires->js_amd_inline("
         const back = document.querySelector('#page-header [data-region=\"page-back\"]');
-        const bar = document.querySelector('#page .secondary-navigation');
-        if (back && bar && document.body.id !== 'page-course-edit') {
-            bar.classList.add('has-page-back');
-            bar.append(back);
-            window.dispatchEvent(new Event('resize'));
+        const main = document.querySelector('#region-main');
+        if (back && main) {
+            back.classList.add('page-back-btn--end');
+            main.append(back);
         }
     ");
     $backurl = null;

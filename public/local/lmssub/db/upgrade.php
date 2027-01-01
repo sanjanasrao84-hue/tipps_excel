@@ -72,5 +72,15 @@ function xmldb_local_lmssub_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026113002, 'local', 'lmssub');
     }
 
+    if ($oldversion < 2027010100) {
+        // A plan can include the Featured Feed. No plan has it after this step, so the feed stays open to everyone.
+        $table = new xmldb_table('local_lmssub_plan');
+        $field = new xmldb_field('feed', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '0', 'roleids');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        upgrade_plugin_savepoint(true, 2027010100, 'local', 'lmssub');
+    }
+
     return true;
 }

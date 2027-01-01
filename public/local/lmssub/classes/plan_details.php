@@ -109,7 +109,7 @@ class plan_details {
         $payable = !$hidden && plan_manager::get_payment_account_id();
         return [
             'name' => format_string($plan->name, true, ['context' => $context]),
-            'type' => plan_manager::get_types()[$plan->type] ?? '',
+            'type' => plan_manager::type_label($plan),
             'joinas' => $check['joinas'] ?? '',
             'planfor' => account_role::for_everyone($plan) ? '' : account_role::role_names(account_role::plan_roles($plan)),
             'mismatch' => $mismatch,
@@ -119,6 +119,7 @@ class plan_details {
                     ['context' => $context]),
             'courses' => array_slice($names, 0, self::MAX_COURSES),
             'hascourses' => (bool) $names,
+            'nocourse' => $names ? '' : plan_manager::nocourse_text($plan),
             'count' => count($names),
             'more' => $more > 0 ? get_string('andmore', 'local_lmssub', $more) : '',
             'allaccess' => $plan->type === plan_manager::TYPE_ALLACCESS,

@@ -26,6 +26,7 @@ require(__DIR__ . '/../../config.php');
 require_once($CFG->libdir . '/adminlib.php');
 
 use local_editorial\post;
+use theme_eadtraining\local\lists;
 
 $delete = optional_param('delete', 0, PARAM_INT);
 $page = max(0, optional_param('page', 0, PARAM_INT));
@@ -62,11 +63,14 @@ foreach ($DB->get_records(post::TABLE, $mine, 'timepublished DESC, id DESC', '*'
         'live' => $status === 'status_published',
         'date' => userdate($post->timepublished, get_string('strftimedatetimeshort', 'langconfig')),
         'url' => post::url((int) $post->id)->out(false),
-        'editurl' => (new moodle_url('/local/editorial/edit.php', ['id' => $post->id]))->out(false),
-        'deleteurl' => (new moodle_url($url, ['delete' => $post->id]))->out(false),
+        'actions' => lists::menu([
+            ['i/edit', new moodle_url('/local/editorial/edit.php', ['id' => $post->id]), get_string('edit')],
+            ['t/delete', new moodle_url($url, ['delete' => $post->id]), get_string('delete'), ['class' => 'text-danger']],
+        ], format_string($post->title)),
     ];
 }
 
+lists::labels();
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string($mine ? 'myposts' : 'pluginname', 'local_editorial'));
 echo $OUTPUT->render_from_template('local_editorial/manage', [

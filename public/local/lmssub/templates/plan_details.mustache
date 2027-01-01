@@ -27,7 +27,7 @@
         "hascourses": true, "count": 1, "courses": ["CBT foundations"], "more": "", "allaccess": false, "grace": "",
         "prices": [{"id": 5, "duration": "3 months", "amount": "₹1,299.00", "permonth": "", "showpermonth": false,
             "saving": 0, "best": false, "checked": true, "disabled": false}],
-        "payable": true, "whynot": "", "checkouturl": "#", "courseid": 0, "visitor": true, "plansurl": "#",
+        "payable": true, "whynot": "", "checkouturl": "#", "courseid": 0, "visitor": true,
         "hasothers": true, "others": [{"name": "All access", "url": "#"}]
     }
 }}
@@ -47,7 +47,7 @@
             {{#more}}<li><span>{{more}}</span></li>{{/more}}
         </ul>
         {{/hascourses}}
-        {{^hascourses}}<p>{{#str}}plan_nocourse, local_lmssub{{/str}}</p>{{/hascourses}}
+        {{#nocourse}}<p>{{nocourse}}</p>{{/nocourse}}
         {{#allaccess}}<p>{{#str}}newcoursesincluded, local_lmssub{{/str}}</p>{{/allaccess}}
         {{#grace}}<p>{{grace}}</p>{{/grace}}
     </section>
@@ -69,7 +69,6 @@
         </div>
         {{/mismatch}}
         {{#whynot}}<p class="alert alert-info mb-0">{{whynot}}</p>{{/whynot}}
-        <a class="btn btn-link ms-auto" href="{{plansurl}}">{{#str}}backtoplans, local_lmssub{{/str}}</a>
     </form>
     {{#hasothers}}
     <section class="lmssub-details-others">

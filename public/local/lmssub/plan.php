@@ -78,7 +78,6 @@ echo $OUTPUT->render_from_template('local_lmssub/plan_details', $details + [
     'checkouturl' => (new moodle_url('/local/lmssub/checkout.php'))->out(false),
     'courseid' => $courseplans ? $courseid : 0,
     'visitor' => $visitor,
-    'plansurl' => $plansurl->out(false),
     'others' => $others,
     'hasothers' => (bool) $others,
 ]);

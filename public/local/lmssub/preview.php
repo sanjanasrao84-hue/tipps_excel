@@ -31,34 +31,53 @@ $id = required_param('id', PARAM_INT);
 
 admin_externalpage_setup('local_lmssub_plans', '', null, new moodle_url('/local/lmssub/preview.php', ['id' => $id]));
 $plan = plan_manager::get_plan($id);
-$types = plan_manager::get_types();
 
-$PAGE->navbar->add(get_string('previewcourses', 'local_lmssub'));
+$PAGE->navbar->add(format_string($plan->name));
 echo $OUTPUT->header();
-echo $OUTPUT->heading(get_string('previewcoursesfor', 'local_lmssub', format_string($plan->name)));
+echo html_writer::start_div('lmssub-preview');
 
-$details = [
-    get_string('plantype', 'local_lmssub') => $types[$plan->type] ?? s($plan->type),
-    get_string('status') => $plan->active ? get_string('active') : get_string('inactive'),
+// Name, kind and status, with Edit beside them.
+echo html_writer::div(
+    html_writer::div(
+        $OUTPUT->heading(format_string($plan->name), 2, 'mb-2') .
+        html_writer::span(plan_manager::type_label($plan), 'badge bg-info text-dark') . ' ' .
+        html_writer::span($plan->active ? get_string('active') : get_string('inactive'),
+            'badge ' . ($plan->active ? 'bg-success' : 'bg-secondary'))) .
+    html_writer::link(new moodle_url('/local/lmssub/editplan.php', ['id' => $id]),
+        $OUTPUT->pix_icon('i/edit', '', 'moodle', ['class' => 'me-1']) . get_string('edit'), ['class' => 'btn btn-primary']),
+    'd-flex flex-wrap justify-content-between align-items-start gap-3 mb-4');
+
+// One box per price.
+$boxes = '';
+foreach (plan_manager::get_prices($id) as $price) {
+    $boxes .= html_writer::div(
+        html_writer::div(plan_manager::duration_label((int) $price->durationdays), 'text-body-secondary') .
+        html_writer::div(plan_manager::format_amount((int) $price->amount, $price->currency), 'fs-4 fw-bold'),
+        'lmssub-preview-box');
+}
+echo $OUTPUT->heading(get_string('prices', 'local_lmssub'), 3, 'h5');
+echo html_writer::div($boxes, 'lmssub-preview-grid');
+
+// The rules of the plan.
+$boxes = '';
+foreach ([
     get_string('devicelimit', 'local_lmssub') => (int) $plan->devicelimit,
     get_string('gracedays', 'local_lmssub') => (int) $plan->gracedays,
     get_string('autorenewallowed', 'local_lmssub') => $plan->autorenew ? get_string('yes') : get_string('no'),
-];
-$prices = [];
-foreach (plan_manager::get_prices($id) as $price) {
-    $prices[] = plan_manager::duration_label((int) $price->durationdays) . ': ' .
-        plan_manager::format_amount((int) $price->amount, $price->currency);
+] as $label => $value) {
+    $boxes .= html_writer::div(html_writer::div($label, 'text-body-secondary') . html_writer::div($value, 'fw-bold'),
+        'lmssub-preview-box');
 }
-$details[get_string('prices', 'local_lmssub')] = implode(', ', $prices);
-$dl = '';
-foreach ($details as $label => $value) {
-    $dl .= html_writer::tag('dt', $label, ['class' => 'col-sm-3']) . html_writer::tag('dd', $value, ['class' => 'col-sm-9']);
-}
-echo html_writer::tag('dl', $dl, ['class' => 'row']);
+echo $OUTPUT->heading(get_string('policies', 'local_lmssub'), 3, 'h5');
+echo html_writer::div($boxes, 'lmssub-preview-grid');
 
+echo $OUTPUT->heading(get_string('planincludes', 'local_lmssub'), 3, 'h5');
+if (!empty($plan->feed) && !plan_manager::is_feed_only($plan)) {
+    echo html_writer::tag('p', get_string('plan_feedonly', 'local_lmssub'));
+}
 $courseids = plan_manager::courses_for_plan($id);
 if (plan_manager::is_without_course($id)) {
-    echo $OUTPUT->notification(get_string('plan_nocourse', 'local_lmssub'), 'info');
+    echo html_writer::tag('p', plan_manager::nocourse_text($plan), ['class' => 'mb-0']);
 } else if (!$courseids) {
     echo $OUTPUT->notification(get_string('nocoursescovered', 'local_lmssub'), 'warning');
 } else {
@@ -86,5 +105,5 @@ if ($plan->type === plan_manager::TYPE_ALLACCESS && ($excluded = plan_manager::g
     echo $OUTPUT->notification(get_string('excludedcoursesnote', 'local_lmssub', count($excluded)), 'info');
 }
 
-echo $OUTPUT->single_button(new moodle_url('/local/lmssub/editplan.php', ['id' => $id]), get_string('edit'), 'get');
+echo html_writer::end_div();
 echo $OUTPUT->footer();

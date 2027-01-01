@@ -110,29 +110,30 @@ if ($overrides) {
     $selectall = html_writer::checkbox('selectall', 1, false, '', ['id' => 'lmssub-selectall',
         'title' => get_string('selectall'), 'class' => 'form-check-input']);
     $table = new html_table();
-    $table->head = [$selectall, get_string('user'), get_string('email'), get_string('course'),
+    $table->head = [$selectall, get_string('user'), get_string('course'),
         get_string('overrideaction', 'local_lmssub'), get_string('reason', 'local_lmssub'), get_string('date'),
         get_string('actions')];
-    $table->attributes['class'] = 'generaltable table-sm';
+    $table->attributes['class'] = 'generaltable align-middle';
     foreach ($overrides as $override) {
         $badge = $override->action === 'block' ? 'badge bg-danger' : 'badge bg-success';
         $table->data[] = [
             html_writer::checkbox('selected[]', $override->id, false, '', ['class' => 'form-check-input lmssub-select']),
-            fullname($override),
-            s($override->email),
+            html_writer::div(fullname($override), 'fw-bold') . html_writer::div(s($override->email), 'small text-body-secondary'),
             format_string($override->coursename),
             html_writer::span(get_string('override_' . $override->action, 'local_lmssub'), $badge),
             s($override->reason),
             userdate($override->timecreated, get_string('strftimedatetimeshort')),
             html_writer::link(new moodle_url($PAGE->url, ['delete' => $override->id, 'sesskey' => sesskey()]),
-                get_string('delete')),
+                $OUTPUT->pix_icon('t/delete', '', 'moodle', ['class' => 'me-1']) . get_string('delete') .
+                    html_writer::span(': ' . fullname($override), 'visually-hidden'),
+                ['class' => 'btn btn-sm btn-outline-danger']),
         ];
     }
     $button = html_writer::tag('button', get_string('deleteselected', 'local_lmssub'), ['type' => 'submit',
         'name' => 'deleteselected', 'value' => 1, 'class' => 'btn btn-danger',
         'data-confirm' => get_string('deleteselected_confirm', 'local_lmssub')]);
     echo html_writer::tag('form', html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'sesskey',
-        'value' => sesskey()]) . html_writer::table($table) . $button,
+        'value' => sesskey()]) . \theme_eadtraining\local\lists::table($table) . $button,
         ['method' => 'post', 'action' => $PAGE->url->out(false), 'id' => 'lmssub-overrides']);
 
     // Select-all checkbox and a confirmation before deleting.

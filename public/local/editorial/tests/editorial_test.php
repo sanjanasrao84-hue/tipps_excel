@@ -225,6 +225,58 @@ final class editorial_test extends \advanced_testcase {
         $this->assertNull($media('link', 'javascript:alert(1)'));
     }
 
+    public function test_the_feed_is_sold_with_a_plan(): void {
+        global $DB;
+        if (!class_exists('\local_lmssub\access_engine')) {
+            $this->markTestSkipped('local_lmssub is not installed');
+        }
+        $id = $this->post();
+        $reader = $this->getDataGenerator()->create_user();
+        $other = $this->getDataGenerator()->create_user();
+        $writer = $this->getDataGenerator()->create_user();
+        post::set_writers([$writer->id]);
+        $now = time();
+        $plan = fn(int $feed) => (int) $DB->insert_record('local_lmssub_plan', ['name' => 'Plan', 'type' => 'course',
+            'feed' => $feed, 'timecreated' => $now, 'timemodified' => $now]);
+        $subscribe = fn(\stdClass $user, int $planid) => (int) $DB->insert_record('local_lmssub_sub', ['userid' => $user->id,
+            'planid' => $planid, 'status' => 'active', 'timestart' => $now, 'timeend' => $now + DAYSECS,
+            'timecreated' => $now, 'timemodified' => $now]);
+
+        // No plan includes the feed: everybody reads it, visitors too.
+        $subscribe($other, $plan(0));
+        $this->setUser(null);
+        $this->assertTrue(post::can_read());
+        $this->assertNotNull(post::get($id));
+
+        // A plan includes it: nothing for visitors and for subscribers of other plans.
+        $sub = $subscribe($reader, $plan(1));
+        $this->assertFalse(post::can_read());
+        $this->assertSame([], post::published(10));
+        $this->assertSame(0, post::count());
+        $this->assertNull(post::get($id));
+        $this->setUser($other);
+        $this->assertFalse(post::can_read());
+
+        // Its subscribers, the writers and the administrators read it.
+        $this->setUser($reader);
+        $this->assertTrue(post::can_read());
+        $this->assertEquals([$id], array_keys(post::published(10)));
+        $this->assertNotNull(post::get($id));
+        $this->setUser($writer);
+        $this->assertTrue(post::can_read());
+        $this->setAdminUser();
+        $this->assertTrue(post::can_read());
+
+        // Over, or taken away: closed again on the next page.
+        $this->setUser($reader);
+        $DB->set_field('local_lmssub_sub', 'timeend', $now - DAYSECS, ['id' => $sub]);
+        $this->assertFalse(post::can_read());
+        $DB->update_record('local_lmssub_sub', ['id' => $sub, 'timeend' => $now + DAYSECS, 'status' => 'revoked']);
+        $this->assertFalse(post::can_read());
+        $DB->set_field('local_lmssub_sub', 'status', 'active', ['id' => $sub]);
+        $this->assertTrue(post::can_read());
+    }
+
     public function test_delete(): void {
         global $DB;
         $id = $this->post(['topics' => ['Sleep']]);

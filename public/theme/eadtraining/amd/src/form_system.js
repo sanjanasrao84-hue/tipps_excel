@@ -195,7 +195,9 @@ export const sections = (form, strings) => {
     // A form whose only buttons are inside its sections (filters, report settings): those sections stay open.
     const SUBMIT = '[type="submit"]';
     const inside = !Array.from(form.querySelectorAll(SUBMIT)).some((b) => !b.closest('fieldset.collapsible'));
-    all.forEach((fs, i) => setOpen(boxOf(fs), i === 0 || (inside && fs.querySelector(SUBMIT)) || kept.includes(fs.id)
+    // Attribute data-fs-open on the form: a short form that shows all its sections.
+    all.forEach((fs, i) => setOpen(boxOf(fs), i === 0 || !!form.dataset.fsOpen
+        || (inside && fs.querySelector(SUBMIT)) || kept.includes(fs.id)
         || window.location.hash === `#${fs.id}`
         || !!fs.querySelector(INVALID) || emptyRequired(fs)));
     const allLink = form.querySelector('.collapseexpand');

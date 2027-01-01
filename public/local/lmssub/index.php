@@ -116,7 +116,7 @@ $picker = function(string $key, string $type, array $plans, bool $popup = false,
         $image = $records ? \core_course\external\course_summary_exporter::get_course_image($records[0]) : '';
         $names = array_map(fn($c) => trim(format_string($c->fullname)), $records);
         if (!$records) {
-            $sub = get_string('plan_nocourse', 'local_lmssub');
+            $sub = plan_manager::nocourse_text($plan);
         } else if ($type === plan_manager::TYPE_ALLACCESS) {
             $sub = get_string('opens_all_count', 'local_lmssub', count($courseids));
         } else if ($type === plan_manager::TYPE_COURSE && count($names) === 1 && $names[0] === trim(format_string($plan->name))) {
@@ -153,7 +153,7 @@ $picker = function(string $key, string $type, array $plans, bool $popup = false,
     }
     return [
         'key' => $key,
-        'typelabel' => $types[$type],
+        'typelabel' => $key === 'feed' ? get_string('planfeed_badge', 'local_lmssub') : $types[$type],
         'countbadge' => count($items) > 1 ? get_string('picker_count', 'local_lmssub', count($items)) : '',
         'title' => get_string("picker_{$key}_title", 'local_lmssub'),
         'intro' => get_string("picker_{$key}_intro", 'local_lmssub'),
@@ -181,7 +181,10 @@ if ($renewbundle) {
     }
 }
 $bundlepicker = $picker('bundles', plan_manager::TYPE_BUNDLE, $bundleplans, true, $renewing);
-$singlepicker = $picker('single', plan_manager::TYPE_COURSE, $plans, true);
+// A plan that sells only the Featured Feed has a card of its own: it is not a course.
+$feedplans = array_filter($plans, fn($plan) => plan_manager::is_feed_only($plan));
+$feedpicker = $picker('feed', plan_manager::TYPE_COURSE, $feedplans, true);
+$singlepicker = $picker('single', plan_manager::TYPE_COURSE, array_diff_key($plans, $feedplans), true);
 
 $context = [
     'intro' => get_string('plans_intro', 'local_lmssub'),
@@ -196,10 +199,11 @@ $context = [
     'courseid' => $course ? $course->id : 0,
     'hasactive' => (bool) $active,
     'active' => $active,
-    'hasplans' => $allaccesspicker || $bundlepicker || $singlepicker,
+    'hasplans' => $allaccesspicker || $bundlepicker || $singlepicker || $feedpicker,
     'allaccesspicker' => $allaccesspicker,
     'bundlepicker' => $bundlepicker,
     'singlepicker' => $singlepicker,
+    'feedpicker' => $feedpicker,
 ];
 
 echo $OUTPUT->header();

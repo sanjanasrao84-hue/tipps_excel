@@ -22,6 +22,7 @@
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use theme_eadtraining\local\lists;
 use theme_eadtraining\section_manager;
 
 require_once("../../../config.php");
@@ -135,17 +136,22 @@ foreach ($homepages as $page) {
         "total" => count($homepages),
         "isfirst" => $page->position == 1,
         "islast" => $page->position == count($homepages),
-        "editurl" => $customid
-            ? (new moodle_url("/theme/eadtraining/banners/edit.php", ["id" => $customid]))->out(false)
-            : (new moodle_url("/theme/eadtraining/banners/text.php", $params))->out(false),
-        "visualeditorurl" => $customid ? false
-            : (new moodle_url("/theme/eadtraining/_editor/editor.php", ["dataid" => $page->id]))->out(false),
-        "previewurl" => (new moodle_url("/theme/eadtraining/banners/preview.php", $params))->out(false),
         "upurl" => $actionurl(["action" => "up", "pageid" => $page->id]),
         "downurl" => $actionurl(["action" => "down", "pageid" => $page->id]),
         "topurl" => $actionurl(["action" => "top", "pageid" => $page->id]),
-        "visibilityurl" => $actionurl(["action" => $hidden ? "show" : "hide", "pageid" => $page->id]),
-        "removeurl" => $actionurl(["action" => "remove", "pageid" => $page->id]),
+        "actions" => lists::menu(array_merge(
+            [["i/edit", $customid ? new moodle_url("/theme/eadtraining/banners/edit.php", ["id" => $customid])
+                : new moodle_url("/theme/eadtraining/banners/text.php", $params), get_string("edit")]],
+            $customid ? [] : [["i/settings", new moodle_url("/theme/eadtraining/_editor/editor.php", ["dataid" => $page->id]),
+                get_string("banners_visualeditor", "theme_eadtraining")]],
+            [
+                ["i/preview", new moodle_url("/theme/eadtraining/banners/preview.php", $params), get_string("preview")],
+                [$hidden ? "t/show" : "t/hide", $actionurl(["action" => $hidden ? "show" : "hide", "pageid" => $page->id]),
+                    get_string($hidden ? "show" : "hide")],
+                ["t/delete", $actionurl(["action" => "remove", "pageid" => $page->id]),
+                    get_string("banners_removefromhome", "theme_eadtraining"), ["class" => "text-danger"]],
+            ]
+        ), format_string($page->title)),
     ];
 }
 
@@ -159,10 +165,17 @@ foreach (section_manager::get_banners() as $banner) {
         "imageurl" => $imageurl ? $imageurl->out(false) : false,
         "onhome" => !empty($custominhome[$banner->id]),
         "timemodified" => userdate($banner->timemodified, get_string("strftimedatetimeshort", "langconfig")),
-        "editurl" => (new moodle_url("/theme/eadtraining/banners/edit.php", ["id" => $banner->id]))->out(false),
-        "previewurl" => (new moodle_url("/theme/eadtraining/banners/preview.php", ["bannerid" => $banner->id]))->out(false),
-        "addurl" => $actionurl(["action" => "addbanner", "id" => $banner->id]),
-        "deleteurl" => $actionurl(["action" => "delete", "id" => $banner->id]),
+        "actions" => lists::menu(array_merge(
+            [
+                ["i/edit", new moodle_url("/theme/eadtraining/banners/edit.php", ["id" => $banner->id]), get_string("edit")],
+                ["i/preview", new moodle_url("/theme/eadtraining/banners/preview.php", ["bannerid" => $banner->id]),
+                    get_string("preview")],
+            ],
+            empty($custominhome[$banner->id]) ? [["t/add", $actionurl(["action" => "addbanner", "id" => $banner->id]),
+                get_string("banners_addtohome", "theme_eadtraining")]] : [],
+            [["t/delete", $actionurl(["action" => "delete", "id" => $banner->id]), get_string("delete"),
+                ["class" => "text-danger"]]]
+        ), format_string($banner->name)),
     ];
 }
 
@@ -197,6 +210,7 @@ $templatecontext = [
     "library" => $library,
 ];
 
+lists::labels();
 echo $OUTPUT->header();
 echo $OUTPUT->render_from_template("theme_eadtraining/banner_manager", $templatecontext);
 echo $OUTPUT->footer();
